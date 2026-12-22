@@ -13,6 +13,8 @@ appears where many mobs are farther than the cull distance.
   `enableNameTagCulling` (on), `nameTagDistance` (32).
 - Always drawn: players, armor stands, bosses, large, named, glowing, burning,
   leashed and ridden mobs. Nothing is culled while a screen is open or a spyglass is used.
+- `/linkerboost on|off|toggle` switches mob and name tag culling; `/linkerboost hud`
+  shows FPS and the number of mobs skipped in the last frame.
 - `culledMobRenders` in `[LB-SUMMARY]` shows how much was skipped.
 - Client-only; no gameplay changes, no GL calls, no mixins, no worker threads of its own.
 - Frame time: mean, p95, p99, max and long-frame count (fixed-size histogram).

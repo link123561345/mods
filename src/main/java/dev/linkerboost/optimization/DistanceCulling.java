@@ -13,6 +13,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import net.neoforged.neoforge.common.Tags;
@@ -30,6 +31,8 @@ public final class DistanceCulling {
     private static final double LARGE_SIZE = 3.0;
 
     private static long culled;
+    private static int frameCulled;
+    private static int lastFrameCulled;
 
     private DistanceCulling() {
     }
@@ -42,6 +45,7 @@ public final class DistanceCulling {
         LivingEntity entity = event.getEntity();
         if (isFar(entity, LinkerBoostConfig.ENTITY_CULL_DISTANCE.get()) && !mustStayVisible(entity)) {
             event.setCanceled(true);
+            frameCulled++;
             if (ClientDiagnostics.isMeasuring()) {
                 culled++;
             }
@@ -85,6 +89,17 @@ public final class DistanceCulling {
                 || entity.getType().is(Tags.EntityTypes.BOSSES)
                 || entity.getBbWidth() > LARGE_SIZE
                 || entity.getBbHeight() > LARGE_SIZE;
+    }
+
+    @SubscribeEvent
+    public static void onFrameStart(RenderFrameEvent.Pre event) {
+        lastFrameCulled = frameCulled;
+        frameCulled = 0;
+    }
+
+    /** Skipped mob renders in the previous frame. */
+    public static int lastFrameCulledCount() {
+        return lastFrameCulled;
     }
 
     /** Skipped mob renders since the previous call. */
