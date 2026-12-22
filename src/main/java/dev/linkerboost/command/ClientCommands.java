@@ -33,6 +33,13 @@ public final class ClientCommands {
                 .then(Commands.literal("off").executes(context -> setCulling(context, false)))
                 .then(Commands.literal("toggle").executes(context ->
                         setCulling(context, !LinkerBoostConfig.ENABLE_ENTITY_CULLING.get())))
+                .then(Commands.literal("compare").executes(context -> {
+                    if (Comparison.isRunning()) {
+                        return reply(context, "LinkerBoost: порівняння вже триває.");
+                    }
+                    Comparison.start();
+                    return reply(context, "LinkerBoost: міряю близько хвилини. Закрий чат, стій на місці й не крути камерою.");
+                }))
                 .then(Commands.literal("hud").executes(context -> {
                     hud = !hud;
                     return reply(context, "LinkerBoost HUD: " + onOff(hud));
@@ -53,6 +60,9 @@ public final class ClientCommands {
 
     /** Switches mob and name tag culling together, and keeps the choice in the config file. */
     private static int setCulling(CommandContext<CommandSourceStack> context, boolean enabled) {
+        if (Comparison.isRunning()) {
+            return reply(context, "LinkerBoost: зачекай, поки закінчиться порівняння.");
+        }
         LinkerBoostConfig.ENABLE_ENTITY_CULLING.set(enabled);
         LinkerBoostConfig.ENABLE_NAME_TAG_CULLING.set(enabled);
         LinkerBoostConfig.SPEC.save();
@@ -62,7 +72,7 @@ public final class ClientCommands {
     private static int status(CommandContext<CommandSourceStack> context) {
         return reply(context, "LinkerBoost culling: " + onOff(LinkerBoostConfig.ENABLE_ENTITY_CULLING.get())
                 + ", distance " + LinkerBoostConfig.ENTITY_CULL_DISTANCE.get()
-                + ". /linkerboost on|off|toggle|hud");
+                + ". /linkerboost on|off|toggle|hud|compare");
     }
 
     private static int reply(CommandContext<CommandSourceStack> context, String text) {

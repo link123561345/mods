@@ -15,6 +15,8 @@ appears where many mobs are farther than the cull distance.
   leashed and ridden mobs. Nothing is culled while a screen is open or a spyglass is used.
 - `/linkerboost on|off|toggle` switches mob and name tag culling; `/linkerboost hud`
   shows FPS and the number of mobs skipped in the last frame.
+- `/linkerboost compare` measures 30 s with culling and 30 s without, and prints
+  average, min, max and 1% low FPS.
 - `culledMobRenders` in `[LB-SUMMARY]` shows how much was skipped.
 - Client-only; no gameplay changes, no GL calls, no mixins, no worker threads of its own.
 - Frame time: mean, p95, p99, max and long-frame count (fixed-size histogram).
