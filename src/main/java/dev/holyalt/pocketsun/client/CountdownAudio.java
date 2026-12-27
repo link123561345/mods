@@ -16,6 +16,7 @@ public final class CountdownAudio {
     private static final List<SoundInstance> playing = new ArrayList<>();
     private static int stage = -1;
     private static boolean last;
+    private static int heardWave = -1;
 
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
@@ -27,6 +28,7 @@ public final class CountdownAudio {
                 playing.clear();
                 stage = -1;
                 last = false;
+                heardWave = -1;
             }
             return;
         }
@@ -36,6 +38,18 @@ public final class CountdownAudio {
             stage = now;
             // хто зайшов посеред етапу, почує музику з наступного
             if (elapsed - now * Timeline.STAGE_TICKS < 100) playing.add(Sounds.play("music_" + now, SoundSource.RECORDS));
+        }
+        // грохот приходит вместе с фронтом волны
+        int start = Timeline.waveStart((int) elapsed);
+        if (start != heardWave && mc.player != null) {
+            float distance = (float) mc.player.position().distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(ClientSun.state.pos()));
+            float radius = Timeline.waveRadius(elapsed - start);
+            if (radius >= distance || radius > Timeline.waveReach(start)) {
+                heardWave = start;
+                if (distance <= Timeline.waveReach(start) && radius - distance < 12) {
+                    Sounds.play("shockwave", SoundSource.MASTER, 0.35f + 0.65f * (1 - distance / Timeline.waveReach(start)));
+                }
+            }
         }
         if (!last && elapsed >= Timeline.DURATION - 200) {
             last = true;

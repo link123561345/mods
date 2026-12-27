@@ -58,13 +58,21 @@ public final class SunRenderer {
         int max = ClientSun.state.radius();
         int stage = Timeline.stage(elapsed);
         float time = elapsed / 20;
-        float inStage = elapsed - stage * Timeline.STAGE_TICKS;
         // сердцебиение: чаще с каждым этапом
         float beat = (float) Math.pow(Math.max(0, Math.sin(time * Math.PI * (1 + stage * 0.45))), 6);
 
         BufferBuilder b = begin();
-        billboard(b, x, y, z, 2.5f + stage * 1.4f + elapsed / Timeline.DURATION * 3 + beat * 0.6f, 255);
-        draw(b, SunShaders.corona, view, time);
+        // сама звезда закрывает блок и меняет цвет вместе с полоской таймера
+        float blue = Timeline.blue(elapsed);
+        float radius = 0.95f + elapsed / Timeline.DURATION * 2.2f + beat * 0.12f;
+        ball(b, x, y, z, radius, 1);
+        RenderSystem.depthMask(true);
+        draw(b, SunShaders.fireball, view, time, blue);
+        RenderSystem.depthMask(false);
+
+        b = begin();
+        billboard(b, x, y, z, radius / 0.38f + beat * 0.8f, 255);
+        draw(b, SunShaders.corona, view, time, blue);
 
         b = begin();
         for (Timeline.Flare f : Timeline.flares(ClientSun.state.pos().asLong(), (int) elapsed, max)) {
@@ -81,17 +89,22 @@ public final class SunRenderer {
                 prev = next;
             }
         }
-        draw(b, SunShaders.flare, view, time);
+        draw(b, SunShaders.flare, view, time, blue);
 
-        // волна пульсации: сразу в начале этапа и затем каждые 4 секунды
+        // ударная волна, которая отбрасывает игроков, и слабая пульсация между ними
         b = begin();
         float front = Timeline.front(elapsed, max);
-        float big = inStage / 50;
-        if (big < 1) sphere(b, x, y, z, 2 + big * (front + 16), 1 - big);
+        int start = Timeline.waveStart((int) elapsed);
+        float wave = Timeline.waveRadius(elapsed - start), reach = Timeline.waveReach(start);
+        if (wave < reach) {
+            float strong = 1 - wave / reach;
+            sphere(b, x, y, z, wave, 0.25f + 0.75f * strong);
+            sphere(b, x, y, z, Math.max(0.1f, wave - 1.5f), 0.45f * strong);
+        }
         float small = (elapsed % 80) / 80;
         sphere(b, x, y, z, 2 + small * front, (1 - small) * 0.45f);
         sphere(b, x, y, z, front + 1.5f, 0.12f + beat * 0.2f);
-        draw(b, SunShaders.pulse, view, time);
+        draw(b, SunShaders.pulse, view, time, blue);
 
         float late = (elapsed - Timeline.DURATION + 600) / 600;
         if (late > 0) cracks(view, x, y, z, late * 40, late, time);
@@ -115,7 +128,7 @@ public final class SunRenderer {
         float radius = 3 + 14 * rise + reach * 1.6f * swell;
         BufferBuilder b = begin();
         ball(b, x, ground - radius * 0.8f + radius * 1.2f * rise, z, radius, 1);
-        draw(b, SunShaders.fireball, view, time);
+        draw(b, SunShaders.fireball, view, time, 1);
 
         // столб плазмы из разлома
         b = begin();
@@ -126,6 +139,8 @@ public final class SunRenderer {
             ribbon(b, x, ground + height * s0, z, x, ground + height * s1, z, thick * (1.3f - s0), thick * (1.3f - s1),
                     s0, s1, 255, (int) (255 * (1 - smooth((t - 0.7f) / 0.3f))));
         }
+        draw(b, SunShaders.flare, view, time, 1);
+        b = begin();
         // выброшенная порода на баллистических траекториях
         Random random = new Random(11);
         for (int i = 0; i < 140; i++) {
@@ -139,7 +154,7 @@ public final class SunRenderer {
             if (head[1] < ground - 2) continue;
             ribbon(b, tail[0], tail[1], tail[2], head[0], head[1], head[2], 0.15f, 0.8f, 0.2f, 0.9f, 255, 255);
         }
-        draw(b, SunShaders.flare, view, time);
+        draw(b, SunShaders.flare, view, time, 0);
 
         b = begin();
         for (int i = 0; i < 3; i++) {
@@ -148,11 +163,11 @@ public final class SunRenderer {
         }
         float flash = smooth((t - 0.82f) / 0.18f);
         if (flash > 0) sphere(b, 0, 0, 0, 6, flash);
-        draw(b, SunShaders.pulse, view, time);
+        draw(b, SunShaders.pulse, view, time, 1);
         if (flash > 0) {
             b = begin();
             billboard(b, x * 0.05f, y * 0.05f, z * 0.05f, 2 + flash * 20, (int) (255 * flash));
-            draw(b, SunShaders.corona, view, time);
+            draw(b, SunShaders.corona, view, time, 1);
         }
     }
 
@@ -177,7 +192,7 @@ public final class SunRenderer {
                 pz = nz;
             }
         }
-        draw(b, SunShaders.flare, view, time);
+        draw(b, SunShaders.flare, view, time, 0);
     }
 
     private static float smooth(float v) {
@@ -189,11 +204,12 @@ public final class SunRenderer {
         return Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
     }
 
-    private static void draw(BufferBuilder builder, ShaderInstance shader, Matrix4f view, float time) {
+    private static void draw(BufferBuilder builder, ShaderInstance shader, Matrix4f view, float time, float blue) {
         MeshData mesh = builder.build();
         if (mesh == null) return;
         shader.safeGetUniform("ViewMat").set(view);
         shader.safeGetUniform("Time").set(time);
+        shader.safeGetUniform("Blue").set(blue);
         RenderSystem.setShader(() -> shader);
         BufferUploader.drawWithShader(mesh);
     }
@@ -287,8 +303,13 @@ public final class SunRenderer {
         float power = 0;
         if (erupting >= 0) power = 1.8f;
         else if (growing >= 0) {
-            float inStage = growing % Timeline.STAGE_TICKS;
-            if (inStage < 30) power = 0.8f * (1 - inStage / 30);
+            // тряска в момент, когда волна проходит через игрока
+            int start = Timeline.waveStart((int) growing);
+            float distance = (float) event.getCamera().getPosition().distanceTo(Vec3.atCenterOf(ClientSun.state.pos()));
+            float behind = (Timeline.waveRadius(growing - start) - distance) / Timeline.WAVE_SPEED;
+            if (behind >= 0 && behind < 25 && distance < Timeline.waveReach(start)) {
+                power = 0.7f * Timeline.wavePush(start, distance) * (1 - behind / 25);
+            }
         }
         if (power <= 0) return;
         double t = System.nanoTime() / 1.0e9;

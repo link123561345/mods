@@ -2,6 +2,7 @@
 
 uniform float Time;
 uniform float Aspect;
+uniform vec2 Look;
 
 in vec2 uv;
 in vec4 tint;
@@ -35,6 +36,13 @@ vec3 heat(float t) {
     vec3 c = mix(vec3(0.35, 0.02, 0.0), vec3(1.0, 0.32, 0.02), smoothstep(0.0, 0.45, t));
     c = mix(c, vec3(1.0, 0.78, 0.2), smoothstep(0.4, 0.75, t));
     return mix(c, vec3(1.0, 0.98, 0.9), smoothstep(0.72, 1.0, t));
+}
+
+// раскалённая голубая звезда
+vec3 star(float t) {
+    vec3 c = mix(vec3(0.02, 0.07, 0.45), vec3(0.12, 0.42, 1.0), smoothstep(0.0, 0.4, t));
+    c = mix(c, vec3(0.55, 0.82, 1.0), smoothstep(0.35, 0.7, t));
+    return mix(c, vec3(0.97, 0.99, 1.0), smoothstep(0.65, 1.0, t));
 }
 
 // Наземна частина: воксельний ландшафт, який вибух перетворює на попіл
@@ -195,7 +203,7 @@ vec3 surface(vec3 ro, vec3 rd, out float dist) {
     vec3 toBurst = ZERO_POINT + vec3(0.0, 8.0 * smoothstep(2.0, 6.0, Time), 0.0) - at;
     float range = length(toBurst);
     float power = smoothstep(2.0, 4.0, Time) * 2.2 * exp(-range * 0.035);
-    color += vec3(1.0, 0.45, 0.12) * power * max(0.15, dot(normal, toBurst / range)) * (burnt ? 0.15 : 0.8);
+    color += vec3(0.62, 0.74, 1.0) * power * max(0.15, dot(normal, toBurst / range)) * (burnt ? 0.15 : 0.8);
 
     // тріщини від епіцентру перед вибухом
     float reach = smoothstep(0.4, 3.0, Time) * 30.0;
@@ -216,8 +224,18 @@ vec3 surface(vec3 ro, vec3 rd, out float dist) {
     return mix(color, sky(normalize(vec3(rd.x, 0.02, rd.z))), smoothstep(70.0, 165.0, dist));
 }
 
+// поворот взгляда вслед за мышью
+vec3 turn(vec3 v, float way) {
+    float a = Look.x * 0.34, b = Look.y * 0.16;
+    mat3 yaw = mat3(cos(a), 0.0, -sin(a), 0.0, 1.0, 0.0, sin(a), 0.0, cos(a));
+    mat3 pitch = mat3(1.0, 0.0, 0.0, 0.0, cos(b), -sin(b), 0.0, sin(b), cos(b));
+    return way > 0.0 ? yaw * (pitch * v) : (v * yaw) * pitch;
+}
+
+vec3 eye() { return EYE + vec3(Look.x * 1.6, Look.y * 0.6, 0.0); }
+
 vec2 project(vec3 world) {
-    vec3 rel = world - EYE;
+    vec3 rel = turn(world - eye(), -1.0);
     return vec2(FOCAL * rel.x / rel.z, HORIZON + FOCAL * rel.y / rel.z);
 }
 
@@ -227,9 +245,10 @@ void main() {
     vec2 p = vec2((uv.x - 0.5) * Aspect, uv.y);
     p += shakeAmount * 0.012 * vec2(sin(t * 53.0), sin(t * 67.0));
 
-    vec3 rd = normalize(vec3(p.x, p.y - HORIZON, FOCAL));
+    vec3 rd = turn(normalize(vec3(p.x, p.y - HORIZON, FOCAL)), 1.0);
+    vec3 from = eye();
     float dist;
-    vec3 color = surface(EYE, rd, dist);
+    vec3 color = surface(from, rd, dist);
 
     float burst = smoothstep(2.0, 6.0, t);
     float grow = smoothstep(5.0, 10.0, t);
@@ -237,24 +256,51 @@ void main() {
     vec2 centre = project(heart);
     float radius = 0.03 + 0.2 * burst + 1.4 * grow * grow;
     // усе, що далі за зорю, вона перекриває
-    float front = step(length(heart - EYE) - 4.0 - 50.0 * grow, dist);
+    float front = step(length(heart - from) - 4.0 - 50.0 * grow, dist);
 
     float column = exp(-abs(p.x - centre.x) * (30.0 - 18.0 * grow)) * smoothstep(1.9, 3.3, t) * (0.5 + fbm(vec3(p.x * 25.0, p.y * 6.0 - t * 7.0, t)));
-    color += heat(clamp(column, 0.0, 1.0)) * column * front * step(project(ZERO_POINT - vec3(0.0, 3.0, 0.0)).y, p.y);
+    color += star(clamp(column, 0.0, 1.0)) * column * front * step(project(ZERO_POINT - vec3(0.0, 3.0, 0.0)).y, p.y);
 
+    // пылевой вал, расходящийся по земле
+    vec2 low = project(ZERO_POINT);
+    float spread = smoothstep(2.6, 8.0, t);
+    vec2 e = (p - low) / vec2(0.1 + 1.1 * spread, 0.05 + 0.16 * spread);
+    if (e.y < 0.0) e.y *= 0.55;
+    float puff = fbm(vec3(e * vec2(5.0, 3.0) * (0.4 + spread), t * 0.5));
+    float dust = smoothstep(1.0, 0.35, length(e) + (puff - 0.5) * 1.3) * smoothstep(2.6, 3.6, t) * step(40.0 - 26.0 * spread, dist) * (1.0 - smoothstep(6.8, 8.0, t));
+    vec3 dustColor = mix(vec3(0.17, 0.12, 0.11), vec3(0.80, 0.66, 0.62), smoothstep(0.3, 0.72, puff + 0.25 * e.y));
+    dustColor = mix(dustColor, star(0.6), exp(-length(p - centre) * 5.0) * 0.6);
+
+    // звезда: шар с грануляцией, пятнами и потемнением к краю
     vec2 q = p - centre;
     float d = length(q);
-    float warp = fbm(vec3(q * 7.0 / (0.4 + radius), t * 0.9));
-    float body = smoothstep(radius * 1.05, radius * 0.92, d + (warp - 0.5) * radius * 0.45) * smoothstep(1.9, 2.7, t) * front;
-    float cells = fbm(vec3(q * 14.0 / (0.5 + radius) + warp * 2.0, t * 1.4));
-    color = mix(color, heat(clamp(cells * 1.5 + 0.1, 0.0, 1.0)), body);
-    float rays = fbm(vec3(normalize(q + 0.0001) * 5.0, d * 5.0 - t * 3.0));
-    color += heat(0.45) * exp(-max(0.0, d - radius) * 6.0) * rays * 1.3 * burst * (1.0 - body);
+    float wild = 0.10 + 0.30 * grow;
+    float rough = fbm(vec3(q * 6.0 / (0.3 + radius), t * 0.7)) - 0.5;
+    float edge = d / radius + rough * wild;
+    float body = smoothstep(1.03, 0.95, edge) * smoothstep(1.9, 2.7, t) * front;
+    float deep = sqrt(max(0.0, 1.0 - min(1.0, edge * edge)));
+    vec3 n3 = vec3(q / radius, deep);
+    float warp = fbm(n3 * 2.4 + vec3(0.0, -t * 0.25, t * 0.2));
+    float cells = fbm(n3 * 5.5 + warp * 2.4 + vec3(0.0, -t * 0.5, 0.0));
+    float grain = 1.0 - abs(2.0 * fbm(n3 * 15.0 + warp + t * 0.4) - 1.0);
+    float spots = smoothstep(0.30, 0.44, fbm(n3 * 2.8 + 7.0 + t * 0.1));
+    float hot = clamp((cells - 0.2) * 1.25 + grain * 0.3, 0.0, 1.0) * (0.5 + 0.5 * spots) * (0.62 + 0.45 * sqrt(deep));
+    color = mix(color, star(hot + 0.18 + 0.4 * grow), body);
+
+    // протуберанцы и корона
+    vec2 way = q / max(d, 0.0001);
+    float out1 = max(0.0, d / radius - 1.0);
+    float loops = pow(1.0 - abs(2.0 * fbm(vec3(way * 3.5, out1 * 2.5 - t * 0.35)) - 1.0), 7.0);
+    float rays = fbm(vec3(way * 6.0, d * 3.0 - t * 2.0));
+    float outside = (1.0 - body) * burst;
+    color += star(0.55) * loops * exp(-out1 * 3.5) * 1.2 * outside * front;
+    color += star(0.42) * exp(-max(0.0, d - radius) * 5.5) * (0.25 + 1.2 * rays) * outside;
+    color = mix(color, dustColor, dust * 0.88);
 
     float wave = (t - 3.6) * 0.45;
     if (wave > 0.0) {
         float ring = exp(-pow((length(q * vec2(1.0, 1.7)) - wave) * 22.0, 2.0));
-        color += vec3(1.0, 0.75, 0.45) * ring * exp(-wave * 0.9);
+        color += vec3(0.70, 0.86, 1.0) * ring * exp(-wave * 0.9);
     }
 
     // виброшені блоки
@@ -280,6 +326,6 @@ void main() {
     float speck = step(0.965, hash(vec3(floor(flake), 21.0))) * smoothstep(0.3, 0.1, length(fract(flake) - 0.5));
     color = mix(color, vec3(0.45, 0.42, 0.4), speck * fall * 0.8);
 
-    color = mix(color, vec3(1.0, 0.97, 0.9), smoothstep(8.5, 10.5, t));
+    color = mix(color, vec3(0.95, 0.98, 1.0), smoothstep(8.5, 10.5, t));
     fragColor = vec4(color, 1.0);
 }

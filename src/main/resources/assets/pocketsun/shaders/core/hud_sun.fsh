@@ -46,7 +46,8 @@ void main() {
     float surface = fbm(vec3(uv * 5.0, t * 0.9));
     vec3 warm = mix(vec3(1.0, 0.45, 0.02), vec3(1.0, 0.93, 0.5), smoothstep(0.3, 0.7, surface));
     vec3 cold = mix(vec3(0.05, 0.3, 1.0), vec3(0.75, 0.95, 1.0), smoothstep(0.3, 0.7, surface));
-    vec3 color = mix(warm, cold, blue);
+    vec3 white = mix(vec3(0.86, 0.82, 0.84), vec3(1.0), smoothstep(0.3, 0.7, surface));
+    vec3 color = blue < 0.5 ? mix(warm, white, blue * 2.0) : mix(white, cold, blue * 2.0 - 1.0);
     float glow = pow(max(0.0, 1.0 - r), 1.5) * (0.4 + 1.8 * rays);
     float alpha = clamp(core + glow, 0.0, 1.0) * smoothstep(1.0, 0.8, r);
     vec3 halo = mix(vec3(1.0, 0.5, 0.08), vec3(0.2, 0.55, 1.0), blue);

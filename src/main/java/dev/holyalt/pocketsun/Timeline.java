@@ -24,6 +24,35 @@ public final class Timeline {
         return max * (stage + f * f * (3 - 2 * f)) / STAGES;
     }
 
+    /** Насколько звезда уже посинела: 0 - оранжевая, 1 - голубая. */
+    public static float blue(float elapsed) {
+        float b = Math.max(0, Math.min(1, (elapsed / DURATION - 0.6f) / 0.38f));
+        return b * b * (3 - 2 * b);
+    }
+
+    // Ударные волны: по три на этап, первая волна этапа самая сильная
+    public static final int WAVE_PERIOD = STAGE_TICKS / 3;
+    public static final float WAVE_SPEED = 1.6f;
+
+    public static int waveStart(int elapsed) {
+        return elapsed / WAVE_PERIOD * WAVE_PERIOD;
+    }
+
+    public static float waveRadius(float age) {
+        return 1.5f + age * WAVE_SPEED;
+    }
+
+    public static float waveReach(int start) {
+        return (40 + 25 * stage(start)) * (start % STAGE_TICKS == 0 ? 1.3f : 1.0f);
+    }
+
+    /** Сила толчка на расстоянии от эпицентра, в блоках за тик. */
+    public static float wavePush(int start, float distance) {
+        float fade = Math.max(0, 1 - distance / waveReach(start));
+        float power = (1.0f + 0.35f * stage(start)) * (start % STAGE_TICKS == 0 ? 1.5f : 1.0f);
+        return power * (0.25f + 0.75f * fade);
+    }
+
     public static final class Flare {
         public int age;
         public float dx, dy, dz, length, arc;

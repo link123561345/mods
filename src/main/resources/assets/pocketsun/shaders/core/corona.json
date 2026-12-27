@@ -61,6 +61,14 @@
    "values": [
     0.0
    ]
+  },
+  {
+   "name": "Blue",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
   }
  ]
 }

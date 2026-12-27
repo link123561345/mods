@@ -112,7 +112,4 @@ save("earth_crack", reverb(crackle(5.3)), 0.9)
 save("earth_boom", reverb(boom(6.0, 34), 0.5), 0.97)
 save("moon_boom", reverb(boom(3.5, 70), 0.5), 0.8)
 
-pad = np.zeros(30 * SR)
-for at, ch in ((0, (38, 57, 62, 65)), (7, (34, 58, 62, 65)), (14, (41, 57, 60, 69)), (21, (38, 62, 69, 74))):
-    for n in ch: add(pad, at, organ(n, 9.0, a=3.0, r=3.0), 0.4)
-save("cosmos", reverb(pad, 0.5) * env(len(pad), 2.0, 4.0), 0.6)
+save("shockwave", reverb(boom(2.6, 40) + 0.35*noise(2.6, 25)*np.exp(-t_(2.6)*2.2), 0.4), 0.9)

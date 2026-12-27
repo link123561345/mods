@@ -1,5 +1,8 @@
 package dev.holyalt.pocketsun;
 
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -15,6 +18,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -58,6 +62,7 @@ public final class Countdown {
             int elapsed = Timeline.DURATION - data.ticks;
             clear(level, data, elapsed);
             flares(level, data, elapsed);
+            shockwave(level, data, elapsed);
             effects(level, data, elapsed);
             if (data.ticks % 10 == 0) sync(server, data);
         } else if (data.phase == SunData.Phase.ERUPTION) {
@@ -189,6 +194,34 @@ public final class Countdown {
                 if (level.getBlockState(target).isAir()) level.setBlock(target, Blocks.FIRE.defaultBlockState(), 18);
                 return;
             }
+        }
+    }
+
+    // кого текущая волна уже отбросила
+    private static final Set<UUID> pushed = new HashSet<>();
+    private static int pushedWave = -1;
+
+    private static void shockwave(ServerLevel level, SunData data, int elapsed) {
+        int start = Timeline.waveStart(elapsed);
+        if (start != pushedWave) {
+            pushedWave = start;
+            pushed.clear();
+        }
+        float radius = Timeline.waveRadius(elapsed - start);
+        float reach = Timeline.waveReach(start);
+        if (radius > reach + Timeline.WAVE_SPEED) return;
+        Vec3 centre = Vec3.atCenterOf(data.pos);
+        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, new AABB(data.pos).inflate(radius))) {
+            if (entity.isSpectator()) continue;
+            Vec3 away = entity.position().add(0, entity.getBbHeight() * 0.5, 0).subtract(centre);
+            float distance = (float) away.length();
+            // отстающих больше чем на 4 блока волна уже прошла
+            if (distance > radius || distance < radius - 4 - Timeline.WAVE_SPEED || !pushed.add(entity.getUUID())) continue;
+            float push = Timeline.wavePush(start, distance);
+            Vec3 flat = new Vec3(away.x, 0, away.z);
+            flat = flat.lengthSqr() < 1.0E-4 ? Vec3.ZERO : flat.normalize().scale(push);
+            entity.setDeltaMovement(entity.getDeltaMovement().add(flat.x, 0.25 + push * 0.28, flat.z));
+            entity.hurtMarked = true;
         }
     }
 

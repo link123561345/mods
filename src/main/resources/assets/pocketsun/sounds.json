@@ -63,11 +63,19 @@
    }
   ]
  },
- "cosmos": {
+ "finale": {
   "sounds": [
    {
-    "name": "pocketsun:cosmos",
+    "name": "pocketsun:finale",
     "stream": true
+   }
+  ]
+ },
+ "shockwave": {
+  "sounds": [
+   {
+    "name": "pocketsun:shockwave",
+    "stream": false
    }
   ]
  }

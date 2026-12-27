@@ -1,18 +1,26 @@
 package dev.holyalt.pocketsun.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
+import org.lwjgl.glfw.GLFW;
 
 public class FinaleScreen extends Screen {
-    /** Секунди: кінець наземної частини; далі space.fsh відлічує свій час від цього моменту. */
+    /** Секунды: конец наземной части; дальше space.fsh отсчитывает своё время от этого момента. */
     private static final int SPACE = 12;
-    private static final int END = (SPACE + 47) * 20;
+    /** Когда появляется «Продолжение следует» (в музыке здесь удар). */
+    private static final float TITLE = SPACE + 46.5f;
+    private static final int END = (SPACE + 54) * 20;
     private int age;
     private boolean buttonAdded;
+    private SoundInstance music;
+    // сглаженный взгляд, от -1 до 1
+    private float lookX, lookY;
+    private long lastFrame;
 
     public FinaleScreen() {
         super(Component.translatable("pocketsun.finale.title"));
@@ -21,8 +29,8 @@ public class FinaleScreen extends Screen {
     public void tick() {
         age++;
         this.minecraft.getMusicManager().stopPlaying();
+        if (age == 1) music = Sounds.play("finale", SoundSource.RECORDS);
         if (age == 40) Sounds.play("earth_boom", SoundSource.MASTER);
-        if (age == (SPACE + 1) * 20) Sounds.play("cosmos", SoundSource.RECORDS);
         if (age == (SPACE + 9) * 20) Sounds.play("earth_crack", SoundSource.MASTER);
         if (age == (SPACE + 14) * 20) Sounds.play("earth_boom", SoundSource.MASTER);
         if (age == SPACE * 20 + 312) Sounds.play("moon_boom", SoundSource.MASTER);
@@ -32,11 +40,22 @@ public class FinaleScreen extends Screen {
     protected void init() {
         buttonAdded = false;
         if (age >= END) addContinueButton();
+        else cursor(GLFW.GLFW_CURSOR_HIDDEN);
+    }
+
+    public void removed() {
+        cursor(GLFW.GLFW_CURSOR_NORMAL);
+        if (music != null) this.minecraft.getSoundManager().stop(music);
+    }
+
+    private void cursor(int mode) {
+        GLFW.glfwSetInputMode(this.minecraft.getWindow().getWindow(), GLFW.GLFW_CURSOR, mode);
     }
 
     private void addContinueButton() {
         if (!buttonAdded) {
             buttonAdded = true;
+            cursor(GLFW.GLFW_CURSOR_NORMAL);
             addRenderableWidget(Button.builder(Component.translatable("pocketsun.finale.continue"), button -> this.minecraft.setScreen(null))
                     .bounds(width / 2 - 100, height - 32, 200, 20)
                     .build());
@@ -51,27 +70,95 @@ public class FinaleScreen extends Screen {
         return false;
     }
 
+    /** Камера плавно тянется за мышью и чуть «дышит», даже если мышь стоит. */
+    private void look(int mouseX, int mouseY, float time) {
+        long now = System.nanoTime();
+        float dt = lastFrame == 0 ? 0 : Math.min(0.1f, (now - lastFrame) / 1.0e9f);
+        lastFrame = now;
+        float targetX = clamp(mouseX * 2f / Math.max(1, width) - 1, -1, 1) + 0.05f * (float) Math.sin(time * 0.43);
+        float targetY = clamp(1 - mouseY * 2f / Math.max(1, height), -1, 1) + 0.05f * (float) Math.sin(time * 0.61);
+        float follow = 1 - (float) Math.exp(-dt * 3.5);
+        lookX += (targetX - lookX) * follow;
+        lookY += (targetY - lookY) * follow;
+    }
+
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        float time = (age + partialTick) / 20;
+        // partialTick здесь - время кадра, доля тика берётся из таймера игры
+        float time = (age + this.minecraft.getTimer().getGameTimeDeltaPartialTick(false)) / 20;
+        look(mouseX, mouseY, time);
         g.fill(0, 0, width, height, 0xFF000000);
         g.flush();
         float aspect = width / (float) Math.max(1, height);
         if (time < SPACE) {
-            if (SunShaders.finale != null) Quads.draw(SunShaders.finale, 0, 0, width, height, 0, 1, 1, 0, 255, time, aspect);
+            if (SunShaders.finale != null) Quads.draw(SunShaders.finale, 0, 0, width, height, 0, 1, 1, 0, 255, time, aspect, lookX, lookY);
         } else if (SunShaders.space != null) {
-            Quads.draw(SunShaders.space, 0, 0, width, height, 0, 1, 1, 0, 255, time - SPACE, aspect);
+            Quads.draw(SunShaders.space, 0, 0, width, height, 0, 1, 1, 0, 255, time - SPACE, aspect, lookX, lookY);
         }
-        // біла вспышка на стику двох частин
+        // вспышка на стыке двух частей
         float flash = 1 - Math.abs(time - SPACE) / (time < SPACE ? 2.5f : 2.0f);
-        if (flash > 0.02f) g.fill(0, 0, width, height, (int) (255 * Math.min(1, flash * 1.2f)) << 24 | 0xFFF6E6);
-        caption(g, "pocketsun.finale.earth_gone", height / 6, time - SPACE - 26, 5.5f);
-        caption(g, "pocketsun.finale.universe_lives", height * 4 / 5, time - SPACE - 36, 5);
+        if (flash > 0.02f) g.fill(0, 0, width, height, (int) (255 * Math.min(1, flash * 1.2f)) << 24 | 0xF2F8FF);
+        caption(g, "pocketsun.finale.earth_gone", height / 6, time - SPACE - 25.5f, 5);
+        caption(g, "pocketsun.finale.universe_lives", height * 4 / 5, time - SPACE - 35.5f, 5);
+        if (time > TITLE) title(g, time - TITLE);
     }
 
     private void caption(GuiGraphics g, String key, int y, float since, float hold) {
-        int alpha = (int) (255 * Math.max(0, Math.min(1, Math.min(since, hold - since))));
+        int alpha = (int) (255 * clamp(Math.min(since, hold - since), 0, 1));
         if (alpha > 8) {
             g.drawCenteredString(font, Component.translatable(key), width / 2, y, alpha << 24 | 0xFFFFFF);
         }
+    }
+
+    /** Буквы по одной влетают из света, остывая от голубого к золотому. */
+    private void title(GuiGraphics g, float since) {
+        String text = Component.translatable("pocketsun.finale.to_be_continued").getString();
+        float spacing = 1.5f + 1.5f * (1 - (float) Math.exp(-since * 0.35f));
+        float total = -spacing;
+        for (int i = 0; i < text.length(); i++) total += font.width(text.substring(i, i + 1)) + spacing;
+        float scale = Math.min(3.6f, width * 0.84f / (font.width(text) + 3f * text.length()));
+        PoseStack pose = g.pose();
+        float x = width / 2f - total * scale / 2;
+        for (int i = 0; i < text.length(); i++) {
+            String letter = text.substring(i, i + 1);
+            float w = font.width(letter);
+            float in = clamp((since - 0.15f - i * 0.09f) / 0.8f, 0, 1);
+            in = 1 - (1 - in) * (1 - in) * (1 - in);
+            float cool = clamp((since - 0.8f - i * 0.09f) / 2.2f, 0, 1);
+            float shine = 0.88f + 0.12f * (float) Math.sin(since * 1.7f - i * 0.35f);
+            int rgb = blend(0x8FD0FF, 0xFFE9C4, cool);
+            int glow = blend(0x3F8CFF, 0xFF9A3C, cool);
+            pose.pushPose();
+            pose.translate(x + w * scale / 2, height / 2f, 0);
+            float size = scale * (1 + 1.4f * (1 - in));
+            pose.scale(size, size, 1);
+            pose.translate(-w / 2, -font.lineHeight / 2f, 0);
+            for (int ring = 1; ring <= 2; ring++) {
+                int a = (int) (255 * in * shine * (ring == 1 ? 0.16f : 0.07f));
+                if (a < 8) continue;
+                for (int k = 0; k < 8; k++) {
+                    pose.pushPose();
+                    pose.translate(Math.cos(k * Math.PI / 4) * ring * 0.6, Math.sin(k * Math.PI / 4) * ring * 0.6, 0);
+                    g.drawString(font, letter, 0, 0, a << 24 | glow, false);
+                    pose.popPose();
+                }
+            }
+            int alpha = (int) (255 * in * shine);
+            if (alpha >= 8) g.drawString(font, letter, 0, 0, alpha << 24 | rgb, false);
+            pose.popPose();
+            x += (w + spacing) * scale;
+        }
+    }
+
+    private static int blend(int a, int b, float f) {
+        int result = 0;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            int from = a >> shift & 255, to = b >> shift & 255;
+            result |= (int) (from + (to - from) * f) << shift;
+        }
+        return result;
+    }
+
+    private static float clamp(float v, float min, float max) {
+        return Math.max(min, Math.min(max, v));
     }
 }
