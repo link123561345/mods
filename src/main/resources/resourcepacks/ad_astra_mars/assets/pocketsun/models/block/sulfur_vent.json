@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "side": "ad_astra:block/sky_stone",
+  "bottom": "ad_astra:block/sky_stone",
+  "top": "pocketsun:block/sulfur_vent_top"
+ }
+}

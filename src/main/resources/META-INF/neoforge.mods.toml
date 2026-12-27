@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "pocketsun"
-version = "2.1.0"
+version = "2.2.0"
 displayName = "Карманное Солнце"
 description = "Поставьте Солнце и попрощайтесь с Землёй."
 
@@ -19,3 +19,10 @@ modId = "minecraft"
 type = "required"
 versionRange = "[1.21.1]"
 side = "BOTH"
+
+[[dependencies.pocketsun]]
+modId = "ad_astra"
+type = "optional"
+versionRange = "[1.16,)"
+ordering = "AFTER"
+side = "CLIENT"

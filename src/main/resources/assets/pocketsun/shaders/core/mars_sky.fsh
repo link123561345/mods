@@ -58,24 +58,67 @@ vec3 starLayer(vec3 dir, float density, float seed, float amount) {
 }
 
 
-// Светила квадратные и пиксельные: координаты на касательной плоскости, в долях размера
-vec3 sprite(vec3 d, vec3 at, float size) {
+// Координаты на касательной плоскости, в долях размера светила
+vec2 local(vec3 d, vec3 at, float size, float spin) {
     vec3 side = normalize(cross(at, vec3(0.0, 0.0, 1.0))), up = cross(side, at);
-    float z = dot(d, at);
-    if (z < 0.5) return vec3(9.0);
-    vec2 p = vec2(dot(d, side), dot(d, up)) / z / size;
-    return vec3(p, max(abs(p.x), abs(p.y)));
+    vec2 p = vec2(dot(d, side), dot(d, up)) / max(0.2, dot(d, at)) / size;
+    return mat2(cos(spin), -sin(spin), sin(spin), cos(spin)) * p;
 }
 
-vec4 moon(vec3 d, vec3 at, float size, float cells, vec3 a, vec3 b, vec3 c, float seed) {
-    vec3 p = sprite(d, at, size);
-    if (p.z > 1.0) return vec4(0.0);
-    vec2 q = floor((p.xy * 0.5 + 0.5) * cells);
-    float h = hash(vec3(floor(q / 2.0), seed)) * 0.6 + hash(vec3(q, seed + 1.0)) * 0.4 + (q.y - q.x) / cells * 0.35;
-    // срезанные углы
-    vec2 e = min(q, cells - 1.0 - q);
-    if (e.x + e.y < 1.0) return vec4(0.0);
-    return vec4(h > 0.62 ? a : h > 0.36 ? b : c, 1.0);
+// Кратер: тёмная чаша со светлым краем; добавляет наклон поверхности
+void crater(vec2 p, vec2 at, float r, inout vec2 slope, inout float shade) {
+    vec2 q = p - at;
+    float x = length(q) / r;
+    if (x > 1.35) return;
+    slope += q / r * (x < 1.0 ? 1.1 * x : -1.4 * (1.35 - x));
+    shade *= x < 0.85 ? 0.80 : 1.06;
+}
+
+// Спутник: вытянутая неровная глыба, освещённая солнцем. big - Фобос с кратером Стикни и бороздами
+vec4 satellite(vec3 d, vec3 at, float size, vec3 sun, bool big) {
+    if (dot(d, at) < 0.9) return vec4(0.0);
+    vec2 p = local(d, at, size, big ? 0.35 : -0.5);
+    if (dot(p, p) > 2.2) return vec4(0.0);
+    // Фобос 27 на 22 км, Деймос 15 на 12
+    p.y *= big ? 1.24 : 1.27;
+    float a = atan(p.y, p.x);
+    float shape = big ? 0.96 + 0.045 * sin(a * 2.0 + 0.6) + 0.040 * sin(a * 3.0 + 2.1) + 0.022 * sin(a * 5.0 + 0.4) + 0.012 * sin(a * 9.0)
+                      : 0.95 + 0.050 * sin(a * 2.0 + 2.4) + 0.045 * sin(a * 3.0 + 0.2) + 0.012 * sin(a * 5.0 + 1.0);
+    if (big) shape -= 0.13 * exp(-pow((a - 0.22) * 2.7, 2.0));
+    else shape -= 0.07 * exp(-pow((a + 1.75) * 1.6, 2.0));
+    float r = length(p) / shape;
+    if (r > 1.0) return vec4(0.0);
+    vec2 slope = vec2(0.0);
+    float shade = 0.82 + 0.30 * fbm(vec3(p * 2.6, big ? 3.0 : 9.0), 4);
+    if (big) {
+        crater(p, vec2(0.66, 0.14), 0.40, slope, shade);
+        crater(p, vec2(-0.30, 0.42), 0.17, slope, shade);
+        crater(p, vec2(-0.55, -0.12), 0.20, slope, shade);
+        crater(p, vec2(0.05, -0.50), 0.15, slope, shade);
+        crater(p, vec2(-0.12, 0.02), 0.11, slope, shade);
+        crater(p, vec2(0.20, 0.52), 0.12, slope, shade);
+        crater(p, vec2(-0.34, -0.55), 0.10, slope, shade);
+        crater(p, vec2(-0.76, 0.24), 0.11, slope, shade);
+        crater(p, vec2(0.36, -0.36), 0.09, slope, shade);
+        // борозды, расходящиеся от Стикни
+        float g = sin((p.y * 1.0 + p.x * 0.16 + 0.05 * sin(p.x * 5.0)) * 34.0);
+        shade *= 1.0 - 0.13 * smoothstep(0.55, 0.95, g) * smoothstep(0.45, -0.1, p.x);
+    } else {
+        // Деймос гладкий: кратеры засыпаны пылью
+        crater(p, vec2(-0.30, 0.22), 0.16, slope, shade);
+        crater(p, vec2(0.34, -0.20), 0.13, slope, shade);
+        crater(p, vec2(0.10, 0.44), 0.09, slope, shade);
+        slope *= 0.45;
+        shade = mix(shade, 1.0, 0.4);
+    }
+    vec3 side = normalize(cross(at, vec3(0.0, 0.0, 1.0))), up = cross(side, at);
+    float spin = big ? 0.35 : -0.5;
+    vec2 q = (p / max(0.001, length(p)) * r * step(0.001, length(p))) - slope * 0.42;
+    q = vec2(cos(spin) * q.x - sin(spin) * q.y, sin(spin) * q.x + cos(spin) * q.y);
+    vec3 n = normalize(side * q.x + up * q.y - at * sqrt(max(0.02, 1.0 - r * r)));
+    float lit = max(0.0, dot(n, sun));
+    vec3 tone = big ? vec3(0.50, 0.43, 0.39) : vec3(0.60, 0.53, 0.46);
+    return vec4(tone * shade * (0.07 + 1.35 * lit), smoothstep(1.0, 0.955, r));
 }
 
 void main() {
@@ -87,7 +130,7 @@ void main() {
     float h = max(0.0, d.y);
     float toSun = max(0.0, dot(d, sun));
 
-    // ночь: звёзды, туманность на месте Земли
+    // ночь: звёзды
     vec3 night = vec3(0.012, 0.010, 0.020) + vec3(0.020, 0.012, 0.012) * exp(-h * 5.0);
     if (day < 0.98) {
         float turn = Look.x * 6.2831853;
@@ -99,28 +142,6 @@ void main() {
         float lanes = smoothstep(0.42, 0.66, fbm(s * 6.0 + 11.0, 4)) * exp(-pow(dot(s, pole) * 7.0, 2.0));
         night += (pow(st, vec3(0.6)) * 0.8 + mix(vec3(0.10, 0.11, 0.17), vec3(0.24, 0.18, 0.15), cloud) * band * cloud * (1.0 - 0.8 * lanes)) * smoothstep(-0.02, 0.18, d.y);
     }
-    // остаток Земли движется вслед за солнцем: вечерняя и утренняя «звезда»
-    float lag = a + 0.62;
-    vec3 earth = normalize(vec3(-sin(lag), cos(lag), 0.22));
-    vec3 ep = sprite(d, earth, 0.11);
-    vec3 remnant = vec3(0.0);
-    float solid = 0.0;
-    if (ep.z < 3.0) {
-        vec2 q = floor(ep.xy * 8.0);
-        float r = max(abs(q.x + 0.5), abs(q.y + 0.5));
-        float crack = noise(vec3(q * 0.42, 3.0)) + noise(vec3(q * 0.9, 8.0)) * 0.5;
-        float keep = step(r, 8.0) * step(0.62 + r * 0.030 + 0.030 * (q.x - q.y), crack + 0.42);
-        float far = step(8.0, r) * step(r, 18.0) * step(0.965, hash(vec3(q, 4.0)));
-        solid = max(keep, far);
-        float land = hash(vec3(floor(q / 3.0), 6.0));
-        remnant = land > 0.55 ? vec3(0.26, 0.40, 0.20) : land > 0.25 ? vec3(0.16, 0.26, 0.50) : vec3(0.45, 0.20, 0.14);
-        remnant *= 0.75 + 0.4 * hash(vec3(q, 9.0));
-        float edge = step(0.62 + r * 0.030 + 0.030 * (q.x - q.y), crack + 0.32);
-        remnant = mix(vec3(0.42, 0.78, 1.0), remnant, max(edge, far));
-    }
-    float gasNear = acos(clamp(dot(d, earth), -1.0, 1.0));
-    vec3 haze = vec3(0.16, 0.30, 0.80) * exp(-gasNear * 11.0) * 0.55;
-
     // день: ирисовая пыль, вокруг солнца холодный ореол
     vec3 zenith = mix(vec3(0.50, 0.335, 0.235), vec3(0.66, 0.46, 0.33), exp(-h * 2.2));
     vec3 light = mix(zenith, vec3(0.60, 0.70, 0.86), pow(toSun, 9.0) * (0.30 + 0.45 * low));
@@ -129,25 +150,22 @@ void main() {
     light = mix(light, vec3(0.90, 0.80, 0.72), wisp * 0.30 * smoothstep(0.02, 0.25, d.y));
 
     vec3 color = mix(night, light, day);
-    float up = smoothstep(-0.02, 0.05, d.y);
-    color += haze * mix(1.0, 0.12, day) * up;
-    color = mix(color, remnant + light * day * 0.45, solid * up * mix(1.0, 0.55, day));
-
-    // Фобос и Деймос
+    float up = smoothstep(-0.02, 0.04, d.y);
+    // Фобос обгоняет вращение планеты, Деймос почти висит на месте. Днём сквозь пыль видны бледно
     float p1 = a + Time * 0.0035 + 1.4, p2 = a + 2.9;
-    vec4 m = moon(d, normalize(vec3(sin(p1), cos(p1), 0.34)), 0.085, 10.0, vec3(0.74, 0.60, 0.56), vec3(0.55, 0.43, 0.43), vec3(0.36, 0.28, 0.32), 3.0);
-    color = mix(color, m.rgb * mix(0.95, 0.75, day) + light * day * 0.35, m.a * up);
-    m = moon(d, normalize(vec3(-sin(p2), cos(p2), -0.42)), 0.042, 6.0, vec3(0.88, 0.80, 0.64), vec3(0.70, 0.62, 0.50), vec3(0.48, 0.42, 0.38), 9.0);
-    color = mix(color, m.rgb * mix(0.95, 0.75, day) + light * day * 0.35, m.a * up);
+    vec4 m = satellite(d, normalize(vec3(sin(p1), cos(p1), 0.34)), 0.040, sun, true);
+    color = mix(color, m.rgb * mix(1.45, 0.75, day) + light * day * 0.62, m.a * up);
+    m = satellite(d, normalize(vec3(-sin(p2), cos(p2), -0.42)), 0.019, sun, false);
+    color = mix(color, m.rgb * mix(1.45, 0.75, day) + light * day * 0.62, m.a * up);
 
-    // квадратное солнце с вложенными ореолами
+    // Солнце: круглое, в полтора раза меньше земного, с потемнением к краю
     float ang = acos(clamp(dot(d, sun), -1.0, 1.0));
-    vec3 blue = vec3(0.62, 0.80, 1.0);
-    vec3 warm = mix(vec3(1.0, 0.90, 0.72), blue, low * 0.75);
-    float risen = smoothstep(-0.12, 0.0, sun.y);
-    color += warm * (exp(-ang * 9.0) * 0.30 + exp(-ang * 3.5) * 0.12) * risen;
-    vec3 sp = sprite(d, sun, 0.105);
-    if (sp.z < 1.0 && d.y > -0.05) color = mix(color, sp.z < 0.42 ? vec3(1.0) : sp.z < 0.70 ? mix(warm, vec3(1.0), 0.45) : warm, (sp.z < 0.42 ? 1.0 : sp.z < 0.70 ? 0.72 : 0.30) * risen);
+    vec3 warm = mix(vec3(1.0, 0.95, 0.86), vec3(0.72, 0.86, 1.0), low * 0.75);
+    float risen = smoothstep(-0.09, 0.0, sun.y);
+    color += warm * (exp(-ang * 26.0) * 0.50 + exp(-ang * 7.0) * 0.20 + exp(-ang * 2.6) * 0.07) * risen;
+    float disc = smoothstep(0.0345, 0.0315, ang) * smoothstep(-0.05, 0.0, d.y);
+    float limb = sqrt(max(0.0, 1.0 - pow(min(ang / 0.0345, 1.0), 2.0)));
+    color = mix(color, mix(warm, vec3(1.0), 0.45 + 0.55 * limb), disc * risen);
 
     // горизонт растворяется в тумане, буря закрывает всё
     float mist = exp(-max(0.0, d.y + 0.01) * 9.0);

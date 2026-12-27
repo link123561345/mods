@@ -256,6 +256,14 @@ public final class MarsClient {
             event.register(Mars.id("mars"), new Sky());
         }
 
+        /** Если стоит Ad Astra, марсианские блоки берут текстуры прямо из него. */
+        @SubscribeEvent
+        public static void packs(net.neoforged.neoforge.event.AddPackFindersEvent event) {
+            if (event.getPackType() != net.minecraft.server.packs.PackType.CLIENT_RESOURCES || !net.neoforged.fml.ModList.get().isLoaded("ad_astra")) return;
+            event.addPackFinders(Mars.id("resourcepacks/ad_astra_mars"), net.minecraft.server.packs.PackType.CLIENT_RESOURCES, Component.literal("Pocket Sun: Ad Astra Mars"),
+                    net.minecraft.server.packs.repository.PackSource.BUILT_IN, true, net.minecraft.server.packs.repository.Pack.Position.TOP);
+        }
+
         @SubscribeEvent
         public static void screens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
             event.register(Mars.MACHINE_MENU.get(), MachineScreen::new);

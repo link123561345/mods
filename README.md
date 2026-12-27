@@ -1,6 +1,6 @@
-# Карманное Солнце 2.1.0 (NeoForge 1.21.1)
+# Карманное Солнце 2.2.0 (NeoForge 1.21.1)
 
-Готовий мод: `dist/pocketsun-neoforge-1.21.1-2.1.0.jar`
+Готовий мод: `dist/pocketsun-neoforge-1.21.1-2.2.0.jar`
 
 ## Глава 2: Марс
 
