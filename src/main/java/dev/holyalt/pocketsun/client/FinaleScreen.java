@@ -15,7 +15,9 @@ public class FinaleScreen extends Screen {
     /** Когда появляется «Продолжение следует» (в музыке здесь удар). */
     private static final float TITLE = SPACE + 66.5f;
     private static final int END = (SPACE + 73) * 20;
+    private static final int HOLD = 30;
     private int age;
+    private int held;
     private boolean buttonAdded;
     private SoundInstance music;
     private final ScaledScene scene = new ScaledScene();
@@ -36,6 +38,27 @@ public class FinaleScreen extends Screen {
         if (age == (SPACE + 14) * 20) Sounds.play("earth_boom", SoundSource.MASTER);
         if (age == SPACE * 20 + 312) Sounds.play("moon_boom", SoundSource.MASTER);
         if (age >= END) addContinueButton();
+        else if (com.mojang.blaze3d.platform.InputConstants.isKeyDown(this.minecraft.getWindow().getWindow(), GLFW.GLFW_KEY_SPACE)) {
+            if (++held >= HOLD) finish();
+        } else held = 0;
+    }
+
+    /** Закрывает катсцену и просит сервер высадить игрока на Марс. */
+    private void finish() {
+        this.minecraft.setScreen(null);
+        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new dev.holyalt.pocketsun.mars.MarsNetwork.Action(0));
+    }
+
+    /** Подсказка о пропуске: видна в начале и пока зажат пробел. */
+    private void skipHint(GuiGraphics g, float time) {
+        if (buttonAdded) return;
+        int alpha = held > 0 ? 255 : (int) (170 * clamp(Math.min(time - 1, 7 - time), 0, 1));
+        if (alpha < 8) return;
+        Component text = Component.translatable("pocketsun.finale.skip");
+        int w = font.width(text), x = width - w - 10, y = height - 20;
+        g.drawString(font, text, x, y, alpha << 24 | 0xFFFFFF);
+        g.fill(x, y + 11, x + w, y + 12, alpha / 4 << 24 | 0xFFFFFF);
+        g.fill(x, y + 11, x + w * Math.min(held, HOLD) / HOLD, y + 12, alpha << 24 | 0x8FD0FF);
     }
 
     protected void init() {
@@ -58,10 +81,7 @@ public class FinaleScreen extends Screen {
         if (!buttonAdded) {
             buttonAdded = true;
             cursor(GLFW.GLFW_CURSOR_NORMAL);
-            addRenderableWidget(Button.builder(Component.translatable("pocketsun.finale.continue"), button -> {
-                this.minecraft.setScreen(null);
-                net.neoforged.neoforge.network.PacketDistributor.sendToServer(new dev.holyalt.pocketsun.mars.MarsNetwork.Action(0));
-            })
+            addRenderableWidget(Button.builder(Component.translatable("pocketsun.finale.continue"), button -> finish())
                     .bounds(width / 2 - 100, height - 32, 200, 20)
                     .build());
         }
@@ -105,6 +125,7 @@ public class FinaleScreen extends Screen {
         caption(g, "pocketsun.finale.earth_gone", height / 6, time - SPACE - 25.5f, 5);
         caption(g, "pocketsun.finale.universe_lives", height * 4 / 5, time - SPACE - 35.5f, 5);
         if (time > TITLE) title(g, time - TITLE);
+        skipHint(g, time);
     }
 
     private void caption(GuiGraphics g, String key, int y, float since, float hold) {

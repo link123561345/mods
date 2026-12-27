@@ -94,5 +94,15 @@
     "stream": true
    }
   ]
+ },
+ "breath": {
+  "sounds": [
+   "pocketsun:breath"
+  ]
+ },
+ "air_alarm": {
+  "sounds": [
+   "pocketsun:air_alarm"
+  ]
  }
 }

@@ -97,7 +97,7 @@ public class Meteor extends Entity {
         BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, hit);
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(14))) {
             double d = entity.distanceTo(this);
-            entity.hurt(level.damageSources().explosion(this, null), (float) Math.max(2, 18 - d * 1.4));
+            entity.hurt(MarsDamage.of(level, MarsDamage.METEOR, this), (float) Math.max(2, 18 - d * 1.4));
             Vec3 push = entity.position().subtract(position()).normalize().scale(Math.max(0.3, 1.8 - d * 0.1));
             entity.setDeltaMovement(entity.getDeltaMovement().add(push.x, 0.5, push.z));
             entity.hurtMarked = true;

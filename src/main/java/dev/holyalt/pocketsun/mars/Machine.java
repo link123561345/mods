@@ -122,6 +122,17 @@ public class Machine extends BaseEntityBlock {
     }
 
     @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    /** Компаратор показывает заряд станка. */
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof Entity entity ? (int) Math.ceil(entity.energy.getEnergyStored() * 15.0 / kind.capacity) : 0;
+    }
+
+    @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (!state.getValue(LIT)) return;
         Direction front = state.getValue(FACING);
@@ -187,6 +198,38 @@ public class Machine extends BaseEntityBlock {
                 return accepts(slot, stack);
             }
         };
+        /** Для воронок и труб: кладут на вход, забирают только готовое. */
+        public final net.neoforged.neoforge.items.IItemHandler outside = new net.neoforged.neoforge.items.IItemHandler() {
+            @Override
+            public int getSlots() {
+                return items.getSlots();
+            }
+
+            @Override
+            public ItemStack getStackInSlot(int slot) {
+                return items.getStackInSlot(slot);
+            }
+
+            @Override
+            public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+                return items.insertItem(slot, stack, simulate);
+            }
+
+            @Override
+            public ItemStack extractItem(int slot, int amount, boolean simulate) {
+                return slot == 2 || !accepts(slot, items.getStackInSlot(slot)) ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
+            }
+
+            @Override
+            public int getSlotLimit(int slot) {
+                return items.getSlotLimit(slot);
+            }
+
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                return accepts(slot, stack);
+            }
+        };
         int progress;
         int total;
         private int rate;
@@ -242,6 +285,7 @@ public class Machine extends BaseEntityBlock {
                 case OXYGEN -> entity.oxygen((ServerLevel) level, pos);
             };
             if (entity.kind.generator()) entity.share(level, pos);
+            if (level.getGameTime() % 20 == 0) level.updateNeighbourForOutputSignal(pos, state.getBlock());
             if (state.getValue(LIT) != lit) level.setBlock(pos, state.setValue(LIT, lit), 3);
         }
 

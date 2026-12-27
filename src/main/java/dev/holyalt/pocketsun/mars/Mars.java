@@ -193,6 +193,7 @@ public final class Mars {
     public static final DeferredItem<Item> NAVIGATION_CORE = ITEMS.register("navigation_core", () -> new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant()));
     public static final DeferredItem<Item> CANISTER = ITEMS.register("oxygen_canister", () -> new MarsItems.Canister(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<Item> SCANNER = ITEMS.register("signal_scanner", () -> new MarsItems.Scanner(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<Item> GUIDE = ITEMS.register("colonist_guide", () -> new MarsItems.Guide(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> TABLET = ITEMS.register("martian_tablet", () -> new MarsItems.Tablet(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
 
     private static final Supplier<Ingredient> REPAIR = () -> Ingredient.of(INGOT.get());

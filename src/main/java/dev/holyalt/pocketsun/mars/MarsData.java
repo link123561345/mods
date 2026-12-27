@@ -9,6 +9,8 @@ import net.minecraft.world.level.saveddata.SavedData;
 /** Состояние экспедиции: место крушения, ремонт ракеты, погода. */
 public class MarsData extends SavedData {
     public boolean built;
+    /** Место уже выбрано, но ещё не построено. */
+    public boolean chosen;
     public BlockPos crash = BlockPos.ZERO;
     public int stage;
     public int[] given = new int[3];
@@ -23,6 +25,7 @@ public class MarsData extends SavedData {
     private static MarsData load(CompoundTag tag, HolderLookup.Provider registries) {
         MarsData data = new MarsData();
         data.built = tag.getBoolean("built");
+        data.chosen = tag.getBoolean("chosen");
         data.crash = BlockPos.of(tag.getLong("crash"));
         data.stage = tag.getInt("stage");
         int[] given = tag.getIntArray("given");
@@ -36,6 +39,7 @@ public class MarsData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putBoolean("built", built);
+        tag.putBoolean("chosen", chosen);
         tag.putLong("crash", crash.asLong());
         tag.putInt("stage", stage);
         tag.putIntArray("given", given);

@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "minecraft:book"
+  },
+  {
+   "item": "pocketsun:mars_regolith"
+  }
+ ],
+ "result": {
+  "id": "pocketsun:colonist_guide",
+  "count": 1
+ }
+}

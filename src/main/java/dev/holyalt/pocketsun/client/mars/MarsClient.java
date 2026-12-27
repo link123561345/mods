@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
+import dev.holyalt.pocketsun.PocketSun;
 import dev.holyalt.pocketsun.client.Sounds;
 import dev.holyalt.pocketsun.client.SunShaders;
 import dev.holyalt.pocketsun.mars.EarthFragment;
@@ -30,6 +31,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -53,6 +55,7 @@ import org.joml.Vector3f;
 @EventBusSubscriber(modid = "pocketsun", bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
 public final class MarsClient {
     private static final ResourceLocation OXYGEN = Mars.id("textures/gui/oxygen.png");
+    private static final ResourceLocation VISOR = Mars.id("textures/gui/visor.png");
     private static MarsNetwork.Status status;
     private static float storm;
     private static int wind;
@@ -89,10 +92,64 @@ public final class MarsClient {
                 mc.level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Mars.SAND.get().defaultBlockState()), x, y, z, Math.cos(angle) * 9, 0.6, Math.sin(angle) * 9);
             }
         }
+        ambience(mc);
         if (--wind <= 0 && status != null && status.storm()) {
             Sounds.play("storm", SoundSource.WEATHER, 0.25f + 0.75f * Math.max(storm, open * 0.6f));
             wind = 150;
         }
+    }
+
+    // пылевой смерч: положение, направление, остаток жизни
+    private static double devilX, devilZ, devilAngle;
+    private static int devil;
+
+    private static void ambience(Minecraft mc) {
+        RandomSource random = mc.level.random;
+        if (status != null && !status.safe() && !mc.player.isCreative() && !mc.player.isSpectator()) {
+            long time = mc.level.getGameTime();
+            if (status.air() < 1200 && time % (status.air() < 400 ? 12 : 30) == 0) Sounds.play("air_alarm", SoundSource.PLAYERS, 0.35f);
+            if (status.air() < 2400 && time % 70 == 0 && dev.holyalt.pocketsun.mars.Oxygen.hasHelmet(mc.player)) Sounds.play("breath", SoundSource.PLAYERS, 0.6f);
+        }
+        if (!PocketSun.DUST_DEVILS.get()) return;
+        if (devil <= 0) {
+            if (random.nextInt(900) != 0 || !mc.level.isDay() || storm > 0.1f) return;
+            double angle = random.nextDouble() * Math.PI * 2, far = 24 + random.nextDouble() * 30;
+            devilX = mc.player.getX() + Math.cos(angle) * far;
+            devilZ = mc.player.getZ() + Math.sin(angle) * far;
+            devilAngle = random.nextDouble() * Math.PI * 2;
+            devil = 400;
+        }
+        devil--;
+        devilAngle += (random.nextDouble() - 0.5) * 0.12;
+        devilX += Math.cos(devilAngle) * 0.11;
+        devilZ += Math.sin(devilAngle) * 0.11;
+        int ground = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) devilX, (int) devilZ);
+        boolean fast = mc.options.graphicsMode().get() == net.minecraft.client.GraphicsStatus.FAST;
+        float life = Math.min(1, Math.min(devil, 400 - devil) / 60f);
+        for (int i = 0; i < (fast ? 5 : 12); i++) {
+            double h = random.nextDouble(), turn = mc.level.getGameTime() * 0.55 + h * 9 + i * Math.PI * 2 / 3;
+            double r = (0.5 + 2.6 * h * h) * (0.8 + 0.4 * random.nextDouble());
+            mc.level.addAlwaysVisibleParticle(new DustParticleOptions(new Vector3f(0.80f, 0.50f + 0.06f * random.nextFloat(), 0.30f), 2.6f + (float) h), true,
+                    devilX + Math.cos(turn) * r, ground + h * 15 * life, devilZ + Math.sin(turn) * r, 0, 0, 0);
+        }
+    }
+
+    /** Стекло шлема: рамка, блик и пыль в бурю. Рисуется под интерфейсом. */
+    @SubscribeEvent
+    public static void visor(RenderGuiEvent.Pre event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!onMars() || mc.player == null || !PocketSun.VISOR.get() || mc.options.hideGui || !mc.options.getCameraType().isFirstPerson() || !dev.holyalt.pocketsun.mars.Oxygen.hasHelmet(mc.player)) return;
+        GuiGraphics g = event.getGuiGraphics();
+        RenderSystem.enableBlend();
+        g.blit(VISOR, 0, 0, g.guiWidth(), g.guiHeight(), 0, 0, 256, 144, 256, 144);
+        if (storm > 0.02f) g.fill(0, 0, g.guiWidth(), g.guiHeight(), (int) (46 * storm) << 24 | 0xB0683A);
+        if (status != null && !status.safe() && status.air() < 1200) {
+            int a = (int) (50 + 40 * Math.sin(mc.level.getGameTime() * 0.35)) << 24 | 0xC02A1C;
+            int e = g.guiHeight() / 7;
+            g.fillGradient(0, 0, g.guiWidth(), e, a, 0x00C02A1C);
+            g.fillGradient(0, g.guiHeight() - e, g.guiWidth(), g.guiHeight(), 0x00C02A1C, a);
+        }
+        RenderSystem.disableBlend();
     }
 
     @SubscribeEvent

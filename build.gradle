@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.78'
 }
 
-version = '2.2.0'
+version = '2.3.0'
 group = 'dev.holyalt'
 base.archivesName = 'pocketsun-neoforge-1.21.1'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -23,6 +23,15 @@ neoForge {
     mods {
         pocketsun { sourceSet sourceSets.main }
     }
+}
+
+repositories {
+    maven { url = 'https://maven.blamejared.com' }
+}
+
+dependencies {
+    compileOnly 'mezz.jei:jei-1.21.1-common-api:19.21.0.247'
+    compileOnly 'mezz.jei:jei-1.21.1-neoforge-api:19.21.0.247'
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs << '-Xmaxerrs' << '300' }

@@ -4,9 +4,10 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "pocketsun"
-version = "2.2.0"
+version = "2.3.0"
 displayName = "Карманное Солнце"
-description = "Поставьте Солнце и попрощайтесь с Землёй."
+logoFile = "pocketsun_logo.png"
+description = "Поставьте Солнце и попрощайтесь с Землёй. Глава 2: выживание на Марсе."
 
 [[dependencies.pocketsun]]
 modId = "neoforge"

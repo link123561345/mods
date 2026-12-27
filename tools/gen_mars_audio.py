@@ -50,3 +50,11 @@ n = int(9.5*SR); X = np.fft.rfft(rng.standard_normal(n)); f = np.fft.rfftfreq(n,
 for c, w, a, r in ((180, 90, 1, .31), (420, 140, .7, .47), (900, 260, .35, .73), (2200, 900, .10, 1.1)):
     b = np.fft.irfft(X*np.exp(-((f-c)/w)**2), n); x += a*b/b.std()*(.6+.4*np.sin(2*np.pi*r*t+c))
 x *= env(n, 1.8, 2); save("storm", x*.8/np.abs(x).max())
+# дыхание в шлеме и сигнал нехватки воздуха
+n = int(3.0*SR); X = np.fft.rfft(rng.standard_normal(n)); f = np.fft.rfftfreq(n, 1/SR); t = np.arange(n)/SR
+def band(c, w): b = np.fft.irfft(X*np.exp(-((f-c)/w)**2), n); return b/b.std()
+x = (band(1150, 420)+.4*band(2600, 700))*np.exp(-((t-.75)/.38)**2) + (.9*band(620, 260)+.35*band(1500, 400))*np.exp(-((t-1.95)/.5)**2)
+x *= env(n, .1, .2); save("breath", x*.5/np.abs(x).max())
+t = np.arange(int(.34*SR))/SR
+x = sum(a*np.sin(2*np.pi*q*t) for q, a in ((988, 1), (1976, .25), (2964, .1)))*(((t < .11) | ((t > .16) & (t < .27))).astype(float))
+x = np.convolve(x, np.ones(90)/90, "same"); save("air_alarm", x*.5/np.abs(x).max())

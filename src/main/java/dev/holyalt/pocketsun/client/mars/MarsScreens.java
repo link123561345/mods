@@ -1,5 +1,6 @@
 package dev.holyalt.pocketsun.client.mars;
 
+import dev.holyalt.pocketsun.mars.Mars;
 import dev.holyalt.pocketsun.mars.MarsNetwork;
 import dev.holyalt.pocketsun.mars.Rocket;
 import java.util.List;
@@ -19,6 +20,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class MarsScreens {
     public static void tablet(int number) {
         Minecraft.getInstance().setScreen(new TabletScreen(number));
+    }
+
+    public static void guide() {
+        Minecraft.getInstance().setScreen(new GuideScreen());
     }
 
     public static void rocket(MarsNetwork.RocketState state) {
@@ -68,6 +73,84 @@ public final class MarsScreens {
                 g.drawString(font, row, x + 14, line, 0xFFD6EFE8);
                 line += 11;
             }
+        }
+    }
+
+    /** Справочник: разделы слева, текст справа. */
+    static class GuideScreen extends Screen {
+        private static final int PAGES = 8;
+        private static int page;
+        private final ItemStack[] icons = {new ItemStack(Mars.HELMET.get()), new ItemStack(Mars.GENERATOR.get()), new ItemStack(Mars.HYDROPONIC.get()), new ItemStack(Mars.TITANIUM.get()),
+                new ItemStack(Mars.SOLAR.get()), new ItemStack(Mars.FIN.get()), new ItemStack(Mars.SCANNER.get()), new ItemStack(Mars.CRUST.get())};
+
+        GuideScreen() {
+            super(Component.translatable("item.pocketsun.colonist_guide"));
+        }
+
+        private int left() {
+            return (width - panel()) / 2;
+        }
+
+        private int panel() {
+            return Math.min(310, width - 8);
+        }
+
+        @Override
+        protected void init() {
+            addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(width / 2 - 50, height / 2 + 82, 100, 18).build());
+        }
+
+        @Override
+        public boolean isPauseScreen() {
+            return false;
+        }
+
+        @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            int x = left() + 10, y = height / 2 - 78;
+            for (int i = 0; i < PAGES; i++) {
+                if (mouseX < x || mouseX >= x + 20 || mouseY < y + i * 19 || mouseY >= y + i * 19 + 18) continue;
+                page = i;
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
+                return true;
+            }
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
+
+        @Override
+        public boolean mouseScrolled(double mouseX, double mouseY, double dx, double dy) {
+            page = Math.floorMod(page - (int) Math.signum(dy), PAGES);
+            return true;
+        }
+
+        @Override
+        public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
+            super.renderBackground(g, mouseX, mouseY, partial);
+            int w = panel(), x = left(), y = height / 2 - 100;
+            MarsUi.panel(g, x, y, w, 210);
+            g.drawString(font, title, x + 12, y + 7, 0xFFE4E4EA, false);
+            MarsUi.inset(g, x + 36, y + 20, w - 44, 158);
+            for (int i = 0; i < PAGES; i++) {
+                int sy = y + 23 + i * 19;
+                if (i == page) g.fill(x + 9, sy - 2, x + 38, sy + 18, 0xFF3CC4E8);
+                MarsUi.slot(g, x + 12, sy);
+                g.renderItem(icons[i], x + 12, sy);
+            }
+            int tx = x + 44, ty = y + 27;
+            g.drawString(font, Component.translatable("pocketsun.guide." + (page + 1) + ".title"), tx, ty, 0xFFF8B456);
+            g.fill(tx, ty + 11, x + w - 16, ty + 12, 0xFF6A6875);
+            ty += 17;
+            for (FormattedCharSequence row : font.split(Component.translatable("pocketsun.guide." + (page + 1) + ".text"), w - 62)) {
+                g.drawString(font, row, tx, ty, 0xFFDCE4EC, false);
+                ty += 10;
+            }
+        }
+
+        @Override
+        public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+            super.render(g, mouseX, mouseY, partial);
+            int x = left() + 10, y = height / 2 - 78;
+            if (mouseX >= x && mouseX < x + 20 && mouseY >= y && mouseY < y + PAGES * 19) g.renderTooltip(font, Component.translatable("pocketsun.guide." + ((mouseY - y) / 19 + 1) + ".title"), mouseX, mouseY);
         }
     }
 

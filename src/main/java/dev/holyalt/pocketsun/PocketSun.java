@@ -41,11 +41,20 @@ public class PocketSun {
             SUN, new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant());
     public static final ModConfigSpec CONFIG;
     public static final ModConfigSpec.IntValue RADIUS;
+    public static final ModConfigSpec.BooleanValue STORMS, METEORS, VISOR, DUST_DEVILS;
+    public static final ModConfigSpec.DoubleValue OXYGEN_USE;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         RADIUS = builder.comment("Радиус разрушения вокруг Солнца в блоках. 0 = блоки не ломаются.")
                 .defineInRange("destructionRadius", 64, 0, 128);
+        builder.push("mars");
+        OXYGEN_USE = builder.comment("Расход кислорода на Марсе. 1 = обычный, 0.5 = вдвое медленнее, 0 = воздух не тратится.").defineInRange("oxygenUse", 1.0, 0.0, 5.0);
+        STORMS = builder.comment("Пылевые бури.").define("dustStorms", true);
+        METEORS = builder.comment("Падение обломков Земли.").define("earthFragments", true);
+        VISOR = builder.comment("Рамка стекла шлема на экране (только у себя).").define("helmetVisor", true);
+        DUST_DEVILS = builder.comment("Пылевые смерчи на горизонте (только у себя).").define("dustDevils", true);
+        builder.pop();
         CONFIG = builder.build();
     }
 

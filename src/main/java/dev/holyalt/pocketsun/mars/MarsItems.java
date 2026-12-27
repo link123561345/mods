@@ -86,6 +86,24 @@ public final class MarsItems {
         }
     }
 
+    /** Справочник колониста: что делать и в каком порядке. */
+    public static class Guide extends Item {
+        public Guide(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+            if (level.isClientSide) MarsScreens.guide();
+            return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+            lines.add(Component.translatable("item.pocketsun.colonist_guide.tip").withStyle(ChatFormatting.GRAY));
+        }
+    }
+
     public static class Tablet extends Item {
         public Tablet(Properties properties) {
             super(properties);

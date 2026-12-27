@@ -2,8 +2,13 @@ package dev.holyalt.pocketsun.mars;
 
 import dev.holyalt.pocketsun.SunData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -21,7 +26,7 @@ public final class Landing {
         if (mars == null) return;
         MarsData data = MarsData.get(player.server);
         if (!data.built) {
-            data.crash = findSite(mars);
+            data.crash = settle(mars, data.chosen ? data.crash : findSite(mars));
             data.built = true;
             data.setDirty();
             Rocket.crash(mars, data.crash);
@@ -30,6 +35,8 @@ public final class Landing {
         player.setGameMode(GameType.SURVIVAL);
         player.setData(Mars.AIR.get(), Oxygen.BASE);
         arrive(player, mars, data.crash);
+        ItemStack guide = new ItemStack(Mars.GUIDE.get());
+        if (!player.getInventory().contains(guide) && !player.getInventory().add(guide)) player.drop(guide, false);
         MarsEvents.award(player, "landing");
         MarsEvents.title(player, "pocketsun.chapter2", "pocketsun.chapter2.sub");
     }
@@ -51,17 +58,32 @@ public final class Landing {
         if (!old.isEmpty() && !player.getInventory().add(old)) player.drop(old, false);
     }
 
-    /** Самое ровное место недалеко от начала координат. */
+    /** Во время катсцены выбирает место и заранее строит вокруг него чанки. */
+    public static void prepare(MinecraftServer server) {
+        ServerLevel mars = server.getLevel(Mars.LEVEL);
+        MarsData data = MarsData.get(server);
+        if (mars == null || data.built) return;
+        data.crash = findSite(mars);
+        data.chosen = true;
+        data.setDirty();
+        ChunkPos centre = new ChunkPos(data.crash);
+        mars.getChunkSource().addRegionTicket(TicketType.PORTAL, centre, 4, data.crash);
+    }
+
+    private static final int[][] PROBES = {{0, 0}, {-8, 0}, {17, 0}, {0, 8}, {0, -8}, {11, 7}, {11, -7}};
+
+    /** Самое ровное место недалеко от начала координат. Чанки при этом не загружаются. */
     private static BlockPos findSite(ServerLevel level) {
+        ChunkGenerator generator = level.getChunkSource().getGenerator();
+        RandomState random = level.getChunkSource().randomState();
         BlockPos best = new BlockPos(0, 80, 0);
         int bestScore = Integer.MAX_VALUE;
-        for (int i = 0; i < 24 && bestScore > 3; i++) {
-            double angle = i * 2.4, far = i * 22;
+        for (int i = 0; i < 40 && bestScore > 2; i++) {
+            double angle = i * 2.4, far = i * 20;
             int x = (int) (Math.cos(angle) * far), z = (int) (Math.sin(angle) * far);
             int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
-            for (int[] d : new int[][]{{0, 0}, {-8, 0}, {17, 0}, {0, 8}, {0, -8}, {11, 7}, {11, -7}}) {
-                level.getChunk((x + d[0]) >> 4, (z + d[1]) >> 4);
-                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + d[0], z + d[1]);
+            for (int[] d : PROBES) {
+                int y = generator.getBaseHeight(x + d[0], z + d[1], Heightmap.Types.WORLD_SURFACE_WG, level, random);
                 low = Math.min(low, y);
                 high = Math.max(high, y);
             }
@@ -72,5 +94,17 @@ public final class Landing {
             }
         }
         return best;
+    }
+
+    /** Точная высота площадки по уже построенным чанкам. */
+    private static BlockPos settle(ServerLevel level, BlockPos site) {
+        int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+        for (int[] d : PROBES) {
+            level.getChunk((site.getX() + d[0]) >> 4, (site.getZ() + d[1]) >> 4);
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, site.getX() + d[0], site.getZ() + d[1]);
+            low = Math.min(low, y);
+            high = Math.max(high, y);
+        }
+        return site.atY((low + high + 1) / 2);
     }
 }

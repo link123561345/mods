@@ -1,5 +1,6 @@
 package dev.holyalt.pocketsun.mars;
 
+import dev.holyalt.pocketsun.PocketSun;
 import dev.holyalt.pocketsun.SunData;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
@@ -71,10 +72,12 @@ public final class MarsEvents {
         boolean safe = Oxygen.breathable(player.level(), BlockPos.containing(player.getEyePosition()));
         if (player.isAlive() && !player.isCreative() && !player.isSpectator()) {
             if (safe) air += 40;
-            else if (Oxygen.hasHelmet(player)) air -= data.storm > 0 && player.tickCount % 2 == 0 ? 2 : 1;
-            else air -= 40;
+            else {
+                double use = (Oxygen.hasHelmet(player) ? data.storm > 0 ? 1.5 : 1 : 40) * PocketSun.OXYGEN_USE.get();
+                air -= (int) use + (player.getRandom().nextDouble() < use % 1 ? 1 : 0);
+            }
             air = Math.max(0, Math.min(max, air));
-            if (air == 0 && player.tickCount % 20 == 0) player.hurt(player.damageSources().drown(), 3);
+            if (air == 0 && player.tickCount % 20 == 0) player.hurt(MarsDamage.of(player.level(), MarsDamage.NO_AIR, null), 3);
         } else air = max;
         player.setData(Mars.AIR.get(), air);
         if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.storm > 0));
@@ -85,7 +88,8 @@ public final class MarsEvents {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Mars.LEVEL || level.players().isEmpty()) return;
         MarsData data = MarsData.get(level.getServer());
         data.setDirty();
-        if (data.storm > 0) {
+        if (!PocketSun.STORMS.get()) data.storm = 0;
+        else if (data.storm > 0) {
             data.storm--;
             if (level.getGameTime() % 10 == 0) storm(level);
             if (data.storm == 0) {
@@ -99,7 +103,7 @@ public final class MarsEvents {
                 say(level, "pocketsun.storm.start");
             }
         } else if (data.nextStorm == 600) say(level, "pocketsun.storm.soon");
-        if (--data.nextMeteor <= 0) {
+        if (PocketSun.METEORS.get() && --data.nextMeteor <= 0) {
             data.nextMeteor = 6000 + level.random.nextInt(9000);
             meteor(level);
         }

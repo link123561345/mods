@@ -76,6 +76,7 @@ public final class Countdown {
                 data.phase = SunData.Phase.DESTROYED;
                 sync(server, data);
                 server.getPlayerList().getPlayers().forEach(Countdown::showFinale);
+                dev.holyalt.pocketsun.mars.Landing.prepare(server);
             } else if (data.ticks % 10 == 0) {
                 sync(server, data);
             }
@@ -168,7 +169,7 @@ public final class Countdown {
                 if (level.isOutsideBuildHeight(target) || !level.isLoaded(target)) continue;
                 for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, new AABB(target).inflate(2.0))) {
                     entity.igniteForSeconds(6.0F);
-                    entity.hurt(level.damageSources().onFire(), 5.0F);
+                    entity.hurt(dev.holyalt.pocketsun.mars.MarsDamage.of(level, dev.holyalt.pocketsun.mars.MarsDamage.STAR, null), 5.0F);
                 }
                 if (max > 0) burn(level, data.pos, target, x, y, z);
             }
@@ -208,7 +209,7 @@ public final class Countdown {
             double depth = radius + entity.getBbHeight() * 0.4 - away.length();
             if (depth < -0.4) continue;
             entity.igniteForSeconds(4.0F);
-            if (elapsed % 10 == 0) entity.hurt(level.damageSources().lava(), 4.0F);
+            if (elapsed % 10 == 0) entity.hurt(dev.holyalt.pocketsun.mars.MarsDamage.of(level, dev.holyalt.pocketsun.mars.MarsDamage.STAR, null), 4.0F);
             if (depth > 0 && !(entity instanceof ServerPlayer)) {
                 Vec3 out = away.lengthSqr() < 1.0E-3 ? new Vec3(1, 0, 0) : away.normalize();
                 entity.setDeltaMovement(out.x * 0.5, Math.max(0.15, out.y * 0.4), out.z * 0.5);

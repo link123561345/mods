@@ -253,3 +253,21 @@ shaped("spacesuit_padding", ["ll", "ll"], {"l": "mars_lichen"}, 1, "minecraft:gr
 crash = json.load(open(D+"loot_table/chests/crash_site.json")); crash["pools"] += [one("solar_panel"), one("cable", 1, 6, 8)]; dump(D+"loot_table/chests/crash_site.json", crash)
 adv("power", "landing", "solar_panel", has("solar_panel")); adv("plates", "titanium", "titanium_plate", has("titanium_plate")); adv("engine", "plates", "rocket_engine", has("rocket_engine"), "goal")
 print("style", len(new))
+
+# ====================================================================== 2.3.0: справочник, визор, урон, логотип не здесь
+sprite("colonist_guide", ["", "...000000000", "..0KKKKKKKKI0", "..0KLLLLLLKI0", "..0KL0000LKI0", "..0KL0VV0LKI0", "..0KL0VW0LKI0", "..0KL0000LKI0", "..0KLLLLLLKI0", "..0KK5555KKI0", "..0KKKKKKKKI0", "..06777777760", "..0IIIIIIIII0", "...000000000"])
+item_flat("colonist_guide"); shapeless("colonist_guide", ["minecraft:book", "mars_regolith"], "colonist_guide")
+W_, H_ = 256, 144
+vi = np.zeros((H_, W_, 4))
+for y in range(H_):
+    for x in range(W_):
+        u, v = (x+.5)/W_*2-1, (y+.5)/H_*2-1
+        d = (abs(u)**5 + abs(v)**5)**.2; e = (d-.955)/.045
+        if d > 1.0: vi[y, x] = (24, 22, 30, 235)
+        elif d > .985: vi[y, x] = (106, 104, 117, 220)
+        elif d > .80: vi[y, x] = (20, 14, 18, 95*((d-.80)/.185)**2)
+        s_ = u*.8+v+1.05                           # косой блик в левом верхнем углу
+        if d < .95 and u < -.35 and v < .1 and (.12 < s_ < .20 or .25 < s_ < .28): vi[y, x] = (255, 236, 205, 16)
+Image.fromarray(vi.astype("uint8")).save(A+"textures/gui/visor.png")
+for n, (sc, ex) in {"no_air": ("never", 0.0), "star": ("never", .1), "meteor": ("never", .1)}.items(): dump(D+f"damage_type/{n}.json", {"message_id": "pocketsun."+n, "scaling": sc, "exhaustion": ex, **({"effects": "burning"} if n == "star" else {})})
+tag("damage_type", "bypasses_armor", ["no_air"], "minecraft"); tag("damage_type", "no_knockback", ["no_air", "star"], "minecraft"); tag("damage_type", "is_fire", ["star"], "minecraft"); tag("damage_type", "is_explosion", ["meteor"], "minecraft")
