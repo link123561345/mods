@@ -181,7 +181,7 @@ vec3 earth(vec3 n, vec3 v, vec3 light, float t) {
 
     // воздух у края диска
     float edge = pow(1.0 - max(0.0, dot(n, v)), 3.2);
-    vec3 air = mix(vec3(0.10, 0.30, 0.95), vec3(0.95, 0.16, 0.03), redness);
+    vec3 air = vec3(0.10, 0.30, 0.95) * (1.0 - redness) * (1.0 - redness) + vec3(0.95, 0.16, 0.03) * redness;
     c += air * edge * (max(0.0, nl + 0.22) * 1.5 + redness * 0.25);
     return c;
 }
@@ -363,7 +363,7 @@ vec3 solar(vec2 s, float t) {
                           : i == 3 ? mix(vec3(0.38, 0.22, 0.12), vec3(0.80, 0.68, 0.52), bands) : i == 4 ? mix(vec3(0.52, 0.40, 0.22), vec3(0.80, 0.69, 0.46), bands)
                           : i == 5 ? vec3(0.32, 0.62, 0.68) : vec3(0.09, 0.20, 0.62);
                 float lit = max(0.0, dot(n, normalize(SUN - at)));
-                color = tone * (0.55 + 0.9 * bands) * (lit * 2.4 + 0.012);
+                color = tone * (0.55 + 0.9 * bands) * (lit * 2.4 + 0.10);
                 best = hit.x;
             }
             if (i == 4) {
@@ -409,7 +409,7 @@ vec3 solar(vec2 s, float t) {
                 vec3 c = ro + rd * along;
                 float h = length(c) - swell;
                 float redness = smoothstep(3.5, 11.0, t);
-                vec3 air = mix(vec3(0.12, 0.36, 1.0), vec3(1.0, 0.18, 0.03), redness);
+                vec3 air = vec3(0.12, 0.36, 1.0) * (1.0 - redness) * (1.0 - redness) + vec3(1.0, 0.18, 0.03) * redness;
                 float lit = max(0.0, dot(normalize(c), light) + 0.35);
                 if (along > 0.0) {
                     color += air * exp(-h * mix(34.0, 15.0, redness)) * (lit * 1.1 + redness * 0.45);
@@ -553,7 +553,7 @@ vec3 bubble(vec2 rel, float radius, vec3 id, bool ours, float t, float soft, ino
     if (ours) fill = webColor(lens * 27.0) * 1.5 + starLayer(normalize(vec3(lens, 1.2)), 110.0, 91.0, 0.12);
     else {
         float cloud = pow(ridge(vec3(lens * 3.2, id.z * 40.0), 5), 4.0);
-        fill = tone * cloud * 0.42 + tone * tone * 0.05 + vec3(1.0, 0.9, 0.8) * pow(noise(vec3(lens * 34.0, id.x * 50.0)), 18.0) * 1.4;
+        fill = tone * cloud * 0.42 + tone * tone * 0.05 + starLayer(normalize(vec3(lens, 1.2)), 45.0, id.x * 50.0, 0.14);
     }
     float rim = pow(clamp(d, 0.0, 1.0), 9.0);
     vec3 skin = mix(vec3(0.55, 0.66, 1.0), film(z * 1.4 + rel.y / radius * 0.45 + id.y), 0.5);

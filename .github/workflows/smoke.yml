@@ -1,0 +1,30 @@
+name: smoke
+on:
+  push:
+    branches: [pocketsun-smoke]
+permissions:
+  contents: write
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12'
+      - run: sudo apt-get update -q && sudo apt-get install -yq xvfb imagemagick libgl1-mesa-dri libglx-mesa0 libopenal1 libglfw3
+      - run: .github/smoke.sh
+      - name: Publish screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan pocketsun-shots
+          git rm -rqf --cached .
+          git add -f shots
+          git commit -qm "Smoke test screenshots"
+          git push -f origin pocketsun-shots
