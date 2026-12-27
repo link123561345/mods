@@ -645,7 +645,7 @@ vec3 epilogue(vec2 s, float e) {
 
     float best = 1.0e8;
     vec2 hit = sphere(ro - MARS, rd, 1.75);
-    if (hit.x > 0.0) {
+    if (hit.x > 0.0 && hit.y > 0.0) {
         best = hit.x;
         vec3 n = normalize(ro + rd * hit.x - MARS);
         vec3 m = n * (spinX(0.44) * spinY(e * 0.02 + 1.0));
