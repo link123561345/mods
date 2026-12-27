@@ -162,14 +162,14 @@ public final class MarsEvents {
 
     @SubscribeEvent
     public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !player.getData(Mars.LANDED.get()) || !SunData.get(player.server).isDestroyed()) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || !player.getData(Mars.LANDED.get())) return;
         MarsData data = MarsData.get(player.server);
         ServerLevel mars = player.server.getLevel(Mars.LEVEL);
         if (mars == null || !data.built) return;
         player.setData(Mars.AIR.get(), Oxygen.BASE);
         // Земли больше нет: если кровать потеряна, возвращаемся к ракете
-        if (player.level().dimension() != Mars.LEVEL) Landing.arrive(player, mars, data.crash);
-        else Landing.helmet(player);
+        if (player.level().dimension() == Mars.LEVEL) Landing.helmet(player);
+        else if (SunData.get(player.server).isDestroyed()) Landing.arrive(player, mars, data.crash);
     }
 
     @SubscribeEvent
