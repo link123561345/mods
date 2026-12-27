@@ -30,6 +30,27 @@ public final class Timeline {
         return b * b * (3 - 2 * b);
     }
 
+    /** Радиус плотного тела звезды: растёт с фронтом и толчком раздувается от каждой волны. */
+    public static float starRadius(float elapsed) {
+        float p = Math.max(0, Math.min(1, elapsed / DURATION));
+        float since = elapsed % WAVE_PERIOD;
+        float kick = since < 6 ? since / 6 : (float) Math.exp(-(since - 6) / 14);
+        return 0.95f + 4.2f * front(elapsed, 1) * (0.55f + 0.45f * p) + (0.12f + 0.5f * p) * kick;
+    }
+
+    /** Извержение: звезда сжимается, затем взрывается наружу. */
+    public static float eruptionRadius(float passed, float reach) {
+        float time = passed / 20;
+        if (time < 1.5f) return starRadius(DURATION - 1) * (1 - 0.78f * ease(time / 1.5f));
+        float burst = 1 - (float) Math.exp(-(time - 1.5f) * 1.1f);
+        return starRadius(DURATION - 1) * 0.22f + 15 * burst + reach * 1.6f * ease((time - 3.2f) / 8);
+    }
+
+    private static float ease(float v) {
+        v = Math.max(0, Math.min(1, v));
+        return v * v * (3 - 2 * v);
+    }
+
     // Ударные волны: по три на этап, первая волна этапа самая сильная
     public static final int WAVE_PERIOD = STAGE_TICKS / 3;
     public static final float WAVE_SPEED = 1.6f;

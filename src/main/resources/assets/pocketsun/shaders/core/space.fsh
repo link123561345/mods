@@ -85,6 +85,14 @@ vec3 heat(float t) {
     return vec3(smoothstep(0.0, 0.4, t), pow(t, 2.4) * 0.75, pow(t, 5.0) * 0.6) * (0.08 + 3.4 * t * t);
 }
 
+// та же голубая плазма, что и у звезды
+vec3 plasma(float t) {
+    t = clamp(t, 0.0, 1.2);
+    return vec3(pow(t, 4.0) * 0.75, pow(t, 2.0) * 0.72, smoothstep(0.0, 0.45, t)) * (0.08 + 3.4 * t * t);
+}
+
+float cooled = 1.0;
+
 vec3 starTone(float h) {
     return h < 0.25 ? vec3(1.0, 0.62, 0.38) : h < 0.6 ? vec3(1.0, 0.93, 0.82) : vec3(0.68, 0.80, 1.0);
 }
@@ -251,10 +259,10 @@ void rubble(vec3 ro, vec3 rd, vec3 centre, float r, float age, float seed, vec3 
         if (moon > 0.5) rock = vec3(0.24, 0.23, 0.22) * (0.5 + g);
         color = rock * max(0.0, dot(wn, light)) * 2.6;
         // свет от вспышки в центре
-        color += rock * heat(0.8) * max(0.0, dot(wn, -normalize(at))) * 1.4 * exp(-age * 0.55);
+        color += rock * plasma(0.8) * max(0.0, dot(wn, -normalize(at))) * 1.4 * exp(-age * 0.55) * cooled * cooled;
         float inner = 1.0 - crust;
         float veins = pow(ridge(p * 7.0 + n, 4), 5.0);
-        float cool = exp(-age * (moon > 0.5 ? 0.9 : 0.24));
+        float cool = exp(-age * (moon > 0.5 ? 0.9 : 0.24)) * cooled;
         color += heat((0.25 + 0.75 * veins) * cool * (0.45 + 0.55 * inner)) * (0.2 + 0.9 * inner) * (moon > 0.5 ? 0.5 : 1.0);
     }
 }
@@ -268,7 +276,7 @@ vec3 embers(vec3 ro, vec3 rd, vec3 centre, float r, float age, float seed, float
         float along = dot(at, rd);
         if (along < 0.0 || along > best) continue;
         float d = length(at - rd * along) / along;
-        c += heat(0.95 * exp(-age * 0.16)) * exp(-d * d * 5.0e5) * 1.5;
+        c += plasma(0.95 * exp(-age * 0.16)) * exp(-d * d * 5.0e5) * 1.5;
     }
     return c;
 }
@@ -294,11 +302,11 @@ vec4 nebula(vec3 ro, vec3 rd, float R, float age, float limit) {
         float shell = exp(-pow((r - 0.74 + (n - 0.5) * 0.75) / 0.17, 2.0)) * smoothstep(1.1, 0.9, r);
         float web = pow(ridge(x * 3.6 + n * 1.6 + 9.0, 4), 6.0);
         float core = exp(-r * r * 7.0);
-        vec3 gas = mix(vec3(1.0, 0.13, 0.05), vec3(1.0, 0.44, 0.13), web);
-        gas = mix(gas, vec3(0.10, 0.62, 0.66), smoothstep(0.52, 0.68, fbm(x * 2.0 + 40.0, 3)) * 0.85);
+        vec3 gas = mix(vec3(0.16, 0.22, 1.0), vec3(0.32, 0.66, 1.0), web);
+        gas = mix(gas, vec3(0.42, 0.24, 1.0), smoothstep(0.52, 0.68, fbm(x * 2.0 + 40.0, 3)) * 0.85);
         vec3 glow = gas * shell * (0.03 + 3.4 * web * web) + vec3(0.18, 0.36, 1.0) * core * (0.10 + 0.45 * n * n);
         // молодой выброс ослепительно горячий
-        glow = mix(glow * 1.1, heat(1.15 - r * 0.75 + (n - 0.5) * 0.9) * (shell + core * 2.0 + 0.15) * 1.5, young);
+        glow = mix(glow * 1.1, plasma(1.15 - r * 0.75 + (n - 0.5) * 0.9) * (shell + core * 2.0 + 0.15) * 1.5, young);
         float dens = (shell * (0.10 + 0.9 * web) + core * 0.12) * ds / R;
         sum += through * glow * ds / R * (0.85 + 1.9 * young);
         through *= exp(-dens * (1.2 + 2.0 * young));
@@ -415,7 +423,7 @@ vec3 solar(vec2 s, float t) {
                     color += air * exp(-h * mix(34.0, 15.0, redness)) * (lit * 1.1 + redness * 0.45);
                     // лучи, вырывающиеся из разломов
                     float beams = pow(fbm(normalize(c) * 5.0 + t * 0.2, 4), 4.0) * 9.0;
-                    color += heat(0.85) * beams * exp(-h * 1.7) * pow(smoothstep(11.8, 14.0, t), 2.5) * 0.40;
+                    color += plasma(0.85) * beams * exp(-h * 1.7) * pow(smoothstep(11.8, 14.0, t), 2.5) * 0.40;
                 }
             }
         } else if (D < 700.0) {
@@ -456,7 +464,7 @@ vec3 solar(vec2 s, float t) {
                 // горизонтальный блик объектива
                 color += vec3(0.30, 0.52, 1.0) * exp(-abs(dot(ro + rd * along, up)) / (D * 0.0035)) * exp(-near / (D * 0.35)) * (0.10 + 3.0 * exp(-age * 0.9));
             }
-            color += vec3(1.0, 0.97, 0.94) * 14.0 * exp(-age * 5.5);
+            color += vec3(0.92, 0.97, 1.0) * 14.0 * exp(-age * 5.5);
         }
     }
     return color;
@@ -593,6 +601,132 @@ vec3 multiverse(vec2 s, float k, float t) {
     return color;
 }
 
+// ---------- эпилог: ракета уходит от обломков Земли к Марсу ----------
+const vec3 START = vec3(1.30, 0.38, -1.35);
+const vec3 MARS = vec3(9.6, 1.9, 13.0);
+
+float rocketShape(vec3 p) {
+    float r = length(p.xy);
+    float w = 0.030 * sqrt(clamp(1.0 - pow(max(p.z - 0.035, 0.0) / 0.095, 2.0), 0.0, 1.0));
+    float body = max(r - w, -p.z - 0.088);
+    float bell = max(r - mix(0.013, 0.024, clamp((-p.z - 0.085) / 0.030, 0.0, 1.0)), max(p.z + 0.080, -p.z - 0.115));
+    vec2 q = abs(p.xy);
+    float fin = max(min(q.x, q.y) - 0.0028, max(q.x, q.y) - 0.026 - 1.05 * clamp(-0.028 - p.z, 0.0, 0.040));
+    fin = max(fin, max(p.z + 0.028, -p.z - 0.108));
+    return min(min(body, bell), fin) * 0.75;
+}
+
+vec3 epilogue(vec2 s, float e) {
+    vec3 a = normalize(MARS - START);
+    float x = max(0.0, e - 3.0);
+    float raw = 0.05 * x + 0.085 * x * x;
+    float go = 13.4 * (1.0 - exp(-raw / 13.4));
+    vec3 rocket = START + a * go;
+    vec3 sideV = normalize(cross(vec3(0.0, 1.0, 0.0), a)), upV = cross(a, sideV);
+
+    // камера возвращается на исходное место, затем летит следом за ракетой
+    float D = 6.1 + 330.0 * exp(-e * 2.0);
+    float side = 0.10 + Look.x * 0.22, lift = 0.07 + 0.5 * exp(-e * 1.2) + Look.y * 0.14;
+    vec3 back = vec3(sin(-side) * cos(lift), sin(lift), -cos(side) * cos(lift));
+    float f = smoothstep(5.0, 10.0, e);
+    vec3 chase = rocket - a * (1.05 + 0.03 * x) + upV * (0.22 + Look.y * 0.10) - sideV * (0.36 - Look.x * 0.22);
+    vec3 ro = mix(vec3(0.75, 0.22, 0.0) + back * D, chase, f);
+    vec3 target = mix(vec3(0.95, 0.25, 0.0), rocket + a * 1.8 + sideV * 0.22 + upV * 0.05, smoothstep(3.8, 8.0, e));
+    vec3 fw = normalize(target - ro);
+    vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), fw)), up = cross(fw, right);
+    s += Look * vec2(0.08, 0.05);
+    vec3 rd = normalize(fw * 1.6 + right * s.x + up * s.y);
+    vec3 light = normalize(SUN);
+
+    vec3 color = sky(rd);
+    // остывшая дымка взрыва
+    float haze = fbm(rd * 3.0 + 5.0, 4);
+    color += mix(vec3(0.02, 0.07, 0.22), vec3(0.09, 0.04, 0.24), haze) * pow(haze, 2.5) * 0.9;
+
+    float best = 1.0e8;
+    vec2 hit = sphere(ro - MARS, rd, 1.75);
+    if (hit.x > 0.0) {
+        best = hit.x;
+        vec3 n = normalize(ro + rd * hit.x - MARS);
+        vec3 m = n * (spinX(0.44) * spinY(e * 0.02 + 1.0));
+        float relief = fbm(m * 2.6 + 0.8 * fbm(m * 5.0, 4), 6);
+        vec3 c = mix(vec3(0.085, 0.022, 0.010), vec3(0.36, 0.115, 0.042), smoothstep(0.34, 0.62, relief));
+        c *= 0.75 + 0.5 * noise(m * 24.0);
+        // долины Маринера и полярная шапка
+        float valley = smoothstep(0.045, 0.0, abs(m.y + 0.08 + 0.10 * (fbm(m * 4.0 + 30.0, 4) - 0.5))) * smoothstep(0.55, 0.85, m.x);
+        c *= 1.0 - 0.6 * valley;
+        c = mix(c, vec3(0.55, 0.54, 0.56), smoothstep(0.89, 0.93, abs(m.y) + 0.06 * (relief - 0.5)));
+        float bump = fbm(m * 7.0 + light * 0.12, 4) - fbm(m * 7.0, 4);
+        float lit = max(0.0, dot(n, light) - bump * 1.4 * step(0.0, dot(n, light)));
+        color = c * (lit * 2.8 + 0.008);
+        color += vec3(0.85, 0.40, 0.22) * pow(1.0 - max(0.0, dot(n, -rd)), 3.0) * max(0.0, dot(n, light) + 0.2) * 0.7;
+    } else {
+        float along = dot(MARS - ro, rd);
+        float h = length(ro + rd * along - MARS) - 1.75;
+        if (along > 0.0) color += vec3(0.85, 0.38, 0.20) * exp(-h * 16.0) * 0.28;
+    }
+
+    cooled = 0.42;
+    rubble(ro, rd, vec3(0.0), 1.0, 1.25 + 0.035 * e, 3.0, light, 0.0, best, color);
+    rubble(ro, rd, MOON * 1.15, 0.27, 2.2 + 0.05 * e, 7.0, light, 1.0, best, color);
+    // мелкая пыль среди обломков
+    color += embers(ro, rd, vec3(0.0), 1.0, 1.1 + 0.02 * e, 5.0, best) * 0.35;
+
+    // ракета
+    vec3 o = ro - rocket;
+    vec3 lo = vec3(dot(o, sideV), dot(o, upV), dot(o, a)), ld = vec3(dot(rd, sideV), dot(rd, upV), dot(rd, a));
+    float roll = e * 0.25;
+    lo.xy = mat2(cos(roll), -sin(roll), sin(roll), cos(roll)) * lo.xy;
+    ld.xy = mat2(cos(roll), -sin(roll), sin(roll), cos(roll)) * ld.xy;
+    vec2 box = sphere(lo, ld, 0.16);
+    if (e > 2.6 && box.y > 0.0 && box.x < best) {
+        float t = max(0.0, box.x);
+        for (int i = 0; i < 56; i++) {
+            float d = rocketShape(lo + ld * t);
+            if (d < 0.0004 || t > box.y) break;
+            t += d;
+        }
+        if (t < box.y && t < best) {
+            best = t;
+            vec3 p = lo + ld * t;
+            vec2 h = vec2(0.0008, 0.0);
+            vec3 n = normalize(vec3(rocketShape(p + h.xyy) - rocketShape(p - h.xyy), rocketShape(p + h.yxy) - rocketShape(p - h.yxy), rocketShape(p + h.yyx) - rocketShape(p - h.yyx)));
+            vec3 ll = vec3(dot(light, sideV), dot(light, upV), dot(light, a));
+            ll.xy = mat2(cos(roll), -sin(roll), sin(roll), cos(roll)) * ll.xy;
+            vec3 c = vec3(0.70, 0.72, 0.76);
+            if (p.z > 0.078 || (p.z < -0.030 && length(p.xy) > 0.031)) c = vec3(0.62, 0.05, 0.035);
+            if (abs(p.z + 0.020) < 0.004 || abs(p.z - 0.045) < 0.002) c = vec3(0.06, 0.07, 0.10);
+            if (p.z < -0.088) c = vec3(0.10, 0.10, 0.12);
+            float window = length(vec2(p.x, p.z - 0.028)) - 0.010;
+            if (window < 0.003 && p.y > 0.0) c = window < 0.0 ? vec3(0.10, 0.42, 0.75) : vec3(0.20, 0.20, 0.24);
+            float gloss = pow(max(0.0, dot(reflect(ld, n), ll)), 40.0);
+            color = c * (max(0.0, dot(n, ll)) * 2.6 + 0.10) + gloss * 1.4;
+            color += vec3(0.25, 0.55, 1.2) * smoothstep(-0.06, -0.115, p.z) * 0.8;
+        }
+    }
+    // факел двигателя и след
+    if (e > 2.6) {
+        vec3 w = lo;
+        float b = ld.z, den = max(1.0e-4, 1.0 - b * b);
+        float len = 0.10 + 0.50 * smoothstep(2.6, 5.0, e);
+        float z = clamp((w.z - b * dot(w, ld)) / den, -0.112 - len, -0.112);
+        float tr = max(0.0, -dot(w - vec3(0.0, 0.0, z), ld));
+        if (tr < best) {
+            float u = clamp((-0.112 - z) / len, 0.0, 1.0);
+            float d = length(w + ld * tr - vec3(0.0, 0.0, z));
+            float flick = 0.8 + 0.4 * noise(vec3(z * 60.0 + e * 40.0, 1.0, 1.0));
+            float wide = mix(0.011, 0.034, u);
+            color += plasma(1.05 - 0.55 * u) * exp(-d * d / (wide * wide)) * pow(1.0 - u, 1.4) * flick * 1.5;
+            color += vec3(0.25, 0.50, 1.0) * exp(-d * 24.0) * (1.0 - u) * 0.30;
+        }
+        float zt = clamp((w.z - b * dot(w, ld)) / den, -go - 0.1, -0.2);
+        float tt = max(0.0, -dot(w - vec3(0.0, 0.0, zt), ld));
+        float dt = length(w + ld * tt - vec3(0.0, 0.0, zt));
+        if (tt < best) color += vec3(0.30, 0.45, 0.80) * exp(-dt / (0.012 + 0.012 * abs(zt))) * exp(zt * 0.35) * 0.10;
+    }
+    return color;
+}
+
 vec3 film3(vec3 x) {
     x *= 0.95;
     x = clamp(x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
@@ -600,27 +734,31 @@ vec3 film3(vec3 x) {
 }
 
 void main() {
-    float t = Time;
+    // после мультивселенной плёнка быстро отматывается назад, к Земле
+    float t = Time < 46.0 ? min(Time, 45.0) : mix(45.0, 23.6, smoothstep(46.0, 51.4, Time));
+    float last = smoothstep(50.3, 51.3, Time);
     vec2 s = vec2((uv.x - 0.5) * Aspect, uv.y - 0.5);
     float toUniverse = smoothstep(30.8, 33.0, t);
     float toMulti = smoothstep(41.0, 42.0, t);
     vec3 color = vec3(0.0);
-    if (toUniverse < 1.0) color = solar(s * (1.0 + 7.0 * pow(smoothstep(29.8, 33.0, t), 2.0)), t) * (1.0 - toUniverse);
+    if (toUniverse < 1.0 && last < 1.0) color = solar(s * (1.0 + 7.0 * pow(smoothstep(29.8, 33.0, t), 2.0)), t) * (1.0 - toUniverse);
     if (toUniverse > 0.0 && toMulti < 1.0) color += universe(s * (1.0 - 0.35 * (1.0 - toUniverse)), smoothstep(31.0, 41.6, t)) * toUniverse * (1.0 - toMulti);
-    if (toMulti > 0.0) color += multiverse(s, smoothstep(41.0, 45.0, t), t) * toMulti;
+    if (toMulti > 0.0) color += multiverse(s, smoothstep(41.0, 45.0, t), Time) * toMulti;
+
+    if (last > 0.0) color = mix(color, epilogue(s, Time - 50.3), last);
 
     // финальная надпись: фон гаснет, по центру проходит луч света
-    float title = smoothstep(46.0, 48.5, t);
+    float title = smoothstep(66.0, 68.5, Time);
     if (title > 0.0) {
         color *= 1.0 - 0.72 * title * exp(-pow(s.y * 3.2, 2.0)) - 0.25 * title;
-        float open = smoothstep(46.3, 47.6, t);
-        float flash = exp(-max(0.0, t - 46.5) * 1.1) * smoothstep(46.3, 46.5, t);
+        float open = smoothstep(66.3, 67.6, Time);
+        float flash = exp(-max(0.0, Time - 66.5) * 1.1) * smoothstep(66.3, 66.5, Time);
         float line = exp(-abs(s.y) * mix(900.0, 260.0, flash)) * exp(-pow(s.x / (0.05 + 0.75 * open), 2.0) * 2.0);
         color += vec3(0.45, 0.68, 1.0) * line * (0.10 + 5.0 * flash);
         color += vec3(0.40, 0.60, 1.0) * exp(-dot(s, s) * 9.0) * flash * 1.6;
     }
     color *= 1.0 - 0.45 * dot(s, s);
     color = film3(max(color, 0.0));
-    color += (hash(vec3(gl_FragCoord.xy, fract(t) * 91.0)) - 0.5) * 0.018;
+    color += (hash(vec3(gl_FragCoord.xy, fract(Time) * 91.0)) - 0.5) * 0.018;
     fragColor = vec4(color, 1.0);
 }

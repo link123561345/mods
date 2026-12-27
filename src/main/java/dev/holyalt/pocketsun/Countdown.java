@@ -63,6 +63,7 @@ public final class Countdown {
             clear(level, data, elapsed);
             flares(level, data, elapsed);
             shockwave(level, data, elapsed);
+            starBody(level, data, elapsed);
             effects(level, data, elapsed);
             if (data.ticks % 10 == 0) sync(server, data);
         } else if (data.phase == SunData.Phase.ERUPTION) {
@@ -193,6 +194,25 @@ public final class Countdown {
                 target.setWithOffset(center, x, y - down + 1, z);
                 if (level.getBlockState(target).isAir()) level.setBlock(target, Blocks.FIRE.defaultBlockState(), 18);
                 return;
+            }
+        }
+    }
+
+    /** Звезда плотная: мобов выталкивает на поверхность, прикосновение обжигает. Игрока выталкивает его клиент. */
+    private static void starBody(ServerLevel level, SunData data, int elapsed) {
+        float radius = Timeline.starRadius(elapsed);
+        Vec3 centre = Vec3.atCenterOf(data.pos);
+        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, new AABB(data.pos).inflate(radius + 1))) {
+            if (entity.isSpectator()) continue;
+            Vec3 away = entity.position().add(0, entity.getBbHeight() * 0.5, 0).subtract(centre);
+            double depth = radius + entity.getBbHeight() * 0.4 - away.length();
+            if (depth < -0.4) continue;
+            entity.igniteForSeconds(4.0F);
+            if (elapsed % 10 == 0) entity.hurt(level.damageSources().lava(), 4.0F);
+            if (depth > 0 && !(entity instanceof ServerPlayer)) {
+                Vec3 out = away.lengthSqr() < 1.0E-3 ? new Vec3(1, 0, 0) : away.normalize();
+                entity.setDeltaMovement(out.x * 0.5, Math.max(0.15, out.y * 0.4), out.z * 0.5);
+                entity.hurtMarked = true;
             }
         }
     }

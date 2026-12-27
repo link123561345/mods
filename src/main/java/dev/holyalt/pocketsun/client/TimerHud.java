@@ -21,20 +21,18 @@ public final class TimerHud {
         GuiGraphics g = event.getGuiGraphics();
         float p = Math.max(0, Math.min(1, elapsed / Timeline.DURATION));
         float blue = Timeline.blue(elapsed);
-        int width = Math.min(240, g.guiWidth() - 60);
-        int left = (g.guiWidth() - width) / 2;
-        int top = 16;
-        g.fill(left - 2, top - 2, left + width + 2, top + 5, 0xB0000000);
-        g.fill(left - 1, top - 1, left + width + 1, top + 4, 0xFF2A1A14);
-        int done = (int) (width * p);
-        for (int x = 0; x < done; x++) {
-            float near = x / (float) Math.max(1, done);
-            g.fill(left + x, top, left + x + 1, top + 3, mix(tone(0x7A2408, 0x6B5F66, 0x10307A, blue), tone(0xFFB030, 0xFFF6EA, 0x6FD0FF, blue), near));
-        }
+        if (SunShaders.bar == null) return;
+        // размеры те же, что в bar.fsh
+        float scale = Math.min(1, (g.guiWidth() - 8) / 260f);
+        float w = 260 * scale, h = 32 * scale, left = (g.guiWidth() - w) / 2, top = 2;
         g.flush();
-        float sx = left + width * p, sy = top + 1.5f, size = 13 + 2 * blue;
         RenderSystem.enableBlend();
         RenderSystem.disableDepthTest();
+        Quads.draw(SunShaders.bar, left, top, left + w, top + h, 0, 1, 1, 0, (int) (255 * blue), elapsed / 20, 1, p, 0);
+        float sx = left + (26 + 208 * p) * scale, sy = top + h / 2;
+        float beat = (float) Math.pow(Math.max(0, Math.sin(elapsed / 20 * Math.PI)), 6);
+        float size = (15 + 2 * blue + beat) * scale;
+        RenderSystem.enableBlend();
         Quads.draw(SunShaders.hudSun, sx - size, sy - size, sx + size, sy + size, -1, 1, 1, -1,
                 (int) (255 * blue), elapsed / 20, 1, 0, 0);
         RenderSystem.enableDepthTest();
@@ -42,7 +40,7 @@ public final class TimerHud {
         int seconds = (int) Math.ceil((Timeline.DURATION - elapsed) / 20);
         String time = String.format("%d:%02d", seconds / 60, seconds % 60);
         int color = seconds <= 10 && seconds % 2 == 0 ? 0xFFFFFF : tone(0xFFD27A, 0xFFFFFF, 0x9FE0FF, blue);
-        g.drawString(mc.font, time, (g.guiWidth() - mc.font.width(time)) / 2, top + 15, 0xFF000000 | color);
+        g.drawString(mc.font, time, (g.guiWidth() - mc.font.width(time)) / 2, (int) (top + h) + 1, 0xFF000000 | color);
     }
 
     /** Переход через белый, как у настоящих звёзд. */

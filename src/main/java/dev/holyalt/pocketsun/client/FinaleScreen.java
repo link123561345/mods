@@ -13,11 +13,12 @@ public class FinaleScreen extends Screen {
     /** Секунды: конец наземной части; дальше space.fsh отсчитывает своё время от этого момента. */
     private static final int SPACE = 12;
     /** Когда появляется «Продолжение следует» (в музыке здесь удар). */
-    private static final float TITLE = SPACE + 46.5f;
-    private static final int END = (SPACE + 54) * 20;
+    private static final float TITLE = SPACE + 66.5f;
+    private static final int END = (SPACE + 73) * 20;
     private int age;
     private boolean buttonAdded;
     private SoundInstance music;
+    private final ScaledScene scene = new ScaledScene();
     // сглаженный взгляд, от -1 до 1
     private float lookX, lookY;
     private long lastFrame;
@@ -45,6 +46,7 @@ public class FinaleScreen extends Screen {
 
     public void removed() {
         cursor(GLFW.GLFW_CURSOR_NORMAL);
+        scene.close();
         if (music != null) this.minecraft.getSoundManager().stop(music);
     }
 
@@ -75,6 +77,7 @@ public class FinaleScreen extends Screen {
         long now = System.nanoTime();
         float dt = lastFrame == 0 ? 0 : Math.min(0.1f, (now - lastFrame) / 1.0e9f);
         lastFrame = now;
+        scene.measure(dt);
         float targetX = clamp(mouseX * 2f / Math.max(1, width) - 1, -1, 1) + 0.05f * (float) Math.sin(time * 0.43);
         float targetY = clamp(1 - mouseY * 2f / Math.max(1, height), -1, 1) + 0.05f * (float) Math.sin(time * 0.61);
         float follow = 1 - (float) Math.exp(-dt * 3.5);
@@ -88,11 +91,10 @@ public class FinaleScreen extends Screen {
         look(mouseX, mouseY, time);
         g.fill(0, 0, width, height, 0xFF000000);
         g.flush();
-        float aspect = width / (float) Math.max(1, height);
         if (time < SPACE) {
-            if (SunShaders.finale != null) Quads.draw(SunShaders.finale, 0, 0, width, height, 0, 1, 1, 0, 255, time, aspect, lookX, lookY);
+            if (SunShaders.finale != null) scene.draw(SunShaders.finale, width, height, time, lookX, lookY);
         } else if (SunShaders.space != null) {
-            Quads.draw(SunShaders.space, 0, 0, width, height, 0, 1, 1, 0, 255, time - SPACE, aspect, lookX, lookY);
+            scene.draw(SunShaders.space, width, height, time - SPACE, lookX, lookY);
         }
         // вспышка на стыке двух частей
         float flash = 1 - Math.abs(time - SPACE) / (time < SPACE ? 2.5f : 2.0f);

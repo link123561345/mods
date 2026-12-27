@@ -209,7 +209,7 @@ vec3 surface(vec3 ro, vec3 rd, out float dist) {
     float reach = smoothstep(0.4, 3.0, Time) * 30.0;
     vec2 ground = at.xz;
     float crack = smoothstep(0.035, 0.0, abs(fbm(vec3(ground * 0.16, 0.0)) - 0.5)) * smoothstep(reach, reach - 6.0, length(ground - ZERO_POINT.xz));
-    color += heat(0.7) * crack * (0.8 + 0.2 * sin(Time * 9.0));
+    color += star(0.7) * crack * (0.8 + 0.2 * sin(Time * 9.0));
 
     // вода в низинах
     if (rd.y < 0.0) {
@@ -316,7 +316,7 @@ void main() {
         float size = (0.004 + 0.008 * hash(vec3(n, 9.0, 0.0))) * (0.6 + age * 0.3);
         if (max(abs(rel.x), abs(rel.y)) < size && at.y > mouth.y - 0.05) {
             vec3 stone = age < 0.8 ? vec3(0.40, 0.28, 0.16) : vec3(0.16, 0.15, 0.15);
-            color = stone * (rel.y > 0.0 ? 1.25 : 0.75) + heat(0.5) * exp(-age * 0.9);
+            color = stone * (rel.y > 0.0 ? 1.25 : 0.75) + star(0.5) * exp(-age * 0.9);
         }
     }
 

@@ -64,11 +64,9 @@ public final class SunRenderer {
         BufferBuilder b = begin();
         // сама звезда закрывает блок и меняет цвет вместе с полоской таймера
         float blue = Timeline.blue(elapsed);
-        float radius = 0.95f + elapsed / Timeline.DURATION * 2.2f + beat * 0.12f;
+        float radius = Timeline.starRadius(elapsed) + beat * 0.12f;
         ball(b, x, y, z, radius, 1);
-        RenderSystem.depthMask(true);
-        draw(b, SunShaders.fireball, view, time, blue);
-        RenderSystem.depthMask(false);
+        solid(b, view, time, blue);
 
         b = begin();
         billboard(b, x, y, z, radius / 0.38f + beat * 0.8f, 255);
@@ -80,7 +78,7 @@ public final class SunRenderer {
             float head = Math.min(1, age / Timeline.FLARE_GROW);
             float alpha = Math.min(1, (Timeline.FLARE_LIFE - age) / 18);
             float[] prev = f.point(0);
-            int parts = 24;
+            int parts = fast() ? 10 : 20;
             for (int i = 1; i <= parts; i++) {
                 float s0 = (i - 1) / (float) parts, s1 = i / (float) parts;
                 float[] next = f.point(s1);
@@ -99,7 +97,9 @@ public final class SunRenderer {
         if (wave < reach) {
             float strong = 1 - wave / reach;
             sphere(b, x, y, z, wave, 0.25f + 0.75f * strong);
-            sphere(b, x, y, z, Math.max(0.1f, wave - 1.5f), 0.45f * strong);
+            if (!fast()) sphere(b, x, y, z, Math.max(0.1f, wave - 1.5f), 0.45f * strong);
+            // плоское кольцо у земли
+            disk(b, x, y - 0.5f, z, wave * 0.86f, wave * 1.04f, strong);
         }
         float small = (elapsed % 80) / 80;
         sphere(b, x, y, z, 2 + small * front, (1 - small) * 0.45f);
@@ -107,7 +107,8 @@ public final class SunRenderer {
         draw(b, SunShaders.pulse, view, time, blue);
 
         float late = (elapsed - Timeline.DURATION + 600) / 600;
-        if (late > 0) cracks(view, x, y, z, late * 40, late, time);
+        if (late > 0) cracks(view, x, y, z, late * 40, late, time, blue);
+        inside(view, x, y, z, radius, time, blue);
     }
 
     private static float width(float s, int stage) {
@@ -120,15 +121,26 @@ public final class SunRenderer {
         float reach = Math.max(24, ClientSun.state.radius());
         float ground = y - 3;
 
-        cracks(view, x, y, z, 30 + reach * Math.min(1, time / 2), 1, time);
+        cracks(view, x, y, z, 30 + reach * Math.min(1, time / 2), 1, time, 1);
 
-        // солнце поднимается из-под земли и раздувается
-        float rise = smooth((time - 1.5f) / 4);
-        float swell = smooth((time - 4) / 7);
-        float radius = 3 + 14 * rise + reach * 1.6f * swell;
+        // коллапс, вспышка и расширение
+        float radius = Timeline.eruptionRadius(elapsed, reach);
+        float heart = y + (ground - y) * smooth(time / 1.5f) + Math.min(radius * 0.35f, 9) * smooth((time - 1.5f) / 3);
         BufferBuilder b = begin();
-        ball(b, x, ground - radius * 0.8f + radius * 1.2f * rise, z, radius, 1);
-        draw(b, SunShaders.fireball, view, time, 1);
+        ball(b, x, heart, z, radius, 1);
+        solid(b, view, time, 1);
+        b = begin();
+        billboard(b, x, heart, z, radius / 0.38f, 255);
+        draw(b, SunShaders.corona, view, time, 1);
+        if (time < 1.5f) {
+            // вещество втягивается внутрь
+            b = begin();
+            for (int i = 0; i < 3; i++) {
+                float in = (time / 1.5f + i / 3f) % 1;
+                sphere(b, x, heart, z, 2 + 26 * (1 - in), in * 0.6f);
+            }
+            draw(b, SunShaders.pulse, view, time, 1);
+        }
 
         // столб плазмы из разлома
         b = begin();
@@ -154,12 +166,15 @@ public final class SunRenderer {
             if (head[1] < ground - 2) continue;
             ribbon(b, tail[0], tail[1], tail[2], head[0], head[1], head[2], 0.15f, 0.8f, 0.2f, 0.9f, 255, 255);
         }
-        draw(b, SunShaders.flare, view, time, 0);
+        draw(b, SunShaders.flare, view, time, 1);
 
         b = begin();
         for (int i = 0; i < 3; i++) {
             float w = (time - 2 - i * 2.2f) / 4;
-            if (w > 0 && w < 1) sphere(b, x, ground, z, 4 + w * reach * 2.5f, 1 - w);
+            if (w > 0 && w < 1) {
+                sphere(b, x, ground, z, 4 + w * reach * 2.5f, 1 - w);
+                disk(b, x, ground + 1.5f, z, w * reach * 2.6f, 5 + w * reach * 3, 1 - w);
+            }
         }
         float flash = smooth((t - 0.82f) / 0.18f);
         if (flash > 0) sphere(b, 0, 0, 0, 6, flash);
@@ -169,13 +184,14 @@ public final class SunRenderer {
             billboard(b, x * 0.05f, y * 0.05f, z * 0.05f, 2 + flash * 20, (int) (255 * flash));
             draw(b, SunShaders.corona, view, time, 1);
         }
+        inside(view, x, heart, z, radius, time, 1);
     }
 
     private static float[] debris(float x, float ground, float z, double turn, float out, float up, float age) {
         return new float[]{x + (float) Math.cos(turn) * out * age, ground + up * age - 7 * age * age, z + (float) Math.sin(turn) * out * age};
     }
 
-    private static void cracks(Matrix4f view, float x, float y, float z, float length, float alpha, float time) {
+    private static void cracks(Matrix4f view, float x, float y, float z, float length, float alpha, float time, float blue) {
         BufferBuilder b = begin();
         Random random = new Random(5);
         float level = y - 0.4f;
@@ -192,7 +208,31 @@ public final class SunRenderer {
                 pz = nz;
             }
         }
-        draw(b, SunShaders.flare, view, time, 0);
+        draw(b, SunShaders.flare, view, time, blue);
+    }
+
+    private static boolean fast() {
+        return Minecraft.getInstance().options.graphicsMode().get() == net.minecraft.client.GraphicsStatus.FAST;
+    }
+
+    /** Непрозрачное тело звезды: пишет глубину и закрывает всё, что внутри и за ним. */
+    private static void solid(BufferBuilder b, Matrix4f view, float time, float blue) {
+        RenderSystem.depthMask(true);
+        draw(b, SunShaders.fireball, view, time, blue);
+        RenderSystem.depthMask(false);
+    }
+
+    /** Камера внутри звезды или у самой поверхности: вместо пустоты плотная плазма. */
+    private static void inside(Matrix4f view, float x, float y, float z, float radius, float time, float blue) {
+        float outside = (float) Math.sqrt(x * x + y * y + z * z) - radius;
+        float edge = 0.6f + radius * 0.04f;
+        float alpha = 1 - smooth((outside - 0.25f) / edge);
+        if (alpha <= 0.01f || SunShaders.plasma == null) return;
+        RenderSystem.disableDepthTest();
+        BufferBuilder b = begin();
+        ball(b, 0, 0, 0, 4, alpha);
+        draw(b, SunShaders.plasma, view, time, blue);
+        RenderSystem.enableDepthTest();
     }
 
     private static float smooth(float v) {
@@ -265,19 +305,47 @@ public final class SunRenderer {
         mesh(b, x, y, z, radius, alpha, true);
     }
 
+    /** Кольцо на плоскости: ударная волна по земле. */
+    private static void disk(BufferBuilder b, float x, float y, float z, float inner, float outer, float alpha) {
+        int a = (int) (255 * Math.max(0, Math.min(1, alpha))), parts = 48;
+        for (int i = 0; i < parts; i++) {
+            float c0 = COS[i], s0 = SIN[i], c1 = COS[i + 1], s1 = SIN[i + 1];
+            float u0 = i / (float) parts, u1 = (i + 1) / (float) parts;
+            vertex(b, x + c0 * inner, y, z + s0 * inner, u0, 0, 0, 255, 255, 0);
+            vertex(b, x + c1 * inner, y, z + s1 * inner, u1, 0, 0, 255, 255, 0);
+            vertex(b, x + c1 * outer, y, z + s1 * outer, u1, 0.2f, 255, 255, 255, a);
+            vertex(b, x + c0 * outer, y, z + s0 * outer, u0, 0.2f, 255, 255, 255, a);
+        }
+    }
+
+    // тригонометрия сетки считается один раз
+    private static final int AROUND = 48, DOWN = 24;
+    private static final float[] COS = new float[AROUND + 1], SIN = new float[AROUND + 1];
+    private static final float[] RING = new float[DOWN + 1], RISE = new float[DOWN + 1];
+
+    static {
+        for (int i = 0; i <= AROUND; i++) {
+            COS[i] = (float) Math.cos(i * Math.PI * 2 / AROUND);
+            SIN[i] = (float) Math.sin(i * Math.PI * 2 / AROUND);
+        }
+        for (int j = 0; j <= DOWN; j++) {
+            RING[j] = (float) Math.cos(j * Math.PI / DOWN - Math.PI / 2);
+            RISE[j] = (float) Math.sin(j * Math.PI / DOWN - Math.PI / 2);
+        }
+    }
+
     private static void mesh(BufferBuilder b, float x, float y, float z, float radius, float alpha, boolean normals) {
-        int around = 40, down = 20;
+        if (alpha < 0.02f) return;
+        // дальние и слабые оболочки рисуются вдвое грубее
+        int step = normals || !fast() ? 1 : 2;
         int a = (int) (255 * Math.max(0, Math.min(1, alpha)));
-        for (int i = 0; i < around; i++) {
-            for (int j = 0; j < down; j++) {
-                int[][] corners = {{i, j}, {i + 1, j}, {i + 1, j + 1}, {i, j + 1}};
-                for (int[] c : corners) {
-                    double lon = c[0] * Math.PI * 2 / around, lat = c[1] * Math.PI / down - Math.PI / 2;
-                    float nx = (float) (Math.cos(lat) * Math.cos(lon));
-                    float ny = (float) Math.sin(lat);
-                    float nz = (float) (Math.cos(lat) * Math.sin(lon));
+        for (int i = 0; i < AROUND; i += step) {
+            for (int j = 0; j < DOWN; j += step) {
+                for (int k = 0; k < 4; k++) {
+                    int ci = k == 1 || k == 2 ? i + step : i, cj = k >= 2 ? j + step : j;
+                    float nx = RING[cj] * COS[ci], ny = RISE[cj], nz = RING[cj] * SIN[ci];
                     float px = x + nx * radius, py = y + ny * radius, pz = z + nz * radius;
-                    float u = c[0] / (float) around, v = c[1] / (float) down;
+                    float u = ci / (float) AROUND, v = cj / (float) DOWN;
                     if (normals) {
                         vertex(b, px, py, pz, u, v, byteOf(nx), byteOf(ny), byteOf(nz), a);
                     } else {
