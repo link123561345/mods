@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:solar_panel"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.power"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.power.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:solar_panel"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/landing"
+}

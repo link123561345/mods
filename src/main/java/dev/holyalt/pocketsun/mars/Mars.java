@@ -18,6 +18,7 @@ import net.minecraft.util.ColorRGBA;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
@@ -36,6 +37,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.common.SimpleTier;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -53,6 +55,7 @@ public final class Mars {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(PocketSun.ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(PocketSun.ID);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, PocketSun.ID);
+    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, PocketSun.ID);
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, PocketSun.ID);
     private static final DeferredRegister<ArmorMaterial> ARMOR = DeferredRegister.create(Registries.ARMOR_MATERIAL, PocketSun.ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, PocketSun.ID);
@@ -83,6 +86,10 @@ public final class Mars {
 
     private static DeferredBlock<Block> plain(String name, Supplier<BlockBehaviour.Properties> props) {
         return block(name, () -> new Block(props.get()));
+    }
+
+    private static DeferredBlock<Machine> machine(String name, Machine.Kind kind) {
+        return block(name, () -> new Machine(kind, metal(3).lightLevel(s -> kind != Machine.Kind.SOLAR && s.getValue(Machine.LIT) ? 9 : 0)));
     }
 
     private static DeferredBlock<Block> ore(String name, SoundType sound, int light, int minXp, int maxXp) {
@@ -132,11 +139,35 @@ public final class Mars {
     public static final DeferredBlock<AmethystClusterBlock> CRYSTAL = block("aurorite_crystal", () -> new AmethystClusterBlock(10, 3, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1).forceSolidOn().noOcclusion().sound(SoundType.AMETHYST_CLUSTER).lightLevel(s -> 11).pushReaction(PushReaction.DESTROY)));
     public static final DeferredBlock<MarsBlocks.Vent> VENT = block("sulfur_vent", () -> new MarsBlocks.Vent(stone(MapColor.COLOR_YELLOW, 2).sound(SoundType.BASALT).lightLevel(s -> 5)));
     public static final DeferredBlock<MarsBlocks.Hydroponic> HYDROPONIC = block("hydroponic_bed", () -> new MarsBlocks.Hydroponic(metal(2)));
-    public static final DeferredBlock<OxygenGenerator> GENERATOR = block("oxygen_generator", () -> new OxygenGenerator(metal(3)));
+    public static final DeferredBlock<Machine> GENERATOR = machine("oxygen_generator", Machine.Kind.OXYGEN);
+    public static final DeferredBlock<Machine> SOLAR = machine("solar_panel", Machine.Kind.SOLAR);
+    public static final DeferredBlock<Machine> COMBUSTION = machine("combustion_generator", Machine.Kind.COMBUSTION);
+    public static final DeferredBlock<Machine> COMPRESSOR = machine("compressor", Machine.Kind.COMPRESSOR);
+    public static final DeferredBlock<Machine> REFINERY = machine("fuel_refinery", Machine.Kind.REFINERY);
+    public static final DeferredBlock<Cable> CABLE = block("cable", () -> new Cable(metal(1).noOcclusion()));
+    public static final DeferredBlock<Block> FRAME = plain("machine_frame", () -> metal(3));
+    public static final DeferredBlock<Block> FACTORY = plain("titanium_factory_block", () -> metal(4));
+    public static final DeferredBlock<Block> PANEL = plain("titanium_panel", () -> metal(4));
+    public static final DeferredBlock<Block> HAZARD = plain("hazard_panel", () -> metal(3));
+    public static final DeferredBlock<Block> SHELL = plain("rocket_shell", () -> metal(4));
+    public static final DeferredBlock<Block> CHISELED = plain("chiseled_mars_stone", () -> stone(MapColor.TERRACOTTA_ORANGE, 2));
+    public static final DeferredBlock<RotatedPillarBlock> PILLAR = block("titanium_pillar", () -> new RotatedPillarBlock(metal(4)));
+    public static final DeferredBlock<RotatedPillarBlock> GLOW_PILLAR = block("glowing_pillar", () -> new RotatedPillarBlock(metal(4).lightLevel(s -> 13)));
+    public static final DeferredBlock<RotatedPillarBlock> STONE_PILLAR = block("mars_pillar", () -> new RotatedPillarBlock(stone(MapColor.TERRACOTTA_ORANGE, 2)));
+    public static final DeferredBlock<Block> LAUNCH_PAD = block("launch_pad", () -> new MarsBlocks.Pad(metal(3)));
+
     public static final DeferredBlock<RocketConsole> CONSOLE = block("rocket_console", () -> new RocketConsole(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).sound(SoundType.COPPER).lightLevel(s -> 8).noLootTable()));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OxygenGenerator.Entity>> GENERATOR_ENTITY =
-            BLOCK_ENTITIES.register("oxygen_generator", () -> BlockEntityType.Builder.of(OxygenGenerator.Entity::new, GENERATOR.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Machine.Entity>> MACHINE_ENTITY =
+            BLOCK_ENTITIES.register("machine", () -> BlockEntityType.Builder.of(Machine.Entity::new, GENERATOR.get(), SOLAR.get(), COMBUSTION.get(), COMPRESSOR.get(), REFINERY.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Cable.Entity>> CABLE_ENTITY =
+            BLOCK_ENTITIES.register("cable", () -> BlockEntityType.Builder.of(Cable.Entity::new, CABLE.get()).build(null));
+    public static final DeferredHolder<MenuType<?>, MenuType<MachineMenu>> MACHINE_MENU = MENUS.register("machine", () -> IMenuTypeExtension.create(MachineMenu::new));
+
+    static {
+        // кислородные генераторы из версии 2.0.0
+        BLOCK_ENTITIES.addAlias(id("oxygen_generator"), id("machine"));
+    }
 
     // ---------------------------------------------------------------- существа
     public static final DeferredHolder<EntityType<?>, EntityType<MarsMobs.Crawler>> CRAWLER = ENTITIES.register("dust_crawler", () -> EntityType.Builder.<MarsMobs.Crawler>of(MarsMobs.Crawler::new, MobCategory.MONSTER).sized(1.4f, 0.9f).eyeHeight(0.65f).clientTrackingRange(8).build("dust_crawler"));
@@ -149,6 +180,15 @@ public final class Mars {
     public static final DeferredItem<Item> INGOT = ITEMS.registerSimpleItem("titanium_ingot");
     public static final DeferredItem<Item> SULFUR_DUST = ITEMS.registerSimpleItem("sulfur");
     public static final DeferredItem<Item> HELIUM_CRYSTAL = ITEMS.registerSimpleItem("helium_crystal");
+    public static final DeferredItem<Item> TITANIUM_PLATE = ITEMS.registerSimpleItem("titanium_plate");
+    public static final DeferredItem<Item> IRON_PLATE = ITEMS.registerSimpleItem("iron_plate");
+    public static final DeferredItem<Item> COPPER_PLATE = ITEMS.registerSimpleItem("copper_plate");
+    public static final DeferredItem<Item> TITANIUM_ROD = ITEMS.registerSimpleItem("titanium_rod");
+    public static final DeferredItem<Item> NOSE = ITEMS.register("rocket_nose_cone", () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> FIN = ITEMS.register("rocket_fin", () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> ENGINE = ITEMS.register("rocket_engine", () -> new Item(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> TANK = ITEMS.register("fuel_tank", () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> FUEL_CELL = ITEMS.registerSimpleItem("fuel_cell");
     public static final DeferredItem<Item> STAR_SHARD = ITEMS.register("star_shard", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
     public static final DeferredItem<Item> NAVIGATION_CORE = ITEMS.register("navigation_core", () -> new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant()));
     public static final DeferredItem<Item> CANISTER = ITEMS.register("oxygen_canister", () -> new MarsItems.Canister(new Item.Properties().stacksTo(16)));
@@ -218,6 +258,6 @@ public final class Mars {
     }
 
     public static void register(IEventBus bus) {
-        for (DeferredRegister<?> r : List.of(BLOCKS, ITEMS, BLOCK_ENTITIES, ENTITIES, ARMOR, TABS, COMPONENTS, ATTACHMENTS, FEATURES, STRUCTURES, PIECES)) r.register(bus);
+        for (DeferredRegister<?> r : List.of(BLOCKS, ITEMS, BLOCK_ENTITIES, MENUS, ENTITIES, ARMOR, TABS, COMPONENTS, ATTACHMENTS, FEATURES, STRUCTURES, PIECES)) r.register(bus);
     }
 }

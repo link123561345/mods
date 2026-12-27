@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "iri",
+  "mfm",
+  "ccc"
+ ],
+ "key": {
+  "i": {
+   "item": "minecraft:iron_ingot"
+  },
+  "r": {
+   "item": "minecraft:redstone"
+  },
+  "m": {
+   "item": "minecraft:copper_ingot"
+  },
+  "f": {
+   "item": "pocketsun:machine_frame"
+  },
+  "c": {
+   "item": "pocketsun:mars_cobblestone"
+  }
+ },
+ "result": {
+  "id": "pocketsun:combustion_generator",
+  "count": 1
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "pip",
+  "ili",
+  "pip"
+ ],
+ "key": {
+  "p": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "i": {
+   "item": "pocketsun:iron_plate"
+  },
+  "l": {
+   "item": "pocketsun:aurorite_crystal"
+  }
+ },
+ "result": {
+  "id": "pocketsun:titanium_factory_block",
+  "count": 16
+ }
+}

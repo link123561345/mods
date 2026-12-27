@@ -264,6 +264,37 @@
      "functions": []
     }
    ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "pocketsun:solar_panel",
+     "weight": 1,
+     "functions": []
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "pocketsun:cable",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 6,
+        "max": 8
+       }
+      }
+     ]
+    }
+   ]
   }
  ]
 }

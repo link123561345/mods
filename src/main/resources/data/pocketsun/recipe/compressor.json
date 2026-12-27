@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "iai",
+  "rfr",
+  "ccc"
+ ],
+ "key": {
+  "i": {
+   "item": "minecraft:iron_ingot"
+  },
+  "a": {
+   "item": "pocketsun:titanium_ingot"
+  },
+  "r": {
+   "item": "minecraft:redstone"
+  },
+  "f": {
+   "item": "pocketsun:machine_frame"
+  },
+  "c": {
+   "item": "pocketsun:mars_cobblestone"
+  }
+ },
+ "result": {
+  "id": "pocketsun:compressor",
+  "count": 1
+ }
+}

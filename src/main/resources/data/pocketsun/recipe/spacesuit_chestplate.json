@@ -3,12 +3,15 @@
  "category": "misc",
  "pattern": [
   "#c#",
-  "###",
+  "#w#",
   "###"
  ],
  "key": {
   "#": {
-   "item": "pocketsun:titanium_ingot"
+   "item": "pocketsun:titanium_plate"
+  },
+  "w": {
+   "tag": "minecraft:wool"
   },
   "c": {
    "item": "pocketsun:oxygen_canister"

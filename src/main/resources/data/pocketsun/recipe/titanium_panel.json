@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "p",
+  "p"
+ ],
+ "key": {
+  "p": {
+   "item": "pocketsun:titanium_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:titanium_panel",
+  "count": 8
+ }
+}

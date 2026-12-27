@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "p ",
+  "pc",
+  "p "
+ ],
+ "key": {
+  "p": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "c": {
+   "item": "pocketsun:copper_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:rocket_fin",
+  "count": 2
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:titanium_plate"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.plates"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.plates.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:titanium_plate"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/titanium"
+}

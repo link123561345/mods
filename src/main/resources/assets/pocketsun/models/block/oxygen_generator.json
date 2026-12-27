@@ -1,8 +1,9 @@
 {
- "parent": "minecraft:block/cube_bottom_top",
+ "parent": "minecraft:block/orientable_with_bottom",
  "textures": {
-  "side": "pocketsun:block/oxygen_generator_side",
-  "top": "pocketsun:block/oxygen_generator_top",
-  "bottom": "pocketsun:block/rocket_console_side"
+  "front": "pocketsun:block/oxygen_generator_front",
+  "side": "pocketsun:block/machine_side",
+  "top": "pocketsun:block/machine_top",
+  "bottom": "pocketsun:block/machine_bottom"
  }
 }

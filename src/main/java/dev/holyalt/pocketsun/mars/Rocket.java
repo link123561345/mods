@@ -32,10 +32,10 @@ public final class Rocket {
 
     /** Корпус, жизнеобеспечение, топливо, навигация. */
     public static final List<List<Need>> STAGES = List.of(
-            List.of(need(Mars.HULL, 64), need(Mars.INGOT, 32), need(Mars.HULL_GLASS, 16)),
-            List.of(need(Mars.CANISTER, 16), new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 64), need(() -> Mars.ICE.get(), 32)),
-            List.of(need(Mars.HELIUM_CRYSTAL, 24), need(Mars.SULFUR_DUST, 48), need(() -> Items.IRON_INGOT, 32)),
-            List.of(need(Mars.NAVIGATION_CORE, 1), need(Mars.STAR_SHARD, 6), need(() -> Items.REDSTONE, 24)));
+            List.of(need(Mars.TITANIUM_PLATE, 48), need(Mars.FIN, 4), need(Mars.NOSE, 1)),
+            List.of(need(Mars.CANISTER, 16), new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 64), need(Mars.HULL_GLASS, 16)),
+            List.of(need(Mars.ENGINE, 2), need(Mars.TANK, 2), need(Mars.FUEL_CELL, 16)),
+            List.of(need(Mars.NAVIGATION_CORE, 1), need(Mars.STAR_SHARD, 6), need(Mars.COPPER_PLATE, 16)));
 
     // ракета стоит к востоку от пульта
     private static final int OFFSET = 11;
@@ -91,7 +91,7 @@ public final class Rocket {
                 for (int h = -1; h > -14; h--) {
                     BlockPos at = pos.offset(x, h, z);
                     if (h < -3 && level.getBlockState(at).isSolid()) break;
-                    set(level, at, h == -1 && pad ? ((x + z) % 5 == 0 ? Mars.HULL.get() : Mars.POLISHED.get()) : h == -1 && random.nextInt(7) == 0 ? Mars.CRUST.get() : Mars.REGOLITH.get());
+                    set(level, at, h == -1 && pad ? ((x - OFFSET) * (x - OFFSET) + z * z > 26 ? Mars.HAZARD.get() : Mars.HULL.get()) : h == -1 && random.nextInt(7) == 0 ? Mars.CRUST.get() : Mars.REGOLITH.get());
                 }
             }
         // лежащий на боку отсек с пробоинами
@@ -114,6 +114,12 @@ public final class Rocket {
         BlockPos chest = pos.offset(-3, 1, -5);
         set(level, chest, Blocks.CHEST);
         RandomizableContainer.setBlockEntityLootTable(level, random, chest, ResourceKey.create(Registries.LOOT_TABLE, Mars.id("chests/crash_site")));
+        // стартовая площадка 3 на 3 и осветительные мачты по углам
+        BlockPos pad = pos.offset(OFFSET, 0, 0);
+        for (int x : new int[]{-5, 5}) for (int z : new int[]{-4, 4}) {
+            for (int h = 0; h < 3; h++) level.setBlock(pad.offset(x, h, z), Mars.GLOW_PILLAR.get().defaultBlockState(), 2);
+            set(level, pad.offset(x, 3, z), Mars.HULL_SLAB.get());
+        }
         raise(level, MarsData.get(level.getServer()));
     }
 
@@ -124,19 +130,21 @@ public final class Rocket {
         int top = tops[Math.min(data.stage, 4)];
         for (int h = 0; h < top; h++) {
             // профиль: сопло, корпус, носовой конус
+            if (h == 0) for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (level.isEmptyBlock(base.offset(x * 1, 0, z * 1))) set(level, base.offset(x, 0, z), Mars.LAUNCH_PAD.get());
             double r = h < 2 ? 1.6 + h * 0.5 : h < 17 ? 3.2 : 3.2 * Math.sqrt(Math.max(0, 1 - Math.pow((h - 17) / 7.0, 2)));
             for (int x = -4; x <= 4; x++)
                 for (int z = -4; z <= 4; z++) {
                     double d = Math.sqrt(x * x + z * z);
                     BlockPos at = base.offset(x, h, z);
                     boolean fin = h < 6 && (x == 0 || z == 0) && d > 3.2 && d <= 4.2 + (h < 4 ? 0.5 : 0);
-                    if (fin && data.stage > 0) level.setBlock(at, Blocks.RED_CONCRETE.defaultBlockState(), 2);
+                    if (fin && data.stage > 0) level.setBlock(at, Mars.SHELL.get().defaultBlockState(), 2);
                     if (d > r + 0.3) continue;
                     BlockState state;
                     if (d > r - 0.9 || h == 2 || h == 9 || h == 14) {
-                        state = h < 2 ? Mars.BASALT.get().defaultBlockState() : h >= 17 ? Blocks.RED_CONCRETE.defaultBlockState()
+                        state = h < 2 ? Mars.BASALT.get().defaultBlockState() : h >= 17 ? Mars.SHELL.get().defaultBlockState()
                                 : (h == 11 || h == 12) && (x == 0 || z == 0) ? Mars.HULL_GLASS.get().defaultBlockState()
-                                : h == 7 ? Blocks.RED_CONCRETE.defaultBlockState() : Mars.HULL.get().defaultBlockState();
+                                : h == 7 || h == 15 ? Mars.SHELL.get().defaultBlockState() : h == 4 ? Mars.HAZARD.get().defaultBlockState()
+                                : h == 2 || h == 9 || h == 14 ? Mars.HULL.get().defaultBlockState() : (x == 0 || z == 0) && h > 7 ? Mars.PILLAR.get().defaultBlockState() : Mars.PANEL.get().defaultBlockState();
                         if (data.stage == 0 && level.random.nextInt(3) == 0) continue;
                     } else state = h == 13 || h == 8 ? Mars.HULL_LIGHT.get().defaultBlockState() : Blocks.AIR.defaultBlockState();
                     level.setBlock(at, state, 2);

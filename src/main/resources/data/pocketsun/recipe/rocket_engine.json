@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "pfp",
+  "chc",
+  "p p"
+ ],
+ "key": {
+  "p": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "f": {
+   "item": "pocketsun:machine_frame"
+  },
+  "c": {
+   "item": "pocketsun:copper_plate"
+  },
+  "h": {
+   "item": "pocketsun:helium_crystal"
+  }
+ },
+ "result": {
+  "id": "pocketsun:rocket_engine",
+  "count": 1
+ }
+}

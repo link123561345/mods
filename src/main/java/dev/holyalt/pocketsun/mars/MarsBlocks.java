@@ -46,6 +46,20 @@ public final class MarsBlocks {
         }
     }
 
+    /** Плита стартовой площадки. */
+    public static class Pad extends Block {
+        private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 4, 16);
+
+        public Pad(Properties properties) {
+            super(properties.noOcclusion());
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
+    }
+
     /** Серный источник: дымит и обжигает. */
     public static class Vent extends Block {
         public Vent(Properties properties) {

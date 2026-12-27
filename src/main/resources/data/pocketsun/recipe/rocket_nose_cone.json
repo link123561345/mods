@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " r ",
+  " c ",
+  "ppp"
+ ],
+ "key": {
+  "r": {
+   "item": "pocketsun:titanium_rod"
+  },
+  "c": {
+   "item": "pocketsun:copper_plate"
+  },
+  "p": {
+   "item": "pocketsun:titanium_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:rocket_nose_cone",
+  "count": 1
+ }
+}

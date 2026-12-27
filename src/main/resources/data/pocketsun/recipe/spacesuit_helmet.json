@@ -7,10 +7,10 @@
  ],
  "key": {
   "#": {
-   "item": "pocketsun:titanium_ingot"
+   "item": "pocketsun:titanium_plate"
   },
   "g": {
-   "item": "minecraft:glass"
+   "item": "pocketsun:hull_glass"
   }
  },
  "result": {

@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "pip",
+  "p p",
+  "pip"
+ ],
+ "key": {
+  "p": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "i": {
+   "item": "pocketsun:iron_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:fuel_tank",
+  "count": 1
+ }
+}

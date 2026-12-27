@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "ptp",
+  "rfr",
+  "ccc"
+ ],
+ "key": {
+  "p": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "t": {
+   "item": "pocketsun:oxygen_canister"
+  },
+  "r": {
+   "item": "minecraft:redstone"
+  },
+  "f": {
+   "item": "pocketsun:machine_frame"
+  },
+  "c": {
+   "item": "pocketsun:copper_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:fuel_refinery",
+  "count": 1
+ }
+}

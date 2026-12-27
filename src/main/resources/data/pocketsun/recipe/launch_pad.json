@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "ppp",
+  "hhh"
+ ],
+ "key": {
+  "p": {
+   "item": "pocketsun:iron_plate"
+  },
+  "h": {
+   "item": "pocketsun:hull_plating"
+  }
+ },
+ "result": {
+  "id": "pocketsun:launch_pad",
+  "count": 9
+ }
+}

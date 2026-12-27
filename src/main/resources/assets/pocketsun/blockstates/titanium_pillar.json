@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "pocketsun:block/titanium_pillar"
+  },
+  "axis=z": {
+   "model": "pocketsun:block/titanium_pillar",
+   "x": 90
+  },
+  "axis=x": {
+   "model": "pocketsun:block/titanium_pillar",
+   "x": 90,
+   "y": 90
+  }
+ }
+}

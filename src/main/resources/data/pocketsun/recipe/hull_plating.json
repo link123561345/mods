@@ -2,16 +2,15 @@
  "type": "minecraft:crafting_shaped",
  "category": "misc",
  "pattern": [
-  "#i#",
-  "i#i",
-  "#i#"
+  "ip",
+  "pi"
  ],
  "key": {
-  "#": {
-   "item": "pocketsun:titanium_ingot"
-  },
   "i": {
-   "item": "minecraft:iron_ingot"
+   "item": "pocketsun:iron_plate"
+  },
+  "p": {
+   "item": "pocketsun:titanium_plate"
   }
  },
  "result": {

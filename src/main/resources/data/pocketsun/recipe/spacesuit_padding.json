@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "ll",
+  "ll"
+ ],
+ "key": {
+  "l": {
+   "item": "pocketsun:mars_lichen"
+  }
+ },
+ "result": {
+  "id": "minecraft:green_wool",
+  "count": 1
+ }
+}

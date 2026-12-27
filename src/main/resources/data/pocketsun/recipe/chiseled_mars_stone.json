@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "#",
+  "#"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:polished_mars_stone"
+  }
+ },
+ "result": {
+  "id": "pocketsun:chiseled_mars_stone",
+  "count": 1
+ }
+}

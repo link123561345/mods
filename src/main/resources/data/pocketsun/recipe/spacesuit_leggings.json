@@ -3,12 +3,15 @@
  "category": "misc",
  "pattern": [
   "###",
-  "# #",
+  "#w#",
   "# #"
  ],
  "key": {
   "#": {
-   "item": "pocketsun:titanium_ingot"
+   "item": "pocketsun:titanium_plate"
+  },
+  "w": {
+   "tag": "minecraft:wool"
   }
  },
  "result": {

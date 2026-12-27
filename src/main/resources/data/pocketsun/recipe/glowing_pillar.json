@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "iri",
+  "iai",
+  "iri"
+ ],
+ "key": {
+  "i": {
+   "item": "pocketsun:iron_plate"
+  },
+  "r": {
+   "item": "pocketsun:titanium_rod"
+  },
+  "a": {
+   "item": "pocketsun:aurorite_crystal"
+  }
+ },
+ "result": {
+  "id": "pocketsun:glowing_pillar",
+  "count": 6
+ }
+}

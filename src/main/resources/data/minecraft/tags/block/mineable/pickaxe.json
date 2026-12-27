@@ -33,6 +33,21 @@
   "pocketsun:hull_stairs",
   "pocketsun:hull_slab",
   "pocketsun:airlock_door",
-  "pocketsun:hull_glass"
+  "pocketsun:hull_glass",
+  "pocketsun:titanium_factory_block",
+  "pocketsun:titanium_panel",
+  "pocketsun:hazard_panel",
+  "pocketsun:rocket_shell",
+  "pocketsun:chiseled_mars_stone",
+  "pocketsun:machine_frame",
+  "pocketsun:titanium_pillar",
+  "pocketsun:glowing_pillar",
+  "pocketsun:mars_pillar",
+  "pocketsun:launch_pad",
+  "pocketsun:solar_panel",
+  "pocketsun:cable",
+  "pocketsun:combustion_generator",
+  "pocketsun:compressor",
+  "pocketsun:fuel_refinery"
  ]
 }

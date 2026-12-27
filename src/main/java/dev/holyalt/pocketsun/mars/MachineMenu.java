@@ -1,0 +1,70 @@
+package dev.holyalt.pocketsun.mars;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.items.SlotItemHandler;
+
+/** Одно меню на все станки: до двух входов, выход и инвентарь. */
+public class MachineMenu extends AbstractContainerMenu {
+    public final Machine.Entity machine;
+    public final ContainerData data;
+    private final int own;
+
+    public MachineMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
+        this(id, inventory, find(inventory.player, buf.readBlockPos()), new SimpleContainerData(Machine.Entity.DATA));
+    }
+
+    private static Machine.Entity find(Player player, BlockPos pos) {
+        if (player.level().getBlockEntity(pos) instanceof Machine.Entity entity) return entity;
+        throw new IllegalStateException("No machine at " + pos);
+    }
+
+    public MachineMenu(int id, Inventory inventory, Machine.Entity machine, ContainerData data) {
+        super(Mars.MACHINE_MENU.get(), id);
+        this.machine = machine;
+        this.data = data;
+        switch (machine.kind) {
+            case COMBUSTION, OXYGEN -> addSlot(new SlotItemHandler(machine.items, 0, 52, 46));
+            case COMPRESSOR -> {
+                addSlot(new SlotItemHandler(machine.items, 0, 44, 40));
+                addSlot(new SlotItemHandler(machine.items, 2, 104, 40));
+            }
+            case REFINERY -> {
+                addSlot(new SlotItemHandler(machine.items, 0, 36, 28));
+                addSlot(new SlotItemHandler(machine.items, 1, 36, 52));
+                addSlot(new SlotItemHandler(machine.items, 2, 104, 40));
+            }
+            default -> {
+            }
+        }
+        own = slots.size();
+        for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, 9 + row * 9 + col, 8 + col * 18, 96 + row * 18));
+        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, 154));
+        addDataSlots(data);
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        Slot slot = slots.get(index);
+        if (!slot.hasItem()) return ItemStack.EMPTY;
+        ItemStack stack = slot.getItem(), before = stack.copy();
+        boolean moved = index < own ? moveItemStackTo(stack, own, slots.size(), true) : own > 0 && moveItemStackTo(stack, 0, own, false);
+        if (!moved) return ItemStack.EMPTY;
+        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
+        else slot.setChanged();
+        return before;
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return stillValid(ContainerLevelAccess.create(player.level(), machine.getBlockPos()), player, machine.getBlockState().getBlock());
+    }
+}

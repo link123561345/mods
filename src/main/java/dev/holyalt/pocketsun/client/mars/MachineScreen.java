@@ -1,0 +1,118 @@
+package dev.holyalt.pocketsun.client.mars;
+
+import dev.holyalt.pocketsun.mars.Machine;
+import dev.holyalt.pocketsun.mars.MachineMenu;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
+
+/** Тёмная приборная панель: трубы, батарея и слоты станка. */
+public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
+    private static final int BAT_X = 148, BAT_Y = 22, BAT_W = 14, BAT_H = 50;
+
+    public MachineScreen(MachineMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
+        imageWidth = 176;
+        imageHeight = 180;
+        inventoryLabelY = 85;
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
+        g.drawString(font, title, 10, 7, 0xFFE4E4EA, false);
+        g.drawString(font, playerInventoryTitle, 8, inventoryLabelY, 0xFF8B8994, false);
+    }
+
+    @Override
+    protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
+        int x = leftPos, y = topPos;
+        Machine.Kind kind = menu.machine.kind;
+        MarsUi.panel(g, x, y, imageWidth, imageHeight);
+        MarsUi.inset(g, x + 6, y + 18, 164, 64);
+        int energy = menu.data.get(0), progress = menu.data.get(1), total = Math.max(1, menu.data.get(2));
+        float done = Math.min(1, progress / (float) total);
+        int accent = switch (kind) {
+            case COMBUSTION -> 0xFFE8853A;
+            case REFINERY -> 0xFFB090FF;
+            case SOLAR -> 0xFFF8D860;
+            default -> 0xFF3CC4E8;
+        };
+        // трубы к батарее
+        MarsUi.pipe(g, x + 122, y + 46, BAT_X - 124, false);
+        MarsUi.battery(g, x + BAT_X, y + BAT_Y, BAT_W, BAT_H, energy / (float) kind.capacity);
+        switch (kind) {
+            case SOLAR -> {
+                MarsUi.box(g, x + 24, y + 28, 92, 36);
+                for (int k = 0; k < 6; k++) for (int j = 0; j < 2; j++) {
+                    int px = x + 28 + k * 14, py = y + 32 + j * 14;
+                    g.fill(px, py, px + 12, py + 12, 0xFF1C3A78);
+                    g.fill(px, py, px + 12, py + 2, 0xFF3C74C8);
+                    if (menu.data.get(3) > k * 4) g.fill(px + 2, py + 4, px + 10, py + 10, 0xFF6CC0FF);
+                }
+            }
+            case COMBUSTION -> {
+                MarsUi.box(g, x + 78, y + 30, 38, 34);
+                int h = (int) (28 * done);
+                for (int k = 0; k < 8; k++) {
+                    int flame = Math.max(0, h - (k * 7 + (int) (menu.machine.getLevel().getGameTime() / 3)) % 6);
+                    g.fill(x + 81 + k * 4, y + 61 - flame, x + 85 + k * 4, y + 61, 0xFFE8853A);
+                    g.fill(x + 81 + k * 4, y + 61 - flame / 2, x + 85 + k * 4, y + 61, 0xFFFFE08C);
+                }
+            }
+            case COMPRESSOR -> {
+                MarsUi.pipe(g, x + 62, y + 46, 40, true);
+                int press = (int) (8 * Math.abs(Math.sin(done * Math.PI * 4)));
+                MarsUi.box(g, x + 74, y + 26 + press, 16, 14);
+                MarsUi.box(g, x + 74, y + 56, 16, 10);
+                arrow(g, x + 64, y + 46, 36, done, accent);
+            }
+            case REFINERY -> {
+                MarsUi.pipe(g, x + 54, y + 34, 10, true);
+                MarsUi.pipe(g, x + 54, y + 58, 10, true);
+                MarsUi.box(g, x + 64, y + 26, 20, 42);
+                int h = (int) (36 * done);
+                g.fill(x + 67, y + 65 - h, x + 81, y + 65, 0xFF8260E4);
+                g.fill(x + 67, y + 65 - h, x + 71, y + 65, 0xFFDCC8FF);
+                arrow(g, x + 86, y + 46, 15, done, accent);
+            }
+            case OXYGEN -> {
+                MarsUi.pipe(g, x + 70, y + 54, 12, true);
+                MarsUi.box(g, x + 82, y + 26, 36, 40);
+                int h = Math.min(34, progress * 34 / 3600);
+                g.fill(x + 85, y + 63 - h, x + 115, y + 63, 0xFF2A8CC0);
+                g.fill(x + 85, y + 63 - h, x + 95, y + 63, 0xFF7CE8FF);
+            }
+        }
+        for (Slot slot : menu.slots) MarsUi.slot(g, x + slot.x, y + slot.y);
+        String line = status(kind);
+        g.drawString(font, font.plainSubstrByWidth(line, 132), x + 10, y + 71, kind == Machine.Kind.OXYGEN && menu.data.get(4) > 0 ? menu.data.get(5) == 1 ? 0xFF58FF8C : 0xFFFF7A5C : 0xFFAEADB5, false);
+    }
+
+    private String status(Machine.Kind kind) {
+        int rate = menu.data.get(3), seconds = menu.data.get(1);
+        if (kind == Machine.Kind.OXYGEN) {
+            if (seconds <= 0) return Component.translatable("pocketsun.generator.empty").getString();
+            String time = String.format("%d:%02d", seconds / 60, seconds % 60);
+            return Component.translatable(menu.data.get(5) == 1 ? "pocketsun.generator.sealed" : "pocketsun.generator.leak", time, menu.data.get(4)).getString();
+        }
+        return (kind.generator() ? "+" : "−") + rate + " FE/t";
+    }
+
+    private static void arrow(GuiGraphics g, int x, int y, int w, float done, int color) {
+        g.fill(x, y + 1, x + w, y + 4, 0xFF0F0D14);
+        g.fill(x, y + 1, x + (int) (w * done), y + 4, color);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        super.render(g, mouseX, mouseY, partial);
+        renderTooltip(g, mouseX, mouseY);
+        if (isHovering(BAT_X, BAT_Y, BAT_W, BAT_H, mouseX, mouseY)) {
+            g.renderTooltip(font, Component.literal(menu.data.get(0) + " / " + menu.machine.kind.capacity + " FE"), mouseX, mouseY);
+        } else if (menu.machine.kind == Machine.Kind.OXYGEN && isHovering(8, 68, 134, 13, mouseX, mouseY)) {
+            g.renderTooltip(font, font.split(Component.literal(status(Machine.Kind.OXYGEN)).append("\n").append(Component.translatable("pocketsun.generator.power")), 190), mouseX, mouseY);
+        }
+    }
+}

@@ -68,6 +68,13 @@ public final class MarsNetwork {
         });
     }
 
+    @SubscribeEvent
+    public static void capabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, Mars.MACHINE_ENTITY.get(), (machine, side) -> machine.energy);
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, Mars.CABLE_ENTITY.get(), (cable, side) -> cable.energy);
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, Mars.MACHINE_ENTITY.get(), (machine, side) -> machine.items);
+    }
+
     public static void sendRocket(ServerPlayer player, MarsData data) {
         PacketDistributor.sendToPlayer(player, new RocketState(data.stage, data.given[0], data.given[1], data.given[2]));
     }

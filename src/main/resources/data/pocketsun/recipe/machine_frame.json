@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "#i#",
+  "i i",
+  "#i#"
+ ],
+ "key": {
+  "#": {
+   "item": "minecraft:iron_ingot"
+  },
+  "i": {
+   "item": "minecraft:copper_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:machine_frame",
+  "count": 1
+ }
+}

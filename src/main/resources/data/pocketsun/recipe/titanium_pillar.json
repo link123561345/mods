@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "r",
+  "p",
+  "r"
+ ],
+ "key": {
+  "r": {
+   "item": "pocketsun:titanium_rod"
+  },
+  "p": {
+   "item": "pocketsun:titanium_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:titanium_pillar",
+  "count": 6
+ }
+}

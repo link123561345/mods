@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "pyp",
+  "ypy",
+  "pyp"
+ ],
+ "key": {
+  "p": {
+   "item": "pocketsun:iron_plate"
+  },
+  "y": {
+   "item": "pocketsun:sulfur"
+  }
+ },
+ "result": {
+  "id": "pocketsun:hazard_panel",
+  "count": 8
+ }
+}

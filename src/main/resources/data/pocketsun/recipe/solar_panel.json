@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "ggg",
+  "crc",
+  "iii"
+ ],
+ "key": {
+  "g": {
+   "item": "minecraft:glass"
+  },
+  "c": {
+   "item": "minecraft:copper_ingot"
+  },
+  "r": {
+   "item": "minecraft:redstone"
+  },
+  "i": {
+   "item": "minecraft:iron_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:solar_panel",
+  "count": 1
+ }
+}

@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {
+  "side": "pocketsun:block/mars_pillar",
+  "end": "pocketsun:block/mars_pillar_top"
+ }
+}

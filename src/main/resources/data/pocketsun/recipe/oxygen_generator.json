@@ -2,22 +2,25 @@
  "type": "minecraft:crafting_shaped",
  "category": "misc",
  "pattern": [
-  "ihi",
-  "crc",
-  "ibi"
+  "ghg",
+  "rfr",
+  "cbc"
  ],
  "key": {
-  "i": {
-   "item": "minecraft:iron_ingot"
-  },
-  "h": {
+  "g": {
    "item": "minecraft:glass"
   },
-  "c": {
-   "item": "minecraft:copper_ingot"
+  "h": {
+   "item": "minecraft:iron_ingot"
   },
   "r": {
    "item": "minecraft:redstone"
+  },
+  "f": {
+   "item": "pocketsun:machine_frame"
+  },
+  "c": {
+   "item": "minecraft:copper_ingot"
   },
   "b": {
    "item": "minecraft:bucket"

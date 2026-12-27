@@ -52,6 +52,7 @@ import org.joml.Vector3f;
 /** Небо, буря, кислород на экране и внешний вид существ Марса. */
 @EventBusSubscriber(modid = "pocketsun", bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
 public final class MarsClient {
+    private static final ResourceLocation OXYGEN = Mars.id("textures/gui/oxygen.png");
     private static MarsNetwork.Status status;
     private static float storm;
     private static int wind;
@@ -117,20 +118,19 @@ public final class MarsClient {
         Minecraft mc = Minecraft.getInstance();
         if (!onMars() || status == null || mc.options.hideGui || mc.player == null || mc.player.isCreative() || mc.player.isSpectator()) return;
         GuiGraphics g = event.getGuiGraphics();
-        int w = 82, x = g.guiWidth() / 2 + 10, y = g.guiHeight() - 56;
+        // пара баллонов слева: пустые, поверх них заполненная часть
+        int x = 6, y = 22, w = 44, h = 26;
         float f = status.air() / (float) Math.max(1, status.max());
         boolean alarm = !status.safe() && status.air() < 1200;
         boolean blink = alarm && mc.level.getGameTime() / 6 % 2 == 0;
-        int top = alarm ? 0xFFFF7A5C : status.safe() ? 0xFF8CFFC0 : 0xFFB4ECFF, low = alarm ? 0xFFC02A1C : status.safe() ? 0xFF2FA86A : 0xFF3F9FD0;
-        g.fill(x - 1, y - 1, x + w, y + 6, 0xFF14181E);
-        g.fill(x, y, x + w - 1, y + 5, blink ? 0xFF5A1812 : 0xFF2A323C);
-        int full = Math.round((w - 1) * f);
-        g.fill(x, y, x + full, y + 2, top);
-        g.fill(x, y + 2, x + full, y + 5, low);
-        for (int k = 1; k < 10; k++) g.fill(x + k * 8, y, x + k * 8 + 1, y + 5, 0x60101418);
+        int full = Math.round((h - 8) * f) + (f > 0 ? 3 : 0);
+        g.blit(OXYGEN, x, y, 0, 0, w, h, 60, 52);
+        g.blit(OXYGEN, x, y + h - full, 0, 26 + h - full, w, full, 60, 52);
         int seconds = status.air() / 20;
-        String text = status.safe() ? "O₂" : String.format("O₂ %d:%02d", seconds / 60, seconds % 60);
-        g.drawString(mc.font, text, x, y - 11, blink ? 0xFFFF5040 : top);
+        String text = status.safe() ? Math.round(f * 100) + "%" : String.format("%d:%02d", seconds / 60, seconds % 60);
+        int color = blink ? 0xFFFF5040 : status.safe() ? 0xFF58FF8C : 0xFFC0FBFF;
+        g.drawString(mc.font, text, x + (w - mc.font.width(text)) / 2, y + h + 2, color);
+        if (status.storm()) g.fill(x + 8, y + h + 13, x + w - 8, y + h + 15, mc.level.getGameTime() / 8 % 2 == 0 ? 0xFFF0A830 : 0xFF6A4A18);
         if (alarm && status.air() > 0 || status.air() == 0) {
             Component warn = Component.translatable("pocketsun.air.low");
             g.drawString(mc.font, warn, (g.guiWidth() - mc.font.width(warn)) / 2, g.guiHeight() / 2 + 24, blink ? 0xFFFF5040 : 0xFFFFD0C0);
@@ -254,6 +254,11 @@ public final class MarsClient {
         @SubscribeEvent
         public static void effects(RegisterDimensionSpecialEffectsEvent event) {
             event.register(Mars.id("mars"), new Sky());
+        }
+
+        @SubscribeEvent
+        public static void screens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
+            event.register(Mars.MACHINE_MENU.get(), MachineScreen::new);
         }
 
         @SubscribeEvent

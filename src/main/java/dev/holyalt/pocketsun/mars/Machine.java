@@ -1,0 +1,388 @@
+package dev.holyalt.pocketsun.mars;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.energy.EnergyStorage;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.items.ItemStackHandler;
+
+/** Станки колонии: генераторы, компрессор, кислородный распределитель, топливный завод. */
+public class Machine extends BaseEntityBlock {
+    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    private static final VoxelShape PANEL = Block.box(0, 0, 0, 16, 6, 16);
+
+    public enum Kind {
+        SOLAR(20000), COMBUSTION(20000), COMPRESSOR(12000), OXYGEN(12000), REFINERY(20000);
+
+        public final int capacity;
+
+        Kind(int capacity) {
+            this.capacity = capacity;
+        }
+
+        public boolean generator() {
+            return this == SOLAR || this == COMBUSTION;
+        }
+    }
+
+    public final Kind kind;
+
+    public Machine(Kind kind, Properties properties) {
+        super(properties);
+        this.kind = kind;
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(LIT, false));
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return MapCodec.unit(this);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, LIT);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return kind == Kind.SOLAR ? PANEL : super.getShape(state, level, pos, context);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new Entity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide ? null : createTickerHelper(type, Mars.MACHINE_ENTITY.get(), Entity::tick);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof Entity entity) server.openMenu(entity, pos);
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof Entity entity) {
+            for (int i = 0; i < entity.items.getSlots(); i++) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), entity.items.getStackInSlot(i));
+        }
+        super.onRemove(state, level, pos, next, moved);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(LIT)) return;
+        Direction front = state.getValue(FACING);
+        double x = pos.getX() + 0.5 + front.getStepX() * 0.55, z = pos.getZ() + 0.5 + front.getStepZ() * 0.55;
+        double side = random.nextDouble() * 0.5 - 0.25;
+        x += front.getStepZ() * side;
+        z += front.getStepX() * side;
+        switch (kind) {
+            case COMBUSTION -> {
+                level.addParticle(ParticleTypes.FLAME, x, pos.getY() + 0.6, z, 0, 0, 0);
+                level.addParticle(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 0, 0.04, 0);
+                if (random.nextInt(8) == 0) level.playLocalSound(pos, SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 0.8f, 0.8f, false);
+            }
+            case COMPRESSOR -> {
+                level.addParticle(ParticleTypes.ELECTRIC_SPARK, x, pos.getY() + 0.4, z, front.getStepX() * 0.1, 0.05, front.getStepZ() * 0.1);
+                if (random.nextInt(6) == 0) level.playLocalSound(pos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.25f, 0.6f, false);
+            }
+            case OXYGEN -> level.addParticle(ParticleTypes.CLOUD, x, pos.getY() + 0.55, z, front.getStepX() * 0.06, 0.01, front.getStepZ() * 0.06);
+            case REFINERY -> level.addParticle(ParticleTypes.WITCH, x, pos.getY() + 0.5, z, 0, 0.05, 0);
+            default -> {
+            }
+        }
+    }
+
+    public static class Cell extends EnergyStorage {
+        public Cell(int capacity, int in, int out) {
+            super(capacity, in, out);
+        }
+
+        public void set(int value) {
+            energy = Math.max(0, Math.min(capacity, value));
+        }
+    }
+
+    /** Пластина для слитка или пустая стопка. */
+    public static ItemStack pressed(ItemStack in) {
+        if (in.is(Mars.INGOT.get())) return new ItemStack(Mars.TITANIUM_PLATE.get());
+        if (in.is(Items.IRON_INGOT)) return new ItemStack(Mars.IRON_PLATE.get());
+        if (in.is(Items.COPPER_INGOT)) return new ItemStack(Mars.COPPER_PLATE.get());
+        return ItemStack.EMPTY;
+    }
+
+    static int ice(ItemStack stack) {
+        if (stack.is(Mars.ICE.get().asItem()) || stack.is(Items.ICE)) return 3600;
+        if (stack.is(Items.PACKED_ICE)) return 32400;
+        if (stack.is(Items.SNOW_BLOCK)) return 1200;
+        return 0;
+    }
+
+    public static class Entity extends BlockEntity implements MenuProvider {
+        public static final int DATA = 6;
+        public final Kind kind;
+        public final Cell energy;
+        /** 0 и 1 - вход, 2 - выход. */
+        public final ItemStackHandler items = new ItemStackHandler(3) {
+            @Override
+            protected void onContentsChanged(int slot) {
+                setChanged();
+            }
+
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                return accepts(slot, stack);
+            }
+        };
+        int progress;
+        int total;
+        private int rate;
+        private int wait;
+        private int cells;
+        private boolean sealed;
+
+        final ContainerData data = new ContainerData() {
+            @Override
+            public int get(int index) {
+                return switch (index) {
+                    case 0 -> energy.getEnergyStored();
+                    case 1 -> kind == Kind.OXYGEN ? Math.min(32000, progress / 20) : progress;
+                    case 2 -> total;
+                    case 3 -> rate;
+                    case 4 -> cells;
+                    default -> sealed ? 1 : 0;
+                };
+            }
+
+            @Override
+            public void set(int index, int value) {
+            }
+
+            @Override
+            public int getCount() {
+                return DATA;
+            }
+        };
+
+        public Entity(BlockPos pos, BlockState state) {
+            super(Mars.MACHINE_ENTITY.get(), pos, state);
+            kind = state.getBlock() instanceof Machine machine ? machine.kind : Kind.OXYGEN;
+            energy = new Cell(kind.capacity, kind.generator() ? 0 : 400, kind.generator() ? 200 : 0);
+        }
+
+        public boolean accepts(int slot, ItemStack stack) {
+            return switch (kind) {
+                case COMBUSTION -> slot == 0 && stack.getBurnTime(null) > 0;
+                case COMPRESSOR -> slot == 0 && !pressed(stack).isEmpty();
+                case OXYGEN -> slot == 0 && ice(stack) > 0;
+                case REFINERY -> slot == 0 && stack.is(Mars.HELIUM_CRYSTAL.get()) || slot == 1 && stack.is(Mars.SULFUR_DUST.get());
+                case SOLAR -> false;
+            };
+        }
+
+        static void tick(Level level, BlockPos pos, BlockState state, Entity entity) {
+            boolean lit = switch (entity.kind) {
+                case SOLAR -> entity.solar((ServerLevel) level, pos);
+                case COMBUSTION -> entity.combustion();
+                case COMPRESSOR -> entity.press();
+                case REFINERY -> entity.refine();
+                case OXYGEN -> entity.oxygen((ServerLevel) level, pos);
+            };
+            if (entity.kind.generator()) entity.share(level, pos);
+            if (state.getValue(LIT) != lit) level.setBlock(pos, state.setValue(LIT, lit), 3);
+        }
+
+        private boolean solar(ServerLevel level, BlockPos pos) {
+            rate = 0;
+            if (level.canSeeSky(pos.above())) {
+                double height = Math.cos(level.getTimeOfDay(1) * Math.PI * 2);
+                rate = (int) Math.max(0, Math.round(24 * Math.min(1, height * 1.6)));
+                if (level.dimension() == Mars.LEVEL && MarsData.get(level.getServer()).storm > 0) rate /= 8;
+            }
+            energy.set(energy.getEnergyStored() + rate);
+            return rate > 0;
+        }
+
+        private boolean combustion() {
+            rate = 0;
+            if (progress <= 0 && energy.getEnergyStored() < kind.capacity) {
+                ItemStack fuel = items.getStackInSlot(0);
+                int burn = fuel.isEmpty() ? 0 : fuel.getBurnTime(null);
+                if (burn > 0) {
+                    total = progress = Math.min(30000, burn);
+                    ItemStack left = fuel.getCraftingRemainingItem();
+                    if (fuel.getCount() == 1 && !left.isEmpty()) items.setStackInSlot(0, left);
+                    else items.extractItem(0, 1, false);
+                }
+            }
+            if (progress <= 0) return false;
+            progress--;
+            rate = 30;
+            energy.set(energy.getEnergyStored() + rate);
+            return true;
+        }
+
+        private boolean work(ItemStack result, int time, int cost, Runnable consume) {
+            total = time;
+            boolean room = !result.isEmpty() && items.getStackInSlot(2).getCount() < 64 && (items.getStackInSlot(2).isEmpty() || ItemStack.isSameItemSameComponents(items.getStackInSlot(2), result));
+            rate = room ? cost : 0;
+            if (!room) {
+                progress = 0;
+                return false;
+            }
+            if (energy.getEnergyStored() < cost) return false;
+            energy.set(energy.getEnergyStored() - cost);
+            if (++progress >= time) {
+                progress = 0;
+                ItemStack out = items.getStackInSlot(2).isEmpty() ? result.copy() : items.getStackInSlot(2).copyWithCount(items.getStackInSlot(2).getCount() + 1);
+                items.setStackInSlot(2, out);
+                consume.run();
+            }
+            return true;
+        }
+
+        private boolean press() {
+            return work(pressed(items.getStackInSlot(0)), 80, 20, () -> items.extractItem(0, 1, false));
+        }
+
+        private boolean refine() {
+            boolean ready = !items.getStackInSlot(0).isEmpty() && items.getStackInSlot(1).getCount() >= 2;
+            return work(ready ? new ItemStack(Mars.FUEL_CELL.get()) : ItemStack.EMPTY, 160, 40, () -> {
+                items.extractItem(0, 1, false);
+                items.extractItem(1, 2, false);
+            });
+        }
+
+        /** Без энергии распределитель работает аварийно и тратит лёд втрое быстрее. */
+        private boolean oxygen(ServerLevel level, BlockPos pos) {
+            if (level.dimension() != Mars.LEVEL) return false;
+            int worth = ice(items.getStackInSlot(0));
+            if (progress <= 40 && worth > 0) {
+                items.extractItem(0, 1, false);
+                progress += worth;
+            }
+            if (progress <= 0) {
+                if (cells > 0) {
+                    Oxygen.remove(pos);
+                    cells = 0;
+                    sealed = false;
+                    level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1, 0.8f);
+                }
+                rate = 0;
+                return false;
+            }
+            boolean powered = energy.getEnergyStored() >= 10;
+            if (powered) energy.set(energy.getEnergyStored() - 10);
+            rate = powered ? 10 : 0;
+            progress = Math.max(0, progress - (powered ? 1 : 3));
+            if (wait-- > 0) return true;
+            wait = 40;
+            Oxygen.Room room = Oxygen.scan(level, pos, level.getGameTime() + 60);
+            Oxygen.put(pos, room);
+            if (room.sealed() && !sealed) {
+                level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1, 1.2f);
+                for (ServerPlayer player : level.players()) if (room.cells().contains(player.blockPosition().asLong())) MarsEvents.award(player, "breathe");
+            }
+            sealed = room.sealed();
+            cells = Math.min(32000, room.cells().size());
+            setChanged();
+            return true;
+        }
+
+        private void share(Level level, BlockPos pos) {
+            for (Direction side : Direction.values()) {
+                if (energy.getEnergyStored() <= 0) return;
+                IEnergyStorage other = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos.relative(side), side.getOpposite());
+                if (other != null && other.canReceive()) energy.set(energy.getEnergyStored() - other.receiveEnergy(Math.min(200, energy.getEnergyStored()), false));
+            }
+            if (level.getGameTime() % 40 == 0) setChanged();
+        }
+
+        @Override
+        public void setRemoved() {
+            super.setRemoved();
+            if (level != null && !level.isClientSide && kind == Kind.OXYGEN) Oxygen.remove(worldPosition);
+        }
+
+        @Override
+        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.loadAdditional(tag, registries);
+            energy.set(tag.getInt("energy"));
+            progress = tag.contains("fuel") ? tag.getInt("fuel") : tag.getInt("progress");
+            total = tag.getInt("total");
+            if (tag.contains("items")) items.deserializeNBT(registries, tag.getCompound("items"));
+        }
+
+        @Override
+        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.saveAdditional(tag, registries);
+            tag.putInt("energy", energy.getEnergyStored());
+            tag.putInt("progress", progress);
+            tag.putInt("total", total);
+            tag.put("items", items.serializeNBT(registries));
+        }
+
+        @Override
+        public Component getDisplayName() {
+            return getBlockState().getBlock().getName();
+        }
+
+        @Override
+        public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+            return new MachineMenu(id, inventory, this, data);
+        }
+    }
+}

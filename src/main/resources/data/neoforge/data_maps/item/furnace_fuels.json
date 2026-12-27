@@ -1,0 +1,10 @@
+{
+ "values": {
+  "pocketsun:sulfur": {
+   "burn_time": 800
+  },
+  "pocketsun:fuel_cell": {
+   "burn_time": 12800
+  }
+ }
+}
