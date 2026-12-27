@@ -1,0 +1,73 @@
+package dev.holyalt.pocketsun;
+
+import dev.holyalt.pocketsun.client.ClientFinale;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+@Mod(PocketSun.ID)
+public class PocketSun {
+    public static final String ID = "pocketsun";
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
+    public static final DeferredBlock<SunBlock> SUN = BLOCKS.register("pocket_sun", () -> new SunBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_YELLOW)
+                    .strength(-1.0F, 3600000.0F)
+                    .pushReaction(PushReaction.BLOCK)
+                    .lightLevel(state -> 15)
+                    .sound(SoundType.AMETHYST)
+                    .noLootTable()));
+    public static final DeferredItem<BlockItem> SUN_ITEM = ITEMS.registerSimpleBlockItem(
+            SUN, new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant());
+    public static final ModConfigSpec CONFIG;
+    public static final ModConfigSpec.IntValue RADIUS;
+
+    static {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        RADIUS = builder.comment("Радиус разрушения вокруг Солнца в блоках. 0 = блоки не ломаются.")
+                .defineInRange("destructionRadius", 64, 0, 128);
+        CONFIG = builder.build();
+    }
+
+    public PocketSun(IEventBus modBus, ModContainer container) {
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        container.registerConfig(ModConfig.Type.COMMON, CONFIG);
+        modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
+            if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) event.accept(SUN_ITEM.get());
+        });
+        modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar("1")
+                .playToClient(FinalePayload.TYPE, FinalePayload.CODEC, (payload, context) -> ClientFinale.open()));
+        NeoForge.EVENT_BUS.addListener(Countdown::onServerTick);
+        NeoForge.EVENT_BUS.addListener(Countdown::onLogin);
+        NeoForge.EVENT_BUS.addListener(Countdown::onServerStopped);
+        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> event.getDispatcher().register(
+                Commands.literal("pocketsun").requires(source -> source.hasPermission(2))
+                        .then(Commands.literal("restore").executes(context -> {
+                            boolean done = Countdown.restore(context.getSource().getServer());
+                            context.getSource().sendSuccess(() -> Component.translatable(
+                                    done ? "pocketsun.restored" : "pocketsun.nothing_to_restore"), true);
+                            return done ? 1 : 0;
+                        }))));
+    }
+}

@@ -1,0 +1,11 @@
+{
+  "block.pocketsun.pocket_sun": "Pocket Sun",
+  "pocketsun.started": "The Sun is lit. There is no way back.",
+  "pocketsun.timer": "Supernova in %s",
+  "pocketsun.restored": "Players returned to survival.",
+  "pocketsun.nothing_to_restore": "No explosion has happened yet.",
+  "pocketsun.finale.title": "Supernova",
+  "pocketsun.finale.earth_gone": "Earth is gone.",
+  "pocketsun.finale.universe_lives": "The universe lives on.",
+  "pocketsun.finale.continue": "Watch"
+}

@@ -1,0 +1,11 @@
+{
+  "block.pocketsun.pocket_sun": "Карманное Солнце",
+  "pocketsun.started": "Солнце зажжено. Отменить это уже нельзя.",
+  "pocketsun.timer": "До сверхновой: %s",
+  "pocketsun.restored": "Игроки возвращены в выживание.",
+  "pocketsun.nothing_to_restore": "Взрыва ещё не было.",
+  "pocketsun.finale.title": "Сверхновая",
+  "pocketsun.finale.earth_gone": "Земли больше нет.",
+  "pocketsun.finale.universe_lives": "А вселенная живёт дальше.",
+  "pocketsun.finale.continue": "Наблюдать"
+}

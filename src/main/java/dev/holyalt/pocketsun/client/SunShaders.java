@@ -1,0 +1,30 @@
+package dev.holyalt.pocketsun.client;
+
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import java.io.IOException;
+import java.util.function.Consumer;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+
+@EventBusSubscriber(modid = "pocketsun", bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class SunShaders {
+    static ShaderInstance corona, flare, pulse, fireball, finale;
+
+    @SubscribeEvent
+    public static void register(RegisterShadersEvent event) throws IOException {
+        load(event, "corona", s -> corona = s);
+        load(event, "flare", s -> flare = s);
+        load(event, "pulse", s -> pulse = s);
+        load(event, "fireball", s -> fireball = s);
+        load(event, "finale", s -> finale = s);
+    }
+
+    private static void load(RegisterShadersEvent event, String name, Consumer<ShaderInstance> set) throws IOException {
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                ResourceLocation.fromNamespaceAndPath("pocketsun", name), DefaultVertexFormat.POSITION_TEX_COLOR), set);
+    }
+}
