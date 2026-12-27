@@ -9,12 +9,13 @@ for i in $(seq 240); do grep -q 'Done (' shots/server.log && break; sleep 2; don
 say() { python3 .github/rcon.py "$1" | tee -a shots/rcon.log; sleep "${2:-1}"; }
 say 'gamerule spawnRadius 0'
 say 'gamerule doMobSpawning false'
+say 'forceload add -72 -72 88 88' 8
 say 'setworldspawn 8 -58 76 180'
-say 'summon minecraft:iron_golem 16 -60 8 {Invulnerable:1b,PersistenceRequired:1b}' 3
-say 'data get entity @e[type=minecraft:iron_golem,limit=1] Pos'
+say 'summon minecraft:iron_golem 16 -60 8 {Invulnerable:1b,PersistenceRequired:1b,Tags:["probe"]}' 3
+say 'data get entity @e[tag=probe,limit=1] Pos'
 say 'setblock 8 -59 8 pocketsun:pocket_sun' 0.6
-say 'data get entity @e[type=minecraft:iron_golem,limit=1] Motion' 2
-say 'data get entity @e[type=minecraft:iron_golem,limit=1] Pos'
+say 'data get entity @e[tag=probe,limit=1] Motion' 2
+say 'data get entity @e[tag=probe,limit=1] Pos'
 sleep 75
 say 'stop' 1
 for i in $(seq 30); do kill -0 $SERVER 2>/dev/null || break; sleep 2; done
