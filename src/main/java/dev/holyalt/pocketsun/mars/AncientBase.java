@@ -180,10 +180,10 @@ public class AncientBase extends Structure {
                         if (d > 10.3) continue;
                         boolean rib = x == 0 || z == 0 || Math.abs(x) == Math.abs(z);
                         // одна сторона купола проломлена
-                        boolean hole = x + z > 6 && y > 1 || chance(x, y, z) < 0.28;
+                        boolean hole = x + z > 6 && y > 1 || chance(Math.floorDiv(x, 3), 40 + y / 3, Math.floorDiv(z, 3)) < 0.22;
                         if (d > 9.3) {
                             boolean door = z < -8 && Math.abs(x) <= 1 && y <= 3;
-                            put(x, y, z, door ? Blocks.AIR : rib && chance(x, y, z) > 0.12 ? Mars.ANCIENT_METAL.get() : y == 1 ? Mars.ANCIENT_METAL.get() : hole ? Blocks.AIR : Mars.HULL_GLASS.get());
+                            put(x, y, z, door ? Blocks.AIR : rib && chance(x, y, z) > 0.05 ? Mars.ANCIENT_METAL.get() : y == 1 ? Mars.ANCIENT_METAL.get() : hole ? Blocks.AIR : Mars.HULL_GLASS.get());
                         } else {
                             boolean drift = y <= 2 - (int) (flat * 0.12) + (x + z > 4 ? 1 : 0) && chance(x, 77, z) < 0.35 && flat > 4.5;
                             put(x, y, z, drift ? Mars.REGOLITH.get() : Blocks.AIR);

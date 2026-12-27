@@ -71,7 +71,7 @@ public final class MarsFeatures {
                     BlockState floor = f < 0.35 && random.nextInt(3) > 0 ? Mars.CRUST.get().defaultBlockState() : random.nextInt(4) == 0 ? Mars.BASALT.get().defaultBlockState() : Mars.COBBLE.get().defaultBlockState();
                     if (want <= surface) set(level, at.set(x, want - 1, z), floor);
                 } else {
-                    for (int y = surface; y < want; y++) set(level, at.set(x, y, z), Mars.REGOLITH.get().defaultBlockState());
+                    for (int y = surface; y < want; y++) set(level, at.set(x, y, z), skin.is(Mars.LICHEN.get()) ? Mars.REGOLITH.get().defaultBlockState() : skin);
                 }
             }
         }
@@ -161,7 +161,8 @@ public final class MarsFeatures {
 
     /** Опускает точку на пол пещеры или поднимает к своду; null - не пещера. */
     private static BlockPos cave(WorldGenLevel level, BlockPos pos, Direction way) {
-        if (!level.isEmptyBlock(pos)) return null;
+        // только под землёй: над точкой должна быть порода
+        if (!level.isEmptyBlock(pos) || pos.getY() > top(level, pos.getX(), pos.getZ()) - 5) return null;
         BlockPos.MutableBlockPos at = pos.mutable();
         for (int i = 0; i < 14; i++) {
             at.move(way);
