@@ -23,6 +23,7 @@ jobs:
           path: build/libs/*.jar
       - name: Put the built jar into dist
         run: |
+          mkdir -p dist
           cp build/libs/*.jar dist/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
