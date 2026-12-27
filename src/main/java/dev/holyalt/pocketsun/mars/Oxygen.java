@@ -1,0 +1,89 @@
+package dev.holyalt.pocketsun.mars;
+
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** Где на Марсе можно дышать: герметичные помещения вокруг работающих генераторов. */
+public final class Oxygen {
+    public static final int BASE = 6000;
+    private static final int ROOM_LIMIT = 6000;
+    private static final int LEAK_RADIUS = 3;
+
+    public record Room(LongOpenHashSet cells, boolean sealed, long until) {
+    }
+
+    private static final Map<BlockPos, Room> ROOMS = new HashMap<>();
+
+    public static void clear() {
+        ROOMS.clear();
+    }
+
+    public static void put(BlockPos generator, Room room) {
+        ROOMS.put(generator.immutable(), room);
+    }
+
+    public static void remove(BlockPos generator) {
+        ROOMS.remove(generator);
+    }
+
+    public static boolean breathable(Level level, BlockPos pos) {
+        if (level.dimension() != Mars.LEVEL) return true;
+        MarsData data = MarsData.get(level.getServer());
+        if (data.built && data.crash.closerThan(pos, 7)) return true;
+        long cell = pos.asLong(), now = level.getGameTime();
+        for (Room room : ROOMS.values()) if (room.until >= now && room.cells.contains(cell)) return true;
+        return false;
+    }
+
+    /** Рядом с постройками игроков метеориты не падают. */
+    public static boolean nearRoom(BlockPos pos, int distance) {
+        for (BlockPos generator : ROOMS.keySet()) if (generator.closerThan(pos, distance)) return true;
+        return false;
+    }
+
+    private static boolean airtight(Level level, BlockPos pos, BlockState state) {
+        if (state.getBlock() instanceof DoorBlock) return !state.getValue(DoorBlock.OPEN);
+        if (state.getBlock() instanceof TrapDoorBlock) return !state.getValue(TrapDoorBlock.OPEN);
+        return state.isCollisionShapeFullBlock(level, pos);
+    }
+
+    /** Заливка от генератора. Если места больше предела - помещение не закрыто, воздух держится только рядом. */
+    public static Room scan(Level level, BlockPos start, long until) {
+        LongOpenHashSet seen = new LongOpenHashSet();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        seen.add(start.asLong());
+        queue.add(start);
+        BlockPos.MutableBlockPos next = new BlockPos.MutableBlockPos();
+        while (!queue.isEmpty() && seen.size() <= ROOM_LIMIT) {
+            BlockPos at = queue.poll();
+            for (Direction side : Direction.values()) {
+                next.setWithOffset(at, side);
+                if (seen.contains(next.asLong()) || !level.isLoaded(next) || airtight(level, next, level.getBlockState(next))) continue;
+                seen.add(next.asLong());
+                queue.add(next.immutable());
+            }
+        }
+        if (seen.size() <= ROOM_LIMIT) return new Room(seen, true, until);
+        LongOpenHashSet near = new LongOpenHashSet();
+        for (BlockPos p : BlockPos.betweenClosed(start.offset(-LEAK_RADIUS, -LEAK_RADIUS, -LEAK_RADIUS), start.offset(LEAK_RADIUS, LEAK_RADIUS, LEAK_RADIUS))) near.add(p.asLong());
+        return new Room(near, false, until);
+    }
+
+    public static boolean hasHelmet(Player player) {
+        return player.getItemBySlot(EquipmentSlot.HEAD).is(Mars.HELMET.get());
+    }
+
+    public static int capacity(Player player) {
+        return BASE + (player.getItemBySlot(EquipmentSlot.CHEST).is(Mars.CHESTPLATE.get()) ? 6000 : 0);
+    }
+}

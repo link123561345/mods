@@ -1,0 +1,47 @@
+package dev.holyalt.pocketsun.mars;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.saveddata.SavedData;
+
+/** Состояние экспедиции: место крушения, ремонт ракеты, погода. */
+public class MarsData extends SavedData {
+    public boolean built;
+    public BlockPos crash = BlockPos.ZERO;
+    public int stage;
+    public int[] given = new int[3];
+    public int storm;
+    public int nextStorm = 12000;
+    public int nextMeteor = 3600;
+
+    public static MarsData get(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(MarsData::new, MarsData::load), "pocketsun_mars");
+    }
+
+    private static MarsData load(CompoundTag tag, HolderLookup.Provider registries) {
+        MarsData data = new MarsData();
+        data.built = tag.getBoolean("built");
+        data.crash = BlockPos.of(tag.getLong("crash"));
+        data.stage = tag.getInt("stage");
+        int[] given = tag.getIntArray("given");
+        if (given.length == 3) data.given = given;
+        data.storm = tag.getInt("storm");
+        data.nextStorm = tag.getInt("nextStorm");
+        data.nextMeteor = tag.getInt("nextMeteor");
+        return data;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putBoolean("built", built);
+        tag.putLong("crash", crash.asLong());
+        tag.putInt("stage", stage);
+        tag.putIntArray("given", given);
+        tag.putInt("storm", storm);
+        tag.putInt("nextStorm", nextStorm);
+        tag.putInt("nextMeteor", nextMeteor);
+        return tag;
+    }
+}

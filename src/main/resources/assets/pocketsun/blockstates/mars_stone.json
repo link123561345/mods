@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "pocketsun:block/mars_stone",
+    "y": 0
+   },
+   {
+    "model": "pocketsun:block/mars_stone",
+    "y": 90
+   },
+   {
+    "model": "pocketsun:block/mars_stone",
+    "y": 180
+   },
+   {
+    "model": "pocketsun:block/mars_stone",
+    "y": 270
+   }
+  ]
+ }
+}

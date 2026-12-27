@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "ihi",
+  "crc",
+  "ibi"
+ ],
+ "key": {
+  "i": {
+   "item": "minecraft:iron_ingot"
+  },
+  "h": {
+   "item": "minecraft:glass"
+  },
+  "c": {
+   "item": "minecraft:copper_ingot"
+  },
+  "r": {
+   "item": "minecraft:redstone"
+  },
+  "b": {
+   "item": "minecraft:bucket"
+  }
+ },
+ "result": {
+  "id": "pocketsun:oxygen_generator",
+  "count": 1
+ }
+}

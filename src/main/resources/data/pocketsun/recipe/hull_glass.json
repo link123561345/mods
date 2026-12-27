@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "ggg",
+  "gtg",
+  "ggg"
+ ],
+ "key": {
+  "g": {
+   "item": "minecraft:glass"
+  },
+  "t": {
+   "item": "pocketsun:titanium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:hull_glass",
+  "count": 8
+ }
+}

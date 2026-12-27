@@ -78,5 +78,21 @@
     "stream": false
    }
   ]
+ },
+ "music_mars": {
+  "sounds": [
+   {
+    "name": "pocketsun:music_mars",
+    "stream": true
+   }
+  ]
+ },
+ "storm": {
+  "sounds": [
+   {
+    "name": "pocketsun:storm",
+    "stream": true
+   }
+  ]
  }
 }

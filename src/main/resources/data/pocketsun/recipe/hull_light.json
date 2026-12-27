@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " h ",
+  "hah",
+  " h "
+ ],
+ "key": {
+  "h": {
+   "item": "pocketsun:hull_plating"
+  },
+  "a": {
+   "item": "pocketsun:aurorite_crystal"
+  }
+ },
+ "result": {
+  "id": "pocketsun:hull_light",
+  "count": 4
+ }
+}

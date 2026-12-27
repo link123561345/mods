@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###",
+  "#g#"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:titanium_ingot"
+  },
+  "g": {
+   "item": "minecraft:glass"
+  }
+ },
+ "result": {
+  "id": "pocketsun:spacesuit_helmet",
+  "count": 1
+ }
+}

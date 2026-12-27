@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:martian_tablet"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.not_first"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.not_first.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:martian_tablet"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/titanium"
+}

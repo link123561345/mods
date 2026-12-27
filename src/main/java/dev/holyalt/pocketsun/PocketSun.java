@@ -52,6 +52,7 @@ public class PocketSun {
     public PocketSun(IEventBus modBus, ModContainer container) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        dev.holyalt.pocketsun.mars.Mars.register(modBus);
         container.registerConfig(ModConfig.Type.COMMON, CONFIG);
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) event.accept(SUN_ITEM.get());
@@ -68,6 +69,10 @@ public class PocketSun {
                             context.getSource().sendSuccess(() -> Component.translatable(
                                     done ? "pocketsun.restored" : "pocketsun.nothing_to_restore"), true);
                             return done ? 1 : 0;
+                        }))
+                        .then(Commands.literal("mars").executes(context -> {
+                            dev.holyalt.pocketsun.mars.Landing.land(context.getSource().getPlayerOrException());
+                            return 1;
                         }))));
     }
 }

@@ -1,0 +1,14 @@
+{
+ "structures": [
+  {
+   "structure": "pocketsun:ancient_base",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "salt": 71830421,
+  "spacing": 26,
+  "separation": 12
+ }
+}

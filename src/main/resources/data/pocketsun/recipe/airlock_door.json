@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "##",
+  "g#",
+  "##"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:hull_plating"
+  },
+  "g": {
+   "item": "minecraft:glass"
+  }
+ },
+ "result": {
+  "id": "pocketsun:airlock_door",
+  "count": 2
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:smelting",
+ "category": "misc",
+ "ingredient": {
+  "item": "pocketsun:raw_titanium"
+ },
+ "result": {
+  "id": "pocketsun:titanium_ingot"
+ },
+ "experience": 1.0,
+ "cookingtime": 200
+}

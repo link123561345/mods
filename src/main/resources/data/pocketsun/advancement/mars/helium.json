@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:helium_crystal"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.helium"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.helium.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:helium_crystal"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/titanium"
+}

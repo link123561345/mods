@@ -1,0 +1,175 @@
+package dev.holyalt.pocketsun.mars;
+
+import dev.holyalt.pocketsun.SunData;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.SleepFinishedTimeEvent;
+import net.neoforged.neoforge.event.level.block.CropGrowEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** Правила Марса: кислород, слабая гравитация, пылевые бури, дождь из обломков Земли. */
+@EventBusSubscriber(modid = "pocketsun")
+public final class MarsEvents {
+    private static final AttributeModifier GRAVITY = new AttributeModifier(Mars.id("mars_gravity"), -0.45, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+    private static final AttributeModifier FALL = new AttributeModifier(Mars.id("mars_fall"), 4, AttributeModifier.Operation.ADD_VALUE);
+
+    static void award(ServerPlayer player, String name) {
+        AdvancementHolder holder = player.server.getAdvancements().get(Mars.id("mars/" + name));
+        if (holder != null) player.getAdvancements().award(holder, "done");
+    }
+
+    static void title(ServerPlayer player, String title, String subtitle) {
+        player.connection.send(new ClientboundSetTitlesAnimationPacket(20, 80, 30));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable(subtitle)));
+        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable(title)));
+    }
+
+    static void gravity(LivingEntity entity) {
+        boolean mars = entity.level().dimension() == Mars.LEVEL;
+        modify(entity.getAttribute(Attributes.GRAVITY), GRAVITY, mars);
+        modify(entity.getAttribute(Attributes.SAFE_FALL_DISTANCE), FALL, mars);
+    }
+
+    private static void modify(AttributeInstance attribute, AttributeModifier modifier, boolean on) {
+        if (attribute == null || attribute.hasModifier(modifier.id()) == on) return;
+        if (on) attribute.addTransientModifier(modifier);
+        else attribute.removeModifier(modifier.id());
+    }
+
+    @SubscribeEvent
+    public static void join(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide && event.getEntity() instanceof LivingEntity living) gravity(living);
+    }
+
+    @SubscribeEvent
+    public static void player(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (player.tickCount % 20 == 0) gravity(player);
+        if (player.level().dimension() != Mars.LEVEL) return;
+        MarsData data = MarsData.get(player.server);
+        int air = player.getData(Mars.AIR.get()), max = Oxygen.capacity(player);
+        boolean safe = Oxygen.breathable(player.level(), BlockPos.containing(player.getEyePosition()));
+        if (player.isAlive() && !player.isCreative() && !player.isSpectator()) {
+            if (safe) air += 40;
+            else if (Oxygen.hasHelmet(player)) air -= data.storm > 0 && player.tickCount % 2 == 0 ? 2 : 1;
+            else air -= 40;
+            air = Math.max(0, Math.min(max, air));
+            if (air == 0 && player.tickCount % 20 == 0) player.hurt(player.damageSources().drown(), 3);
+        } else air = max;
+        player.setData(Mars.AIR.get(), air);
+        if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.storm > 0));
+    }
+
+    @SubscribeEvent
+    public static void level(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Mars.LEVEL || level.players().isEmpty()) return;
+        MarsData data = MarsData.get(level.getServer());
+        data.setDirty();
+        if (data.storm > 0) {
+            data.storm--;
+            if (level.getGameTime() % 10 == 0) storm(level);
+            if (data.storm == 0) {
+                data.nextStorm = 14000 + level.random.nextInt(16000);
+                say(level, "pocketsun.storm.over");
+            }
+        } else if (--data.nextStorm <= 0) {
+            // бури приходят ночью
+            if (level.isNight() || data.nextStorm < -12000) {
+                data.storm = 2400 + level.random.nextInt(2400);
+                say(level, "pocketsun.storm.start");
+            }
+        } else if (data.nextStorm == 600) say(level, "pocketsun.storm.soon");
+        if (--data.nextMeteor <= 0) {
+            data.nextMeteor = 6000 + level.random.nextInt(9000);
+            meteor(level);
+        }
+    }
+
+    private static void say(ServerLevel level, String key) {
+        for (ServerPlayer player : level.players()) player.displayClientMessage(Component.translatable(key), true);
+    }
+
+    /** Ветер толкает тех, кто под открытым небом, и срывает незакреплённое. */
+    private static void storm(ServerLevel level) {
+        double angle = level.getGameTime() / 900.0;
+        for (ServerPlayer player : level.players()) {
+            BlockPos pos = player.blockPosition();
+            if (player.isSpectator() || Oxygen.breathable(level, pos)) continue;
+            if (level.canSeeSky(pos.above()) && !player.isCreative()) {
+                double gust = 0.10 + 0.12 * level.random.nextDouble();
+                player.setDeltaMovement(player.getDeltaMovement().add(new Vec3(Math.cos(angle) * gust, 0.01, Math.sin(angle) * gust)));
+                player.hurtMarked = true;
+            }
+            for (int i = 0; i < 6; i++) {
+                BlockPos top = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, pos.offset(level.random.nextInt(49) - 24, 0, level.random.nextInt(49) - 24)).below();
+                BlockState state = level.getBlockState(top);
+                if (state.is(Mars.LOOSE)) level.destroyBlock(top, true);
+            }
+        }
+    }
+
+    private static void meteor(ServerLevel level) {
+        ServerPlayer near = level.players().get(level.random.nextInt(level.players().size()));
+        MarsData data = MarsData.get(level.getServer());
+        for (int i = 0; i < 12; i++) {
+            double angle = level.random.nextDouble() * Math.PI * 2, far = 45 + level.random.nextDouble() * 45;
+            BlockPos at = near.blockPosition().offset((int) (Math.cos(angle) * far), 0, (int) (Math.sin(angle) * far));
+            if (!level.isLoaded(at)) continue;
+            BlockPos target = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
+            boolean crowded = level.players().stream().anyMatch(p -> p.blockPosition().closerThan(target, 28));
+            if (crowded || Oxygen.nearRoom(target, 44) || data.built && data.crash.closerThan(target, 48) || !MarsFeatures.ground(level.getBlockState(target.below()))) continue;
+            Meteor.launch(level, target);
+            say(level, "pocketsun.meteor");
+            return;
+        }
+    }
+
+    /** Растения растут только там, где есть воздух. */
+    @SubscribeEvent
+    public static void grow(CropGrowEvent.Pre event) {
+        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Mars.LEVEL && !Oxygen.breathable(level, event.getPos())) event.setResult(CropGrowEvent.Pre.Result.DO_NOT_GROW);
+    }
+
+    /** Сон на Марсе переводит общие часы. */
+    @SubscribeEvent
+    public static void sleep(SleepFinishedTimeEvent event) {
+        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Mars.LEVEL) level.getServer().overworld().setDayTime(event.getNewTime());
+    }
+
+    @SubscribeEvent
+    public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !player.getData(Mars.LANDED.get()) || !SunData.get(player.server).isDestroyed()) return;
+        MarsData data = MarsData.get(player.server);
+        ServerLevel mars = player.server.getLevel(Mars.LEVEL);
+        if (mars == null || !data.built) return;
+        player.setData(Mars.AIR.get(), Oxygen.BASE);
+        // Земли больше нет: если кровать потеряна, возвращаемся к ракете
+        if (player.level().dimension() != Mars.LEVEL) Landing.arrive(player, mars, data.crash);
+        else Landing.helmet(player);
+    }
+
+    @SubscribeEvent
+    public static void stopped(ServerStoppedEvent event) {
+        Oxygen.clear();
+    }
+}

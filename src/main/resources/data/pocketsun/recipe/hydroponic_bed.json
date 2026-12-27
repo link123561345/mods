@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "rlr",
+  "iwi"
+ ],
+ "key": {
+  "r": {
+   "item": "pocketsun:mars_regolith"
+  },
+  "l": {
+   "item": "pocketsun:mars_lichen"
+  },
+  "i": {
+   "item": "minecraft:iron_ingot"
+  },
+  "w": {
+   "item": "pocketsun:mars_ice"
+  }
+ },
+ "result": {
+  "id": "pocketsun:hydroponic_bed",
+  "count": 4
+ }
+}

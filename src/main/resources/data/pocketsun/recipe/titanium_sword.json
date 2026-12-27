@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "#",
+  "#",
+  "s"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:titanium_ingot"
+  },
+  "s": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "id": "pocketsun:titanium_sword",
+  "count": 1
+ }
+}

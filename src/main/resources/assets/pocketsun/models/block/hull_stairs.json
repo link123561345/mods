@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/stairs",
+ "textures": {
+  "bottom": "pocketsun:block/hull_plating",
+  "top": "pocketsun:block/hull_plating",
+  "side": "pocketsun:block/hull_plating"
+ }
+}

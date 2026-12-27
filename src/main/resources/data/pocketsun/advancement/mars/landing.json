@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:mars_regolith"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.landing"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.landing.desc"
+  },
+  "frame": "task",
+  "background": "pocketsun:textures/block/mars_stone.png"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ }
+}

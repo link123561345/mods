@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "side": "pocketsun:block/mars_basalt",
+  "top": "pocketsun:block/sulfur_vent_top",
+  "bottom": "pocketsun:block/mars_basalt"
+ }
+}

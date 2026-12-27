@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "#  ",
+  "## ",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:mars_bricks"
+  }
+ },
+ "result": {
+  "id": "pocketsun:mars_brick_stairs",
+  "count": 4
+ }
+}

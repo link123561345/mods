@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "pocketsun:mars_lichen"
+  },
+  {
+   "item": "pocketsun:mars_lichen"
+  },
+  {
+   "item": "pocketsun:mars_lichen"
+  }
+ ],
+ "result": {
+  "id": "minecraft:stick",
+  "count": 2
+ }
+}

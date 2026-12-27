@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:spacesuit_helmet"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.suit"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.suit.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:spacesuit_chestplate"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/titanium"
+}

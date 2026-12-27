@@ -1,0 +1,106 @@
+package dev.holyalt.pocketsun.mars;
+
+import com.mojang.datafixers.util.Pair;
+import dev.holyalt.pocketsun.client.mars.MarsScreens;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+
+public final class MarsItems {
+    public static final int TABLETS = 6;
+
+    public static ItemStack tablet(int number) {
+        ItemStack stack = new ItemStack(Mars.TABLET.get());
+        stack.set(Mars.TABLET_NUMBER.get(), number);
+        return stack;
+    }
+
+    public static class Canister extends Item {
+        public Canister(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+            ItemStack stack = player.getItemInHand(hand);
+            int air = player.getData(Mars.AIR.get()), max = Oxygen.capacity(player);
+            if (air >= max - 200) return InteractionResultHolder.pass(stack);
+            if (!level.isClientSide) {
+                player.setData(Mars.AIR.get(), Math.min(max, air + 3600));
+                level.playSound(null, player.blockPosition(), SoundEvents.BREEZE_INHALE, SoundSource.PLAYERS, 1, 1.3f);
+                player.getCooldowns().addCooldown(this, 20);
+                stack.consume(1, player);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+            lines.add(Component.translatable("item.pocketsun.oxygen_canister.tip").withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    /** Ищет ближайшую базу предшественников. */
+    public static class Scanner extends Item {
+        private static final String[] SIDES = {"south", "south_west", "west", "north_west", "north", "north_east", "east", "south_east"};
+
+        public Scanner(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (level instanceof ServerLevel server) {
+                player.getCooldowns().addCooldown(this, 60);
+                BlockPos found = level.dimension() == Mars.LEVEL ? server.findNearestMapStructure(Mars.BASES, player.blockPosition(), 40, false) : null;
+                if (found == null) {
+                    player.displayClientMessage(Component.translatable("pocketsun.scanner.none"), true);
+                } else {
+                    double dx = found.getX() - player.getX(), dz = found.getZ() - player.getZ();
+                    int distance = (int) Math.sqrt(dx * dx + dz * dz);
+                    int side = Mth.floor(Mth.positiveModulo(Math.toDegrees(Math.atan2(-dx, dz)) + 22.5, 360) / 45) % 8;
+                    player.displayClientMessage(distance < 24 ? Component.translatable("pocketsun.scanner.here")
+                            : Component.translatable("pocketsun.scanner.found", distance, Component.translatable("pocketsun.side." + SIDES[side])), true);
+                }
+                level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 1, found == null ? 0.6f : 1.6f);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+            lines.add(Component.translatable("item.pocketsun.signal_scanner.tip").withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    public static class Tablet extends Item {
+        public Tablet(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (level.isClientSide) MarsScreens.tablet(stack.getOrDefault(Mars.TABLET_NUMBER.get(), 1));
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+            lines.add(Component.translatable("item.pocketsun.martian_tablet.number", stack.getOrDefault(Mars.TABLET_NUMBER.get(), 1), TABLETS).withStyle(ChatFormatting.AQUA));
+        }
+    }
+}

@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "# #",
+  "# #"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:titanium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:spacesuit_boots",
+  "count": 1
+ }
+}

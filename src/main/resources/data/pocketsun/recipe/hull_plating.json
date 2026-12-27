@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "#i#",
+  "i#i",
+  "#i#"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:titanium_ingot"
+  },
+  "i": {
+   "item": "minecraft:iron_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:hull_plating",
+  "count": 16
+ }
+}

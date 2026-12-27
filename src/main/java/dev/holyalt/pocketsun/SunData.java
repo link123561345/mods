@@ -21,6 +21,10 @@ public class SunData extends SavedData {
         return phase == Phase.IDLE;
     }
 
+    public boolean isDestroyed() {
+        return phase == Phase.DESTROYED;
+    }
+
     private static SunData load(CompoundTag tag, HolderLookup.Provider registries) {
         SunData data = new SunData();
         data.phase = Phase.values()[tag.getInt("phase")];

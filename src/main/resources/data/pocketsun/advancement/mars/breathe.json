@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:oxygen_generator"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.breathe"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.breathe.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/landing"
+}

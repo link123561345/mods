@@ -1,0 +1,60 @@
+{
+ "has_precipitation": false,
+ "temperature": 0.2,
+ "downfall": 0.0,
+ "effects": {
+  "fog_color": 12089424,
+  "sky_color": 11041372,
+  "water_color": 6262687,
+  "water_fog_color": 2767424,
+  "music": {
+   "sound": {
+    "sound_id": "pocketsun:music_mars"
+   },
+   "min_delay": 3000,
+   "max_delay": 9000,
+   "replace_current_music": true
+  }
+ },
+ "spawners": {
+  "monster": [
+   {
+    "type": "pocketsun:dust_crawler",
+    "weight": 60,
+    "minCount": 1,
+    "maxCount": 3
+   }
+  ]
+ },
+ "spawn_costs": {},
+ "carvers": {},
+ "features": [
+  [],
+  [],
+  [
+   "pocketsun:hoodoo",
+   "pocketsun:boulder"
+  ],
+  [],
+  [],
+  [],
+  [
+   "pocketsun:ore_ice",
+   "pocketsun:ore_hematite",
+   "pocketsun:ore_copper",
+   "pocketsun:ore_titanium",
+   "pocketsun:ore_sulfur",
+   "pocketsun:ore_cinnabar",
+   "pocketsun:ore_diamond",
+   "pocketsun:ore_helium",
+   "pocketsun:ore_titanium_canyon"
+  ],
+  [],
+  [],
+  [
+   "pocketsun:lichen_patch_sparse",
+   "pocketsun:crystal_cluster_sparse"
+  ],
+  []
+ ]
+}

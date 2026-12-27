@@ -1,0 +1,7 @@
+{
+ "type": "pocketsun:ancient_base",
+ "biomes": "#pocketsun:has_ancient_base",
+ "step": "underground_structures",
+ "spawn_overrides": {},
+ "terrain_adaptation": "none"
+}

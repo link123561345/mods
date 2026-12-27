@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:titanium_ingot"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.titanium"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.titanium.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:titanium_ingot"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/landing"
+}

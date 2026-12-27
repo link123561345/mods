@@ -1,0 +1,25 @@
+{
+ "values": [
+  "pocketsun:mars_regolith",
+  "pocketsun:mars_sand",
+  "pocketsun:mars_stone",
+  "pocketsun:ochre_stone",
+  "pocketsun:pale_stone",
+  "pocketsun:mars_basalt",
+  "pocketsun:salt_crust",
+  "pocketsun:mars_ice",
+  "pocketsun:fusion_crust",
+  "pocketsun:sulfur_vent",
+  "pocketsun:mars_lichen",
+  "pocketsun:mars_cobblestone",
+  "minecraft:magma_block",
+  "minecraft:fire",
+  "pocketsun:hematite_ore",
+  "pocketsun:mars_copper_ore",
+  "pocketsun:titanium_ore",
+  "pocketsun:sulfur_ore",
+  "pocketsun:cinnabar_ore",
+  "pocketsun:impact_diamond_ore",
+  "pocketsun:helium_ore"
+ ]
+}

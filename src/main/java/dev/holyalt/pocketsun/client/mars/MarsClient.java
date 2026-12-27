@@ -1,0 +1,276 @@
+package dev.holyalt.pocketsun.client.mars;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.math.Axis;
+import dev.holyalt.pocketsun.client.Sounds;
+import dev.holyalt.pocketsun.client.SunShaders;
+import dev.holyalt.pocketsun.mars.EarthFragment;
+import dev.holyalt.pocketsun.mars.Mars;
+import dev.holyalt.pocketsun.mars.MarsNetwork;
+import dev.holyalt.pocketsun.mars.Meteor;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.DimensionSpecialEffects;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.SpiderRenderer;
+import net.minecraft.client.renderer.entity.ZombieRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+/** Небо, буря, кислород на экране и внешний вид существ Марса. */
+@EventBusSubscriber(modid = "pocketsun", bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+public final class MarsClient {
+    private static MarsNetwork.Status status;
+    private static float storm;
+    private static int wind;
+
+    public static void accept(MarsNetwork.Status next) {
+        status = next;
+    }
+
+    private static boolean onMars() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level != null && mc.level.dimension() == Mars.LEVEL;
+    }
+
+    @SubscribeEvent
+    public static void tick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!onMars() || mc.player == null) {
+            status = null;
+            storm = 0;
+            return;
+        }
+        if (mc.isPaused()) return;
+        // в пещере и под крышей буря почти не видна
+        BlockPos eye = BlockPos.containing(mc.player.getEyePosition());
+        float open = mc.level.getBrightness(LightLayer.SKY, eye) / 15f;
+        float want = status != null && status.storm() ? open * open : 0;
+        storm += (want - storm) * 0.03f;
+        if (storm > 0.05f) {
+            RandomSource random = mc.level.random;
+            double angle = mc.level.getGameTime() / 900.0;
+            for (int i = 0; i < 16 * storm; i++) {
+                double x = mc.player.getX() + (random.nextDouble() - 0.5) * 26, y = mc.player.getY() + random.nextDouble() * 9 - 2, z = mc.player.getZ() + (random.nextDouble() - 0.5) * 26;
+                if (mc.level.getBrightness(LightLayer.SKY, BlockPos.containing(x, y, z)) < 14) continue;
+                mc.level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Mars.SAND.get().defaultBlockState()), x, y, z, Math.cos(angle) * 9, 0.6, Math.sin(angle) * 9);
+            }
+        }
+        if (--wind <= 0 && status != null && status.storm()) {
+            Sounds.play("storm", SoundSource.WEATHER, 0.25f + 0.75f * Math.max(storm, open * 0.6f));
+            wind = 150;
+        }
+    }
+
+    @SubscribeEvent
+    public static void fogColor(ViewportEvent.ComputeFogColor event) {
+        if (!onMars() || storm < 0.01f) return;
+        float light = 0.25f + 0.75f * Math.min(1, event.getRed() * 1.4f);
+        event.setRed(event.getRed() + (0.62f * light - event.getRed()) * storm);
+        event.setGreen(event.getGreen() + (0.36f * light - event.getGreen()) * storm);
+        event.setBlue(event.getBlue() + (0.20f * light - event.getBlue()) * storm);
+    }
+
+    @SubscribeEvent
+    public static void fog(ViewportEvent.RenderFog event) {
+        if (!onMars() || storm < 0.01f) return;
+        float far = event.getFarPlaneDistance(), near = event.getNearPlaneDistance();
+        event.setFarPlaneDistance(far + (Math.min(far, 26) - far) * storm);
+        event.setNearPlaneDistance(near + (Math.min(near, 1) - near) * storm);
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void hud(RenderGuiEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!onMars() || status == null || mc.options.hideGui || mc.player == null || mc.player.isCreative() || mc.player.isSpectator()) return;
+        GuiGraphics g = event.getGuiGraphics();
+        int w = 82, x = g.guiWidth() / 2 + 10, y = g.guiHeight() - 56;
+        float f = status.air() / (float) Math.max(1, status.max());
+        boolean alarm = !status.safe() && status.air() < 1200;
+        boolean blink = alarm && mc.level.getGameTime() / 6 % 2 == 0;
+        int top = alarm ? 0xFFFF7A5C : status.safe() ? 0xFF8CFFC0 : 0xFFB4ECFF, low = alarm ? 0xFFC02A1C : status.safe() ? 0xFF2FA86A : 0xFF3F9FD0;
+        g.fill(x - 1, y - 1, x + w, y + 6, 0xFF14181E);
+        g.fill(x, y, x + w - 1, y + 5, blink ? 0xFF5A1812 : 0xFF2A323C);
+        int full = Math.round((w - 1) * f);
+        g.fill(x, y, x + full, y + 2, top);
+        g.fill(x, y + 2, x + full, y + 5, low);
+        for (int k = 1; k < 10; k++) g.fill(x + k * 8, y, x + k * 8 + 1, y + 5, 0x60101418);
+        int seconds = status.air() / 20;
+        String text = status.safe() ? "O₂" : String.format("O₂ %d:%02d", seconds / 60, seconds % 60);
+        g.drawString(mc.font, text, x, y - 11, blink ? 0xFFFF5040 : top);
+        if (alarm && status.air() > 0 || status.air() == 0) {
+            Component warn = Component.translatable("pocketsun.air.low");
+            g.drawString(mc.font, warn, (g.guiWidth() - mc.font.width(warn)) / 2, g.guiHeight() / 2 + 24, blink ? 0xFFFF5040 : 0xFFFFD0C0);
+        }
+    }
+
+    /** Небо: пыльный день, голубой закат, звёзды, две луны и то, что осталось от Земли. */
+    static class Sky extends DimensionSpecialEffects {
+        Sky() {
+            super(Float.NaN, true, SkyType.NORMAL, false, false);
+        }
+
+        @Override
+        public Vec3 getBrightnessDependentFogColor(Vec3 color, float brightness) {
+            return color.multiply(brightness * 0.93 + 0.07, brightness * 0.93 + 0.07, brightness * 0.91 + 0.09);
+        }
+
+        @Override
+        public boolean isFoggyAt(int x, int z) {
+            return false;
+        }
+
+        @Override
+        public float[] getSunriseColor(float time, float partial) {
+            return null;
+        }
+
+        @Override
+        public boolean renderClouds(ClientLevel level, int ticks, float partial, PoseStack pose, double x, double y, double z, Matrix4f view, Matrix4f projection) {
+            return true;
+        }
+
+        @Override
+        public boolean renderSnowAndRain(ClientLevel level, int ticks, float partial, LightTexture light, double x, double y, double z) {
+            return true;
+        }
+
+        @Override
+        public boolean tickRain(ClientLevel level, int ticks, Camera camera) {
+            return true;
+        }
+
+        @Override
+        public boolean renderSky(ClientLevel level, int ticks, float partial, Matrix4f view, Camera camera, Matrix4f projection, boolean foggy, Runnable setupFog) {
+            ShaderInstance shader = SunShaders.marsSky;
+            if (shader == null || foggy) return true;
+            float[] fog = RenderSystem.getShaderFogColor();
+            int r = (int) (255 * clamp(fog[0])), gr = (int) (255 * clamp(fog[1])), bl = (int) (255 * clamp(fog[2]));
+            shader.safeGetUniform("ViewMat").set(view);
+            shader.safeGetUniform("Time").set((level.getGameTime() % 240000 + partial) / 20);
+            shader.safeGetUniform("Look").set(level.getTimeOfDay(partial), storm);
+            RenderSystem.setShader(() -> shader);
+            RenderSystem.depthMask(false);
+            RenderSystem.disableDepthTest();
+            RenderSystem.disableCull();
+            BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            float s = 64;
+            float[][] cube = {{-1, -1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1}, {-1, -1, 1, 1, -1, 1, 1, 1, 1, -1, 1, 1}, {-1, -1, -1, -1, -1, 1, -1, 1, 1, -1, 1, -1},
+                    {1, -1, -1, 1, -1, 1, 1, 1, 1, 1, 1, -1}, {-1, 1, -1, 1, 1, -1, 1, 1, 1, -1, 1, 1}, {-1, -1, -1, 1, -1, -1, 1, -1, 1, -1, -1, 1}};
+            for (float[] q : cube) for (int k = 0; k < 12; k += 3) b.addVertex(q[k] * s, q[k + 1] * s, q[k + 2] * s).setUv(0, 0).setColor(r, gr, bl, 255);
+            BufferUploader.drawWithShader(b.buildOrThrow());
+            RenderSystem.enableCull();
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthMask(true);
+            RenderSystem.disableBlend();
+            RenderSystem.defaultBlendFunc();
+            return true;
+        }
+
+        private static float clamp(float v) {
+            return Math.max(0, Math.min(1, v));
+        }
+
+        @Override
+        public void adjustLightmapColors(ClientLevel level, float partial, float darken, float flicker, float sky, int x, int y, Vector3f colors) {
+            colors.set(Math.min(1, colors.x * 1.04f), colors.y * 0.985f, colors.z * 0.93f);
+        }
+    }
+
+    static class MeteorRenderer extends EntityRenderer<Meteor> {
+        MeteorRenderer(EntityRendererProvider.Context context) {
+            super(context);
+            shadowRadius = 0;
+        }
+
+        @Override
+        public void render(Meteor meteor, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+            pose.pushPose();
+            pose.translate(0, 1.5, 0);
+            float t = meteor.tickCount + partial;
+            pose.mulPose(Axis.YP.rotationDegrees(t * 7));
+            pose.mulPose(Axis.XP.rotationDegrees(t * 11));
+            int part = 0;
+            for (int x = -2; x <= 2; x++)
+                for (int y = -2; y <= 2; y++)
+                    for (int z = -2; z <= 2; z++) {
+                        int d = x * x + y * y + z * z;
+                        if (d > 5 || d < 2) continue;
+                        part++;
+                        pose.pushPose();
+                        pose.translate(x - 0.5, y - 0.5, z - 0.5);
+                        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(part % 3 == 0 ? Mars.CRUST.get().defaultBlockState() : EarthFragment.face(meteor.variant(), part * 7 / 3),
+                                pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+                        pose.popPose();
+                    }
+            pose.popPose();
+            super.render(meteor, yaw, partial, pose, buffers, light);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Meteor meteor) {
+            return TextureAtlas.LOCATION_BLOCKS;
+        }
+    }
+
+    @EventBusSubscriber(modid = "pocketsun", bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    public static final class Setup {
+        private static final ResourceLocation CRAWLER = Mars.id("textures/entity/dust_crawler.png");
+        private static final ResourceLocation SENTINEL = Mars.id("textures/entity/sentinel.png");
+
+        @SubscribeEvent
+        public static void effects(RegisterDimensionSpecialEffectsEvent event) {
+            event.register(Mars.id("mars"), new Sky());
+        }
+
+        @SubscribeEvent
+        public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+            event.registerEntityRenderer(Mars.METEOR.get(), MeteorRenderer::new);
+            event.registerEntityRenderer(Mars.CRAWLER.get(), context -> new SpiderRenderer<>(context) {
+                @Override
+                public ResourceLocation getTextureLocation(dev.holyalt.pocketsun.mars.MarsMobs.Crawler crawler) {
+                    return CRAWLER;
+                }
+            });
+            event.<Zombie>registerEntityRenderer(Mars.SENTINEL.get(), context -> new ZombieRenderer(context) {
+                @Override
+                public ResourceLocation getTextureLocation(Zombie sentinel) {
+                    return SENTINEL;
+                }
+            });
+        }
+    }
+}

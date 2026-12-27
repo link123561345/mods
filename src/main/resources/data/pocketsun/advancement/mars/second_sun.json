@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:dormant_sun"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.second_sun"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.second_sun.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:navigation_core"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/not_first"
+}

@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "#c#",
+  "###",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:titanium_ingot"
+  },
+  "c": {
+   "item": "pocketsun:oxygen_canister"
+  }
+ },
+ "result": {
+  "id": "pocketsun:spacesuit_chestplate",
+  "count": 1
+ }
+}

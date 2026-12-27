@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "pocketsun:block/mars_regolith",
+    "y": 0
+   },
+   {
+    "model": "pocketsun:block/mars_regolith",
+    "y": 90
+   },
+   {
+    "model": "pocketsun:block/mars_regolith",
+    "y": 180
+   },
+   {
+    "model": "pocketsun:block/mars_regolith",
+    "y": 270
+   }
+  ]
+ }
+}

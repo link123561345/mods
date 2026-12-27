@@ -8,12 +8,12 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 
 /** Власні звуки мода, відтворюються лише на клієнті. */
-final class Sounds {
-    static SoundInstance play(String name, SoundSource source) {
+public final class Sounds {
+    public static SoundInstance play(String name, SoundSource source) {
         return play(name, source, 1);
     }
 
-    static SoundInstance play(String name, SoundSource source, float volume) {
+    public static SoundInstance play(String name, SoundSource source, float volume) {
         SoundInstance sound = new SimpleSoundInstance(ResourceLocation.fromNamespaceAndPath("pocketsun", name), source,
                 volume, 1.0F, RandomSource.create(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
         Minecraft.getInstance().getSoundManager().play(sound);

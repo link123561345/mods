@@ -1,0 +1,223 @@
+package dev.holyalt.pocketsun.mars;
+
+import com.mojang.serialization.Codec;
+import dev.holyalt.pocketsun.PocketSun;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.ColorRGBA;
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.common.SimpleTier;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+/** Все регистрации второй главы. */
+public final class Mars {
+    public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, id("mars"));
+    public static final TagKey<Block> GROUND = TagKey.create(Registries.BLOCK, id("mars_ground"));
+    public static final TagKey<Block> LOOSE = TagKey.create(Registries.BLOCK, id("storm_loose"));
+    public static final TagKey<Item> RATIONS = TagKey.create(Registries.ITEM, id("rations"));
+    public static final TagKey<Structure> BASES = TagKey.create(Registries.STRUCTURE, id("ancient_base"));
+
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(PocketSun.ID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(PocketSun.ID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, PocketSun.ID);
+    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, PocketSun.ID);
+    private static final DeferredRegister<ArmorMaterial> ARMOR = DeferredRegister.create(Registries.ARMOR_MATERIAL, PocketSun.ID);
+    private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, PocketSun.ID);
+    private static final DeferredRegister<DataComponentType<?>> COMPONENTS = DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, PocketSun.ID);
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, PocketSun.ID);
+    private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, PocketSun.ID);
+    private static final DeferredRegister<StructureType<?>> STRUCTURES = DeferredRegister.create(Registries.STRUCTURE_TYPE, PocketSun.ID);
+    private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, PocketSun.ID);
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(PocketSun.ID, path);
+    }
+
+    // ---------------------------------------------------------------- блоки
+    private static BlockBehaviour.Properties stone(MapColor color, float hard) {
+        return BlockBehaviour.Properties.of().mapColor(color).requiresCorrectToolForDrops().strength(hard, 6).sound(SoundType.STONE);
+    }
+
+    private static BlockBehaviour.Properties metal(float hard) {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(hard, 12).sound(SoundType.COPPER);
+    }
+
+    private static <B extends Block> DeferredBlock<B> block(String name, Supplier<B> make) {
+        DeferredBlock<B> block = BLOCKS.register(name, make);
+        ITEMS.registerSimpleBlockItem(name, block, new Item.Properties());
+        return block;
+    }
+
+    private static DeferredBlock<Block> plain(String name, Supplier<BlockBehaviour.Properties> props) {
+        return block(name, () -> new Block(props.get()));
+    }
+
+    private static DeferredBlock<Block> ore(String name, SoundType sound, int light, int minXp, int maxXp) {
+        return block(name, () -> new DropExperienceBlock(UniformInt.of(minXp, maxXp),
+                stone(MapColor.TERRACOTTA_ORANGE, 3.5f).sound(sound).lightLevel(s -> light)));
+    }
+
+    public static final DeferredBlock<Block> REGOLITH = plain("mars_regolith", () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.6f).sound(SoundType.GRAVEL));
+    public static final DeferredBlock<Block> SAND = block("mars_sand", () -> new ColoredFallingBlock(new ColorRGBA(0xFFCD824E), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.5f).sound(SoundType.SAND)));
+    public static final DeferredBlock<Block> STONE = plain("mars_stone", () -> stone(MapColor.TERRACOTTA_RED, 1.5f));
+    public static final DeferredBlock<Block> COBBLE = plain("mars_cobblestone", () -> stone(MapColor.TERRACOTTA_RED, 2));
+    public static final DeferredBlock<Block> OCHRE = plain("ochre_stone", () -> stone(MapColor.TERRACOTTA_YELLOW, 1.2f));
+    public static final DeferredBlock<Block> PALE = plain("pale_stone", () -> stone(MapColor.TERRACOTTA_WHITE, 1.2f));
+    public static final DeferredBlock<Block> BASALT = plain("mars_basalt", () -> stone(MapColor.TERRACOTTA_BLACK, 2.2f).sound(SoundType.BASALT));
+    public static final DeferredBlock<Block> SALT = plain("salt_crust", () -> stone(MapColor.QUARTZ, 0.8f).sound(SoundType.CALCITE));
+    public static final DeferredBlock<Block> ICE = plain("mars_ice", () -> stone(MapColor.ICE, 0.8f).sound(SoundType.GLASS).friction(0.96f));
+    public static final DeferredBlock<Block> BRICKS = plain("mars_bricks", () -> stone(MapColor.TERRACOTTA_RED, 2));
+    public static final DeferredBlock<Block> POLISHED = plain("polished_mars_stone", () -> stone(MapColor.TERRACOTTA_RED, 2));
+    public static final DeferredBlock<StairBlock> BRICK_STAIRS = block("mars_brick_stairs", () -> new StairBlock(BRICKS.get().defaultBlockState(), stone(MapColor.TERRACOTTA_RED, 2)));
+    public static final DeferredBlock<SlabBlock> BRICK_SLAB = block("mars_brick_slab", () -> new SlabBlock(stone(MapColor.TERRACOTTA_RED, 2)));
+
+    public static final DeferredBlock<Block> HEMATITE = ore("hematite_ore", SoundType.STONE, 0, 0, 1);
+    public static final DeferredBlock<Block> COPPER = ore("mars_copper_ore", SoundType.STONE, 0, 0, 1);
+    public static final DeferredBlock<Block> TITANIUM = ore("titanium_ore", SoundType.STONE, 0, 1, 3);
+    public static final DeferredBlock<Block> SULFUR = ore("sulfur_ore", SoundType.BASALT, 0, 1, 3);
+    public static final DeferredBlock<Block> CINNABAR = ore("cinnabar_ore", SoundType.STONE, 3, 1, 5);
+    public static final DeferredBlock<Block> DIAMOND = ore("impact_diamond_ore", SoundType.STONE, 0, 3, 7);
+    public static final DeferredBlock<Block> HELIUM = ore("helium_ore", SoundType.BASALT, 6, 4, 9);
+
+    public static final DeferredBlock<Block> TITANIUM_BLOCK = plain("titanium_block", () -> metal(5));
+    public static final DeferredBlock<Block> HULL = plain("hull_plating", () -> metal(3));
+    public static final DeferredBlock<StairBlock> HULL_STAIRS = block("hull_stairs", () -> new StairBlock(HULL.get().defaultBlockState(), metal(3)));
+    public static final DeferredBlock<SlabBlock> HULL_SLAB = block("hull_slab", () -> new SlabBlock(metal(3)));
+    public static final DeferredBlock<Block> HULL_GLASS = block("hull_glass", () -> new TransparentBlock(BlockBehaviour.Properties.of().strength(1.5f, 12).sound(SoundType.GLASS).noOcclusion()
+            .isValidSpawn((s, l, p, e) -> false).isRedstoneConductor((s, l, p) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)));
+    public static final DeferredBlock<Block> HULL_LIGHT = plain("hull_light", () -> metal(2).lightLevel(s -> 15));
+    public static final DeferredBlock<DoorBlock> AIRLOCK = BLOCKS.register("airlock_door", () -> new DoorBlock(BlockSetType.COPPER, metal(3).noOcclusion().pushReaction(PushReaction.DESTROY)));
+    public static final DeferredItem<Item> AIRLOCK_ITEM = ITEMS.register("airlock_door", () -> new DoubleHighBlockItem(AIRLOCK.get(), new Item.Properties()));
+
+    public static final DeferredBlock<Block> ANCIENT_METAL = plain("ancient_metal", () -> metal(6));
+    public static final DeferredBlock<Block> ANCIENT_TILE = plain("ancient_tile", () -> metal(4).sound(SoundType.DEEPSLATE_TILES));
+    public static final DeferredBlock<Block> ANCIENT_LAMP = plain("ancient_lamp", () -> metal(3).lightLevel(s -> 11));
+    public static final DeferredBlock<Block> CRUST = plain("fusion_crust", () -> stone(MapColor.COLOR_BLACK, 2).lightLevel(s -> 4));
+    public static final DeferredBlock<MarsBlocks.DormantSun> DORMANT_SUN = block("dormant_sun", () -> new MarsBlocks.DormantSun(BlockBehaviour.Properties.of().strength(-1, 3600000).lightLevel(s -> 7).sound(SoundType.AMETHYST).noLootTable()));
+
+    public static final DeferredBlock<CarpetBlock> LICHEN = block("mars_lichen", () -> new CarpetBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(0.1f).sound(SoundType.MOSS_CARPET).lightLevel(s -> 5).noCollission().pushReaction(PushReaction.DESTROY)));
+    public static final DeferredBlock<AmethystClusterBlock> CRYSTAL = block("aurorite_crystal", () -> new AmethystClusterBlock(10, 3, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1).forceSolidOn().noOcclusion().sound(SoundType.AMETHYST_CLUSTER).lightLevel(s -> 11).pushReaction(PushReaction.DESTROY)));
+    public static final DeferredBlock<MarsBlocks.Vent> VENT = block("sulfur_vent", () -> new MarsBlocks.Vent(stone(MapColor.COLOR_YELLOW, 2).sound(SoundType.BASALT).lightLevel(s -> 5)));
+    public static final DeferredBlock<MarsBlocks.Hydroponic> HYDROPONIC = block("hydroponic_bed", () -> new MarsBlocks.Hydroponic(metal(2)));
+    public static final DeferredBlock<OxygenGenerator> GENERATOR = block("oxygen_generator", () -> new OxygenGenerator(metal(3)));
+    public static final DeferredBlock<RocketConsole> CONSOLE = block("rocket_console", () -> new RocketConsole(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).sound(SoundType.COPPER).lightLevel(s -> 8).noLootTable()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OxygenGenerator.Entity>> GENERATOR_ENTITY =
+            BLOCK_ENTITIES.register("oxygen_generator", () -> BlockEntityType.Builder.of(OxygenGenerator.Entity::new, GENERATOR.get()).build(null));
+
+    // ---------------------------------------------------------------- существа
+    public static final DeferredHolder<EntityType<?>, EntityType<MarsMobs.Crawler>> CRAWLER = ENTITIES.register("dust_crawler", () -> EntityType.Builder.<MarsMobs.Crawler>of(MarsMobs.Crawler::new, MobCategory.MONSTER).sized(1.4f, 0.9f).eyeHeight(0.65f).clientTrackingRange(8).build("dust_crawler"));
+    public static final DeferredHolder<EntityType<?>, EntityType<MarsMobs.Sentinel>> SENTINEL = ENTITIES.register("sentinel", () -> EntityType.Builder.<MarsMobs.Sentinel>of(MarsMobs.Sentinel::new, MobCategory.MONSTER).sized(0.6f, 1.95f).eyeHeight(1.74f).clientTrackingRange(8).build("sentinel"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Meteor>> METEOR = ENTITIES.register("earth_meteor", () -> EntityType.Builder.<Meteor>of(Meteor::new, MobCategory.MISC).sized(3, 3).clientTrackingRange(16).updateInterval(2).fireImmune().noSummon().build("earth_meteor"));
+
+    // ---------------------------------------------------------------- предметы
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TABLET_NUMBER = COMPONENTS.register("tablet", () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    public static final DeferredItem<Item> RAW_TITANIUM = ITEMS.registerSimpleItem("raw_titanium");
+    public static final DeferredItem<Item> INGOT = ITEMS.registerSimpleItem("titanium_ingot");
+    public static final DeferredItem<Item> SULFUR_DUST = ITEMS.registerSimpleItem("sulfur");
+    public static final DeferredItem<Item> HELIUM_CRYSTAL = ITEMS.registerSimpleItem("helium_crystal");
+    public static final DeferredItem<Item> STAR_SHARD = ITEMS.register("star_shard", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
+    public static final DeferredItem<Item> NAVIGATION_CORE = ITEMS.register("navigation_core", () -> new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant()));
+    public static final DeferredItem<Item> CANISTER = ITEMS.register("oxygen_canister", () -> new MarsItems.Canister(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> SCANNER = ITEMS.register("signal_scanner", () -> new MarsItems.Scanner(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<Item> TABLET = ITEMS.register("martian_tablet", () -> new MarsItems.Tablet(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+
+    private static final Supplier<Ingredient> REPAIR = () -> Ingredient.of(INGOT.get());
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SUIT = ARMOR.register("spacesuit", () -> {
+        EnumMap<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
+        defense.put(ArmorItem.Type.BOOTS, 3);
+        defense.put(ArmorItem.Type.LEGGINGS, 5);
+        defense.put(ArmorItem.Type.CHESTPLATE, 7);
+        defense.put(ArmorItem.Type.HELMET, 3);
+        defense.put(ArmorItem.Type.BODY, 7);
+        return new ArmorMaterial(defense, 12, SoundEvents.ARMOR_EQUIP_IRON, REPAIR, List.of(new ArmorMaterial.Layer(id("spacesuit"))), 1, 0);
+    });
+    public static final DeferredItem<Item> HELMET = suit("spacesuit_helmet", ArmorItem.Type.HELMET);
+    public static final DeferredItem<Item> CHESTPLATE = suit("spacesuit_chestplate", ArmorItem.Type.CHESTPLATE);
+    public static final DeferredItem<Item> LEGGINGS = suit("spacesuit_leggings", ArmorItem.Type.LEGGINGS);
+    public static final DeferredItem<Item> BOOTS = suit("spacesuit_boots", ArmorItem.Type.BOOTS);
+
+    private static DeferredItem<Item> suit(String name, ArmorItem.Type type) {
+        return ITEMS.register(name, () -> new ArmorItem(SUIT, type, new Item.Properties().durability(type.getDurability(26))));
+    }
+
+    private static final Tier TIER = new SimpleTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1100, 7.5f, 2.5f, 14, REPAIR);
+
+    static {
+        ITEMS.register("titanium_pickaxe", () -> new PickaxeItem(TIER, new Item.Properties().attributes(PickaxeItem.createAttributes(TIER, 1, -2.8f))));
+        ITEMS.register("titanium_axe", () -> new AxeItem(TIER, new Item.Properties().attributes(AxeItem.createAttributes(TIER, 5.5f, -3))));
+        ITEMS.register("titanium_shovel", () -> new ShovelItem(TIER, new Item.Properties().attributes(ShovelItem.createAttributes(TIER, 1.5f, -3))));
+        ITEMS.register("titanium_sword", () -> new SwordItem(TIER, new Item.Properties().attributes(SwordItem.createAttributes(TIER, 3, -2.4f))));
+        ITEMS.register("dust_crawler_spawn_egg", () -> new DeferredSpawnEggItem(CRAWLER, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
+        ITEMS.register("sentinel_spawn_egg", () -> new DeferredSpawnEggItem(SENTINEL, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
+
+        TABS.register("mars", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.pocketsun.mars"))
+                .icon(() -> new ItemStack(HELMET.get())).displayItems((params, out) -> ITEMS.getEntries().forEach(entry -> {
+                    if (entry.get() != TABLET.get()) out.accept(entry.get());
+                    else for (int n = 1; n <= MarsItems.TABLETS; n++) out.accept(MarsItems.tablet(n));
+                })).build());
+    }
+
+    // ---------------------------------------------------------------- данные игрока
+    /** Запас кислорода в тиках. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> AIR = ATTACHMENTS.register("air", () -> AttachmentType.<Integer>builder(() -> Oxygen.BASE).serialize(Codec.INT).build());
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> LANDED = ATTACHMENTS.register("landed", () -> AttachmentType.<Boolean>builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
+
+    // ---------------------------------------------------------------- генерация
+    public static final DeferredHolder<StructureType<?>, StructureType<AncientBase>> BASE_TYPE = STRUCTURES.register("ancient_base", () -> () -> AncientBase.CODEC);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> BASE_PIECE = PIECES.register("ancient_base", () -> (context, tag) -> new AncientBase.Piece(tag));
+
+    private static void feature(String name, MarsFeatures.Builder builder) {
+        FEATURES.register(name, () -> new MarsFeatures.CodeFeature(NoneFeatureConfiguration.CODEC, builder));
+    }
+
+    static {
+        feature("crater", (level, random, pos) -> MarsFeatures.crater(level, random, pos, 4 + random.nextInt(4)));
+        feature("big_crater", (level, random, pos) -> MarsFeatures.crater(level, random, pos, 10 + random.nextInt(4)));
+        feature("boulder", MarsFeatures::boulder);
+        feature("hoodoo", MarsFeatures::hoodoo);
+        feature("sulfur_vents", MarsFeatures::vents);
+        feature("ice_spike", MarsFeatures::iceSpike);
+        feature("old_earth_fragment", (level, random, pos) -> EarthFragment.build(level, random, pos, random.nextInt(EarthFragment.VARIANTS), true));
+        feature("lichen_patch", MarsFeatures::lichen);
+        feature("crystal_cluster", MarsFeatures::crystals);
+        feature("frost_cluster", MarsFeatures::frost);
+    }
+
+    public static void register(IEventBus bus) {
+        for (DeferredRegister<?> r : List.of(BLOCKS, ITEMS, BLOCK_ENTITIES, ENTITIES, ARMOR, TABS, COMPONENTS, ATTACHMENTS, FEATURES, STRUCTURES, PIECES)) r.register(bus);
+    }
+}

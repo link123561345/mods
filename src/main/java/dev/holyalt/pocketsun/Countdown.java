@@ -280,7 +280,7 @@ public final class Countdown {
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             SunData.Phase phase = SunData.get(player.server).phase;
-            if (phase == SunData.Phase.DESTROYED) showFinale(player);
+            if (phase == SunData.Phase.DESTROYED && !player.getData(dev.holyalt.pocketsun.mars.Mars.LANDED.get())) showFinale(player);
             if (phase == SunData.Phase.ERUPTION) player.setGameMode(GameType.SPECTATOR);
         }
     }
@@ -299,7 +299,15 @@ public final class Countdown {
             server.overworld().removeBlock(data.pos, false);
         }
         sync(server, data);
-        server.getPlayerList().getPlayers().forEach(player -> player.setGameMode(GameType.SURVIVAL));
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            player.setGameMode(GameType.SURVIVAL);
+            player.setData(dev.holyalt.pocketsun.mars.Mars.LANDED.get(), false);
+            if (player.level().dimension() == dev.holyalt.pocketsun.mars.Mars.LEVEL) {
+                BlockPos home = server.overworld().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, server.overworld().getSharedSpawnPos());
+                player.teleportTo(server.overworld(), home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0, 0);
+                player.setRespawnPosition(null, null, 0, false, false);
+            }
+        }
         return true;
     }
 }

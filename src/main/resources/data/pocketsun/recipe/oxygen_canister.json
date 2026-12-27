@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " i ",
+  "iwi",
+  " i "
+ ],
+ "key": {
+  "i": {
+   "item": "minecraft:iron_ingot"
+  },
+  "w": {
+   "item": "pocketsun:mars_ice"
+  }
+ },
+ "result": {
+  "id": "pocketsun:oxygen_canister",
+  "count": 2
+ }
+}

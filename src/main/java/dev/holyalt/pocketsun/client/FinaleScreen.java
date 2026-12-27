@@ -58,7 +58,10 @@ public class FinaleScreen extends Screen {
         if (!buttonAdded) {
             buttonAdded = true;
             cursor(GLFW.GLFW_CURSOR_NORMAL);
-            addRenderableWidget(Button.builder(Component.translatable("pocketsun.finale.continue"), button -> this.minecraft.setScreen(null))
+            addRenderableWidget(Button.builder(Component.translatable("pocketsun.finale.continue"), button -> {
+                this.minecraft.setScreen(null);
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(new dev.holyalt.pocketsun.mars.MarsNetwork.Action(0));
+            })
                     .bounds(width / 2 - 100, height - 32, 200, 20)
                     .build());
         }

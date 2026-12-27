@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "pocketsun:sulfur"
+  },
+  {
+   "item": "pocketsun:sulfur"
+  },
+  {
+   "item": "minecraft:charcoal"
+  }
+ ],
+ "result": {
+  "id": "minecraft:gunpowder",
+  "count": 3
+ }
+}

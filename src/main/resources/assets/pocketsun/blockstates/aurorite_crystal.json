@@ -1,0 +1,30 @@
+{
+ "variants": {
+  "facing=up": {
+   "model": "pocketsun:block/aurorite_crystal"
+  },
+  "facing=down": {
+   "model": "pocketsun:block/aurorite_crystal",
+   "x": 180
+  },
+  "facing=north": {
+   "model": "pocketsun:block/aurorite_crystal",
+   "x": 90
+  },
+  "facing=south": {
+   "model": "pocketsun:block/aurorite_crystal",
+   "x": 90,
+   "y": 180
+  },
+  "facing=east": {
+   "model": "pocketsun:block/aurorite_crystal",
+   "x": 90,
+   "y": 90
+  },
+  "facing=west": {
+   "model": "pocketsun:block/aurorite_crystal",
+   "x": 90,
+   "y": 270
+  }
+ }
+}

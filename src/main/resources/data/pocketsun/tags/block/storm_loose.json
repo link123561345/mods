@@ -1,0 +1,16 @@
+{
+ "values": [
+  "minecraft:torch",
+  "minecraft:wall_torch",
+  "minecraft:lantern",
+  "#minecraft:crops",
+  "#minecraft:saplings",
+  "#minecraft:small_flowers",
+  "#minecraft:wool_carpets",
+  "#minecraft:leaves",
+  "minecraft:short_grass",
+  "minecraft:hay_block",
+  "minecraft:ladder",
+  "pocketsun:mars_lichen"
+ ]
+}
