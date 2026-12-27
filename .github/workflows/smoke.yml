@@ -19,7 +19,9 @@ jobs:
           gradle-version: '8.12'
       - run: sudo apt-get update -q && sudo apt-get install -yq xvfb imagemagick libgl1-mesa-dri libglx-mesa0 libopenal1 libglfw3
       - run: .github/smoke.sh
+        timeout-minutes: 27
       - name: Publish screenshots
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
