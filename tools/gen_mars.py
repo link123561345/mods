@@ -522,9 +522,9 @@ def P(t, **k_): return {"type": "minecraft:"+t, **k_}
 SQ, BI = P("in_square"), P("biome")
 def surf(chance=None, count=None): return ([P("rarity_filter", chance=chance)] if chance else [P("count", count=count)]) + [SQ, P("heightmap", heightmap="WORLD_SURFACE_WG"), BI]
 def under(count, lo=-56, hi=70): return [P("count", count=count), SQ, P("height_range", height={"type": "minecraft:uniform", "min_inclusive": {"absolute": lo}, "max_inclusive": {"absolute": hi}}), BI]
-code_f = {"crater": 9, "big_crater": 60, "boulder": 3, "hoodoo": 2, "sulfur_vents": 3, "ice_spike": 2, "old_earth_fragment": 90}
+code_f = {"crater": 9, "big_crater": 60, "boulder": 3, "hoodoo": 4, "sulfur_vents": 3, "ice_spike": 2, "old_earth_fragment": 90}
 for n, ch in code_f.items(): dump(D+f"worldgen/configured_feature/{n}.json", {"type": i(n), "config": {}}); pf(n, n, surf(ch))
-for n, (cnt) in {"lichen_patch": 90, "crystal_cluster": 60, "frost_cluster": 50}.items(): dump(D+f"worldgen/configured_feature/{n}.json", {"type": i(n), "config": {}}); pf(n, n, under(cnt))
+for n, (cnt) in {"lichen_patch": 48, "crystal_cluster": 36, "frost_cluster": 50}.items(): dump(D+f"worldgen/configured_feature/{n}.json", {"type": i(n), "config": {}}); pf(n, n, under(cnt))
 pf("lichen_patch_sparse", "lichen_patch", under(16)); pf("crystal_cluster_sparse", "crystal_cluster", under(8))
 def orev(n, block, size, count, lo, hi, tri=True, disc=0.0):
     dump(D+f"worldgen/configured_feature/ore_{n}.json", {"type": "minecraft:ore", "config": {"size": size, "discard_chance_on_air_exposure": disc, "targets": [{"target": {"predicate_type": "minecraft:tag_match", "tag": i("mars_ore_replaceables")}, "state": {"Name": i(block)}}]}})
