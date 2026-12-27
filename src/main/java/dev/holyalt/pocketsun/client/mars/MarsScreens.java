@@ -227,9 +227,9 @@ public final class MarsScreens {
             }
             if (ready) {
                 // звёздная карта: дальше Марса курс ведёт в неизвестность
-                int my = ty + 8, mw = w - 92;
-                MarsUi.box(g, tx, my, mw, 48);
-                for (int i = 0; i < 40; i++) g.fill(tx + 4 + i * 53 % (mw - 8), my + 4 + i * 29 % 40, tx + 5 + i * 53 % (mw - 8), my + 5 + i * 29 % 40, i % 3 == 0 ? 0xFF8B8994 : 0xFF504D5B);
+                int my = ty + 2, mw = w - 92;
+                MarsUi.box(g, tx, my, mw, 46);
+                for (int i = 0; i < 40; i++) g.fill(tx + 4 + (i * i * 37 + i * 101) % (mw - 8), my + 4 + (i * i * 13 + i * 7) % 38, tx + 5 + (i * i * 37 + i * 101) % (mw - 8), my + 5 + (i * i * 13 + i * 7) % 38, i % 3 == 0 ? 0xFF8B8994 : 0xFF504D5B);
                 g.fill(tx + 10, my + 23, tx + mw - 10, my + 24, 0xFF3B3846);
                 MarsUi.planet(g, tx + 8, my + 12, 24, new int[]{0xFFF8B456, 0xFFFFE08C, 0xFFFFFFFF}, 1);
                 MarsUi.planet(g, tx + 46, my + 20, 8, new int[]{0xFF3B3846, 0xFF504D5B, 0xFF6382A8}, 2);
@@ -238,7 +238,7 @@ public final class MarsScreens {
                 MarsUi.planet(g, tx + mw - 40, my + 12, 24, blink ? new int[]{0xFF3F5078, 0xFF6382A8, 0xFF93B6D0, 0xFFC6E2EC} : new int[]{0xFF2B2834, 0xFF3B3846, 0xFF504D5B}, 4);
                 g.drawCenteredString(font, "?", tx + mw - 28, my + 20, 0xFFFFFFFF);
                 for (int k = tx + 92; k < tx + mw - 44; k += 6) g.fill(k, my + 23, k + 3, my + 25, 0xFF3CC4E8);
-                int line = my + 54;
+                int line = my + 50;
                 for (FormattedCharSequence row : font.split(Component.translatable("pocketsun.rocket.course"), mw)) {
                     g.drawString(font, row, tx, line, 0xFF93B6D0, false);
                     line += 10;

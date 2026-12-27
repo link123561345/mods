@@ -61,7 +61,8 @@ final class MarsUi {
         int n = 8, cell = Math.max(1, size / n);
         for (int i = 0; i < n; i++)
             for (int j = 0; j < n; j++) {
-                int h = (i * 7349 + j * 9151 + seed * 3571) * 1103515245 >>> 16;
+                int h = (i * 73428767 ^ j * 9122831 ^ seed * 4384243) * 1274126177;
+                h = (h ^ h >>> 15) >>> 4;
                 int light = i + j < 5 ? 1 : i + j > 10 ? -1 : 0;
                 int tone = Math.max(0, Math.min(tones.length - 1, tones.length / 2 + light + (h % 5 == 0 ? 1 : h % 5 == 1 ? -1 : 0)));
                 g.fill(x + i * cell, y + j * cell, x + (i + 1) * cell, y + (j + 1) * cell, tones[tone]);

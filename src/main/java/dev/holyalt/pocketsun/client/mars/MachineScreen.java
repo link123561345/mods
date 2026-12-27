@@ -56,7 +56,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 MarsUi.box(g, x + 78, y + 30, 38, 34);
                 int h = (int) (28 * done);
                 for (int k = 0; k < 8; k++) {
-                    int flame = Math.max(0, h - (k * 7 + (int) (menu.machine.getLevel().getGameTime() / 3)) % 6);
+                    int flame = Math.max(0, h - (k * 7 + (int) (minecraft.level.getGameTime() / 3)) % 6);
                     g.fill(x + 81 + k * 4, y + 61 - flame, x + 85 + k * 4, y + 61, 0xFFE8853A);
                     g.fill(x + 81 + k * 4, y + 61 - flame / 2, x + 85 + k * 4, y + 61, 0xFFFFE08C);
                 }

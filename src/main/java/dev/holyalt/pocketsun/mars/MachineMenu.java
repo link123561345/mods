@@ -24,7 +24,8 @@ public class MachineMenu extends AbstractContainerMenu {
 
     private static Machine.Entity find(Player player, BlockPos pos) {
         if (player.level().getBlockEntity(pos) instanceof Machine.Entity entity) return entity;
-        throw new IllegalStateException("No machine at " + pos);
+        // блок ещё не дошёл до клиента: показываем пустой станок, сервер сам закроет окно, если его нет
+        return new Machine.Entity(pos, Mars.COMPRESSOR.get().defaultBlockState());
     }
 
     public MachineMenu(int id, Inventory inventory, Machine.Entity machine, ContainerData data) {
