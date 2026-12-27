@@ -47,7 +47,7 @@ void main() {
     vec2 p = vec2((uv.x - 0.5) * Aspect, uv.y);
     p += shakeAmount * 0.012 * vec2(sin(t * 53.0), sin(t * 67.0));
 
-    float land = ridge(p.x);
+    float land = floor(ridge((floor(p.x / 0.045) + 0.5) * 0.045) / 0.045) * 0.045;
     float burst = smoothstep(2.0, 6.0, t);
     float grow = smoothstep(5.0, 10.0, t);
     vec2 center = vec2(0.0, mix(0.05, 0.55, burst));
@@ -78,48 +78,47 @@ void main() {
         color += vec3(1.0, 0.75, 0.45) * ring * exp(-wave * 0.8);
     }
 
-    // земля: трещины и свечение разлома
-    if (p.y < land) {
-        float depth = land - p.y;
-        vec3 ground = vec3(0.025, 0.018, 0.015) + fbm(vec3(p * 18.0, 0.0)) * 0.03;
-        float perspective = 0.35 / (depth + 0.06);
-        float n = fbm(vec3(p.x * perspective * 3.0, perspective * 3.0, 0.0));
-        float crack = smoothstep(0.035, 0.0, abs(n - 0.5)) * smoothstep(t * 0.35, t * 0.35 - 0.4, length(vec2(p.x, depth)));
-        float mouth = exp(-length(vec2(p.x * 1.6, depth * 5.0)) * 5.0) * smoothstep(0.3, 2.5, t);
-        ground += heat(0.55) * crack * (0.8 + 0.3 * sin(t * 8.0)) + heat(0.8) * mouth;
-        ground += vec3(0.5, 0.14, 0.03) * burst * exp(-abs(p.x) * 2.0) * exp(-depth * 7.0);
-        color = ground;
+    // земля з блоків; після вибуху хвиля перетворює їх на попіл
+    const float B = 0.045;
+    vec2 cell = floor(p / B);
+    vec2 px = floor(fract(p / B) * 8.0);
+    float top = floor(ridge((cell.x + 0.5) * B) / B);
+    if (cell.y < top) {
+        float depth = top - 1.0 - cell.y;
+        float grain = hash(vec3(cell * 13.0 + px, 1.0));
+        vec3 block = depth < 0.5 ? vec3(0.27, 0.52, 0.17) : depth < 3.5 ? vec3(0.42, 0.29, 0.18) : vec3(0.40, 0.40, 0.42);
+        if (depth < 0.5 && px.y < 5.0 + floor(hash(vec3(cell.x, px.x, 2.0)) * 2.0)) block = vec3(0.42, 0.29, 0.18);
+        float ashFront = (t - 3.0) * 0.32 - hash(vec3(cell, 4.0)) * 0.18;
+        float ash = step(length(vec2((cell.x + 0.5) * B, depth * B)), ashFront);
+        if (ash > 0.5) {
+            block = vec3(0.17, 0.16, 0.165) + hash(vec3(cell, 5.0)) * 0.07;
+            float ember = step(0.93, hash(vec3(cell * 8.0 + px, 6.0)));
+            block += heat(0.5) * ember * (0.5 + 0.5 * sin(t * 5.0 + grain * 30.0)) * exp(-depth * 0.25);
+        }
+        block *= 0.82 + 0.3 * grain;
+        float edge = step(px.x, 0.5) + step(px.y, 0.5);
+        block *= 1.0 - 0.25 * min(edge, 1.0);
+        float lit = smoothstep(2.0, 5.0, t) * exp(-abs(p.x) * 1.8) * exp(-depth * 0.35);
+        color = block * (0.55 + 0.45 * smoothstep(8.0, 1.0, t)) + vec3(0.6, 0.22, 0.05) * lit * (0.35 + 0.65 * block.r);
+        if (depth < 0.5) color += heat(0.75) * exp(-length(vec2(p.x * 3.0, 0.0))) * smoothstep(0.5, 2.5, t) * 0.25 * (1.0 - ash);
     }
 
-    // выброшенные камни
-    for (int i = 0; i < 70; i++) {
-        float f = float(i);
-        float age = t - 2.2 - hash(vec3(f, 1.0, 0.0)) * 3.0;
+    // виброшені блоки
+    for (int i = 0; i < 60; i++) {
+        float n = float(i);
+        float age = t - 2.2 - hash(vec3(n, 1.0, 0.0)) * 3.0;
         if (age <= 0.0) continue;
-        vec2 speed = vec2((hash(vec3(f, 2.0, 0.0)) - 0.5) * 0.7, 0.25 + hash(vec3(f, 3.0, 0.0)) * 0.4);
+        vec2 speed = vec2((hash(vec3(n, 2.0, 0.0)) - 0.5) * 0.7, 0.25 + hash(vec3(n, 3.0, 0.0)) * 0.4);
         vec2 at = vec2(0.0, ridge(0.0)) + speed * age - vec2(0.0, 0.09 * age * age);
-        vec2 back = normalize(speed - vec2(0.0, 0.18 * age));
-        vec2 rel = p - at;
-        float along = clamp(-dot(rel, back), 0.0, 0.05);
-        float dist = length(rel + back * along);
-        color += heat(0.6) * smoothstep(0.006, 0.0, dist) * step(land, p.y) * (1.0 - along * 12.0);
+        float spin = age * (hash(vec3(n, 8.0, 0.0)) - 0.5) * 8.0;
+        vec2 rel = mat2(cos(spin), -sin(spin), sin(spin), cos(spin)) * (p - at);
+        float size = 0.006 + 0.008 * hash(vec3(n, 9.0, 0.0));
+        if (max(abs(rel.x), abs(rel.y)) < size && p.y > land) {
+            vec3 stone = age < 1.0 ? vec3(0.42, 0.29, 0.18) : vec3(0.2, 0.19, 0.19);
+            color = stone * (rel.y > 0.0 ? 1.2 : 0.8) + heat(0.5) * exp(-age * 0.9);
+        }
     }
 
-    // белая вспышка, затем космос с новой звездой
-    float flash = smoothstep(8.5, 10.0, t) * smoothstep(13.0, 10.5, t);
-    float space = smoothstep(10.5, 11.0, t);
-    if (space > 0.0) {
-        vec2 s = vec2((uv.x - 0.5) * Aspect, uv.y - 0.5);
-        vec3 sky = vec3(0.008, 0.006, 0.02) + vec3(0.12, 0.04, 0.16) * pow(fbm(vec3(s * 2.5, t * 0.03)), 3.0) * 2.0;
-        vec2 cell = floor(s * 90.0);
-        float star = step(0.985, hash(vec3(cell, 3.0))) * smoothstep(0.45, 0.0, length(fract(s * 90.0) - 0.5));
-        sky += vec3(0.9, 0.92, 1.0) * star * (0.6 + 0.4 * sin(t * 3.0 + hash(vec3(cell, 7.0)) * 20.0));
-        float dist = length(s);
-        float shell = exp(-pow((dist - (t - 10.5) * 0.09 - 0.05 + (fbm(vec3(s * 9.0, t * 0.2)) - 0.5) * 0.12) * 16.0, 2.0));
-        sky += heat(0.35) * shell * exp(-(t - 10.5) * 0.12);
-        sky += vec3(1.0, 0.9, 0.7) * (0.004 / (dist + 0.004));
-        color = mix(color, sky, space);
-    }
-    color = mix(color, vec3(1.0, 0.97, 0.9), flash);
+    color = mix(color, vec3(1.0, 0.97, 0.9), smoothstep(8.5, 10.5, t));
     fragColor = vec4(color, 1.0);
 }

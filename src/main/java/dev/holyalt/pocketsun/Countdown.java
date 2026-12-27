@@ -4,13 +4,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -25,9 +23,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Countdown {
     private static final int CHECKS_PER_TICK = 40000;
     private static final int BLOCKS_PER_TICK = 900;
-    private static final ServerBossEvent BAR =
-            new ServerBossEvent(Component.empty(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
-
     // Смещения блоков, отсортированные по "рваному" расстоянию до центра.
     private static int[] offsets;
     private static int[] ends;
@@ -61,7 +56,6 @@ public final class Countdown {
             }
             ServerLevel level = server.overworld();
             int elapsed = Timeline.DURATION - data.ticks;
-            updateBar(server, data);
             clear(level, data, elapsed);
             flares(level, data, elapsed);
             effects(level, data, elapsed);
@@ -87,14 +81,6 @@ public final class Countdown {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             PacketDistributor.sendToPlayer(player, payload, new CustomPacketPayload[0]);
         }
-    }
-
-    private static void updateBar(MinecraftServer server, SunData data) {
-        int seconds = (data.ticks + 19) / 20;
-        BAR.setName(Component.translatable("pocketsun.timer", new Object[]{String.format("%d:%02d", seconds / 60, seconds % 60)}));
-        BAR.setProgress(data.ticks / (float) Timeline.DURATION);
-        BAR.setColor(seconds <= 30 ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.YELLOW);
-        server.getPlayerList().getPlayers().forEach(BAR::addPlayer);
     }
 
     private static int hash(int x, int y, int z) {
@@ -213,8 +199,8 @@ public final class Countdown {
         if (elapsed % Timeline.STAGE_TICKS == 0) {
             playForEveryone(level.getServer(), SoundEvents.GENERIC_EXPLODE.value());
         }
-        if (data.ticks % 20 == 0) {
-            playForEveryone(level.getServer(), data.ticks / 20 <= 10 ? SoundEvents.NOTE_BLOCK_PLING.value() : SoundEvents.WARDEN_HEARTBEAT);
+        if (data.ticks % 20 == 0 && data.ticks > 200) {
+            playForEveryone(level.getServer(), SoundEvents.WARDEN_HEARTBEAT);
         }
     }
 
@@ -228,7 +214,6 @@ public final class Countdown {
         data.phase = SunData.Phase.ERUPTION;
         data.ticks = Timeline.ERUPTION;
         data.setDirty();
-        BAR.removeAllPlayers();
         playForEveryone(server, SoundEvents.GENERIC_EXPLODE.value());
         server.getPlayerList().getPlayers().forEach(player -> player.setGameMode(GameType.SPECTATOR));
         sync(server, data);
@@ -248,7 +233,6 @@ public final class Countdown {
     }
 
     static void onServerStopped(ServerStoppedEvent event) {
-        BAR.removeAllPlayers();
     }
 
     static boolean restore(MinecraftServer server) {

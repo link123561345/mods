@@ -1,0 +1,18 @@
+package dev.holyalt.pocketsun.client;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+
+/** Власні звуки мода, відтворюються лише на клієнті. */
+final class Sounds {
+    static SoundInstance play(String name, SoundSource source) {
+        SoundInstance sound = new SimpleSoundInstance(ResourceLocation.fromNamespaceAndPath("pocketsun", name), source,
+                1.0F, 1.0F, RandomSource.create(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
+        Minecraft.getInstance().getSoundManager().play(sound);
+        return sound;
+    }
+}
