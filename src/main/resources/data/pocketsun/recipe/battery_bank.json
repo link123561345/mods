@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PCP",
+  "RFR",
+  "PCP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:iron_plate"
+  },
+  "C": {
+   "item": "pocketsun:copper_plate"
+  },
+  "R": {
+   "item": "minecraft:redstone"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  }
+ },
+ "result": {
+  "id": "pocketsun:battery_bank",
+  "count": 1
+ }
+}

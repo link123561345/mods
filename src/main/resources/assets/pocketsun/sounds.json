@@ -173,5 +173,15 @@
   "sounds": [
    "pocketsun:entry"
   ]
+ },
+ "quake": {
+  "sounds": [
+   "pocketsun:quake"
+  ]
+ },
+ "quake_far": {
+  "sounds": [
+   "pocketsun:quake_far"
+  ]
  }
 }

@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "QCQ",
+  "RIR",
+  "PPP"
+ ],
+ "key": {
+  "Q": {
+   "item": "minecraft:quartz"
+  },
+  "C": {
+   "item": "minecraft:copper_ingot"
+  },
+  "R": {
+   "item": "minecraft:redstone"
+  },
+  "I": {
+   "item": "minecraft:iron_ingot"
+  },
+  "P": {
+   "item": "pocketsun:iron_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:seismograph",
+  "count": 1
+ }
+}

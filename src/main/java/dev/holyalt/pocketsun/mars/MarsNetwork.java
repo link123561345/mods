@@ -63,7 +63,7 @@ public final class MarsNetwork {
         }
     }
 
-    /** Короткая сцена: 1 - сборка этапа ракеты (a - этап), 2 - пробуждение стража (a - существо), 3 - облёт подземелья (a - размах), 4 - рассыпается печать. */
+    /** Короткая сцена: 1 - сборка этапа ракеты (a - этап), 2 - пробуждение стража (a - существо), 3 - облёт подземелья (a - размах), 4 - рассыпается печать, 5 - раскрывается разлом (a - направление в градусах * 100 + половина длины). */
     public record Cut(int kind, net.minecraft.core.BlockPos pos, int a, String text) implements CustomPacketPayload {
         public static final Type<Cut> TYPE = new Type<>(Mars.id("cut"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Cut> CODEC = StreamCodec.of((buf, p) -> {
@@ -75,6 +75,37 @@ public final class MarsNetwork {
 
         @Override
         public Type<Cut> type() {
+            return TYPE;
+        }
+    }
+
+    /** Толчки: место, сила от 0 (предвестник) до 3, длительность. */
+    public record Shake(net.minecraft.core.BlockPos at, int power, int ticks) implements CustomPacketPayload {
+        public static final Type<Shake> TYPE = new Type<>(Mars.id("shake"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Shake> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeBlockPos(p.at);
+            buf.writeVarInt(p.power);
+            buf.writeVarInt(p.ticks);
+        }, buf -> new Shake(buf.readBlockPos(), buf.readVarInt(), buf.readVarInt()));
+
+        @Override
+        public Type<Shake> type() {
+            return TYPE;
+        }
+    }
+
+    /** Пульт базы. values: объём, воздух в секундах, заряд и ёмкость в сотнях, приход, расход, станки, растения, спелые, буря, толчки; map - план сверху. */
+    public record BaseState(boolean open, boolean sealed, int[] values, byte[] map) implements CustomPacketPayload {
+        public static final Type<BaseState> TYPE = new Type<>(Mars.id("base_state"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, BaseState> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeBoolean(p.open);
+            buf.writeBoolean(p.sealed);
+            buf.writeVarIntArray(p.values);
+            buf.writeByteArray(p.map);
+        }, buf -> new BaseState(buf.readBoolean(), buf.readBoolean(), buf.readVarIntArray(), buf.readByteArray()));
+
+        @Override
+        public Type<BaseState> type() {
             return TYPE;
         }
     }
@@ -116,7 +147,7 @@ public final class MarsNetwork {
         }
     }
 
-    /** Команды с клиента: 0 - высадиться после катсцены, 2 - сцена посадки началась, 3 - закончилась. */
+    /** Команды с клиента: 0 - высадиться после катсцены, 2 - сцена посадки началась, 3 - закончилась, 4 - обновить пульт базы. */
     public record Action(int kind) implements CustomPacketPayload {
         public static final Type<Action> TYPE = new Type<>(Mars.id("mars_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = StreamCodec.of((buf, p) -> buf.writeVarInt(p.kind), buf -> new Action(buf.readVarInt()));
@@ -129,11 +160,13 @@ public final class MarsNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("4");
+        var registrar = event.registrar("5");
         registrar.playToClient(Status.TYPE, Status.CODEC, (payload, context) -> MarsClient.accept(payload));
         registrar.playToClient(RocketState.TYPE, RocketState.CODEC, (payload, context) -> MarsScreens.rocket(payload));
         registrar.playToClient(Scene.TYPE, Scene.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.LandingScene.expect(payload));
         registrar.playToClient(Cut.TYPE, Cut.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.Director.play(payload));
+        registrar.playToClient(Shake.TYPE, Shake.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.Tremor.start(payload));
+        registrar.playToClient(BaseState.TYPE, BaseState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.BaseScreen.accept(payload));
         registrar.playToClient(Table.TYPE, Table.CODEC, (payload, context) -> MarsScreens.table(payload));
         registrar.playToServer(Assemble.TYPE, Assemble.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) AssemblyTable.assemble(player, payload.table, payload.project);
@@ -143,6 +176,7 @@ public final class MarsNetwork {
             if (payload.kind == 0) Landing.request(player);
             else if (payload.kind == 2) Landing.begin(player);
             else if (payload.kind == 3) Landing.finish(player);
+            else if (payload.kind == 4) Base.refresh(player);
         });
     }
 

@@ -66,6 +66,7 @@ public final class MarsEvents {
     public static void player(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (player.tickCount % 20 == 0) gravity(player);
+        Base.doors(player);
         if (player.level().dimension() != Mars.LEVEL) return;
         MarsData data = MarsData.get(player.server);
         int air = player.getData(Mars.AIR.get()), max = Oxygen.capacity(player);
@@ -116,6 +117,8 @@ public final class MarsEvents {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Mars.LEVEL || level.players().isEmpty()) return;
         MarsData data = MarsData.get(level.getServer());
         data.setDirty();
+        Base.tick(level);
+        Quake.tick(level, data);
         if (data.raising > 0 && --data.raising == 0) Rocket.complete(level, data);
         if (data.touchdown > 0 && --data.touchdown == 0 && !data.touched) Rocket.touch(level, data);
         if (!PocketSun.STORMS.get()) data.storm = 0;
@@ -201,6 +204,11 @@ public final class MarsEvents {
         // Земли больше нет: если кровать потеряна, возвращаемся к ракете
         if (player.level().dimension() == Mars.LEVEL) Landing.helmet(player);
         else if (SunData.get(player.server).isDestroyed()) Landing.arrive(player, mars, data.crash);
+    }
+
+    @SubscribeEvent
+    public static void stopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
+        Base.flush();
     }
 
     @SubscribeEvent

@@ -51,12 +51,17 @@ public class Machine extends BaseEntityBlock {
     private static final VoxelShape PANEL = Block.box(0, 0, 0, 16, 6, 16);
 
     public enum Kind {
-        SOLAR(20000), COMBUSTION(20000), COMPRESSOR(12000), OXYGEN(12000), REFINERY(20000);
+        SOLAR(20000), COMBUSTION(20000), COMPRESSOR(12000), OXYGEN(12000), REFINERY(20000), BATTERY(400000), LAMP(8000), DRILL(40000);
 
         public final int capacity;
 
         Kind(int capacity) {
             this.capacity = capacity;
+        }
+
+        /** Меню передаёт числа до 32767, поэтому заряд аккумулятора идёт в крупных единицах. */
+        public int unit() {
+            return this == BATTERY ? 20 : 1;
         }
 
         public boolean generator() {
@@ -151,6 +156,15 @@ public class Machine extends BaseEntityBlock {
                 if (random.nextInt(6) == 0) level.playLocalSound(pos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.25f, 0.6f, false);
             }
             case OXYGEN -> level.addParticle(ParticleTypes.CLOUD, x, pos.getY() + 0.55, z, front.getStepX() * 0.06, 0.01, front.getStepZ() * 0.06);
+            case LAMP -> {
+                if (random.nextInt(2) == 0) level.addParticle(Mars.MOTE.get(), pos.getX() + random.nextDouble() * 3 - 1, pos.getY() - 0.2 - random.nextDouble(), pos.getZ() + random.nextDouble() * 3 - 1, 0, 0, 0);
+            }
+            case DRILL -> {
+                BlockState under = level.getBlockState(pos.below());
+                for (int i = 0; i < 4; i++) level.addParticle(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, under), pos.getX() + 0.5 + random.nextGaussian() * 0.25, pos.getY() + 0.12, pos.getZ() + 0.5 + random.nextGaussian() * 0.25, random.nextGaussian() * 0.6, 1.2, random.nextGaussian() * 0.6);
+                level.addParticle(Mars.DUST.get(), pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, random.nextGaussian() * 0.05, 0.02, random.nextGaussian() * 0.05);
+                level.playLocalSound(pos, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.22f, 0.5f, false);
+            }
             case REFINERY -> level.addParticle(ParticleTypes.WITCH, x, pos.getY() + 0.5, z, 0, 0.05, 0);
             default -> {
             }
@@ -241,7 +255,7 @@ public class Machine extends BaseEntityBlock {
             @Override
             public int get(int index) {
                 return switch (index) {
-                    case 0 -> energy.getEnergyStored();
+                    case 0 -> energy.getEnergyStored() / kind.unit();
                     case 1 -> kind == Kind.OXYGEN ? Math.min(32000, progress / 20) : progress;
                     case 2 -> total;
                     case 3 -> rate;
@@ -263,7 +277,17 @@ public class Machine extends BaseEntityBlock {
         public Entity(BlockPos pos, BlockState state) {
             super(Mars.MACHINE_ENTITY.get(), pos, state);
             kind = state.getBlock() instanceof Machine machine ? machine.kind : Kind.OXYGEN;
-            energy = new Cell(kind.capacity, kind.generator() ? 0 : 400, kind.generator() ? 200 : 0);
+            energy = new Cell(kind.capacity, kind.generator() ? 0 : 400, kind.generator() || kind == Kind.BATTERY ? 200 : 0);
+        }
+
+        /** Сколько энергии станок даёт или берёт за тик. */
+        public int rate() {
+            return rate;
+        }
+
+        /** На сколько секунд хватит льда вместе с тем, что ещё лежит в станке. */
+        int airLeft() {
+            return kind == Kind.OXYGEN ? (progress + ice(items.getStackInSlot(0)) * items.getStackInSlot(0).getCount()) / 20 : 0;
         }
 
         public boolean accepts(int slot, ItemStack stack) {
@@ -272,7 +296,7 @@ public class Machine extends BaseEntityBlock {
                 case COMPRESSOR -> slot == 0 && !pressed(stack).isEmpty();
                 case OXYGEN -> slot == 0 && ice(stack) > 0;
                 case REFINERY -> slot == 0 && stack.is(Mars.HELIUM_CRYSTAL.get()) || slot == 1 && stack.is(Mars.SULFUR_DUST.get());
-                case SOLAR -> false;
+                case SOLAR, BATTERY, LAMP, DRILL -> false;
             };
         }
 
@@ -283,10 +307,78 @@ public class Machine extends BaseEntityBlock {
                 case COMPRESSOR -> entity.press();
                 case REFINERY -> entity.refine();
                 case OXYGEN -> entity.oxygen((ServerLevel) level, pos);
+                case BATTERY -> entity.store();
+                case LAMP -> entity.grow((ServerLevel) level, pos);
+                case DRILL -> entity.dig((ServerLevel) level, pos);
             };
-            if (entity.kind.generator()) entity.share(level, pos);
+            if (entity.kind.generator() || entity.kind == Kind.BATTERY) entity.share(level, pos);
             if (level.getGameTime() % 20 == 0) level.updateNeighbourForOutputSignal(pos, state.getBlock());
             if (state.getValue(LIT) != lit) level.setBlock(pos, state.setValue(LIT, lit), 3);
+        }
+
+        private int before;
+
+        /** Приход или расход аккумулятора за тик. */
+        private boolean store() {
+            rate = energy.getEnergyStored() - before;
+            before = energy.getEnergyStored();
+            return before > 0;
+        }
+
+        /** Фитолампа: растения под ней растут в несколько раз быстрее. */
+        private boolean grow(ServerLevel level, BlockPos pos) {
+            rate = 0;
+            if (energy.getEnergyStored() < 8) return false;
+            energy.set(energy.getEnergyStored() - 8);
+            rate = 8;
+            if (level.getGameTime() % 10 == 0) for (int i = 0; i < 12; i++) {
+                BlockPos at = pos.offset(level.random.nextInt(9) - 4, -level.random.nextInt(7), level.random.nextInt(9) - 4);
+                BlockState state = level.getBlockState(at);
+                if (!Base.plant(state) || !Oxygen.breathable(level, at)) continue;
+                state.randomTick(level, at, level.random);
+                if (!level.getBlockState(at).equals(state)) level.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.getX() + 0.5, at.getY() + 0.4, at.getZ() + 0.5, 4, 0.3, 0.3, 0.3, 0);
+            }
+            return true;
+        }
+
+        /** Бур: стоит на грунте, добычу кладёт в соседний сундук. */
+        private boolean dig(ServerLevel level, BlockPos pos) {
+            total = 200;
+            rate = 0;
+            if (!level.getBlockState(pos.below()).is(Mars.GROUND)) {
+                progress = 0;
+                return false;
+            }
+            ItemStack out = items.getStackInSlot(2);
+            for (Direction side : Direction.values()) {
+                if (out.isEmpty()) break;
+                var chest = level.getCapability(Capabilities.ItemHandler.BLOCK, pos.relative(side), side.getOpposite());
+                if (chest != null && !(level.getBlockEntity(pos.relative(side)) instanceof Entity)) out = net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(chest, out.copy(), false);
+                items.setStackInSlot(2, out);
+            }
+            if (!out.isEmpty() || energy.getEnergyStored() < 60) return false;
+            energy.set(energy.getEnergyStored() - 60);
+            rate = 60;
+            if (++progress >= total) {
+                progress = 0;
+                items.setStackInSlot(2, find(level.random));
+            }
+            return true;
+        }
+
+        private static ItemStack find(RandomSource random) {
+            int roll = random.nextInt(1000);
+            if (roll < 420) return new ItemStack(Mars.COBBLE.get(), 2);
+            if (roll < 540) return new ItemStack(Items.RAW_IRON, 1 + random.nextInt(2));
+            if (roll < 640) return new ItemStack(Items.RAW_COPPER, 1 + random.nextInt(3));
+            if (roll < 730) return new ItemStack(Mars.ICE.get());
+            if (roll < 800) return new ItemStack(Mars.RAW_TITANIUM.get());
+            if (roll < 860) return new ItemStack(Items.COAL, 1 + random.nextInt(2));
+            if (roll < 910) return new ItemStack(Items.REDSTONE, 1 + random.nextInt(3));
+            if (roll < 940) return new ItemStack(Mars.SULFUR_DUST.get(), 2);
+            if (roll < 965) return new ItemStack(Items.RAW_GOLD);
+            if (roll < 985) return new ItemStack(Mars.HELIUM_CRYSTAL.get());
+            return new ItemStack(roll < 995 ? Items.DIAMOND : Mars.DEPTH_CRYSTAL.get());
         }
 
         private boolean solar(ServerLevel level, BlockPos pos) {
@@ -389,6 +481,12 @@ public class Machine extends BaseEntityBlock {
         private void share(Level level, BlockPos pos) {
             for (Direction side : Direction.values()) {
                 if (energy.getEnergyStored() <= 0) return;
+                // два аккумулятора рядом делят заряд поровну, а не перебрасывают его туда и обратно
+                if (kind == Kind.BATTERY && level.getBlockEntity(pos.relative(side)) instanceof Entity twin && twin.kind == Kind.BATTERY) {
+                    int flow = Math.min(200, (energy.getEnergyStored() - twin.energy.getEnergyStored()) / 2);
+                    if (flow > 0) energy.set(energy.getEnergyStored() - twin.energy.receiveEnergy(flow, false));
+                    continue;
+                }
                 IEnergyStorage other = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos.relative(side), side.getOpposite());
                 if (other != null && other.canReceive()) energy.set(energy.getEnergyStored() - other.receiveEnergy(Math.min(200, energy.getEnergyStored()), false));
             }

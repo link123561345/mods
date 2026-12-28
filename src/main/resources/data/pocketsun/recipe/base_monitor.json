@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PGP",
+  "RFR",
+  "PCP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:iron_plate"
+  },
+  "G": {
+   "item": "minecraft:glass"
+  },
+  "R": {
+   "item": "minecraft:redstone"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "C": {
+   "item": "pocketsun:copper_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:base_monitor",
+  "count": 1
+ }
+}

@@ -145,6 +145,13 @@
   "pocketsun:mine_beam",
   "pocketsun:ancient_bars",
   "pocketsun:ancient_lantern",
-  "pocketsun:scorched_rock"
+  "pocketsun:scorched_rock",
+  "pocketsun:battery_bank",
+  "pocketsun:grow_lamp",
+  "pocketsun:mining_drill",
+  "pocketsun:base_monitor",
+  "pocketsun:seismograph",
+  "pocketsun:pressure_door",
+  "pocketsun:depth_crystal_ore"
  ]
 }

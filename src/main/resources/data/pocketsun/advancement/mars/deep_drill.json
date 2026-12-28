@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:mining_drill"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.deep_drill"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.deep_drill.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:mining_drill"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/rift"
+}

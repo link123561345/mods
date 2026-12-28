@@ -1,0 +1,33 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PFP",
+  "CDC",
+  "KTK"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "C": {
+   "item": "pocketsun:cable"
+  },
+  "D": {
+   "item": "minecraft:diamond"
+  },
+  "K": {
+   "item": "pocketsun:depth_crystal"
+  },
+  "T": {
+   "item": "pocketsun:titanium_block"
+  }
+ },
+ "result": {
+  "id": "pocketsun:mining_drill",
+  "count": 1
+ }
+}

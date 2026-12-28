@@ -90,7 +90,7 @@ public final class Mars {
     }
 
     private static DeferredBlock<Machine> machine(String name, Machine.Kind kind) {
-        return block(name, () -> new Machine(kind, metal(3).lightLevel(s -> kind != Machine.Kind.SOLAR && s.getValue(Machine.LIT) ? 9 : 0)));
+        return block(name, () -> new Machine(kind, (kind == Machine.Kind.DRILL ? metal(3).noOcclusion() : metal(3)).lightLevel(s -> kind == Machine.Kind.SOLAR || kind == Machine.Kind.DRILL || !s.getValue(Machine.LIT) ? 0 : kind == Machine.Kind.LAMP ? 15 : 9)));
     }
 
     private static DeferredBlock<Block> ore(String name, SoundType sound, int light, int minXp, int maxXp) {
@@ -120,6 +120,8 @@ public final class Mars {
     public static final DeferredBlock<Block> DIAMOND = ore("impact_diamond_ore", SoundType.STONE, 0, 3, 7);
     public static final DeferredBlock<Block> HELIUM = ore("helium_ore", SoundType.BASALT, 6, 4, 9);
 
+    /** Кристаллы недр встречаются только в разломах, которые открывает марсотрясение. */
+    public static final DeferredBlock<Block> DEPTH_ORE = ore("depth_crystal_ore", SoundType.BASALT, 7, 4, 9);
     public static final DeferredBlock<Block> COAL_ORE = ore("mars_coal_ore", SoundType.STONE, 0, 0, 2);
     public static final DeferredBlock<Block> GOLD_ORE = ore("mars_gold_ore", SoundType.STONE, 0, 0, 1);
     public static final DeferredBlock<Block> LAPIS_ORE = ore("mars_lapis_ore", SoundType.STONE, 0, 2, 5);
@@ -185,6 +187,17 @@ public final class Mars {
     public static final DeferredBlock<Machine> COMBUSTION = machine("combustion_generator", Machine.Kind.COMBUSTION);
     public static final DeferredBlock<Machine> COMPRESSOR = machine("compressor", Machine.Kind.COMPRESSOR);
     public static final DeferredBlock<Machine> REFINERY = machine("fuel_refinery", Machine.Kind.REFINERY);
+    public static final DeferredBlock<Machine> BATTERY = machine("battery_bank", Machine.Kind.BATTERY);
+    public static final DeferredBlock<Machine> GROW_LAMP = machine("grow_lamp", Machine.Kind.LAMP);
+    public static final DeferredBlock<Machine> DRILL = machine("mining_drill", Machine.Kind.DRILL);
+    public static final DeferredBlock<Base.Monitor> MONITOR = block("base_monitor", () -> new Base.Monitor(metal(3).lightLevel(s -> 7)));
+    public static final DeferredBlock<Seismograph> SEISMOGRAPH = block("seismograph", () -> new Seismograph(metal(2).noOcclusion().lightLevel(s -> s.getValue(Seismograph.POWERED) ? 9 : 2)));
+    public static final DeferredBlock<Base.PressureDoor> PRESSURE_DOOR = BLOCKS.register("pressure_door", () -> new Base.PressureDoor(metal(3).noOcclusion().pushReaction(PushReaction.DESTROY)));
+    public static final DeferredItem<Item> PRESSURE_DOOR_ITEM = ITEMS.register("pressure_door", () -> new DoubleHighBlockItem(PRESSURE_DOOR.get(), new Item.Properties()));
+    public static final DeferredItem<Item> DOME_KIT = ITEMS.register("dome_kit", () -> new Base.Packed(Base.Kit.HABITAT, new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> GREENHOUSE_KIT = ITEMS.register("greenhouse_kit", () -> new Base.Packed(Base.Kit.GREENHOUSE, new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> TUNNEL_KIT = ITEMS.register("tunnel_kit", () -> new Base.Packed(Base.Kit.TUNNEL, new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> DEPTH_CRYSTAL = ITEMS.register("depth_crystal", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
     public static final DeferredBlock<Cable> CABLE = block("cable", () -> new Cable(metal(1).noOcclusion()));
     public static final DeferredBlock<Block> FRAME = plain("machine_frame", () -> metal(3));
     public static final DeferredBlock<Block> FACTORY = plain("titanium_factory_block", () -> metal(4));
@@ -200,7 +213,9 @@ public final class Mars {
     public static final DeferredBlock<RocketConsole> CONSOLE = block("rocket_console", () -> new RocketConsole(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).sound(SoundType.COPPER).lightLevel(s -> 8).noLootTable()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Machine.Entity>> MACHINE_ENTITY =
-            BLOCK_ENTITIES.register("machine", () -> BlockEntityType.Builder.of(Machine.Entity::new, GENERATOR.get(), SOLAR.get(), COMBUSTION.get(), COMPRESSOR.get(), REFINERY.get()).build(null));
+            BLOCK_ENTITIES.register("machine", () -> BlockEntityType.Builder.of(Machine.Entity::new, GENERATOR.get(), SOLAR.get(), COMBUSTION.get(), COMPRESSOR.get(), REFINERY.get(), BATTERY.get(), GROW_LAMP.get(), DRILL.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Seismograph.Entity>> SEISMOGRAPH_ENTITY =
+            BLOCK_ENTITIES.register("seismograph", () -> BlockEntityType.Builder.of(Seismograph.Entity::new, SEISMOGRAPH.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Cable.Entity>> CABLE_ENTITY =
             BLOCK_ENTITIES.register("cable", () -> BlockEntityType.Builder.of(Cable.Entity::new, CABLE.get()).build(null));
     public static final DeferredHolder<MenuType<?>, MenuType<MachineMenu>> MACHINE_MENU = MENUS.register("machine", () -> IMenuTypeExtension.create(MachineMenu::new));

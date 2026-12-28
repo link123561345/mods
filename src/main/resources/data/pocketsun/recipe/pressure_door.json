@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "DRD"
+ ],
+ "key": {
+  "D": {
+   "item": "pocketsun:airlock_door"
+  },
+  "R": {
+   "item": "minecraft:redstone"
+  }
+ },
+ "result": {
+  "id": "pocketsun:pressure_door",
+  "count": 2
+ }
+}

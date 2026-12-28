@@ -1,0 +1,92 @@
+package dev.holyalt.pocketsun.client.mars;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import dev.holyalt.pocketsun.mars.Machine;
+import dev.holyalt.pocketsun.mars.Mars;
+import dev.holyalt.pocketsun.mars.Seismograph;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** Подвижные части базы: сверло бура и перо сейсмографа. */
+final class BaseRenderers {
+    static final ModelResourceLocation BIT = ModelResourceLocation.standalone(Mars.id("block/drill_bit"));
+
+    static class Drill implements BlockEntityRenderer<Machine.Entity> {
+        @Override
+        public void render(Machine.Entity machine, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+            if (machine.kind != Machine.Kind.DRILL || machine.getLevel() == null) return;
+            boolean on = machine.getBlockState().getValue(Machine.LIT);
+            float t = Math.floorMod(machine.getLevel().getGameTime(), 72000L) + partial;
+            pose.pushPose();
+            // сверло то уходит в грунт, то поднимается стряхнуть породу
+            pose.translate(0.5, on ? -0.10 + 0.10 * Mth.sin(t * 0.09f) + 0.012 * Mth.sin(t * 2.3f) : 0.06, 0.5);
+            pose.mulPose(Axis.YP.rotationDegrees(on ? t * 34 % 360 : 20));
+            pose.translate(-0.5, 0, -0.5);
+            Minecraft mc = Minecraft.getInstance();
+            mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(RenderType.cutout()), null, mc.getModelManager().getModel(BIT), 1, 1, 1, light, OverlayTexture.NO_OVERLAY, net.neoforged.neoforge.client.model.data.ModelData.EMPTY, RenderType.cutout());
+            pose.popPose();
+        }
+    }
+
+    static class Needle implements BlockEntityRenderer<Seismograph.Entity> {
+        /** Какой толчок был бы виден на бумаге в этот миг. */
+        private static float wave(float t, float force) {
+            float quiet = 0.03f * Mth.sin(t * 0.21f) + 0.02f * Mth.sin(t * 0.53f);
+            return Mth.clamp(quiet + force * (0.8f * Mth.sin(t * 1.9f) + 0.5f * Mth.sin(t * 3.1f + 1)), -1, 1);
+        }
+
+        private static void box(PoseStack pose, MultiBufferSource buffers, BlockState state, float x, float y, float z, float w, float h, float d, int light) {
+            pose.pushPose();
+            pose.translate(x, y, z);
+            pose.scale(w, h, d);
+            pose.translate(-0.5, -0.5, -0.5);
+            Minecraft.getInstance().getBlockRenderer().renderSingleBlock(state, pose, buffers, light, OverlayTexture.NO_OVERLAY);
+            pose.popPose();
+        }
+
+        @Override
+        public void render(Seismograph.Entity entity, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+            if (entity.getLevel() == null) return;
+            float t = Math.floorMod(entity.getLevel().getGameTime(), 72000L) + partial, force = Tremor.force(partial) * 1.6f;
+            boolean alarm = entity.getBlockState().getValue(Seismograph.POWERED);
+            pose.pushPose();
+            pose.translate(0.5, 0, 0.5);
+            pose.mulPose(Axis.YP.rotationDegrees(-entity.getBlockState().getValue(HorizontalDirectionalBlock.FACING).toYRot()));
+            // барабан с бумагой
+            pose.pushPose();
+            pose.translate(0, 0.60, 0.10);
+            pose.mulPose(Axis.XP.rotationDegrees(t * 1.5f % 360));
+            box(pose, buffers, Blocks.SNOW_BLOCK.defaultBlockState(), 0, 0, 0, 0.62f, 0.26f, 0.26f, light);
+            pose.mulPose(Axis.XP.rotationDegrees(45));
+            box(pose, buffers, Blocks.SNOW_BLOCK.defaultBlockState(), 0, 0, 0, 0.615f, 0.26f, 0.26f, light);
+            pose.popPose();
+            // свежий след пера: точки уезжают назад по барабану
+            BlockState ink = (force > 0.05f || alarm ? Blocks.RED_CONCRETE : Blocks.BLACK_CONCRETE).defaultBlockState();
+            for (int k = 0; k < 14; k++) {
+                float a = 0.35f + k * 0.11f;
+                box(pose, buffers, ink, wave(t - k * 1.4f, force) * 0.26f, 0.60f + Mth.sin(a + 0.6f) * 0.188f, 0.10f - Mth.cos(a + 0.6f) * 0.188f * -1, 0.022f, 0.02f, 0.02f, light);
+            }
+            // перо качается от стойки спереди
+            float swing = wave(t, force);
+            pose.pushPose();
+            pose.translate(0, 0.46, 0.42);
+            pose.mulPose(Axis.ZP.rotationDegrees(0));
+            pose.mulPose(Axis.YP.rotationDegrees(-swing * 45));
+            box(pose, buffers, Blocks.COPPER_BLOCK.defaultBlockState(), 0, 0.17f, -0.09f, 0.03f, 0.03f, 0.22f, light);
+            box(pose, buffers, Blocks.COPPER_BLOCK.defaultBlockState(), 0, 0.08f, 0.02f, 0.05f, 0.22f, 0.05f, light);
+            pose.popPose();
+            if (alarm) box(pose, buffers, Blocks.REDSTONE_BLOCK.defaultBlockState(), 0.36f, 0.55f + 0.02f * Mth.sin(t * 0.6f), 0.36f, 0.10f, 0.10f, 0.10f, (int) t / 5 % 2 == 0 ? LightTexture.FULL_BRIGHT : light);
+            pose.popPose();
+        }
+    }
+}

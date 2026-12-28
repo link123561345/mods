@@ -18,6 +18,11 @@ public class MarsData extends SavedData {
     public int touchdown;
     /** Тиков до того, как летящие детали станут блоками. */
     public int raising;
+    /** Марсотрясение: сколько тиков осталось, сила, место и форма разлома. */
+    public int quake, quakePower = 1, quakeSeed, nextQuake = 15000;
+    public BlockPos quakeAt, rift;
+    /** Первую трещину показывает камера. */
+    public boolean riftSeen;
     public int stage;
     public int[] given = new int[3];
     public int storm;
@@ -39,6 +44,13 @@ public class MarsData extends SavedData {
         data.touched = tag.contains("touched") ? tag.getBoolean("touched") : data.built;
         data.touchdown = tag.getInt("touchdown");
         data.raising = tag.getInt("raising");
+        data.quake = tag.getInt("quake");
+        data.quakePower = Math.max(1, tag.getInt("quakePower"));
+        data.quakeSeed = tag.getInt("quakeSeed");
+        if (tag.contains("nextQuake")) data.nextQuake = tag.getInt("nextQuake");
+        if (tag.contains("quakeAt")) data.quakeAt = BlockPos.of(tag.getLong("quakeAt"));
+        if (tag.contains("rift")) data.rift = BlockPos.of(tag.getLong("rift"));
+        data.riftSeen = tag.getBoolean("riftSeen");
         data.stage = tag.getInt("stage");
         int[] given = tag.getIntArray("given");
         if (given.length == 3) data.given = given;
@@ -59,6 +71,13 @@ public class MarsData extends SavedData {
         tag.putBoolean("touched", touched);
         tag.putInt("touchdown", touchdown);
         tag.putInt("raising", raising);
+        tag.putInt("quake", quake);
+        tag.putInt("quakePower", quakePower);
+        tag.putInt("quakeSeed", quakeSeed);
+        tag.putInt("nextQuake", nextQuake);
+        if (quakeAt != null) tag.putLong("quakeAt", quakeAt.asLong());
+        if (rift != null) tag.putLong("rift", rift.asLong());
+        tag.putBoolean("riftSeen", riftSeen);
         tag.putInt("stage", stage);
         tag.putIntArray("given", given);
         tag.putInt("storm", storm);

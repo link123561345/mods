@@ -43,6 +43,7 @@ public class MachineMenu extends AbstractContainerMenu {
                 addSlot(new SlotItemHandler(machine.items, 1, 36, 52));
                 addSlot(new SlotItemHandler(machine.items, 2, 104, 40));
             }
+            case DRILL -> addSlot(new SlotItemHandler(machine.items, 2, 104, 40));
             default -> {
             }
         }

@@ -5,6 +5,9 @@
   },
   "pocketsun:fuel_cell": {
    "burn_time": 12800
+  },
+  "pocketsun:depth_crystal": {
+   "burn_time": 24000
   }
  }
 }

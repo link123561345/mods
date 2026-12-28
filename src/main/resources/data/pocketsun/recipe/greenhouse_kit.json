@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GLG",
+  "HKH"
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:hull_glass"
+  },
+  "L": {
+   "item": "pocketsun:grow_lamp"
+  },
+  "H": {
+   "item": "pocketsun:hydroponic_bed"
+  },
+  "K": {
+   "item": "pocketsun:dome_kit"
+  }
+ },
+ "result": {
+  "id": "pocketsun:greenhouse_kit",
+  "count": 1
+ }
+}

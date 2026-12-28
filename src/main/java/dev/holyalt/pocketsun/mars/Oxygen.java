@@ -45,6 +45,15 @@ public final class Oxygen {
         return false;
     }
 
+    /** Комнаты, чей распределитель недалеко от места. */
+    static java.util.List<Room> near(BlockPos pos, int distance) {
+        java.util.List<Room> found = new java.util.ArrayList<>();
+        ROOMS.forEach((generator, room) -> {
+            if (generator.closerThan(pos, distance)) found.add(room);
+        });
+        return found;
+    }
+
     /** Рядом с постройками игроков метеориты не падают. */
     public static boolean nearRoom(BlockPos pos, int distance) {
         for (BlockPos generator : ROOMS.keySet()) if (generator.closerThan(pos, distance)) return true;

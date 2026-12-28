@@ -39,11 +39,13 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             case COMBUSTION -> 0xFFE8853A;
             case REFINERY -> 0xFFB090FF;
             case SOLAR -> 0xFFF8D860;
+            case LAMP -> 0xFFFF7AD8;
+            case DRILL -> 0xFFF0A830;
             default -> 0xFF3CC4E8;
         };
         // трубы к батарее
         MarsUi.pipe(g, x + 122, y + 46, BAT_X - 124, false);
-        MarsUi.battery(g, x + BAT_X, y + BAT_Y, BAT_W, BAT_H, MenuMotion.smooth("energy", energy / (float) kind.capacity, 0.7f));
+        MarsUi.battery(g, x + BAT_X, y + BAT_Y, BAT_W, BAT_H, MenuMotion.smooth("energy", energy * kind.unit() / (float) kind.capacity, 0.7f));
         switch (kind) {
             case SOLAR -> {
                 MarsUi.box(g, x + 24, y + 28, 92, 36);
@@ -62,6 +64,39 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                     g.fill(x + 81 + k * 4, y + 61 - flame, x + 85 + k * 4, y + 61, 0xFFE8853A);
                     g.fill(x + 81 + k * 4, y + 61 - flame / 2, x + 85 + k * 4, y + 61, 0xFFFFE08C);
                 }
+            }
+            case BATTERY -> {
+                // восемь ячеек наполняются по очереди
+                float level = MenuMotion.smooth("energy", energy * kind.unit() / (float) kind.capacity, 0.7f) * 8;
+                for (int k = 0; k < 8; k++) {
+                    int px = x + 20 + k % 4 * 25, py = y + 26 + k / 4 * 22, h = (int) (14 * Math.max(0, Math.min(1, level - k)));
+                    MarsUi.box(g, px, py, 21, 18);
+                    g.fill(px + 2, py + 16 - h, px + 19, py + 16, 0xFF2A8CC0);
+                    g.fill(px + 2, py + 16 - h, px + 6, py + 16, 0xFF7CE8FF);
+                }
+            }
+            case LAMP -> {
+                boolean on = menu.data.get(3) > 0;
+                MarsUi.box(g, x + 44, y + 25, 52, 9);
+                g.fill(x + 47, y + 30, x + 93, y + 32, on ? 0xFFFFB0F0 : 0xFF504D5B);
+                if (on) g.fillGradient(x + 40, y + 34, x + 100, y + 62, 0x80FF7AD8, 0x10B060FF);
+                for (int k = 0; k < 5; k++) {
+                    int h = 6 + (int) (3 * Math.sin(minecraft.level.getGameTime() * 0.05 + k)) + k % 2 * 4;
+                    g.fill(x + 47 + k * 11, y + 64 - h, x + 49 + k * 11, y + 64, 0xFF4AA850);
+                    g.fill(x + 45 + k * 11, y + 63 - h, x + 51 + k * 11, y + 66 - h, 0xFF7CE070);
+                }
+            }
+            case DRILL -> {
+                boolean on = menu.data.get(3) > 0;
+                int down = on ? (int) (3 + 3 * Math.sin(minecraft.level.getGameTime() * 0.3)) : 0;
+                MarsUi.box(g, x + 38, y + 22, 26, 14);
+                for (int k = 0; k < 6; k++) {
+                    int w = 6 - k, turn = on ? (int) (minecraft.level.getGameTime() + k) % 2 : 0;
+                    g.fill(x + 51 - w, y + 36 + down + k * 3, x + 51 + w, y + 38 + down + k * 3, turn == 0 ? 0xFFAEADB5 : 0xFF8B8994);
+                }
+                g.fill(x + 24, y + 58, x + 78, y + 66, 0xFF9C442F);
+                g.fill(x + 24, y + 58, x + 78, y + 59, 0xFFD3773C);
+                arrow(g, x + 80, y + 46, 20, done, accent);
             }
             case COMPRESSOR -> {
                 MarsUi.pipe(g, x + 62, y + 46, 40, true);
@@ -99,6 +134,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             String time = String.format("%d:%02d", seconds / 60, seconds % 60);
             return Component.translatable(menu.data.get(5) == 1 ? "pocketsun.generator.sealed" : "pocketsun.generator.leak", time, menu.data.get(4)).getString();
         }
+        if (kind == Machine.Kind.BATTERY) return (rate > 0 ? "+" : "") + rate + " FE/t";
         return (kind.generator() ? "+" : "−") + rate + " FE/t";
     }
 
@@ -112,7 +148,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         super.render(g, mouseX, mouseY, partial);
         renderTooltip(g, mouseX, mouseY);
         if (isHovering(BAT_X, BAT_Y, BAT_W, BAT_H, mouseX, mouseY)) {
-            g.renderTooltip(font, Component.literal(menu.data.get(0) + " / " + menu.machine.kind.capacity + " FE"), mouseX, mouseY);
+            g.renderTooltip(font, Component.literal(menu.data.get(0) * menu.machine.kind.unit() + " / " + menu.machine.kind.capacity + " FE"), mouseX, mouseY);
         } else if (menu.machine.kind == Machine.Kind.OXYGEN && isHovering(8, 68, 134, 13, mouseX, mouseY)) {
             g.renderTooltip(font, font.split(Component.literal(status(Machine.Kind.OXYGEN)).append("\n").append(Component.translatable("pocketsun.generator.power")), 190), mouseX, mouseY);
         }

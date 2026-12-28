@@ -1,0 +1,33 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GGG",
+  "SFS",
+  "DBO"
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:hull_glass"
+  },
+  "S": {
+   "item": "pocketsun:solar_panel"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "D": {
+   "item": "pocketsun:pressure_door"
+  },
+  "B": {
+   "item": "pocketsun:battery_bank"
+  },
+  "O": {
+   "item": "pocketsun:oxygen_generator"
+  }
+ },
+ "result": {
+  "id": "pocketsun:dome_kit",
+  "count": 1
+ }
+}

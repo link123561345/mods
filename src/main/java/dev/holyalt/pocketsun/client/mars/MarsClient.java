@@ -462,6 +462,13 @@ public final class MarsClient {
             event.registerEntityRenderer(Mars.METEOR.get(), MeteorRenderer::new);
             LifeRenderer.register(event);
             event.registerBlockEntityRenderer(Mars.TABLE_ENTITY.get(), context -> new Hologram());
+            event.registerBlockEntityRenderer(Mars.MACHINE_ENTITY.get(), context -> new BaseRenderers.Drill());
+            event.registerBlockEntityRenderer(Mars.SEISMOGRAPH_ENTITY.get(), context -> new BaseRenderers.Needle());
+        }
+
+        @SubscribeEvent
+        public static void models(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) {
+            event.register(BaseRenderers.BIT);
         }
     }
 }

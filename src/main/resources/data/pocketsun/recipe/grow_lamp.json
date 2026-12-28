@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PCP",
+  "RAR",
+  "GGG"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:iron_plate"
+  },
+  "C": {
+   "item": "pocketsun:cable"
+  },
+  "R": {
+   "item": "minecraft:redstone"
+  },
+  "A": {
+   "item": "pocketsun:aurorite_crystal"
+  },
+  "G": {
+   "item": "pocketsun:hull_glass"
+  }
+ },
+ "result": {
+  "id": "pocketsun:grow_lamp",
+  "count": 1
+ }
+}
