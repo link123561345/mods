@@ -220,6 +220,8 @@ final class Depths {
                 for (int y = 0; y <= 4; y++) p.put(x, floor + y, z, Math.abs(x) == 2 || y == 0 || y == 4 ? carved : z == -13 ? Mars.SEAL.get() : Blocks.AIR);
         vault(p, 0, floor, -18, brick, carved, "frost_vault");
         for (int x = -1; x <= 1; x++) for (int y = 1; y <= 3; y++) p.put(x, floor + y, -14, Blocks.AIR);
+        for (int x = -2; x <= 2; x++) for (int z = -10; z <= -6; z++) p.put(x, floor, z, carved);
+        for (int k = 0; k < 8; k++) lantern(p, (int) Math.round(Math.cos(k * Math.PI / 4) * 6), floor + 8, (int) Math.round(Math.sin(k * Math.PI / 4) * 6));
         p.guardian(0, floor + 1, -8);
     }
 
@@ -254,6 +256,16 @@ final class Depths {
         }
     }
 
+    private static void reopen(Piece p, int x0, int y, int z0, int length, int dx, int dz) {
+        for (int k = 0; k <= length; k++)
+            for (int s = -1; s <= 1; s++)
+                for (int h = 1; h <= 3; h++) {
+                    int x = x0 + dx * k + (dx == 0 ? s : 0), z = z0 + dz * k + (dz == 0 ? s : 0);
+                    Block block = p.at(x, y + h, z).getBlock();
+                    if (block != Mars.MINE_BEAM.get() && block != Mars.ANCIENT_LANTERN.get() && p.at(x, y + h, z).isSolid()) p.put(x, y + h, z, Blocks.AIR);
+                }
+    }
+
     static void mine(Piece p) {
         int floor = -30;
         // навес над стволом
@@ -272,6 +284,15 @@ final class Depths {
             for (int t : new int[]{-1, 1}) {
                 tunnel(p, s * 13, floor, 0, 15, 0, t);
                 tunnel(p, 0, floor, s * 22, 14, t, 0);
+            }
+        }
+        // стенки боковых ходов не должны перегораживать главные
+        for (int s : new int[]{-1, 1}) {
+            reopen(p, 0, floor, 0, 26, s, 0);
+            reopen(p, 0, floor, 0, 26, 0, s);
+            for (int t : new int[]{-1, 1}) {
+                reopen(p, s * 13, floor, 0, 15, 0, t);
+                reopen(p, 0, floor, s * 22, 14, t, 0);
             }
         }
         // бригадный зал у ствола
