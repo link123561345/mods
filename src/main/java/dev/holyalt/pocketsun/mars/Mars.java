@@ -216,6 +216,7 @@ public final class Mars {
     }
 
     public static final DeferredBlock<Maglev.Rail> MAGLEV_RAIL = block("maglev_rail", () -> new Maglev.Rail(track()));
+    public static final DeferredBlock<Cargo> CARGO_DOCK = block("cargo_dock", () -> new Cargo(metal(3).noOcclusion().lightLevel(s -> 6)));
     public static final DeferredBlock<Maglev.Station> MAGLEV_STATION = block("maglev_station", () -> new Maglev.Station(track()));
     public static final DeferredBlock<Titan> GREENHOUSE_CORE = block("greenhouse_core", () -> new Titan(false, metal(4).lightLevel(s -> s.getValue(Titan.LIT) ? 12 : 3)));
     public static final DeferredBlock<Titan> MIRROR_STATION = block("mirror_station", () -> new Titan(true, metal(4).lightLevel(s -> s.getValue(Titan.LIT) ? 12 : 3)));
@@ -273,6 +274,14 @@ public final class Mars {
     public static final DeferredBlock<Static.Rod> ROD = block("grounding_rod", () -> new Static.Rod(metal(2).noOcclusion()));
     public static final DeferredBlock<Base.PressureDoor> PRESSURE_DOOR = BLOCKS.register("pressure_door", () -> new Base.PressureDoor(metal(3).noOcclusion().pushReaction(PushReaction.DESTROY)));
     public static final DeferredItem<Item> PRESSURE_DOOR_ITEM = ITEMS.register("pressure_door", () -> new DoubleHighBlockItem(PRESSURE_DOOR.get(), new Item.Properties()));
+    /** Беспилотник для грузовых площадок. */
+    public static final DeferredItem<Item> CARGO_ROCKET = ITEMS.register("cargo_rocket", () -> new Item(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant()) {
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+            lines.add(Component.translatable("item.pocketsun.cargo_rocket.tip").withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+    });
+    public static final DeferredItem<Item> EXPEDITION_JOURNAL = ITEMS.register("expedition_journal", () -> new Journal.Book(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant()));
     public static final DeferredItem<Item> DOME_KIT = ITEMS.register("dome_kit", () -> new Base.Packed(Base.Kit.HABITAT, new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> GREENHOUSE_KIT = ITEMS.register("greenhouse_kit", () -> new Base.Packed(Base.Kit.GREENHOUSE, new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> TUNNEL_KIT = ITEMS.register("tunnel_kit", () -> new Base.Packed(Base.Kit.TUNNEL, new Item.Properties().stacksTo(16)));
@@ -303,6 +312,9 @@ public final class Mars {
             BLOCK_ENTITIES.register("seismograph", () -> BlockEntityType.Builder.of(Seismograph.Entity::new, SEISMOGRAPH.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Cable.Entity>> CABLE_ENTITY =
             BLOCK_ENTITIES.register("cable", () -> BlockEntityType.Builder.of(Cable.Entity::new, CABLE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Cargo.Entity>> CARGO_ENTITY =
+            BLOCK_ENTITIES.register("cargo_dock", () -> BlockEntityType.Builder.of(Cargo.Entity::new, CARGO_DOCK.get()).build(null));
+    public static final DeferredHolder<MenuType<?>, MenuType<Cargo.Menu>> CARGO_MENU = MENUS.register("cargo_dock", () -> IMenuTypeExtension.create(Cargo.Menu::new));
     public static final DeferredHolder<MenuType<?>, MenuType<MachineMenu>> MACHINE_MENU = MENUS.register("machine", () -> IMenuTypeExtension.create(MachineMenu::new));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Static.Entity>> ROD_ENTITY =
@@ -552,6 +564,9 @@ public final class Mars {
     /** Сколько тиков ещё выдержит защита от радиации. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> SHIELD = ATTACHMENTS.register("shield", () -> AttachmentType.<Integer>builder(() -> Radiation.FULL).serialize(Codec.INT).build());
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> LANDED = ATTACHMENTS.register("landed", () -> AttachmentType.<Boolean>builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
+
+    /** Журнал экспедиции: места, рекорды и полёты этого игрока. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.minecraft.nbt.CompoundTag>> JOURNAL = ATTACHMENTS.register("journal", () -> AttachmentType.<net.minecraft.nbt.CompoundTag>builder(() -> new net.minecraft.nbt.CompoundTag()).serialize(net.minecraft.nbt.CompoundTag.CODEC).copyOnDeath().build());
 
     /** До какого процента терраформирования этот чанк уже изменился. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> GREEN = ATTACHMENTS.register("green", () -> AttachmentType.<Integer>builder(() -> 0).serialize(Codec.INT).build());

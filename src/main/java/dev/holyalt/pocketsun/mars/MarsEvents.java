@@ -264,5 +264,6 @@ public final class MarsEvents {
         Venus.clear();
         Flight.clear();
         WeatherStation.clear();
+        Journal.clear();
     }
 }

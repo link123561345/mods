@@ -56,6 +56,13 @@ public class MarsData extends SavedData {
     public int venusWeather = Venus.CALM, venusLeft, venusNext = 2400, venusPlan;
     public BlockPos venusFire;
 
+    /** Грузовые площадки и ракеты между ними. */
+    public final java.util.List<Cargo.Dock> docks = new java.util.ArrayList<>();
+    final java.util.List<Cargo.Trip> trips = new java.util.ArrayList<>();
+
+    /** Имя папки, куда клиенты складывают снимки для журнала. */
+    public String expedition = "";
+
     /** Проверка защиты: радиация во всех мирах без воздуха. */
     public boolean radiation;
 
@@ -120,6 +127,8 @@ public class MarsData extends SavedData {
         }
         if (tag.contains("venusFire")) data.venusFire = BlockPos.of(tag.getLong("venusFire"));
         data.radiation = tag.getBoolean("radiation");
+        data.expedition = tag.getString("expedition");
+        if (tag.contains("freight")) Cargo.load(data, tag.getCompound("freight"), registries);
         return data;
     }
 
@@ -177,6 +186,8 @@ public class MarsData extends SavedData {
         tag.putInt("venusPlan", venusPlan);
         if (venusFire != null) tag.putLong("venusFire", venusFire.asLong());
         tag.putBoolean("radiation", radiation);
+        tag.putString("expedition", expedition);
+        if (!docks.isEmpty() || !trips.isEmpty()) tag.put("freight", Cargo.save(this, registries));
         return tag;
     }
 }

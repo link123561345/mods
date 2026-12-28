@@ -21,7 +21,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Подвижные части базы: сверло бура и перо сейсмографа. */
 final class BaseRenderers {
     static final ModelResourceLocation BIT = ModelResourceLocation.standalone(Mars.id("block/drill_bit")), ROTOR = ModelResourceLocation.standalone(Mars.id("block/wind_rotor")),
-            CUPS = ModelResourceLocation.standalone(Mars.id("block/station_cups")), VANE = ModelResourceLocation.standalone(Mars.id("block/station_vane"));
+            CUPS = ModelResourceLocation.standalone(Mars.id("block/station_cups")), VANE = ModelResourceLocation.standalone(Mars.id("block/station_vane")),
+            DRONE = ModelResourceLocation.standalone(Mars.id("block/cargo_drone")), NOSE = ModelResourceLocation.standalone(Mars.id("block/cargo_nose"));
 
     /** Рисует отдельную модель, повёрнутую вокруг оси блока. */
     private static void spin(ModelResourceLocation model, float angle, PoseStack pose, MultiBufferSource buffers, int light) {
@@ -73,6 +74,41 @@ final class BaseRenderers {
         @Override
         public net.minecraft.world.phys.AABB getRenderBoundingBox(dev.holyalt.pocketsun.mars.WeatherStation.Entity station) {
             return new net.minecraft.world.phys.AABB(station.getBlockPos()).expandTowards(0, 0.8, 0).inflate(0.4);
+        }
+    }
+
+    /** Грузовая ракета на площадке, на взлёте и на посадке. */
+    static class Port implements BlockEntityRenderer<dev.holyalt.pocketsun.mars.Cargo.Entity> {
+        @Override
+        public void render(dev.holyalt.pocketsun.mars.Cargo.Entity dock, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+            double h = dock.height(partial);
+            if (dock.getLevel() == null || h < 0) return;
+            float t = dock.getLevel().getGameTime() - dock.start + partial;
+            boolean burn = dock.phase != 0;
+            pose.pushPose();
+            // перед отрывом ракету трясёт, в воздухе она медленно поворачивается
+            pose.translate(burn && h < 0.05 ? 0.012 * Mth.sin(t * 2.9f) : 0, 0.3125 + h, burn && h < 0.05 ? 0.012 * Mth.cos(t * 3.7f) : 0);
+            float turn = (float) Math.min(90, h * 3);
+            if (h > 2) light = LightTexture.FULL_SKY;
+            spin(DRONE, turn, pose, buffers, light);
+            pose.translate(0, 2, 0);
+            spin(NOSE, turn, pose, buffers, light);
+            pose.popPose();
+        }
+
+        @Override
+        public boolean shouldRenderOffScreen(dev.holyalt.pocketsun.mars.Cargo.Entity dock) {
+            return dock.phase != 0;
+        }
+
+        @Override
+        public int getViewDistance() {
+            return 160;
+        }
+
+        @Override
+        public net.minecraft.world.phys.AABB getRenderBoundingBox(dev.holyalt.pocketsun.mars.Cargo.Entity dock) {
+            return new net.minecraft.world.phys.AABB(dock.getBlockPos()).expandTowards(0, dock.phase == 0 ? 3 : 70, 0).inflate(1);
         }
     }
 

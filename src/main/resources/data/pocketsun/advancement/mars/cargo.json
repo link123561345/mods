@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:cargo_rocket"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.cargo"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.cargo.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/phobos"
+}
