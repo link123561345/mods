@@ -354,7 +354,7 @@
  "pocketsun.rover.hud.speed": "%s km/h",
  "pocketsun.rover.hud.hull_low": "Needs repair",
  "pocketsun.rover.hud.charge_low": "Low charge",
- "pocketsun.rover.hud.sun": "Solar charging",
+ "pocketsun.rover.hud.sun": "Charging",
  "pocketsun.rover.hud.drive": "Air supplied",
  "pocketsun.rover.hud.search": "Searching",
  "pocketsun.rover.hud.idle": "Parked",

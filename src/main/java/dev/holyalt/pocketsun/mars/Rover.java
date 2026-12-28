@@ -255,8 +255,9 @@ public class Rover extends PathfinderMob {
 
     /** Заправка топливным элементом и починка железной пластиной. Работает и с места водителя. */
     public boolean service(Player player, ItemStack held) {
-        if (derelict()) return false;
+        if (derelict() || player.getCooldowns().isOnCooldown(held.getItem())) return false;
         if (held.is(Mars.FUEL_CELL.get()) && energy() < FULL - 1000) {
+            player.getCooldowns().addCooldown(held.getItem(), 20);
             held.consume(1, player);
             energy(energy() + 12000);
             playSound(SoundEvents.RESPAWN_ANCHOR_CHARGE, 0.8f, 1.4f);
@@ -264,6 +265,7 @@ public class Rover extends PathfinderMob {
             return true;
         }
         if (held.is(Mars.IRON_PLATE.get()) && getHealth() < getMaxHealth()) {
+            player.getCooldowns().addCooldown(held.getItem(), 10);
             held.consume(1, player);
             heal(15);
             playSound(SoundEvents.IRON_GOLEM_REPAIR, 1, 1.2f);

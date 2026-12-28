@@ -354,7 +354,7 @@
  "pocketsun.rover.hud.speed": "%s км/ч",
  "pocketsun.rover.hud.hull_low": "Нужна починка",
  "pocketsun.rover.hud.charge_low": "Мало заряда",
- "pocketsun.rover.hud.sun": "Зарядка от солнца",
+ "pocketsun.rover.hud.sun": "Заряжается",
  "pocketsun.rover.hud.drive": "Воздух есть",
  "pocketsun.rover.hud.search": "Ищет руду",
  "pocketsun.rover.hud.idle": "Стоит",

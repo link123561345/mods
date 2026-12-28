@@ -111,7 +111,11 @@ final class RoverPanel {
         g.pose().popPose();
 
         int bx = x + 58, bw = W - 65;
-        g.drawString(mc.font, mc.font.plainSubstrByWidth(rover.getDisplayName().getString(), W - 54), x + 47, y + 6, 0xFFF8B456, false);
+        // в панели хватает собственного имени машины
+        String name = rover.getDisplayName().getString();
+        int from = name.indexOf('«'), to = name.indexOf('»');
+        if (from >= 0 && to > from) name = name.substring(from + 1, to);
+        g.drawString(mc.font, mc.font.plainSubstrByWidth(name, W - 54), x + 47, y + 6, 0xFFF8B456, false);
         heart(g, x + 47, y + 18, hull < 0.3f && time / 6 % 2 == 0);
         bar(g, mc, bx, y + 17, bw, hull, hull > 0.6f ? 0xFF4FC070 : hull > 0.3f ? 0xFFE0A040 : 0xFFD04030, Mth.ceil(rover.getHealth()) + " / " + Mth.ceil(rover.getMaxHealth()));
         bolt(g, x + 47, y + 30, charge < 0.1f && time / 6 % 2 == 0);

@@ -31,7 +31,7 @@ advancement.pocketsun.guardian|Последний приказ|The Last Order|О
 advancement.pocketsun.guardian.desc|Победите Верховного стража и заберите его амулет|Defeat a High Sentinel and take its amulet|Переможіть Верховного стража і заберіть його амулет""")
 for k in ("itemGroup.pocketsun.mars",): T[k] = ("Collapse planet: Марс", "Collapse planet: Mars", "Collapse planet: Марс")
 P = {
-"rover.hud.speed": ("%s км/ч", "%s km/h", "%s км/год"), "rover.hud.hull_low": ("Нужна починка", "Needs repair", "Потрібен ремонт"), "rover.hud.charge_low": ("Мало заряда", "Low charge", "Мало заряду"), "rover.hud.sun": ("Зарядка от солнца", "Solar charging", "Заряд від сонця"),
+"rover.hud.speed": ("%s км/ч", "%s km/h", "%s км/год"), "rover.hud.hull_low": ("Нужна починка", "Needs repair", "Потрібен ремонт"), "rover.hud.charge_low": ("Мало заряда", "Low charge", "Мало заряду"), "rover.hud.sun": ("Заряжается", "Charging", "Заряджається"),
 "rover.hud.drive": ("Воздух есть", "Air supplied", "Повітря є"), "rover.hud.search": ("Ищет руду", "Searching", "Шукає руду"), "rover.hud.idle": ("Стоит", "Parked", "Стоїть"),
 "rover.controls.nomad2": ("За рулём: топливный элемент заряжает, железная пластина чинит", "While driving: a fuel cell charges it, an iron plate repairs it", "За кермом: паливний елемент заряджає, залізна пластина лагодить"),
 "chapter2.sub": ("Мы долетели.", "We made it.", "Ми долетіли."),
