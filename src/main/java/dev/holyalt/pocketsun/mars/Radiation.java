@@ -13,7 +13,7 @@ public final class Radiation {
 
     /** Есть ли здесь радиация. Команда /pocketsun radiation включает её для проверки в любом мире без воздуха. */
     static boolean here(Level level) {
-        return level.dimension() == Space.VENUS || level.dimension() == Space.MERCURY || Space.harsh(level) && MarsData.get(level.getServer()).radiation;
+        return Venus.here(level) || level.dimension() == Space.MERCURY || Space.harsh(level) && MarsData.get(level.getServer()).radiation;
     }
 
     /** Надет весь комплект второго уровня. */
@@ -30,13 +30,19 @@ public final class Radiation {
             return -1;
         }
         BlockPos eye = BlockPos.containing(player.getEyePosition());
-        boolean open = player.level().canSeeSky(eye) && !Oxygen.sealed(player.level(), eye) && !Flight.aboard(player.level(), eye) && !(player.getVehicle() instanceof Flight.Ship);
+        boolean venus = Venus.here(player.level());
+        // от радиации прикроет и скала, а жара Венеры стоит везде, где нет герметичных стен
+        boolean open = (venus || player.level().canSeeSky(eye)) && !Oxygen.sealed(player.level(), eye) && !Flight.aboard(player.level(), eye) && !(player.getVehicle() instanceof Flight.Ship);
         if (open && !player.isCreative() && !player.isSpectator()) {
             // без полного комплекта защита выгорает за пятнадцать секунд
-            int next = Math.max(0, left - (shielded(player) ? 1 : 20));
-            if (left > 1200 && next <= 1200 || left > 0 && next == 0) player.displayClientMessage(Component.translatable(next == 0 ? "pocketsun.radiation.over" : "pocketsun.radiation.low"), true);
+            double worn = (shielded(player) ? 1 : 20) * (venus ? Venus.drain(player) : 1);
+            int next = Math.max(0, left - (int) worn - (player.getRandom().nextDouble() < worn % 1 ? 1 : 0));
+            if (left > 1200 && next <= 1200 || left > 0 && next == 0) player.displayClientMessage(Component.translatable((venus ? "pocketsun.venus.suit." : "pocketsun.radiation.") + (next == 0 ? "over" : "low")), true);
             left = next;
-            if (left == 0 && player.tickCount % 20 == 0) player.hurt(MarsDamage.of(player.level(), MarsDamage.RADIATION, null), 3);
+            if (left == 0 && player.tickCount % 20 == 0) {
+                player.hurt(MarsDamage.of(player.level(), venus ? MarsDamage.VENUS : MarsDamage.RADIATION, null), 3);
+                if (venus) player.setRemainingFireTicks(30);
+            }
         } else left = Math.min(FULL, left + 5);
         player.setData(Mars.SHIELD.get(), left);
         return left;

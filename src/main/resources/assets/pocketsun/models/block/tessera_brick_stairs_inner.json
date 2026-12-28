@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/inner_stairs",
+ "textures": {
+  "bottom": "pocketsun:block/tessera_bricks",
+  "top": "pocketsun:block/tessera_bricks",
+  "side": "pocketsun:block/tessera_bricks"
+ }
+}

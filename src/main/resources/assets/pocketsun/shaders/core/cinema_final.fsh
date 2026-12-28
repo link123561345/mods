@@ -26,7 +26,7 @@ void main() {
     float dist = away(uv);
     // горячий воздух дрожит над дальней равниной
     if (Film.z > 0.001) {
-        float t = Mood.w * 2.2, far = smoothstep(28.0, 90.0, dist) * step(dist, 1500.0);
+        float t = Mood.w * 2.2, far = smoothstep(Film.z > 1.0 ? 9.0 : 28.0, Film.z > 1.0 ? 60.0 : 90.0, dist) * step(dist, 1500.0);
         at += vec2(sin(uv.y * 210.0 + t * 5.0) + sin(uv.y * 97.0 - t * 3.1 + uv.x * 21.0), cos(uv.x * 160.0 + t * 4.0) * 0.6) * 0.00085 * far * Film.z;
     }
     vec3 c = texture(SceneSampler, at).rgb;

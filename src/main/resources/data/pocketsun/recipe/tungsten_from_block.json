@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "pocketsun:tungsten_block"
+  }
+ ],
+ "result": {
+  "id": "pocketsun:tungsten_ingot",
+  "count": 9
+ }
+}

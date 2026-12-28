@@ -16,7 +16,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-/** Финал марсианской главы: ракета второго уровня готова, впереди Венера, Меркурий и газовые гиганты. */
+/** Ракета второго уровня готова: сразу после сборки рассказываем о Венере, Меркурии и газовых гигантах. */
 @EventBusSubscriber(modid = "pocketsun", bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
 final class Beyond extends Screen {
     /** Начало каждой части в тиках: Марс, Венера, Меркурий, Юпитер, титр. */
@@ -41,7 +41,10 @@ final class Beyond extends Screen {
     public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) waiting = false;
-        if (!waiting || Director.running() || mc.screen != null || mc.player == null) return;
+        if (!waiting || Director.running() || mc.player == null) return;
+        // открытый стол или пульт рассказу не помеха
+        if (mc.screen instanceof MarsScreens.TableScreen || mc.screen instanceof MarsScreens.RocketScreen || mc.screen instanceof StarMapScreen) mc.setScreen(null);
+        if (mc.screen != null) return;
         waiting = false;
         mc.setScreen(new Beyond());
     }
@@ -105,7 +108,7 @@ final class Beyond extends Screen {
         pose.translate(0, 0, 900);
         if (dark > 0.02f) g.fill(0, 0, width, height, (int) (255 * Math.min(1, dark)) << 24);
         if (part < 4) caption(g, "pocketsun.beyond." + (part + 1), t - PARTS[part] - 18, PARTS[part + 1] - 10 - t);
-        else Shots.name(g, font, width, height / 2 - 14, Component.translatable("pocketsun.finale.to_be_continued").getString(), Component.translatable("pocketsun.beyond.end").getString(), (t - PARTS[4]) / 20, (PARTS[5] - t) / 20);
+        else Shots.name(g, font, width, height / 2 - 14, Component.translatable("pocketsun.beyond.title").getString(), Component.translatable("pocketsun.beyond.end").getString(), (t - PARTS[4]) / 20, (PARTS[5] - t) / 20);
         pose.popPose();
     }
 

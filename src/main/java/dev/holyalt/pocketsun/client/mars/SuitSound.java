@@ -26,7 +26,7 @@ import org.lwjgl.openal.EXTEfx;
  */
 @EventBusSubscriber(modid = "pocketsun", bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
 final class SuitSound {
-    /** 0 - без шлема, 1 - шлем в воздухе базы, 2 - шлем под открытым небом. Читает звуковой поток. */
+    /** 0 - без шлема, 1 - шлем в воздухе базы, 2 - шлем под открытым небом, 3 - плотный воздух Венеры. Читает звуковой поток. */
     private static volatile int mode;
     private static int filter = -1;
     private static boolean broken;
@@ -39,8 +39,8 @@ final class SuitSound {
 
     static void tick(Minecraft mc, MarsNetwork.Status status) {
         boolean helmet = PocketSun.SUIT_SOUND.get() && status != null && Oxygen.hasHelmet(mc.player) && !mc.player.isSpectator();
-        mode = !helmet ? 0 : status.safe() ? 1 : 2;
-        if (mode != 2) {
+        mode = !helmet ? 0 : status.safe() ? 1 : VenusClient.here(mc) ? 3 : 2;
+        if (mode < 2) {
             breath = 20;
             return;
         }
@@ -79,8 +79,10 @@ final class SuitSound {
                 EXTEfx.alFilteri(filter, EXTEfx.AL_FILTER_TYPE, EXTEfx.AL_FILTER_LOWPASS);
             }
             // источник запоминает значения фильтра в момент подключения, поэтому одного хватает на все звуки
-            EXTEfx.alFilterf(filter, EXTEfx.AL_LOWPASS_GAIN, now == 2 ? 0.55f : 0.85f);
-            EXTEfx.alFilterf(filter, EXTEfx.AL_LOWPASS_GAINHF, now == 2 ? 0.035f : 0.28f);
+            EXTEfx.alFilterf(filter, EXTEfx.AL_LOWPASS_GAIN, now == 2 ? 0.55f : now == 3 ? 0.95f : 0.85f);
+            EXTEfx.alFilterf(filter, EXTEfx.AL_LOWPASS_GAINHF, now == 2 ? 0.035f : now == 3 ? 0.12f : 0.28f);
+            // в воздухе, который плотнее земного в девяносто раз, всё звучит ниже и гуще
+            if (now == 3) channel.setPitch(sound.getPitch() * 0.8f);
             AL11.alSourcei(access.pocketsun$source(), EXTEfx.AL_DIRECT_FILTER, filter);
             int error = AL10.alGetError();
             if (error != AL10.AL_NO_ERROR) {

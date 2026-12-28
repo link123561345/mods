@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:tungsten_ingot"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.tungsten"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.tungsten.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:tungsten_ingot"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/venus"
+}

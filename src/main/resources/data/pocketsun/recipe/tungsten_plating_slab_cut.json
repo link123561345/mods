@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "pocketsun:tungsten_plating"
+ },
+ "result": {
+  "id": "pocketsun:tungsten_plating_slab",
+  "count": 2
+ }
+}

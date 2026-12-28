@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/inner_stairs",
+ "textures": {
+  "bottom": "pocketsun:block/venus_rock",
+  "top": "pocketsun:block/venus_rock",
+  "side": "pocketsun:block/venus_rock"
+ }
+}

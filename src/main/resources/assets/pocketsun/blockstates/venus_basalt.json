@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "pocketsun:block/venus_basalt",
+    "y": 0
+   },
+   {
+    "model": "pocketsun:block/venus_basalt",
+    "y": 90
+   },
+   {
+    "model": "pocketsun:block/venus_basalt",
+    "y": 180
+   },
+   {
+    "model": "pocketsun:block/venus_basalt",
+    "y": 270
+   }
+  ]
+ }
+}

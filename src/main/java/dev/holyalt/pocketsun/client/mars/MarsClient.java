@@ -86,8 +86,11 @@ public final class MarsClient {
             if (status != null) shown = shown < 0 || Math.abs(status.air() - shown) < 60 ? status.air() : shown + (status.air() - shown) * 0.12f;
             SuitSound.tick(mc, status);
             alarm(mc);
+            if (VenusClient.here(mc)) VenusClient.tick(mc, status);
+            else VenusClient.off();
             return;
         }
+        VenusClient.off();
         if (!onMars() || mc.player == null) {
             Tracks.clear();
             shown = -1;
@@ -319,6 +322,7 @@ public final class MarsClient {
         RenderSystem.enableBlend();
         g.blit(VISOR, 0, 0, g.guiWidth(), g.guiHeight(), 0, 0, 256, 144, 256, 144);
         if (storm > 0.02f) g.fill(0, 0, g.guiWidth(), g.guiHeight(), (int) (46 * storm) << 24 | 0xB0683A);
+        if (VenusClient.here(mc)) VenusClient.visor(g, mc);
         if (status != null && !status.safe() && status.air() < 1200) {
             int a = (int) (50 + 40 * Math.sin(mc.level.getGameTime() * 0.35)) << 24 | 0xC02A1C;
             int e = g.guiHeight() / 7;
@@ -387,9 +391,10 @@ public final class MarsClient {
         String text = status.safe() ? Math.round(f * 100) + "%" : String.format("%d:%02d", seconds / 60, seconds % 60);
         int color = blink ? 0xFFFF5040 : filling ? 0xFF7CE8FF : status.safe() ? 0xFF58FF8C : 0xFFC0FBFF;
         g.drawString(mc.font, text, x + (w - mc.font.width(text)) / 2, y + h + 2, color);
-        if (status.storm()) g.fill(x + 8, y + h + 13, x + w - 8, y + h + 15, mc.level.getGameTime() / 8 % 2 == 0 ? 0xFFF0A830 : 0xFF6A4A18);
+        if (status.storm() && !VenusClient.here(mc)) g.fill(x + 8, y + h + 13, x + w - 8, y + h + 15, mc.level.getGameTime() / 8 % 2 == 0 ? 0xFFF0A830 : 0xFF6A4A18);
         // радиация: знак и время, которое ещё держит защита
-        if (status.shield() >= 0) {
+        if (VenusClient.here(mc)) VenusClient.hud(mc, g, status, x, y + h + 14);
+        else if (status.shield() >= 0) {
             int left = status.shield() / 20, ry = y + h + (status.storm() ? 18 : 14);
             boolean bad = left < 60, flash = bad && mc.level.getGameTime() / 6 % 2 == 0;
             int tone = status.shield() == 0 ? 0xFFFF5040 : flash ? 0xFFFFFFFF : bad ? 0xFFFFA83C : 0xFFF8E04A;
@@ -598,6 +603,7 @@ public final class MarsClient {
         public static void effects(RegisterDimensionSpecialEffectsEvent event) {
             event.register(Mars.id("mars"), new Sky());
             event.register(Mars.id("moon"), new MoonSky());
+            event.register(Mars.id("venus"), new VenusClient.Sky());
         }
 
         /** Если стоит Ad Astra, марсианские блоки берут текстуры прямо из него. */

@@ -2,6 +2,7 @@
  "values": [
   "pocketsun:no_air",
   "pocketsun:static",
-  "pocketsun:radiation"
+  "pocketsun:radiation",
+  "pocketsun:venus"
  ]
 }

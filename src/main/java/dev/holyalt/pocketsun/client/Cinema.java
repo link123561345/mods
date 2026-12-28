@@ -45,6 +45,11 @@ public final class Cinema {
         return mc.level.dimension().location().toString().equals("pocketsun:mars");
     }
 
+    /** Под облаками Венеры нет ни солнца, ни теней, зато воздух дрожит от жары. */
+    private static boolean venus(Minecraft mc) {
+        return mc.level.dimension() == dev.holyalt.pocketsun.mars.Space.VENUS;
+    }
+
     private static boolean shaderpack() {
         if (iris == null) iris = ModList.get().isLoaded("iris") || ModList.get().isLoaded("oculus");
         if (!iris) return false;
@@ -102,7 +107,7 @@ public final class Cinema {
         // до воды, частиц и погоды: тени ложатся только на твёрдое
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
         Minecraft mc = Minecraft.getInstance();
-        active = PocketSun.CINEMA.get() && SunShaders.cinemaFinal != null && mc.level != null && (mars(mc) || dev.holyalt.pocketsun.mars.Space.moon(mc.level) || ClientSun.busy()) && !shaderpack();
+        active = PocketSun.CINEMA.get() && SunShaders.cinemaFinal != null && mc.level != null && (mars(mc) || dev.holyalt.pocketsun.mars.Space.away(mc.level) || ClientSun.busy()) && !shaderpack();
         if (!active) return;
         RenderTarget main = mc.getMainRenderTarget();
         scene = fit(scene, main.width, main.height, true, main.isStencilEnabled());
@@ -116,7 +121,7 @@ public final class Cinema {
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vector3f sun = sun(mc, partial);
         float day = Mth.clamp(sun.y * 5, 0, 1) * open * (mars(mc) ? 1 - 0.8f * dev.holyalt.pocketsun.mars.Moons.eclipse(mc.level, partial) : 1);
-        shade(event, main, sun, day);
+        shade(event, main, sun, venus(mc) ? 0 : day);
     }
 
     private static void shade(RenderLevelStageEvent event, RenderTarget main, Vector3f sun, float day) {
@@ -158,7 +163,7 @@ public final class Cinema {
         Vector3f sun = sun(mc, partial);
         Vector4f at = new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix()).transform(new Vector4f(sun.x * 100, sun.y * 100, sun.z * 100, 1));
         float x = at.x / at.w * 0.5f + 0.5f, y = at.y / at.w * 0.5f + 0.5f;
-        float rays = at.w > 0 ? Mth.clamp(sun.y * 6 + 0.4f, 0, 1) * Mth.clamp(1.7f - Math.max(Math.abs(x - 0.5f), Math.abs(y - 0.5f)) * 1.7f, 0, 1) * 0.75f : 0;
+        float rays = venus(mc) ? 0 : at.w > 0 ? Mth.clamp(sun.y * 6 + 0.4f, 0, 1) * Mth.clamp(1.7f - Math.max(Math.abs(x - 0.5f), Math.abs(y - 0.5f)) * 1.7f, 0, 1) * 0.75f : 0;
         ShaderInstance shader = SunShaders.cinemaBright;
         shader.setSampler("SceneSampler", scene.getColorTextureId());
         shader.setSampler("DepthSampler", scene.getDepthTextureId());
@@ -188,9 +193,9 @@ public final class Cinema {
         }
         flare += ((clear ? rays * 1.3f : 0) - flare) * 0.12f;
         shader.safeGetUniform("SunPos").set(x, y, rays);
-        shader.safeGetUniform("Film").set(Math.max(0.5f, focus), softened, mars(mc) ? Mth.clamp(sun.y * 2 - 0.3f, 0, 1) * open : 0f, flare);
+        shader.safeGetUniform("Film").set(Math.max(0.5f, focus), softened, mars(mc) ? Mth.clamp(sun.y * 2 - 0.3f, 0, 1) * open : venus(mc) ? 2.2f * dev.holyalt.pocketsun.client.mars.VenusClient.haze() : 0f, flare);
         shader.safeGetUniform("Look").set(0f, 0f, 1f / main.width, 1f / main.height);
-        shader.safeGetUniform("Mood").set(Mth.clamp(sun.y * 3 + 0.5f, 0, 1), mars(mc) ? 1f : 0f, 1f, (mc.level.getGameTime() % 1000 + partial) / 20);
+        shader.safeGetUniform("Mood").set(Mth.clamp(sun.y * 3 + 0.5f, 0, 1), mars(mc) || venus(mc) ? 1f : 0f, 1f, (mc.level.getGameTime() % 1000 + partial) / 20);
         quad(shader, main, false);
         restore(main);
     }

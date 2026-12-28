@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:venus_rock"
+  }
+ },
+ "result": {
+  "id": "pocketsun:venus_rock_slab",
+  "count": 6
+ }
+}

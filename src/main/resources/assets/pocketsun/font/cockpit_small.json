@@ -1,0 +1,19 @@
+{
+ "providers": [
+  {
+   "type": "ttf",
+   "file": "pocketsun:exo2_text.ttf",
+   "size": 8,
+   "oversample": 6.0,
+   "shift": [
+    0,
+    0.9
+   ],
+   "skip": ""
+  },
+  {
+   "type": "reference",
+   "id": "minecraft:default"
+  }
+ ]
+}

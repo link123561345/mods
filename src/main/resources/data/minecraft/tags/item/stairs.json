@@ -22,6 +22,11 @@
   "pocketsun:polished_mars_basalt_stairs",
   "pocketsun:cracked_mars_brick_stairs",
   "pocketsun:mossy_mars_brick_stairs",
-  "pocketsun:hull_tile_stairs"
+  "pocketsun:hull_tile_stairs",
+  "pocketsun:venus_rock_stairs",
+  "pocketsun:venus_brick_stairs",
+  "pocketsun:tessera_brick_stairs",
+  "pocketsun:polished_venus_basalt_stairs",
+  "pocketsun:tungsten_plating_stairs"
  ]
 }

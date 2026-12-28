@@ -96,6 +96,32 @@ public final class MarsItems {
         }
     }
 
+    /** Хладагент для скафандра: две минуты защиты на Венере. */
+    public static class Coolant extends Find {
+        public Coolant(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+            ItemStack stack = player.getItemInHand(hand);
+            int left = player.getData(Mars.SHIELD.get());
+            if (level instanceof ServerLevel) {
+                if (left > Radiation.FULL - 400) {
+                    player.displayClientMessage(Component.translatable("pocketsun.venus.suit.cool"), true);
+                    return InteractionResultHolder.fail(stack);
+                }
+                player.setData(Mars.SHIELD.get(), Math.min(Radiation.FULL, left + 2400));
+                player.clearFire();
+                player.getCooldowns().addCooldown(this, 30);
+                stack.consume(1, player);
+                level.playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.7f, 1.4f);
+                ((ServerLevel) level).sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE, player.getX(), player.getY() + 1, player.getZ(), 26, 0.4, 0.7, 0.4, 0.03);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
+    }
+
     public static class Canister extends Item {
         public Canister(Properties properties) {
             super(properties);

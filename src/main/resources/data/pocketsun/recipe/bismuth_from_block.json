@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "pocketsun:bismuth_block"
+  }
+ ],
+ "result": {
+  "id": "pocketsun:bismuth_ingot",
+  "count": 9
+ }
+}

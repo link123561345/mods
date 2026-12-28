@@ -1,6 +1,6 @@
 #version 150
 
-// Финал главы. Path.x - часть: 0 Марс, 1 Венера, 2 Меркурий, 3 Юпитер и Сатурн; Path.y - доля части
+// Финал главы. Path.x - часть: 0 Марс, 1 Венера, 2 Меркурий, 3 Юпитер и Сатурн, 4 облака Венеры; Path.y - доля части
 uniform float Time;
 uniform float Aspect;
 uniform vec2 Look;
@@ -163,13 +163,32 @@ vec3 star(vec3 rd, vec3 at, float size) {
     return c;
 }
 
+// спуск сквозь облака: слои летят навстречу, чем глубже, тем темнее и краснее
+vec3 dive(vec2 p, float k) {
+    vec3 c = mix(vec3(0.97, 0.83, 0.56), vec3(0.42, 0.19, 0.07), smoothstep(0.0, 0.95, k));
+    for (int i = 0; i < 7; i++) {
+        float run = Time * 0.34 + float(i) / 7.0, z = fract(run), id = floor(run) * 7.0 + float(i);
+        vec2 q = p * mix(5.5, 0.30, z * z) + vec2(id * 3.7, id * 1.9);
+        float n = fbm(vec3(q, id), 5), a = smoothstep(0.44, 0.74, n) * smoothstep(0.0, 0.22, z) * smoothstep(1.0, 0.72, z);
+        vec3 tone = mix(vec3(1.0, 0.92, 0.72), vec3(0.62, 0.32, 0.13), clamp(k * 0.9 + 0.35 * (n - 0.5), 0.0, 1.0));
+        c = mix(c, tone * (0.75 + 0.5 * n), a * 0.78);
+    }
+    float id = floor(Time * 2.6), bolt = step(0.62, hash(vec3(id, 3.0, 8.0))) * (0.5 + 0.5 * sin(Time * 55.0));
+    vec2 at = (hash3(vec3(id, 1.0, 2.0)).xy - 0.5) * 2.6;
+    c += vec3(0.85, 0.82, 1.0) * bolt * exp(-dot(p - at, p - at) * 1.4) * (0.35 + 0.5 * k);
+    // внизу проступает раскалённая равнина
+    float land = smoothstep(0.72, 1.0, k) * smoothstep(0.2, -0.9, p.y);
+    return mix(c, vec3(0.72, 0.32, 0.10) * (0.5 + 0.8 * fbm(vec3(p * vec2(3.0, 9.0), 2.0), 4)), land * 0.7);
+}
+
 void main() {
     vec2 p = (uv - 0.5) * 2.0 * vec2(Aspect, 1.0);
     float k = Path.y, ease = k * k * (3.0 - 2.0 * min(k, 1.0));
     vec3 rd = normalize(vec3(p + Look * 0.05, -1.7));
     vec3 s = turn(rd, 0.15 * Path.x + 0.06 * k);
     vec3 color = vec3(0.004, 0.004, 0.009) + heaven(s);
-    if (Path.x < 0.5) {
+    if (Path.x > 3.5) color = dive(p + Look * 0.08, k);
+    else if (Path.x < 0.5) {
         vec3 sun = normalize(vec3(-0.55, 0.42, 0.70)), c = mix(vec3(2.6, -1.4, -5.2), vec3(4.4, -1.0, -10.0), ease);
         vec2 h = ball(rd, c, 2.5);
         float miss = (sqrt(max(0.0, dot(c, c) - pow(dot(c, rd), 2.0))) - 2.5) / 2.5;

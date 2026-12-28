@@ -206,6 +206,7 @@ public class Machine extends BaseEntityBlock {
         if (in.is(Items.IRON_INGOT)) return new ItemStack(Mars.IRON_PLATE.get());
         if (in.is(Items.COPPER_INGOT)) return new ItemStack(Mars.COPPER_PLATE.get());
         if (in.is(Mars.PHOBOSITE.get())) return new ItemStack(Mars.PHOBOSITE_PLATE.get());
+        if (in.is(Mars.TUNGSTEN.get())) return new ItemStack(Mars.TUNGSTEN_PLATE.get());
         return ItemStack.EMPTY;
     }
 
@@ -474,6 +475,8 @@ public class Machine extends BaseEntityBlock {
                 double height = Math.cos(level.getTimeOfDay(1) * Math.PI * 2);
                 rate = (int) Math.max(0, Math.round(24 * Math.min(1, height * 1.6)));
                 if (level.dimension() == Mars.LEVEL && MarsData.get(level.getServer()).storm > 0) rate /= 8;
+                // сквозь облака Венеры света почти нет
+                if (Venus.here(level)) rate /= 4;
             }
             energy.set(energy.getEnergyStored() + rate);
             return rate > 0;

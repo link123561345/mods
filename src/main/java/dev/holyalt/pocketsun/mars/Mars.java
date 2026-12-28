@@ -227,6 +227,28 @@ public final class Mars {
     public static final DeferredBlock<Block> PHOBOSITE_BLOCK = plain("phobosite_block", () -> metal(6));
     public static final DeferredBlock<Block> PHOBOSITE_PLATING = plain("phobosite_plating", () -> metal(5));
     public static final DeferredBlock<Block> CRYSTAL_BLOCK = plain("deimos_crystal_block", () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).requiresCorrectToolForDrops().strength(3, 9).sound(SoundType.AMETHYST).lightLevel(s -> 13));
+    // ---------------------------------------------------------------- Венера
+    public static final DeferredBlock<Block> VENUS_BASALT = plain("venus_basalt", () -> stone(MapColor.COLOR_BLACK, 2.4f).sound(SoundType.BASALT));
+    public static final DeferredBlock<Block> VENUS_ROCK = plain("venus_rock", () -> stone(MapColor.TERRACOTTA_ORANGE, 1.9f));
+    public static final DeferredBlock<Block> VENUS_REGOLITH = plain("venus_regolith", () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(0.7f).sound(SoundType.GRAVEL));
+    public static final DeferredBlock<Block> TESSERA = plain("tessera_rock", () -> stone(MapColor.TERRACOTTA_LIGHT_GRAY, 2.6f).sound(SoundType.TUFF));
+    public static final DeferredBlock<Block> SULFUR_CRUST = plain("sulfur_crust", () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.6f).sound(SoundType.CALCITE));
+    public static final DeferredBlock<Block> METAL_FROST = plain("metal_frost", () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.8f).sound(SoundType.AMETHYST));
+    /** Базальт с трещинами, в которых видна лава. Обжигает не хуже магмы. */
+    public static final DeferredBlock<Block> GLOWING_BASALT = block("glowing_basalt", () -> new net.minecraft.world.level.block.MagmaBlock(stone(MapColor.COLOR_ORANGE, 2.2f).sound(SoundType.BASALT).lightLevel(s -> 9)));
+    public static final DeferredBlock<Block> TUNGSTEN_ORE = ore("tungsten_ore", SoundType.BASALT, 0, 3, 6);
+    public static final DeferredBlock<Block> RHENIUM_ORE = ore("rhenium_ore", SoundType.BASALT, 0, 5, 10);
+    public static final DeferredBlock<Block> BISMUTH_ORE = ore("bismuth_ore", SoundType.TUFF, 0, 3, 7);
+    public static final DeferredBlock<Block> VENUS_CRYSTAL_ORE = ore("venus_crystal_ore", SoundType.AMETHYST, 9, 6, 11);
+    public static final DeferredBlock<Block> VENUS_TITANIUM = ore("venus_titanium_ore", SoundType.STONE, 0, 1, 3);
+    public static final DeferredBlock<Block> VENUS_IRON = ore("venus_iron_ore", SoundType.STONE, 0, 0, 2);
+    public static final DeferredBlock<Block> VENUS_BRICKS = plain("venus_bricks", () -> stone(MapColor.TERRACOTTA_ORANGE, 2.2f));
+    public static final DeferredBlock<Block> TESSERA_BRICKS = plain("tessera_bricks", () -> stone(MapColor.TERRACOTTA_LIGHT_GRAY, 2.6f).sound(SoundType.TUFF_BRICKS));
+    public static final DeferredBlock<Block> POLISHED_VENUS_BASALT = plain("polished_venus_basalt", () -> stone(MapColor.COLOR_BLACK, 2.4f).sound(SoundType.BASALT));
+    public static final DeferredBlock<Block> TUNGSTEN_BLOCK = plain("tungsten_block", () -> metal(8));
+    public static final DeferredBlock<Block> TUNGSTEN_PLATING = plain("tungsten_plating", () -> metal(6));
+    public static final DeferredBlock<Block> HEAT_TILES = plain("heat_tiles", () -> metal(4).sound(SoundType.DEEPSLATE_TILES));
+    public static final DeferredBlock<Block> BISMUTH_BLOCK = plain("bismuth_block", () -> metal(4).sound(SoundType.AMETHYST));
     public static final DeferredBlock<Flight.Cockpit> COCKPIT = block("flight_console", () -> new Flight.Cockpit(metal(4).noOcclusion().lightLevel(s -> 9).noLootTable()));
     public static final DeferredBlock<Base.Monitor> MONITOR = block("base_monitor", () -> new Base.Monitor(metal(3).lightLevel(s -> 7)));
     public static final DeferredBlock<Seismograph> SEISMOGRAPH = block("seismograph", () -> new Seismograph(metal(2).noOcclusion().lightLevel(s -> s.getValue(Seismograph.POWERED) ? 9 : 2)));
@@ -292,6 +314,7 @@ public final class Mars {
             String name = base.getId().getPath();
             family(name.endsWith("bricks") || name.endsWith("tiles") ? name.substring(0, name.length() - 1) : name, base, true, true, true);
         }
+        for (DeferredBlock<Block> base : List.of(VENUS_ROCK, VENUS_BRICKS, TESSERA_BRICKS, POLISHED_VENUS_BASALT, TUNGSTEN_PLATING)) family(base.getId().getPath().endsWith("bricks") ? base.getId().getPath().substring(0, base.getId().getPath().length() - 1) : base.getId().getPath(), base, true, true, true);
         family("mars_brick", BRICKS, false, false, true);
         family("hull", HULL, false, false, true);
         family("sun_brick", SUN_BRICK, false, true, true);
@@ -357,6 +380,14 @@ public final class Mars {
     public static final DeferredItem<Item> IRIDIUM = ITEMS.register("iridium_ingot", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
     public static final DeferredItem<Item> SILICON = ITEMS.registerSimpleItem("silicon");
     public static final DeferredItem<Item> CRYO_GEL = ITEMS.register("cryo_gel", () -> new MarsItems.CryoGel(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(1).saturationModifier(0.1f).alwaysEdible().build())));
+    public static final DeferredItem<Item> RAW_TUNGSTEN = ITEMS.registerSimpleItem("raw_tungsten"), TUNGSTEN = ITEMS.register("tungsten_ingot", () -> new Item(new Item.Properties().fireResistant())), RAW_RHENIUM = ITEMS.registerSimpleItem("raw_rhenium"),
+            RHENIUM = ITEMS.register("rhenium_ingot", () -> new Item(new Item.Properties().fireResistant().rarity(Rarity.UNCOMMON))), RAW_BISMUTH = ITEMS.registerSimpleItem("raw_bismuth"), BISMUTH = ITEMS.registerSimpleItem("bismuth_ingot");
+    public static final DeferredItem<Item> TUNGSTEN_PLATE = ITEMS.register("tungsten_plate", () -> new Item(new Item.Properties().fireResistant()));
+    public static final DeferredItem<Item> VENUS_CRYSTAL = ITEMS.register("venus_crystal", () -> new Item(new Item.Properties().fireResistant().rarity(Rarity.UNCOMMON)));
+    /** Тугоплавкий сплав: без него не построить ракету третьего уровня. */
+    public static final DeferredItem<Item> REFRACTORY = ITEMS.register("refractory_ingot", () -> new MarsItems.Find(new Item.Properties().fireResistant().rarity(Rarity.RARE)));
+    /** Баллон хладагента: возвращает скафандру две минуты защиты. */
+    public static final DeferredItem<Item> COOLANT = ITEMS.register("coolant_cell", () -> new MarsItems.Coolant(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<Item> STRAP = ITEMS.register("grounding_strap", () -> new MarsItems.Find(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> METHANE_CELL = ITEMS.registerSimpleItem("methane_cell");
     public static final DeferredItem<Item> SUPERCONDUCTOR = ITEMS.register("superconductor", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
@@ -447,6 +478,11 @@ public final class Mars {
         ITEMS.register("phobosite_axe", () -> new AxeItem(grey, new Item.Properties().fireResistant().attributes(AxeItem.createAttributes(grey, 5, -3))));
         ITEMS.register("phobosite_shovel", () -> new ShovelItem(grey, new Item.Properties().fireResistant().attributes(ShovelItem.createAttributes(grey, 1.5f, -3))));
         ITEMS.register("phobosite_sword", () -> new SwordItem(grey, new Item.Properties().fireResistant().attributes(SwordItem.createAttributes(grey, 3, -2.4f))));
+        Tier hard = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 3400, 11, 5, 12, () -> Ingredient.of(TUNGSTEN.get()));
+        ITEMS.register("tungsten_pickaxe", () -> new PickaxeItem(hard, new Item.Properties().fireResistant().attributes(PickaxeItem.createAttributes(hard, 1, -2.8f))));
+        ITEMS.register("tungsten_axe", () -> new AxeItem(hard, new Item.Properties().fireResistant().attributes(AxeItem.createAttributes(hard, 5, -3))));
+        ITEMS.register("tungsten_shovel", () -> new ShovelItem(hard, new Item.Properties().fireResistant().attributes(ShovelItem.createAttributes(hard, 1.5f, -3))));
+        ITEMS.register("tungsten_sword", () -> new SwordItem(hard, new Item.Properties().fireResistant().attributes(SwordItem.createAttributes(hard, 3, -2.4f))));
         ITEMS.register("dust_crawler_spawn_egg", () -> new DeferredSpawnEggItem(CRAWLER, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
         for (var entry : List.<java.util.Map.Entry<String, java.util.function.Supplier<? extends EntityType<? extends net.minecraft.world.entity.Mob>>>>of(java.util.Map.entry("dust_ray", RAY), java.util.Map.entry("tardigrade", TARDIGRADE), java.util.Map.entry("silicon_worm", SILICON_WORM), java.util.Map.entry("rust_hopper", HOPPER), java.util.Map.entry("rock_crab", CRAB), java.util.Map.entry("sand_worm", WORM), java.util.Map.entry("shard_wisp", WISP)))
             ITEMS.register(entry.getKey() + "_spawn_egg", () -> new DeferredSpawnEggItem(entry.getValue(), 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
@@ -499,6 +535,11 @@ public final class Mars {
         feature("crystal_cluster", MarsFeatures::crystals);
         feature("frost_cluster", MarsFeatures::frost);
         feature("moon_boulder", MarsFeatures::moonRock);
+        feature("venus_lake", Venus::lake);
+        feature("venus_slabs", Venus::slabs);
+        feature("venus_fumarole", Venus::fumarole);
+        feature("venus_columns", Venus::columns);
+        feature("venus_probe", Venus::probe);
     }
 
     private static final DeferredRegister<MapCodec<? extends net.minecraft.world.level.levelgen.DensityFunction>> DENSITY = DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, PocketSun.ID);
@@ -506,6 +547,7 @@ public final class Mars {
     static {
         DENSITY.register("volcano", () -> Volcano.CODEC);
         DENSITY.register("moon_relief", () -> Space.Relief.CODEC);
+        DENSITY.register("venus_relief", () -> Venus.Relief.CODEC);
     }
 
     private static final DeferredRegister<net.minecraft.core.particles.ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, "pocketsun");

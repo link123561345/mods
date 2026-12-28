@@ -22,6 +22,11 @@
   "pocketsun:cracked_mars_brick_slab",
   "pocketsun:mossy_mars_brick_slab",
   "pocketsun:hull_tile_slab",
-  "pocketsun:sun_brick_slab"
+  "pocketsun:sun_brick_slab",
+  "pocketsun:venus_rock_slab",
+  "pocketsun:venus_brick_slab",
+  "pocketsun:tessera_brick_slab",
+  "pocketsun:polished_venus_basalt_slab",
+  "pocketsun:tungsten_plating_slab"
  ]
 }

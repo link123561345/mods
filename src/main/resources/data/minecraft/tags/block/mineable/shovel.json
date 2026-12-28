@@ -4,6 +4,9 @@
   "pocketsun:mars_sand",
   "pocketsun:ancient_soil",
   "pocketsun:phobos_regolith",
-  "pocketsun:deimos_regolith"
+  "pocketsun:deimos_regolith",
+  "pocketsun:venus_regolith",
+  "pocketsun:metal_frost",
+  "pocketsun:sulfur_crust"
  ]
 }

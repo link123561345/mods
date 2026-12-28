@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab_top",
+ "textures": {
+  "bottom": "pocketsun:block/venus_bricks",
+  "top": "pocketsun:block/venus_bricks",
+  "side": "pocketsun:block/venus_bricks"
+ }
+}

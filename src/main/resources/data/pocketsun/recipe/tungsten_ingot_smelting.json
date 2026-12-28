@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:smelting",
+ "category": "misc",
+ "ingredient": {
+  "item": "pocketsun:raw_tungsten"
+ },
+ "result": {
+  "id": "pocketsun:tungsten_ingot"
+ },
+ "experience": 2,
+ "cookingtime": 200
+}

@@ -229,5 +229,36 @@
     "volume": 0.8
    }
   ]
+ },
+ "venus_wind": {
+  "sounds": [
+   {
+    "name": "pocketsun:venus_wind",
+    "stream": true,
+    "volume": 0.55
+   }
+  ]
+ },
+ "hull_creak": {
+  "sounds": [
+   "pocketsun:hull_creak_1",
+   "pocketsun:hull_creak_2",
+   "pocketsun:hull_creak_3"
+  ],
+  "subtitle": "subtitles.pocketsun.hull_creak"
+ },
+ "music_venus": {
+  "sounds": [
+   {
+    "name": "pocketsun:music_venus_1",
+    "stream": true,
+    "volume": 0.8
+   },
+   {
+    "name": "pocketsun:music_venus_2",
+    "stream": true,
+    "volume": 0.8
+   }
+  ]
  }
 }

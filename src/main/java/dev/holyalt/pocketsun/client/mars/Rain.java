@@ -41,6 +41,10 @@ final class Rain {
     }
 
     static void render(RenderLevelStageEvent event, float power) {
+        render(event, power, 0.88f, 0.94f, 1);
+    }
+
+    static void render(RenderLevelStageEvent event, float power, float red, float green, float blue) {
         if (power < 0.02f) return;
         Minecraft mc = Minecraft.getInstance();
         Vec3 cam = event.getCamera().getPosition();
@@ -70,10 +74,10 @@ final class Rain {
             double sx = -dz / far * 0.5, sz = dx / far * 0.5;
             int light = LevelRenderer.getLightColor(mc.level, new BlockPos(x, high, z));
             float v0 = low * 0.25f + fall, v1 = high * 0.25f + fall;
-            b.addVertex((float) (dx - sx), (float) (high - cam.y), (float) (dz - sz)).setUv(0, -v1).setColor(0.88f, 0.94f, 1, alpha).setLight(light);
-            b.addVertex((float) (dx + sx), (float) (high - cam.y), (float) (dz + sz)).setUv(1, -v1).setColor(0.88f, 0.94f, 1, alpha).setLight(light);
-            b.addVertex((float) (dx + sx), (float) (low - cam.y), (float) (dz + sz)).setUv(1, -v0).setColor(0.88f, 0.94f, 1, alpha).setLight(light);
-            b.addVertex((float) (dx - sx), (float) (low - cam.y), (float) (dz - sz)).setUv(0, -v0).setColor(0.88f, 0.94f, 1, alpha).setLight(light);
+            b.addVertex((float) (dx - sx), (float) (high - cam.y), (float) (dz - sz)).setUv(0, -v1).setColor(red, green, blue, alpha).setLight(light);
+            b.addVertex((float) (dx + sx), (float) (high - cam.y), (float) (dz + sz)).setUv(1, -v1).setColor(red, green, blue, alpha).setLight(light);
+            b.addVertex((float) (dx + sx), (float) (low - cam.y), (float) (dz + sz)).setUv(1, -v0).setColor(red, green, blue, alpha).setLight(light);
+            b.addVertex((float) (dx - sx), (float) (low - cam.y), (float) (dz - sz)).setUv(0, -v0).setColor(red, green, blue, alpha).setLight(light);
         }
         MeshData mesh = b.build();
         if (mesh != null) BufferUploader.drawWithShader(mesh);

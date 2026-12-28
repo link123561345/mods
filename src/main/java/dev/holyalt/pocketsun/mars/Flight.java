@@ -43,12 +43,22 @@ import net.neoforged.neoforge.network.PacketDistributor;
 @EventBusSubscriber(modid = "pocketsun")
 public final class Flight {
     /** Длина взлёта, перелёта и посадки в тиках. */
-    public static final int UP = 176, VOYAGE = 230, DOWN = 170, TOTAL = UP + VOYAGE + DOWN;
+    public static final int UP = 176, DOWN = 170, VENUS = 3;
     private static final int IGNITE = 46, HIGH = 130;
+
+    /** Сколько тиков длится перелёт: до Венеры дорога дольше. */
+    public static int way(int from, int to) {
+        return from == VENUS || to == VENUS ? 430 : 230;
+    }
+
+    /** Есть ли такой маршрут: на Венеру летают только с Марса и только на ракете второго уровня. */
+    public static boolean route(int from, int to, int stage) {
+        return from != to && (to == VENUS ? from == 0 && stage >= Rocket.STAGES.size() : from != VENUS || to == 0);
+    }
 
     /** Дорога в одну сторону в десятых процента. */
     public static int cost(int place) {
-        return place == 1 ? 100 : place == 2 ? 150 : 0;
+        return place == 1 ? 100 : place == 2 ? 150 : place == VENUS ? 350 : 0;
     }
 
     /** Сколько уйдёт на перелёт. */
@@ -153,6 +163,11 @@ public final class Flight {
 
     static void send(ServerPlayer player, boolean open) {
         MarsData data = MarsData.get(player.server);
+        // ракета второго уровня готова, а рассказ о дальних планетах игрок ещё не видел
+        if (open && data.stage >= Rocket.STAGES.size() && player.addTag("pocketsun_beyond")) {
+            PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(9, player.blockPosition(), 0, ""));
+            return;
+        }
         PacketDistributor.sendToPlayer(player, new MarsNetwork.ShipState(open, new int[]{data.stage, data.place, data.air, data.food, data.fuel, Math.round(data.terra * 10), Math.round(data.warmth * 10)}));
     }
 
@@ -184,7 +199,7 @@ public final class Flight {
     static void launch(ServerPlayer pilot, int to) {
         MinecraftServer server = pilot.server;
         MarsData data = MarsData.get(server);
-        if (to < 0 || to >= Space.PLACES.size() || to == data.place || data.stage < 4 || data.flight > 0 || data.raising > 0 || !aboard(pilot.level(), pilot.blockPosition().above())) return;
+        if (to < 0 || to >= Space.PLACES.size() || !route(data.place, to, data.stage) || data.stage < 4 || data.flight > 0 || data.raising > 0 || !aboard(pilot.level(), pilot.blockPosition().above())) return;
         // не бросаем тех, кто снаружи: первый раз только предупреждаем
         if (data.place > 0) {
             List<String> left = new ArrayList<>();
@@ -257,7 +272,7 @@ public final class Flight {
     public static boolean rescue(ServerPlayer player) {
         MarsData data = MarsData.get(player.server);
         ServerLevel mars = level(player.server, 0);
-        if (!Space.moon(player.level()) || mars == null || !data.built) return false;
+        if (!Space.away(player.level()) || mars == null || !data.built) return false;
         if (data.flight > 0 && data.riders.contains(player.getUUID()) || data.flight == 0 && player.level().dimension() == Space.PLACES.get(data.place)) return false;
         Landing.arrive(player, mars, data.crash);
         player.setData(Mars.AIR.get(), Oxygen.BASE);
@@ -276,17 +291,17 @@ public final class Flight {
     private static void board(ServerPlayer player, Ship to) {
         // закрытие окна гасит и экран перелёта, поэтому только если открыт сундук или станок
         if (player.containerMenu != player.inventoryMenu) player.closeContainer();
-        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, TOTAL + 60, 4, false, false));
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, UP + 430 + DOWN + 60, 4, false, false));
         player.startRiding(to, true);
     }
 
     // ------------------------------------------------------------------ полёт
 
     /** Высота ракеты над площадкой. */
-    private static double height(int t) {
+    private static double height(int t, int way) {
         if (t < UP) return t < IGNITE ? 0 : HIGH * 1.25 * Math.pow((t - IGNITE) / (double) (UP - IGNITE), 2.3);
-        double left = Math.max(0, 1 - (t - UP - VOYAGE) / (double) (DOWN - 6));
-        return t < UP + VOYAGE ? HIGH : HIGH * Math.pow(left, 2.2);
+        double left = Math.max(0, 1 - (t - UP - way) / (double) (DOWN - 6));
+        return t < UP + way ? HIGH : HIGH * Math.pow(left, 2.2);
     }
 
     @SubscribeEvent
@@ -303,7 +318,7 @@ public final class Flight {
             }
             return;
         }
-        int t = data.flight++;
+        int t = data.flight++, way = way(data.place, data.flightTo);
         data.setDirty();
         boolean leaving = t < UP;
         ServerLevel level = level(server, leaving ? data.place : data.flightTo);
@@ -315,20 +330,20 @@ public final class Flight {
         }
         if (ship == null || ship.isRemoved() || ship.level() != level) {
             level.getChunk(pad);
-            ship = spawn(level, pad, height(t), data.stage);
+            ship = spawn(level, pad, height(t, way), data.stage);
         }
-        ship.setPos(pad.getX() + 0.5, pad.getY() + height(t), pad.getZ() + 0.5);
-        ship.getEntityData().set(Ship.BURN, leaving ? t > IGNITE - 14 : t > UP + VOYAGE + 24);
+        ship.setPos(pad.getX() + 0.5, pad.getY() + height(t, way), pad.getZ() + 0.5);
+        ship.getEntityData().set(Ship.BURN, leaving ? t > IGNITE - 14 : t > UP + way + 24);
         // кто отстал или только что вошёл в игру, садится снова
         if (t == UP || t % 20 == 0) for (ServerPlayer player : crew(server, data)) if (player.getVehicle() != ship) {
             if (player.getVehicle() != null) player.stopRiding();
             if (player.level() != level || player.distanceToSqr(ship) > 40 * 40) player.teleportTo(level, ship.getX(), ship.getY() + 3, ship.getZ(), 90, 0);
             board(player, ship);
         }
-        if (t == UP + VOYAGE) for (ServerPlayer player : crew(server, data)) PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(8, pad, ship.getId() * 10 + data.flightTo, ""));
+        if (t == UP + way) for (ServerPlayer player : crew(server, data)) PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(8, pad, ship.getId() * 10 + data.flightTo, ""));
         if (leaving && t == IGNITE - 14) level.playSound(null, pad, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 4, 0.5f);
         if (leaving && t == IGNITE) level.playSound(null, pad, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 4, 0.5f);
-        if (t >= TOTAL) land(server, data, level, pad);
+        if (t >= UP + way + DOWN) land(server, data, level, pad);
     }
 
     private static List<ServerPlayer> crew(MinecraftServer server, MarsData data) {
@@ -354,6 +369,10 @@ public final class Flight {
         for (ServerPlayer player : crew) {
             seat(player, level, pad);
             data.riders.remove(player.getUUID());
+            if (to == VENUS && !player.getTags().contains("pocketsun_venus")) {
+                player.addTag("pocketsun_venus");
+                MarsEvents.title(player, "pocketsun.venus.title", "pocketsun.venus.title.sub");
+            }
             if (to > 0) MarsEvents.award(player, Space.NAMES.get(to));
         }
         data.setDirty();
@@ -401,7 +420,7 @@ public final class Flight {
             level.getChunk(base(data));
             seat(player, level, base(data));
             data.setDirty();
-        } else if (Space.moon(player.level()) && !data.riders.contains(player.getUUID()) && (data.flight > 0 || player.level().dimension() != Space.PLACES.get(data.place))) stranded(player);
+        } else if (Space.away(player.level()) && !data.riders.contains(player.getUUID()) && (data.flight > 0 || player.level().dimension() != Space.PLACES.get(data.place))) stranded(player);
     }
 
     @SubscribeEvent
@@ -418,8 +437,11 @@ public final class Flight {
         var generator = level.getChunkSource().getGenerator();
         BlockPos best = new BlockPos(0, 80, 0);
         int score = Integer.MAX_VALUE;
-        for (int i = 0; i < 60 && score > 1; i++) {
+        VenusShape.Field shape = Venus.here(level) ? Venus.field(level) : null;
+        for (int i = 0; i < 90 && score > 1; i++) {
             int x = (int) (Math.cos(i * 2.4) * i * 9), z = (int) (Math.sin(i * 2.4) * i * 9), low = 999, high = -999;
+            // на Венере садимся только на равнину, подальше от разломов
+            if (shape != null && (VenusShape.zone(shape, x, z) != VenusShape.PLAINS || VenusShape.zone(shape, x + 40, z) == VenusShape.CHASM || VenusShape.zone(shape, x - 40, z) == VenusShape.CHASM || VenusShape.zone(shape, x, z + 40) == VenusShape.CHASM || VenusShape.zone(shape, x, z - 40) == VenusShape.CHASM)) continue;
             for (int[] d : PROBES) {
                 int y = generator.getBaseHeight(x + d[0], z + d[1], Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
                 low = Math.min(low, y);
@@ -436,7 +458,7 @@ public final class Flight {
     /** Первая посадка выравнивает круг под ракетой, следующие находят его готовым. */
     private static void pave(ServerLevel level, BlockPos pad, int place) {
         if (place == 0) return;
-        BlockState soil = (place == 1 ? Mars.PHOBOS_REGOLITH : Mars.DEIMOS_REGOLITH).get().defaultBlockState();
+        BlockState soil = (place == 1 ? Mars.PHOBOS_REGOLITH : place == VENUS ? Mars.VENUS_ROCK : Mars.DEIMOS_REGOLITH).get().defaultBlockState();
         for (int x = -9; x <= 9; x++) for (int z = -9; z <= 9; z++) {
             double d = Math.sqrt(x * x + z * z);
             if (d > 9) continue;

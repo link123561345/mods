@@ -204,6 +204,9 @@ public final class Rocket {
             if (data.stage >= STAGES.size()) {
                 // вся ракета улучшена: финал главы
                 MarsEvents.award(other, "rocket2");
+                other.addTag("pocketsun_beyond");
+                // стол закрываем сами: рассказ о Венере и Меркурии начинается сразу
+                if (other.containerMenu != other.inventoryMenu) other.closeContainer();
                 net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(other, new MarsNetwork.Cut(9, Flight.base(data), 0, ""));
             } else MarsEvents.title(other, ready ? "pocketsun.rocket.ready" : "pocketsun.rocket.stage" + data.stage + ".done", ready ? "pocketsun.rocket.ready.sub" : "pocketsun.rocket.stage" + (data.stage + 1));
         }

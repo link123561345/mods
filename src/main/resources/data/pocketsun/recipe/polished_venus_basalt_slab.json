@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:polished_venus_basalt"
+  }
+ },
+ "result": {
+  "id": "pocketsun:polished_venus_basalt_slab",
+  "count": 6
+ }
+}

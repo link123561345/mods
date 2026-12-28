@@ -43,6 +43,19 @@
   "pocketsun:deimos_diamond_ore",
   "pocketsun:deimos_titanium_ore",
   "pocketsun:deimos_helium_ore",
-  "pocketsun:deimos_crystal_ore"
+  "pocketsun:deimos_crystal_ore",
+  "pocketsun:venus_basalt",
+  "pocketsun:venus_rock",
+  "pocketsun:venus_regolith",
+  "pocketsun:tessera_rock",
+  "pocketsun:sulfur_crust",
+  "pocketsun:metal_frost",
+  "pocketsun:glowing_basalt",
+  "pocketsun:tungsten_ore",
+  "pocketsun:rhenium_ore",
+  "pocketsun:bismuth_ore",
+  "pocketsun:venus_crystal_ore",
+  "pocketsun:venus_titanium_ore",
+  "pocketsun:venus_iron_ore"
  ]
 }

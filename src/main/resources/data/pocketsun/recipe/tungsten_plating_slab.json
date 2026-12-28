@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:tungsten_plating"
+  }
+ },
+ "result": {
+  "id": "pocketsun:tungsten_plating_slab",
+  "count": 6
+ }
+}

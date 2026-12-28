@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:refractory_ingot"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.refractory"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.refractory.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:refractory_ingot"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/tungsten"
+}

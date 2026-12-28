@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PSP",
+  "SPS",
+  "PSP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:tungsten_plate"
+  },
+  "S": {
+   "item": "pocketsun:silicon"
+  }
+ },
+ "result": {
+  "id": "pocketsun:heat_tiles",
+  "count": 8
+ }
+}

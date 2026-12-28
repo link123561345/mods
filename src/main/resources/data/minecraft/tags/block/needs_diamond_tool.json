@@ -6,6 +6,13 @@
   "pocketsun:phobosite_ore",
   "pocketsun:deimos_crystal_ore",
   "pocketsun:phobosite_block",
-  "pocketsun:phobosite_plating"
+  "pocketsun:phobosite_plating",
+  "pocketsun:tungsten_ore",
+  "pocketsun:rhenium_ore",
+  "pocketsun:bismuth_ore",
+  "pocketsun:venus_crystal_ore",
+  "pocketsun:tungsten_block",
+  "pocketsun:tungsten_plating",
+  "pocketsun:heat_tiles"
  ]
 }

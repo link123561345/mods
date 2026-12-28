@@ -1,0 +1,51 @@
+{
+ "has_precipitation": false,
+ "temperature": 2.0,
+ "downfall": 0.0,
+ "effects": {
+  "fog_color": 11035696,
+  "sky_color": 10247212,
+  "water_color": 4161480,
+  "water_fog_color": 797776,
+  "ambient_sound": {
+   "sound_id": "pocketsun:venus_wind"
+  },
+  "music": {
+   "sound": {
+    "sound_id": "pocketsun:music_venus"
+   },
+   "min_delay": 1800,
+   "max_delay": 5000,
+   "replace_current_music": true
+  }
+ },
+ "spawners": {},
+ "spawn_costs": {},
+ "carvers": {},
+ "features": [
+  [],
+  [
+   "pocketsun:venus_lake"
+  ],
+  [
+   "pocketsun:venus_slabs",
+   "pocketsun:venus_fumarole"
+  ],
+  [],
+  [],
+  [],
+  [
+   "pocketsun:ore_sulfur_pocket",
+   "pocketsun:ore_tungsten",
+   "pocketsun:ore_rhenium",
+   "pocketsun:ore_bismuth",
+   "pocketsun:ore_venus_crystal",
+   "pocketsun:ore_venus_titanium",
+   "pocketsun:ore_venus_iron"
+  ],
+  [],
+  [],
+  [],
+  []
+ ]
+}

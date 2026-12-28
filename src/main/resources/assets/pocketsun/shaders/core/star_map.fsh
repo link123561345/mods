@@ -1,0 +1,285 @@
+#version 150
+
+// Карта на пульте ракеты: планеты с настоящим светом, орбиты и дорога
+uniform float Time;
+uniform float Aspect;
+uniform vec2 Look;
+
+in vec2 uv;
+in vec4 tint;
+
+out vec4 fragColor;
+
+float hash(vec3 p) {
+    p = fract(p * 0.1031);
+    p += dot(p, p.zyx + 31.32);
+    return fract((p.x + p.y) * p.z);
+}
+
+vec3 hash3(vec3 p) {
+    p = fract(p * vec3(0.1031, 0.1030, 0.0973));
+    p += dot(p, p.yxz + 33.33);
+    return fract((p.xxy + p.yxx) * p.zyx);
+}
+
+float noise(vec3 p) {
+    vec3 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+               mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+
+float fbm(vec3 p, int octaves) {
+    float v = 0.0, a = 0.5, sum = 0.0;
+    for (int i = 0; i < octaves; i++) {
+        v += a * noise(p);
+        sum += a;
+        p = p * 2.03 + 17.1;
+        a *= 0.5;
+    }
+    return v / sum;
+}
+
+vec3 stars(vec3 d, float density, float seed, float amount) {
+    vec3 p = d * density, cell = floor(p), r = hash3(cell + seed);
+    if (r.x > amount) return vec3(0.0);
+    vec3 at = normalize(cell + 0.3 + 0.4 * hash3(cell + seed + 9.0)) * density;
+    float q = length(at - p), mag = pow(r.y, 7.0), size = 0.035 + 0.05 * mag;
+    vec3 tone = r.z < 0.25 ? vec3(1.0, 0.62, 0.38) : r.z < 0.6 ? vec3(1.0, 0.93, 0.82) : vec3(0.68, 0.80, 1.0);
+    return tone * (0.12 + 5.0 * mag) * exp(-q * q / (size * size));
+}
+
+vec3 heaven(vec3 s) {
+    vec3 st = stars(s, 42.0, 1.0, 0.18) + stars(s, 95.0, 21.0, 0.26) * 0.7;
+    vec3 pole = normalize(vec3(0.42, 0.30, 0.80));
+    float cloud = fbm(s * 3.5 + 4.0, 4), band = exp(-pow(dot(s, pole) * 3.4, 2.0));
+    float lanes = smoothstep(0.42, 0.66, fbm(s * 6.0 + 11.0, 4)) * exp(-pow(dot(s, pole) * 7.0, 2.0));
+    return pow(st, vec3(0.6)) * 0.9 + mix(vec3(0.10, 0.11, 0.17), vec3(0.24, 0.18, 0.15), cloud) * band * cloud * (1.0 - 0.8 * lanes);
+}
+
+// Марс с высоты: моря песка, каньон, шапки. green - насколько планета ожила
+vec3 mars(vec3 n, vec3 sun, float green, float turn) {
+    vec3 p = vec3(n.x * cos(turn) - n.z * sin(turn), n.y, n.x * sin(turn) + n.z * cos(turn));
+    float tone = fbm(p * 2.6 + 4.0, 5), fine = fbm(p * 11.0, 4), high = fbm(p * 5.0 + 9.0, 4);
+    vec3 c = mix(vec3(0.36, 0.15, 0.09), vec3(0.80, 0.43, 0.23), smoothstep(0.32, 0.64, tone * 0.75 + fine * 0.25));
+    c = mix(c, vec3(0.90, 0.64, 0.42), smoothstep(0.58, 0.80, high) * 0.7);
+    float cut = p.y + 0.12 + 0.05 * sin(atan(p.z, p.x) * 5.0) + 0.04 * (fine - 0.5);
+    float gorge = smoothstep(0.035, 0.008, abs(cut)) * smoothstep(0.1, 0.6, p.x);
+    c = mix(c, vec3(0.20, 0.07, 0.05), gorge * 0.75);
+    float wet = 0.0;
+    if (green > 0.25) {
+        float sea = smoothstep(0.0, 0.02, 0.34 + 0.12 * green - tone * 0.8 - fine * 0.2) * smoothstep(0.25, 0.5, green);
+        wet = max(sea, gorge * smoothstep(0.25, 0.4, green));
+        float grass = smoothstep(0.0, 0.08, (green - 0.45) * 1.5 - abs(p.y) * 0.35 - fine * 0.30) * smoothstep(0.42, 0.6, green);
+        c = mix(c, mix(vec3(0.13, 0.22, 0.09), vec3(0.40, 0.40, 0.20), fine), grass);
+        c = mix(c, vec3(0.03, 0.14, 0.32), wet);
+    }
+    c = mix(c, vec3(0.94, 0.95, 0.98), smoothstep(0.0, 0.03, abs(p.y) + 0.05 * fine - 0.88 - 0.07 * green));
+    float over = smoothstep(0.55, 0.75, fbm(p * vec3(3.0, 5.0, 3.0) + vec3(Time * 0.006, 0.0, 0.0), 5));
+    c = mix(c, vec3(0.95), over * (0.10 + 0.75 * smoothstep(0.35, 0.9, green)));
+    float day = dot(n, sun);
+    c *= 0.030 + 1.25 * smoothstep(-0.08, 0.9, day) + 0.10 * smoothstep(-0.12, 0.1, day);
+    c += vec3(0.9, 0.95, 1.0) * wet * (1.0 - over) * pow(max(0.0, day), 24.0) * 0.4;
+    return c;
+}
+
+vec3 turn(vec3 p, float a) {
+    return vec3(p.x * cos(a) - p.z * sin(a), p.y, p.x * sin(a) + p.z * cos(a));
+}
+
+// Венера: плотные облака тянутся косыми полосами, в разрывах тлеет поверхность, на ночной стороне молнии
+vec3 venus(vec3 n, vec3 sun) {
+    vec3 p = turn(n, Time * 0.05);
+    float warp = fbm(p * 2.0 + vec3(0.0, Time * 0.01, 0.0), 4);
+    float band = fbm(vec3(p.x * 1.4, p.y * 6.0 + 1.8 * abs(p.x) + warp * 2.2, p.z * 1.4), 6);
+    vec3 c = mix(vec3(0.62, 0.38, 0.14), vec3(0.97, 0.84, 0.56), smoothstep(0.28, 0.68, band));
+    c = mix(c, vec3(1.0, 0.95, 0.80), smoothstep(0.60, 0.80, warp) * 0.6);
+    float day = dot(n, sun), gap = smoothstep(0.34, 0.24, band);
+    c *= 0.02 + 1.25 * smoothstep(-0.15, 0.85, day);
+    c += vec3(1.0, 0.32, 0.08) * gap * 0.35 * smoothstep(0.2, -0.3, day);
+    // вспышка подсвечивает облака изнутри круглым пятном
+    vec3 id = vec3(floor(Time * 3.0), 3.0, 7.0), at = normalize(hash3(id) - 0.5);
+    float bolt = step(0.55, hash(id + 5.0)) * exp(-dot(p - at, p - at) * 60.0) * (0.5 + 0.5 * sin(Time * 60.0)) * smoothstep(0.1, -0.2, day);
+    return c + vec3(0.7, 0.8, 1.0) * bolt * (0.3 + fbm(p * 14.0, 4));
+}
+
+// высота меркурианской поверхности: кратеры в кратерах
+float scars(vec3 n) {
+    float h = 0.12 * fbm(n * 6.0, 5);
+    for (int k = 0; k < 4; k++) {
+        float m = 2.4 * pow(1.9, float(k));
+        vec3 q = n * m + 7.3 * float(k), c = floor(q);
+        vec3 o = c + 0.25 + 0.5 * hash3(c);
+        float w = 0.22 + 0.24 * hash(c + 2.0), e = length(q - o) / w;
+        if (hash(c + 7.0) < 0.66) h += (e < 1.0 ? -0.55 * (1.0 - e * e) : 0.13 * exp(-(e - 1.0) * 5.0)) * w / m * 1.7;
+    }
+    return h;
+}
+
+vec3 mercury(vec3 n, vec3 sun) {
+    vec3 p = turn(n, Time * 0.03), s = turn(sun, Time * 0.03);
+    vec3 a = normalize(cross(p, vec3(0.2, 1.0, 0.1))), b = cross(p, a);
+    float h = scars(p), e = 0.006;
+    vec3 f = normalize(p - 1.6 * (a * (scars(p + a * e) - h) + b * (scars(p + b * e) - h)) / e * 0.35);
+    float rays = smoothstep(0.62, 0.78, fbm(vec3(atan(p.x, p.z) * 6.0, p.y * 1.5, 2.0), 4));
+    vec3 c = mix(vec3(0.24, 0.20, 0.18), vec3(0.60, 0.54, 0.48), fbm(p * 3.0 + 2.0, 5)) + 0.16 * rays;
+    c = mix(c, vec3(0.42, 0.36, 0.52), smoothstep(0.60, 0.72, fbm(p * 5.0 + 20.0, 4)) * 0.45);
+    return c * (0.02 + 1.7 * max(0.0, dot(f, s)) * smoothstep(-0.1, 0.2, dot(p, s)));
+}
+
+// Юпитер: пояса, которые закручивают друг друга, и пятно
+vec3 jupiter(vec3 n, vec3 sun) {
+    vec3 p = turn(n, Time * 0.06);
+    float lat = p.y, lon = atan(p.z, p.x);
+    vec2 spot = vec2((mod(lon - 3.2 + 3.14159, 6.28318) - 3.14159) * 0.9, (lat + 0.32) * 1.9);
+    float eye = length(spot), swirl = exp(-eye * eye * 14.0);
+    vec3 q = vec3(p.x * 2.2, lat * 7.0 + 1.0 * (fbm(vec3(p.x * 4.0, lat * 13.0, p.z * 4.0 + Time * 0.03), 5) - 0.5) + 0.5 * (fbm(vec3(p.x * 12.0, lat * 34.0, p.z * 12.0), 4) - 0.5) + swirl * sin(atan(spot.y, spot.x) * 2.0 + eye * 22.0) * 0.9, p.z * 2.2);
+    float band = 0.5 + 0.32 * sin(q.y * 2.1) + 0.20 * sin(q.y * 5.3 + 1.0) + 0.10 * sin(q.y * 11.0 + 2.0), fine = fbm(vec3(p.x * 3.0, q.y * 2.6, p.z * 3.0), 5);
+    vec3 c = mix(vec3(0.55, 0.33, 0.21), vec3(0.95, 0.88, 0.76), smoothstep(0.22, 0.82, band * 0.75 + fine * 0.3));
+    c = mix(c, vec3(0.78, 0.52, 0.32), smoothstep(0.55, 0.75, fine) * 0.5);
+    c = mix(c, vec3(0.80, 0.30, 0.16), smoothstep(0.34, 0.16, eye) * 0.85);
+    c = mix(c, vec3(0.52, 0.50, 0.50), smoothstep(0.62, 0.95, abs(lat)) * 0.6);
+    return c * (0.015 + 1.25 * smoothstep(-0.08, 0.9, dot(n, sun)));
+}
+
+
+// тела: x, y, радиус, номер вида
+uniform vec4 Body0; uniform vec4 Body1; uniform vec4 Body2; uniform vec4 Body3; uniform vec4 Body4; uniform vec4 Body5; uniform vec4 Body6; uniform vec4 Body7; uniform vec4 Body8;
+// середина орбит, их сплющенность, подсвеченная орбита
+uniform vec4 Core;
+uniform vec4 OrbA;
+uniform vec4 OrbB;
+// откуда светит солнце, вид карты, насколько ожил Марс
+uniform vec4 Star;
+// отмеченное тело и сила отметки
+uniform vec4 Pick;
+// путь ракеты: откуда, куда
+uniform vec4 Path;
+
+vec3 rocky(vec3 n, vec3 sun, float kind) {
+    vec3 a = normalize(cross(n, vec3(0.2, 1.0, 0.1))), b = cross(n, a), q = n * 0.62 + kind;
+    float h = scars(q), e = 0.01;
+    vec3 f = normalize(n - 1.3 * (a * (scars(q + a * e * 0.62) - h) + b * (scars(q + b * e * 0.62) - h)) / e * 0.55);
+    vec3 c = kind < 9.5 ? mix(vec3(0.26, 0.25, 0.25), vec3(0.54, 0.51, 0.48), fbm(n * 4.0, 4)) : mix(vec3(0.40, 0.32, 0.25), vec3(0.70, 0.59, 0.46), fbm(n * 3.0, 4));
+    return c * (0.03 + 1.6 * max(0.0, dot(f, sun)));
+}
+
+// мёртвая Земля: чёрная кора в сетке раскалённых трещин
+vec3 earth(vec3 n, vec3 sun) {
+    vec3 p = turn(n, Time * 0.04);
+    float cell = abs(fbm(p * 2.6, 5) - 0.5), fine = abs(fbm(p * 6.0 + 4.0, 4) - 0.5), day = dot(n, sun);
+    vec3 c = mix(vec3(0.10, 0.08, 0.075), vec3(0.30, 0.22, 0.18), fbm(p * 5.0, 4)) * (0.05 + 1.2 * smoothstep(-0.1, 0.9, day));
+    return c + vec3(1.0, 0.36, 0.08) * (smoothstep(0.035, 0.0, cell) * 1.2 + smoothstep(0.025, 0.0, fine) * 0.5) * (0.7 + 0.3 * sin(Time * 1.3 + p.x * 4.0));
+}
+
+vec3 giant(vec3 n, vec3 sun, float kind) {
+    vec3 p = turn(normalize(n * vec3(1.0, 1.0, 1.0)), Time * 0.05);
+    float lat = kind < 6.5 ? p.y : kind < 7.5 ? p.x * 0.9 + p.y * 0.4 : p.y;
+    float w = fbm(vec3(p.x * 2.0, lat * 9.0, p.z * 2.0), 4);
+    vec3 c = kind < 6.5 ? mix(vec3(0.70, 0.55, 0.34), vec3(0.98, 0.89, 0.67), 0.5 + 0.5 * sin(lat * 19.0 + w * 3.0)) : kind < 7.5 ? mix(vec3(0.50, 0.78, 0.82), vec3(0.76, 0.95, 0.95), smoothstep(0.2, 0.8, w * 0.5 + 0.25 + 0.3 * lat)) : mix(vec3(0.12, 0.24, 0.66), vec3(0.36, 0.56, 0.98), smoothstep(0.25, 0.75, w));
+    if (kind > 7.5) c = mix(c, vec3(0.9, 0.95, 1.0), smoothstep(0.66, 0.76, fbm(vec3(p.x * 3.0, lat * 16.0, p.z * 3.0) + 7.0, 4)) * 0.7);
+    return c * (0.02 + 1.2 * smoothstep(-0.1, 0.9, dot(n, sun)));
+}
+
+void body(inout vec3 color, vec2 p, vec4 b, float px) {
+    if (b.z <= 0.0) return;
+    float kind = b.w, r = b.z;
+    vec2 o = p - b.xy;
+    if (kind < 0.5) {
+        // Солнце
+        float d = length(o) / r, a = atan(o.y, o.x);
+        float ray = fbm(vec3(cos(a) * 2.2, sin(a) * 2.2, Time * 0.10), 4);
+        color += vec3(1.0, 0.56, 0.20) * exp(-max(0.0, d - 1.0) * (1.5 - 0.7 * ray)) * 0.55 + vec3(1.0, 0.80, 0.50) * exp(-max(0.0, d - 1.0) * 5.0) * 0.7;
+        if (d < 1.0) {
+            vec3 n = vec3(o / r, sqrt(1.0 - d * d));
+            float g = fbm(n * 6.0 + Time * 0.05, 5);
+            color = mix(vec3(1.0, 0.56, 0.16), vec3(1.0, 0.95, 0.74), smoothstep(0.25, 0.68, g)) * (0.85 + 0.45 * n.z);
+        }
+        return;
+    }
+    vec3 s = Star.z > 0.5 ? normalize(vec3(Star.xy - b.xy, 0.42 * length(Star.xy - b.xy) + 0.04)) : normalize(vec3(-0.62, 0.45, 0.55));
+    float shape = r, d = length(o);
+    if (kind > 8.5) {
+        float a = atan(o.y, o.x);
+        shape = r * (0.86 + 0.20 * fbm(vec3(cos(a) * 1.3 + kind, sin(a) * 1.3, 2.0), 3)) * (1.0 - 0.10 * abs(sin(a)));
+    }
+    // кольца Сатурна: дальняя половина за шаром, ближняя перед ним
+    float ring = 0.0;
+    vec3 tone = vec3(0.86, 0.75, 0.55);
+    if (kind > 5.5 && kind < 6.5) {
+        vec2 q = mat2(0.95, -0.31, 0.31, 0.95) * o;
+        float rr = length(q / vec2(1.0, 0.36)) / r;
+        ring = smoothstep(1.28, 1.40, rr) * smoothstep(2.30, 2.20, rr) * (0.45 + 0.55 * noise(vec3(rr * 26.0, 1.0, 1.0))) * (1.0 - 0.8 * smoothstep(0.06, 0.0, abs(rr - 1.95)));
+        if (q.y > 0.0) color = mix(color, tone * 0.8, ring * 0.85);
+        ring *= step(q.y, 0.0);
+    }
+    vec3 air = kind < 2.5 && kind > 1.5 ? vec3(1.0, 0.80, 0.50) : kind > 3.5 && kind < 4.5 ? mix(vec3(0.85, 0.48, 0.28), vec3(0.35, 0.60, 1.0), smoothstep(0.25, 0.8, Star.w)) : kind > 6.5 && kind < 8.5 ? vec3(0.45, 0.68, 1.0) : kind > 4.5 && kind < 6.5 ? vec3(0.95, 0.78, 0.55) : vec3(0.0);
+    float side = 0.25 + 0.75 * smoothstep(-0.5, 0.9, dot(normalize(vec3(o, 0.0001)), s));
+    color += air * exp(-max(0.0, d - shape) / shape * 13.0) * 0.42 * side * smoothstep(shape - px, shape, d);
+    if (d < shape + px) {
+        vec2 k = o / shape;
+        vec3 n = vec3(k, sqrt(max(0.0, 1.0 - dot(k, k)))), c;
+        if (kind < 1.5) c = mercury(n, s);
+        else if (kind < 2.5) c = venus(n, s) * 1.05;
+        else if (kind < 3.5) c = earth(n, s);
+        else if (kind < 4.5) c = mars(n, s, Star.w, Time * 0.03 + 1.2);
+        else if (kind < 5.5) c = jupiter(n, s);
+        else if (kind < 8.5) c = giant(n, s, kind);
+        else c = rocky(n, s, kind);
+        c += air * pow(1.0 - n.z, 2.6) * 0.65 * smoothstep(-0.2, 0.6, dot(n, s));
+        color = mix(color, c, smoothstep(shape + px, shape - px, d));
+    }
+    color = mix(color, tone, ring * 0.9);
+}
+
+float line(float d, float w) {
+    return exp(-d * d / (w * w));
+}
+
+float orbit(vec2 p, float r, float px) {
+    if (r <= 0.0) return 0.0;
+    vec2 q = (p - Core.xy) / vec2(1.0, Core.z);
+    float l = length(q), g = length(q / vec2(1.0, Core.z)) / max(l, 0.0001);
+    return line((l - r) / g, px * 1.1);
+}
+
+void main() {
+    vec2 p = (uv - 0.5) * 2.0 * vec2(Aspect, 1.0);
+    float px = fwidth(p.y) * 0.9;
+    vec3 rd = turn(normalize(vec3(p * 0.42 + Look * 0.03, -1.7)), 0.35 + Time * 0.0025);
+    vec3 color = vec3(0.004, 0.005, 0.011) + heaven(rd) * 0.75;
+    vec4 a = OrbA, b = OrbB;
+    for (int i = 0; i < 8; i++) {
+        float r = i < 4 ? a[i] : b[i - 4], on = float(i) == Core.w ? 1.0 : 0.0;
+        float l = orbit(p, r, px), turn_ = 0.55 + 0.45 * (p.y < Core.y ? 1.0 : 0.35);
+        color += mix(vec3(0.16, 0.24, 0.36), vec3(0.35, 0.85, 1.0), on) * l * turn_ * (0.75 + 0.6 * on);
+    }
+    // дорога: дуга с бегущими огнями
+    if (Path.x > -90.0) {
+        vec2 mid = (Path.xy + Path.zw) * 0.5 + vec2(-(Path.w - Path.y), Path.z - Path.x) * 0.22;
+        float best = 9.0, at = 0.0;
+        vec2 old = Path.xy;
+        for (int i = 1; i <= 28; i++) {
+            float t = float(i) / 28.0;
+            vec2 q = mix(mix(Path.xy, mid, t), mix(mid, Path.zw, t), t), v = q - old;
+            float h = clamp(dot(p - old, v) / max(dot(v, v), 0.000001), 0.0, 1.0), d = length(p - old - v * h);
+            if (d < best) { best = d; at = (float(i) - 1.0 + h) / 28.0; }
+            old = q;
+        }
+        float run = smoothstep(0.55, 1.0, fract(at * 9.0 - Time * 0.9));
+        color += vec3(1.0, 0.72, 0.34) * (line(best, px * 1.3) * (0.35 + 0.9 * run) + line(best, px * 6.0) * 0.14);
+    }
+    vec4 all[9] = vec4[9](Body0, Body1, Body2, Body3, Body4, Body5, Body6, Body7, Body8);
+    for (int i = 0; i < 9; i++) body(color, p, all[i], px);
+    // прицел: дуги медленно ходят вокруг выбранного тела
+    if (Pick.w > 0.001) {
+        vec2 o = p - Pick.xy;
+        float d = length(o), t = atan(o.y, o.x);
+        float seg = smoothstep(0.30, 0.42, abs(fract((t + Time * 0.35) / 1.5708) - 0.5) * 1.0), seg2 = smoothstep(0.0, 0.04, sin(t * 24.0));
+        color += vec3(0.42, 0.90, 1.0) * Pick.w * (line(d - Pick.z, px * 1.5) * seg + line(d - Pick.z * 1.12 - px * 4.0, px * 1.0) * 0.35 * seg2);
+    }
+    color = color / (0.90 + 0.34 * color);
+    color *= 1.0 - 0.30 * dot(uv - 0.5, uv - 0.5) * 2.0;
+    color += (hash(vec3(gl_FragCoord.xy, 1.0)) - 0.5) * 0.008;
+    fragColor = vec4(color, 1.0);
+}

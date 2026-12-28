@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:tessera_bricks"
+  }
+ },
+ "result": {
+  "id": "pocketsun:tessera_brick_slab",
+  "count": 6
+ }
+}

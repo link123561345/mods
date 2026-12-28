@@ -22,6 +22,11 @@
   "pocketsun:hull_tile_wall",
   "pocketsun:mars_brick_wall",
   "pocketsun:hull_wall",
-  "pocketsun:sun_brick_wall"
+  "pocketsun:sun_brick_wall",
+  "pocketsun:venus_rock_wall",
+  "pocketsun:venus_brick_wall",
+  "pocketsun:tessera_brick_wall",
+  "pocketsun:polished_venus_basalt_wall",
+  "pocketsun:tungsten_plating_wall"
  ]
 }

@@ -107,8 +107,8 @@ public class PocketSun {
                             return 1;
                         }))
                         .then(Commands.literal("weather").requires(ADMIN).then(Commands.argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word())
-                                .suggests((context, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(dev.holyalt.pocketsun.mars.Weather.NAMES, builder))
-                                .executes(context -> dev.holyalt.pocketsun.mars.Weather.set(context.getSource().getServer(), com.mojang.brigadier.arguments.StringArgumentType.getString(context, "kind")) ? 1 : 0)))
+                                .suggests((context, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(dev.holyalt.pocketsun.mars.Venus.kinds(context.getSource().getLevel()), builder))
+                                .executes(context -> dev.holyalt.pocketsun.mars.Venus.set(context.getSource().getLevel(), com.mojang.brigadier.arguments.StringArgumentType.getString(context, "kind")) ? 1 : 0)))
                         .then(Commands.literal("quake").requires(ADMIN).then(Commands.argument("power", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3))
                                 .executes(context -> dev.holyalt.pocketsun.mars.Quake.command(context.getSource().getServer(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "power")) ? 1 : 0)))
                         .then(Commands.literal("rescue").executes(context -> {

@@ -24,7 +24,7 @@ final class Voyage extends Screen {
     private static Voyage now;
     private static int from, stage = 4;
     private static float terra;
-    private final int to;
+    private final int to, way;
     private final ScaledScene view = new ScaledScene();
     private int age;
     private float lookX, lookY;
@@ -33,6 +33,7 @@ final class Voyage extends Screen {
     private Voyage(int to) {
         super(Component.empty());
         this.to = to;
+        way = Flight.way(from, to);
     }
 
     /** Что показать: откуда летим, какой собрана ракета и насколько ожил Марс. */
@@ -75,7 +76,7 @@ final class Voyage extends Screen {
     public void tick() {
         age++;
         // если посадка так и не началась, возвращаем управление
-        if (age > Flight.VOYAGE + 240) {
+        if (age > way + 240) {
             end();
             minecraft.options.hideGui = false;
             minecraft.setScreen(null);
@@ -97,6 +98,26 @@ final class Voyage extends Screen {
         view.close();
     }
 
+    /** Насколько глубоко ракета в облаках Венеры. */
+    private float dive(float k) {
+        return to == Flight.VENUS ? net.minecraft.util.Mth.clamp((k - 0.68f) / 0.32f, 0, 1) : net.minecraft.util.Mth.clamp(1 - k / 0.30f, 0, 1);
+    }
+
+    /** Дорога к Венере и обратно: Марс, сама планета, облака. Обратно - те же места в другом порядке. */
+    private void venus(float k, float t) {
+        if (SunShaders.beyond == null) return;
+        float part, at;
+        if (to == Flight.VENUS) {
+            part = k < 0.26f ? 0 : k < 0.68f ? 1 : 4;
+            at = k < 0.26f ? k / 0.26f : k < 0.68f ? (k - 0.26f) / 0.42f : dive(k);
+        } else {
+            part = k < 0.30f ? 4 : k < 0.62f ? 1 : 0;
+            at = k < 0.30f ? dive(k) : k < 0.62f ? 1 - (k - 0.30f) / 0.32f : 1 - (k - 0.62f) / 0.38f;
+        }
+        SunShaders.beyond.safeGetUniform("Path").set(part, at, terra, 0f);
+        view.draw(SunShaders.beyond, width, height, t / 20, lookX, lookY);
+    }
+
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
         long time = System.nanoTime();
@@ -105,19 +126,22 @@ final class Voyage extends Screen {
         view.measure(dt);
         lookX += (mouseX * 2f / Math.max(1, width) - 1 - lookX) * follow;
         lookY += (1 - mouseY * 2f / Math.max(1, height) - lookY) * follow;
-        float t = age + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), k = Math.min(1, t / Flight.VOYAGE);
+        float t = age + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), k = Math.min(1, t / way);
         g.fill(0, 0, width, height, 0xFF000000);
         g.flush();
-        if (SunShaders.voyage != null) {
+        boolean far = from == Flight.VENUS || to == Flight.VENUS;
+        if (far) venus(k, t);
+        else if (SunShaders.voyage != null) {
             // x - откуда, y - куда, z - какая доля пути пройдена, w - насколько Марс ожил
             SunShaders.voyage.safeGetUniform("Path").set((float) from, (float) to, Shots.glide(k), terra);
             view.draw(SunShaders.voyage, width, height, t / 20, lookX, lookY);
         }
-        // сама ракета, собранная из блоков, проплывает перед планетой
+        // сама ракета, собранная из блоков, проплывает перед планетой; в облаках её трясёт
+        float shake = far ? dive(k) : 0;
         var pose = g.pose();
         pose.pushPose();
         float s = height / 62f;
-        pose.translate(width * (0.30f + 0.16f * k) + lookX * 6, height * (0.66f - 0.10f * k) - lookY * 4 + (float) Math.sin(t * 0.05f) * 3, 400);
+        pose.translate(width * (0.30f + 0.16f * k) + lookX * 6, height * (0.66f - 0.10f * k) - lookY * 4 + (float) Math.sin(t * 0.05f) * 3 + shake * (float) Math.sin(t * 2.9f) * 2.2f, 400);
         pose.scale(s, -s, s);
         pose.mulPose(Axis.ZP.rotationDegrees(-62 + 6 * (float) Math.sin(t * 0.02f)));
         pose.mulPose(Axis.YP.rotationDegrees(t * 0.7f));
@@ -128,8 +152,9 @@ final class Voyage extends Screen {
         pose.popPose();
         Shots.bars(g, width, height, 1);
         Component name = Component.translatable("pocketsun.body." + Space.NAMES.get(to));
-        Shots.name(g, font, width, height * 7 / 10, name.getString(), Component.translatable("pocketsun.flight.way").getString(), t / 20 - 2, (Flight.VOYAGE - t) / 20 - 0.5f);
-        float dark = Math.max(1 - t / 14, (t - Flight.VOYAGE + 12) / 12);
+        Shots.name(g, font, width, height * 7 / 10, name.getString(), Component.translatable("pocketsun.flight.way").getString(), t / 20 - 2, (way - t) / 20 - 0.5f);
+        float dark = Math.max(1 - t / 14, (t - way + 12) / 12);
+        if (far) for (float cut : to == Flight.VENUS ? new float[]{0.26f, 0.68f} : new float[]{0.30f, 0.62f}) dark = Math.max(dark, 1 - Math.abs(k - cut) * way / 9);
         if (dark > 0.02f) {
             pose.pushPose();
             pose.translate(0, 0, 900);

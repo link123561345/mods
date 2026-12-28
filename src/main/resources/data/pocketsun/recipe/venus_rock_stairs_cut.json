@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "pocketsun:venus_rock"
+ },
+ "result": {
+  "id": "pocketsun:venus_rock_stairs",
+  "count": 1
+ }
+}

@@ -8,13 +8,18 @@ def wr(p, s): os.makedirs(os.path.dirname(OUT+p), exist_ok=True); open(OUT+p, "w
 def cut(s, a, b, new=""): i = s.index(a); j = s.index(b, i); return s[:i]+new+s[j:]
 FIX = [("dev.holyalt.pocketsun.mars.Space.moon(mc.level)", "false"), ("dev.holyalt.pocketsun.mars.Space.harsh(player.level())", "player.level().dimension() == dev.holyalt.pocketsun.landing.RedLanding.LEVEL"), ("dev.holyalt.pocketsun.mars.Moons", "dev.holyalt.pocketsun.landing.Moons"), ("dev.holyalt.pocketsun.mars.MarsDamage.of(level, dev.holyalt.pocketsun.mars.MarsDamage.STAR, null)", "dev.holyalt.pocketsun.landing.RedLanding.starDamage(level)"), ("dev.holyalt.pocketsun.mars.Mars.LEVEL", "dev.holyalt.pocketsun.landing.RedLanding.LEVEL"), ("dev.holyalt.pocketsun.mars.Mars.LANDED", "dev.holyalt.pocketsun.landing.RedLanding.LANDED"), ("dev.holyalt.pocketsun.mars.Landing.prepare", "dev.holyalt.pocketsun.landing.RedLanding.prepare"), ("dev.holyalt.pocketsun.mars.Landing.land", "dev.holyalt.pocketsun.landing.RedLanding.land"),
        ("dev.holyalt.pocketsun.client.mars.LandingScene", "dev.holyalt.pocketsun.landing.LandingScene"), ("dev.holyalt.pocketsun.mars.MarsNetwork", "dev.holyalt.pocketsun.landing.RedNetwork"), ("dev.holyalt.pocketsun.mars.Mars.register", "dev.holyalt.pocketsun.landing.RedLanding.register")]
-for f in ["Countdown", "HeatFront", "ScorchedBlock", "FinalePayload", "Network", "PocketSun", "SunBlock", "SunData", "SunSyncPayload", "Timeline"]+["client/"+x[:-5] for x in sorted(os.listdir(SRC+P+"client")) if x.endswith(".java")]:
+for f in ["Countdown", "HeatFront", "ScorchedBlock", "FinalePayload", "Network", "PocketSun", "SunBlock", "SunData", "SunSyncPayload", "Timeline"]+["client/"+x[:-5] for x in sorted(os.listdir(SRC+P+"client")) if x.endswith(".java") and x != "Glass.java"]:
     s = rd(P+f+".java")
     for a, b in FIX: s = s.replace(a, b)
     if f == "PocketSun":
         s = cut(s, '        builder.push("mars");', "        CONFIG = builder.build();"); s = re.sub(r"    public static final ModConfigSpec\.(BooleanValue|DoubleValue) .*\n|    public static final ModConfigSpec\.IntValue HAZE_CHUNKS;\n", "", s)
         s = cut(s, '\n                        .then(Commands.literal("weather")', ";\n    }\n}", "))")
-    if f == "client/SunShaders": s = s.replace("marsSky, marsDust, moonSky, voyage, beyond", "marsSky"); s = re.sub(r'.*"(mars_dust|moon_sky|voyage|beyond)".*\n', "", s)
+    if f == "client/SunShaders":
+        s = s.replace("marsSky, marsDust, moonSky, voyage, beyond", "marsSky"); s = re.sub(r'.*"(mars_dust|moon_sky|voyage|beyond|venus_sky|star_map|glass)".*\n', "", s); s = s.replace("    public static ShaderInstance venusSky, starMap, glass;\n", "")
+        assert "venusSky" not in s and "starMap" not in s
+    if f == "client/Cinema":
+        s = re.sub(r"    /\*\* Под облаками Венеры[\s\S]*?\n    \}\n\n", "", s); s = s.replace("venus(mc) ? 0 : ", "").replace("venus(mc) ? 2.2f * dev.holyalt.pocketsun.client.mars.VenusClient.haze() : 0f", "0f").replace("mars(mc) || venus(mc)", "mars(mc)")
+        s = s.replace(" || dev.holyalt.pocketsun.mars.Space.away(mc.level)", ""); assert "venus" not in s
     if f == "client/FinaleScreen": s = s.replace("        if (time > TITLE) title(g, time - TITLE);\n", ""); s = cut(s, "    /** Буквы по одной влетают", "    private static float clamp("); s = re.sub(r"    /\*\* Когда появляется .*\n    private static final float TITLE.*\n", "", s)
     assert "pocketsun.mars" not in s and "client.mars" not in s, (f, re.findall(r".*(?:pocketsun|client)\.mars.*", s))
     wr(P+f+".java", s)
@@ -427,6 +432,6 @@ shutil.copy("settings.gradle", "prologue/settings.gradle") if os.path.exists("se
 if os.path.exists("gradle.properties"): shutil.copy("gradle.properties", "prologue/")
 open("prologue/README.md", "w").write("# Collapse planet: Prologue\n\nПервая часть мода отдельно: Солнце, гибель Земли, полёт и высадка на Марс. Марсианских блоков, предметов и существ здесь нет, планета сложена из обычных блоков игры.\n\nПапка создаётся скриптом `tools/make_prologue.py`. Ставьте либо эту часть, либо полный мод, но не оба сразу.\n")
 print("prologue ok", len(code), "java chars", {k: len(json.load(open(OUT+A+f'lang/{k}.json'))) for k in EXTRA})
-for n in ("moon_sky", "voyage", "beyond"):                       # космос после Марса первой части не нужен
+for n in ("moon_sky", "voyage", "beyond", "venus_sky", "star_map", "glass"):                       # космос после Марса первой части не нужен
     for e in ("fsh", "json"): os.path.exists(OUT+f"resources/assets/pocketsun/shaders/core/{n}.{e}") and os.remove(OUT+f"resources/assets/pocketsun/shaders/core/{n}.{e}")
 os.makedirs(OUT+"resources/data/pocketsun/recipe", exist_ok=True); shutil.copy(SRC+"resources/data/pocketsun/recipe/pocket_sun.json", OUT+"resources/data/pocketsun/recipe/pocket_sun.json")

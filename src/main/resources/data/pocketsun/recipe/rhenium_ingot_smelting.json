@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:smelting",
+ "category": "misc",
+ "ingredient": {
+  "item": "pocketsun:raw_rhenium"
+ },
+ "result": {
+  "id": "pocketsun:rhenium_ingot"
+ },
+ "experience": 2,
+ "cookingtime": 200
+}

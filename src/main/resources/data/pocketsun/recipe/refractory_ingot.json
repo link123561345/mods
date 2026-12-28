@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "TRT",
+  "RCR",
+  "TRT"
+ ],
+ "key": {
+  "T": {
+   "item": "pocketsun:tungsten_ingot"
+  },
+  "R": {
+   "item": "pocketsun:rhenium_ingot"
+  },
+  "C": {
+   "item": "pocketsun:venus_crystal"
+  }
+ },
+ "result": {
+  "id": "pocketsun:refractory_ingot",
+  "count": 4
+ }
+}

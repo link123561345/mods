@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:glowing_basalt"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.eruption"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.eruption.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/venus"
+}

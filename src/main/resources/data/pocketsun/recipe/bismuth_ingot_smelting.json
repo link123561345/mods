@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:smelting",
+ "category": "misc",
+ "ingredient": {
+  "item": "pocketsun:raw_bismuth"
+ },
+ "result": {
+  "id": "pocketsun:bismuth_ingot"
+ },
+ "experience": 2,
+ "cookingtime": 200
+}

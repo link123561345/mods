@@ -52,6 +52,10 @@ public class MarsData extends SavedData {
     public int[] grounds = new int[8], away = new int[7];
     public final java.util.UUID[] folk = new java.util.UUID[7];
 
+    /** Венера: погода, сколько она продлится, сколько до следующей и где извергается вулкан. */
+    public int venusWeather = Venus.CALM, venusLeft, venusNext = 2400;
+    public BlockPos venusFire;
+
     /** Проверка защиты: радиация во всех мирах без воздуха. */
     public boolean radiation;
 
@@ -108,6 +112,12 @@ public class MarsData extends SavedData {
         if (tag.getIntArray("grounds").length == data.grounds.length) data.grounds = tag.getIntArray("grounds");
         if (tag.getIntArray("away").length == data.away.length) data.away = tag.getIntArray("away");
         for (int i = 0; i < data.folk.length; i++) if (tag.hasUUID("folk" + i)) data.folk[i] = tag.getUUID("folk" + i);
+        if (tag.contains("venusWeather")) {
+            data.venusWeather = tag.getInt("venusWeather");
+            data.venusLeft = tag.getInt("venusLeft");
+            data.venusNext = tag.getInt("venusNext");
+        }
+        if (tag.contains("venusFire")) data.venusFire = BlockPos.of(tag.getLong("venusFire"));
         data.radiation = tag.getBoolean("radiation");
         return data;
     }
@@ -160,6 +170,10 @@ public class MarsData extends SavedData {
         tag.putIntArray("grounds", grounds);
         tag.putIntArray("away", away);
         for (int i = 0; i < folk.length; i++) if (folk[i] != null) tag.putUUID("folk" + i, folk[i]);
+        tag.putInt("venusWeather", venusWeather);
+        tag.putInt("venusLeft", venusLeft);
+        tag.putInt("venusNext", venusNext);
+        if (venusFire != null) tag.putLong("venusFire", venusFire.asLong());
         tag.putBoolean("radiation", radiation);
         return tag;
     }

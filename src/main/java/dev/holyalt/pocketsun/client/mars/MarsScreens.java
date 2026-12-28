@@ -1,5 +1,6 @@
 package dev.holyalt.pocketsun.client.mars;
 
+import dev.holyalt.pocketsun.client.Glass;
 import dev.holyalt.pocketsun.mars.Mars;
 import dev.holyalt.pocketsun.mars.MarsNetwork;
 import dev.holyalt.pocketsun.mars.Rocket;
@@ -150,7 +151,7 @@ public final class MarsScreens {
     static class TableScreen extends Screen implements Smooth {
         MarsNetwork.Table state;
         private static int project;
-        private dev.holyalt.pocketsun.client.SpaceButton build;
+        private dev.holyalt.pocketsun.client.Glass.Button build;
         private final java.util.EnumMap<dev.holyalt.pocketsun.mars.Rover.Kind, dev.holyalt.pocketsun.mars.Rover> models = new java.util.EnumMap<>(dev.holyalt.pocketsun.mars.Rover.Kind.class);
 
         TableScreen(MarsNetwork.Table state) {
@@ -164,9 +165,9 @@ public final class MarsScreens {
 
         @Override
         protected void init() {
-            build = addRenderableWidget(new dev.holyalt.pocketsun.client.SpaceButton(width / 2 - 84, height / 2 + 82, 130, 18, Component.translatable("pocketsun.table.build"),
+            build = addRenderableWidget(new dev.holyalt.pocketsun.client.Glass.Button(width / 2 - 84, height / 2 + 82, 130, 18, Component.translatable("pocketsun.table.build"), 0xFFFF9A48,
                     () -> PacketDistributor.sendToServer(new MarsNetwork.Assemble(state.pos(), project))));
-            addRenderableWidget(new dev.holyalt.pocketsun.client.SpaceButton(width / 2 + 52, height / 2 + 82, 70, 18, CommonComponents.GUI_DONE, this::onClose));
+            addRenderableWidget(new dev.holyalt.pocketsun.client.Glass.Button(width / 2 + 52, height / 2 + 82, 70, 18, CommonComponents.GUI_DONE, 0xFF58C8FF, this::onClose));
         }
 
         @Override
@@ -201,29 +202,23 @@ public final class MarsScreens {
         public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
             super.renderBackground(g, mouseX, mouseY, partial);
             int w = panel(), x = (width - w) / 2, y = height / 2 - 100;
-            MarsUi.panel(g, x, y, w, 210);
-            g.drawString(font, title, x + 12, y + 7, 0xFFE4E4EA, false);
+            Glass.panel(g, x, y, w, 210, 10, 0.3f);
+            Glass.write(g, Glass.text(title), x + 12, y + 7, Glass.WHITE);
             for (int i = 0; i < 5; i++) {
                 int sy = y + 22 + i * 31;
                 boolean on = i == project && Math.abs(MenuMotion.smooth("project", project, 0.93f) - project) < 0.3f, hot = mouseX >= x + 8 && mouseX < x + 38 && mouseY >= sy && mouseY < sy + 28;
-                g.fill(x + 8, sy, x + 38, sy + 28, 0xFF14121A);
-                g.fill(x + 9, sy + 1, x + 37, sy + 27, on ? 0xFF3CC4E8 : hot ? 0xFF6A6875 : 0xFF3B3846);
-                g.fill(x + 10, sy + 2, x + 36, sy + 26, 0xFF211E29);
+                Glass.panel(g, x + 8, sy, 30, 28, 6, on ? 0.9f : hot ? 0.5f : 0, 0xC0121C28, on ? 0xFF6CDCFF : 0xFF34566C);
                 g.pose().pushPose();
                 g.pose().translate(x + 11, sy + 2, 0);
                 g.pose().scale(1.5f, 1.5f, 1);
                 g.renderItem(icon(i), 0, 0);
                 g.pose().popPose();
             }
-            // рамка переезжает к выбранному проекту
-            int frame = y + 22 + Math.round(MenuMotion.smooth("project", project, 0.93f) * 31);
-            g.renderOutline(x + 7, frame - 1, 32, 30, 0xFF7CE8FF);
             // чертёж
             int bx = x + 42, by = y + 22, bw = 108, bh = 90;
-            g.fill(bx, by, bx + bw, by + bh, 0xFF14121A);
-            g.fill(bx + 1, by + 1, bx + bw - 1, by + bh - 1, 0xFF16365C);
-            for (int k = 8; k < bw - 1; k += 9) g.fill(bx + k, by + 1, bx + k + 1, by + bh - 1, 0xFF24508A);
-            for (int k = 8; k < bh - 1; k += 9) g.fill(bx + 1, by + k, bx + bw - 1, by + k + 1, 0xFF24508A);
+            Glass.panel(g, bx, by, bw, bh, 6, 0.1f, 0xF0122E50, 0xFF4C90C0);
+            for (int k = 8; k < bw - 1; k += 9) g.fill(bx + k, by + 3, bx + k + 1, by + bh - 3, 0x402C6CB0);
+            for (int k = 8; k < bh - 1; k += 9) g.fill(bx + 3, by + k, bx + bw - 3, by + k + 1, 0x402C6CB0);
             boolean ready;
             Component name;
             List<Rocket.Need> needs;
@@ -253,15 +248,15 @@ public final class MarsScreens {
             Component about = project == 0 ? state.near() ? Component.translatable(needs.isEmpty() ? "pocketsun.rocket.ready.sub" : state.stage() >= Rocket.FIRST ? "pocketsun.table.rocket.second" : "pocketsun.table.rocket.tip") : Component.translatable("pocketsun.table.far")
                     : !state.near() ? Component.translatable("pocketsun.table.far") : Component.translatable("item.pocketsun." + dev.holyalt.pocketsun.mars.Rover.Kind.values()[project - 1].id + ".tip");
             int ty = by + bh + 5;
-            for (FormattedCharSequence row : font.split(about, bw)) {
+            for (FormattedCharSequence row : font.split(Glass.small(about), bw)) {
                 if (ty > y + 172) break;
                 g.drawString(font, row, bx, ty, !state.near() ? 0xFFFF7A5C : 0xFF93B6D0, false);
                 ty += 9;
             }
             // детали
             int lx = x + 154, lw = w - 162;
-            MarsUi.inset(g, lx, y + 22, lw, 154);
-            g.drawString(font, font.plainSubstrByWidth(name.getString(), lw - 8), lx + 5, y + 26, 0xFFF8B456, false);
+            Glass.panel(g, lx, y + 22, lw, 154, 6, 0, 0x90101A26, 0xFF2C4C60);
+            Glass.write(g, Glass.text(name), lx + 6, y + 26, Glass.AMBER);
             int[] given = {state.a(), state.b(), state.c()};
             for (int i = 0; i < needs.size(); i++) {
                 Rocket.Need need = needs.get(i);
@@ -271,11 +266,10 @@ public final class MarsScreens {
                 boolean full = got >= need.count();
                 String count = got + "/" + need.count();
                 Component label = need.name() == null ? icon.getHoverName() : Component.translatable(need.name());
-                g.drawString(font, font.plainSubstrByWidth(label.getString(), lw - 30 - font.width(count)), lx + 23, row + 1, full ? 0xFFBFE8C8 : 0xFFDCE4EC, false);
-                g.drawString(font, count, lx + lw - 5 - font.width(count), row + 1, full ? 0xFF58FF8C : 0xFFFFD27A, false);
+                Glass.write(g, Glass.small(Component.literal(font.plainSubstrByWidth(label.getString(), lw - 18 - font.width(count)))), lx + 23, row, full ? 0xFFBFE8C8 : Glass.WHITE);
+                Glass.write(g, Glass.small(Component.literal(count)), lx + lw - 6 - font.width(Glass.small(Component.literal(count))), row, full ? Glass.GREEN : Glass.AMBER);
                 int pw = lw - 28;
-                g.fill(lx + 23, row + 11, lx + 23 + pw, row + 13, 0xFF14121A);
-                g.fill(lx + 23, row + 11, lx + 23 + Math.round(pw * MenuMotion.smooth("need" + project + "_" + i, got / (float) Math.max(1, need.count()), 0.8f)), row + 13, full ? 0xFF4FC070 : 0xFFE0A040);
+                Glass.bar(g, lx + 22, row + 10, pw, 4, MenuMotion.smooth("need" + project + "_" + i, got / (float) Math.max(1, need.count()), 0.8f), full ? 0xFF4FC070 : 0xFFE0A040);
             }
         }
 
@@ -300,11 +294,11 @@ public final class MarsScreens {
 
     /** Справочник: разделы слева, текст справа. */
     static class GuideScreen extends Screen implements Held {
-        private static final int PAGES = 23, TAB = 7;
+        private static final int PAGES = 24, TAB = 7;
         private static int page;
         private long turned = System.currentTimeMillis();
         private final ItemStack[] icons = {new ItemStack(Mars.HELMET.get()), new ItemStack(Mars.GENERATOR.get()), new ItemStack(Mars.HYDROPONIC.get()), new ItemStack(Mars.TITANIUM.get()),
-                new ItemStack(Mars.SOLAR.get()), new ItemStack(Mars.FIN.get()), new ItemStack(Mars.SCANNER.get()), new ItemStack(Mars.CRUST.get()), new ItemStack(Mars.ROVER_ITEMS.get(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN).get()), new ItemStack(Mars.OXYFRUIT.get()), new ItemStack(Mars.CARVED_SUN_BRICK.get()), new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Mars.id("rust_hopper_spawn_egg"))), new ItemStack(Mars.DOME_KIT.get()), new ItemStack(Mars.SEISMOGRAPH.get()), new ItemStack(Mars.IRIDIUM_ORE.get()), new ItemStack(Mars.ROD.get()), new ItemStack(Mars.METHANE_CELL.get()), new ItemStack(Mars.MAGLEV_ENGINE.get()), new ItemStack(Mars.GREENHOUSE_CORE.get()), new ItemStack(Mars.ORBITAL_MIRROR.get()), new ItemStack(Mars.PHOBOSITE_ORE.get()), new ItemStack(Mars.CRYSTAL_ROD.get()), new ItemStack(Mars.FRIEND.get())};
+                new ItemStack(Mars.SOLAR.get()), new ItemStack(Mars.FIN.get()), new ItemStack(Mars.SCANNER.get()), new ItemStack(Mars.CRUST.get()), new ItemStack(Mars.ROVER_ITEMS.get(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN).get()), new ItemStack(Mars.OXYFRUIT.get()), new ItemStack(Mars.CARVED_SUN_BRICK.get()), new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Mars.id("rust_hopper_spawn_egg"))), new ItemStack(Mars.DOME_KIT.get()), new ItemStack(Mars.SEISMOGRAPH.get()), new ItemStack(Mars.IRIDIUM_ORE.get()), new ItemStack(Mars.ROD.get()), new ItemStack(Mars.METHANE_CELL.get()), new ItemStack(Mars.MAGLEV_ENGINE.get()), new ItemStack(Mars.GREENHOUSE_CORE.get()), new ItemStack(Mars.ORBITAL_MIRROR.get()), new ItemStack(Mars.PHOBOSITE_ORE.get()), new ItemStack(Mars.CRYSTAL_ROD.get()), new ItemStack(Mars.FRIEND.get()), new ItemStack(Mars.VENUS_CRYSTAL.get())};
 
         GuideScreen() {
             super(Component.translatable("item.pocketsun.colonist_guide"));
@@ -402,7 +396,7 @@ public final class MarsScreens {
 
         @Override
         protected void init() {
-            addRenderableWidget(new dev.holyalt.pocketsun.client.SpaceButton(width / 2 - 50, height / 2 + 82, 100, 18, CommonComponents.GUI_DONE, this::onClose));
+            addRenderableWidget(new dev.holyalt.pocketsun.client.Glass.Button(width / 2 - 50, height / 2 + 82, 100, 18, CommonComponents.GUI_DONE, 0xFF58C8FF, this::onClose));
         }
 
         @Override
@@ -415,10 +409,10 @@ public final class MarsScreens {
             super.renderBackground(g, mouseX, mouseY, partial);
             boolean ready = state.stage() >= Rocket.STAGES.size();
             int w = Math.min(310, width - 8), x = (width - w) / 2, y = height / 2 - 100;
-            MarsUi.panel(g, x, y, w, 210);
-            g.drawString(font, title, x + 12, y + 7, 0xFFE4E4EA, false);
-            MarsUi.inset(g, x + 8, y + 20, 56, 158);
-            MarsUi.inset(g, x + 68, y + 20, w - 76, 158);
+            Glass.panel(g, x, y, w, 210, 10, 0.3f);
+            Glass.write(g, Glass.text(title), x + 12, y + 7, Glass.WHITE);
+            Glass.panel(g, x + 8, y + 20, 56, 158, 6, 0, 0x90101A26, 0xFF2C4C60);
+            Glass.panel(g, x + 68, y + 20, w - 76, 158, 6, 0, 0x90101A26, 0xFF2C4C60);
             // чертёж: ячейки деталей складываются в ракету
             int cx = x + 36;
             int[][] cells = {{0, 26, 3}, {0, 46, 1}, {0, 66, 1}, {0, 86, 0}, {0, 106, 0}, {-20, 126, 0}, {0, 126, 2}, {20, 126, 0}, {0, 146, 2}};
@@ -431,7 +425,7 @@ public final class MarsScreens {
             for (int i = 0; i < cells.length; i++) {
                 int px = cx - 8 + cells[i][0], py = y + cells[i][1];
                 boolean built = cells[i][2] < state.stage() - (state.stage() >= Rocket.FIRST && !ready ? Rocket.FIRST : 0);
-                MarsUi.slot(g, px, py);
+                Glass.panel(g, px - 1, py - 1, 18, 18, 4, 0, 0xA0162230, 0xFF3A6480);
                 g.renderItem(new ItemStack(second ? icons2[i] : icons[i]), px, py);
                 if (!built) g.fill(net.minecraft.client.renderer.RenderType.guiOverlay(), px, py, px + 16, py + 16, 0xB0211E29);
                 else g.fill(px, py + 15, px + 16, py + 16, 0xFF58FF8C);
@@ -441,7 +435,8 @@ public final class MarsScreens {
             int first = state.stage() >= Rocket.FIRST ? Rocket.FIRST : 0;
             for (int s = first; s < first + Rocket.FIRST; s++) {
                 boolean done = s < state.stage(), now = s == state.stage();
-                g.drawString(font, Component.literal(done ? "✔ " : now ? "▶ " : "· ").append(Component.translatable("pocketsun.rocket.stage" + (s + 1))), tx, ty, done ? 0xFF6FE08C : now ? 0xFFFFD27A : 0xFF6A7480);
+                Glass.write(g, Glass.text(Component.translatable("pocketsun.rocket.stage" + (s + 1))), tx + 10, ty, done ? Glass.GREEN : now ? Glass.AMBER : 0xFF5E7284);
+                Glass.glow(g, tx + 3, ty + 5, now ? 6 : 4, done ? Glass.GREEN : now ? Glass.AMBER : 0xFF3A5064);
                 ty += 13;
                 if (!now) continue;
                 List<Rocket.Need> needs = Rocket.STAGES.get(s);
@@ -449,22 +444,21 @@ public final class MarsScreens {
                 for (int i = 0; i < needs.size(); i++) {
                     Rocket.Need need = needs.get(i);
                     ItemStack icon = need.icon().get();
-                    MarsUi.slot(g, tx + 3, ty - 3);
+                    Glass.panel(g, tx + 2, ty - 4, 18, 18, 4, 0, 0xA0162230, 0xFF3A6480);
                     g.renderItem(icon, tx + 3, ty - 3);
                     float f = given[i] / (float) need.count();
                     int bx = tx + 24, bw = w - 76 - 24 - 22;
                     Component name = need.name() == null ? icon.getHoverName() : Component.translatable(need.name());
-                    g.drawString(font, font.plainSubstrByWidth(name.getString(), bw - 40), bx, ty - 1, 0xFFDCE4EC);
+                    Glass.write(g, Glass.small(name), bx, ty - 2, Glass.WHITE);
                     String count = given[i] + "/" + need.count();
-                    g.drawString(font, count, bx + bw - font.width(count), ty - 1, f >= 1 ? 0xFF6FE08C : 0xFFFFD27A);
-                    g.fill(bx, ty + 9, bx + bw, ty + 12, 0xFF14121A);
-                    g.fill(bx, ty + 9, bx + (int) (bw * f), ty + 12, f >= 1 ? 0xFF4FC070 : 0xFFE0A040);
+                    Glass.write(g, Glass.small(Component.literal(count)), bx + bw - font.width(Glass.small(Component.literal(count))), ty - 2, f >= 1 ? Glass.GREEN : Glass.AMBER);
+                    Glass.bar(g, bx, ty + 8, bw, 5, f, f >= 1 ? 0xFF4FC070 : 0xFFE0A040);
                     ty += 19;
                 }
                 ty += 3;
             }
             if (!ready) {
-                for (FormattedCharSequence row : font.split(Component.translatable("pocketsun.rocket.hint"), w - 92)) {
+                for (FormattedCharSequence row : font.split(Glass.small(Component.translatable("pocketsun.rocket.hint")), w - 92)) {
                     g.drawString(font, row, tx, ty + 6, 0xFF93B6D0, false);
                     ty += 10;
                 }
@@ -472,18 +466,13 @@ public final class MarsScreens {
             if (ready) {
                 // звёздная карта: дальше Марса курс ведёт в неизвестность
                 int my = ty + 2, mw = w - 92;
-                MarsUi.box(g, tx, my, mw, 46);
-                for (int i = 0; i < 40; i++) g.fill(tx + 4 + (i * i * 37 + i * 101) % (mw - 8), my + 4 + (i * i * 13 + i * 7) % 38, tx + 5 + (i * i * 37 + i * 101) % (mw - 8), my + 5 + (i * i * 13 + i * 7) % 38, i % 3 == 0 ? 0xFF8B8994 : 0xFF504D5B);
-                g.fill(tx + 10, my + 23, tx + mw - 10, my + 24, 0xFF3B3846);
-                MarsUi.planet(g, tx + 8, my + 12, 24, new int[]{0xFFF8B456, 0xFFFFE08C, 0xFFFFFFFF}, 1);
-                MarsUi.planet(g, tx + 46, my + 20, 8, new int[]{0xFF3B3846, 0xFF504D5B, 0xFF6382A8}, 2);
-                MarsUi.planet(g, tx + 72, my + 16, 16, new int[]{0xFF7A3230, 0xFFBD5C33, 0xFFE3924B, 0xFFF0AE66}, 3);
-                boolean blink = System.currentTimeMillis() / 500 % 2 == 0;
-                MarsUi.planet(g, tx + mw - 40, my + 12, 24, blink ? new int[]{0xFF3F5078, 0xFF6382A8, 0xFF93B6D0, 0xFFC6E2EC} : new int[]{0xFF2B2834, 0xFF3B3846, 0xFF504D5B}, 4);
-                g.drawCenteredString(font, "?", tx + mw - 28, my + 20, 0xFFFFFFFF);
-                for (int k = tx + 92; k < tx + mw - 44; k += 6) g.fill(k, my + 23, k + 3, my + 25, 0xFF3CC4E8);
-                int line = my + 50;
-                for (FormattedCharSequence row : font.split(Component.translatable("pocketsun.rocket.course"), mw)) {
+                Glass.panel(g, tx, my, mw, 40, 7, 0.4f, 0xC0142433, 0xFF6CDCFF);
+                Glass.glow(g, tx + 24, my + 20, 26, 0xFFFFC060);
+                Glass.glow(g, tx + 24, my + 20, 9, 0xFFFFFFFF);
+                for (int k = 0; k < 7; k++) Glass.glow(g, tx + 58 + k * (mw - 96) / 7f, my + 20, 3, 0xFF6CDCFF);
+                Glass.glow(g, tx + mw - 24, my + 20, 16, 0xFFFFD890);
+                int line = my + 46;
+                for (FormattedCharSequence row : font.split(Glass.small(Component.translatable("pocketsun.rocket.course")), mw)) {
                     g.drawString(font, row, tx, line, 0xFF93B6D0, false);
                     line += 10;
                 }

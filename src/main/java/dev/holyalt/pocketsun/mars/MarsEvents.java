@@ -85,6 +85,11 @@ public final class MarsEvents {
         } else air = max;
         player.setData(Mars.AIR.get(), air);
         int shield = Radiation.tick(player);
+        if (Venus.here(player.level())) {
+            Venus.player(player, safe);
+            if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.venusWeather == Venus.GALE, data.venusWeather, 0, Venus.celsius(player.getY()), Math.max(0, Venus.pressure(player.getY())), shield));
+            return;
+        }
         Static.player(player, mars && data.storm > 0, safe && !(player.getVehicle() instanceof Rover));
         if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, mars && data.storm > 0, mars ? data.weather : 0, player.getData(Mars.CHARGE.get()), Math.round(data.terra * 10), data.aim > 0 ? data.mirrors : 0, shield));
     }
@@ -248,6 +253,7 @@ public final class MarsEvents {
         Static.clear();
         Terra.clear();
         Awake.clear();
+        Venus.clear();
         Flight.clear();
     }
 }
