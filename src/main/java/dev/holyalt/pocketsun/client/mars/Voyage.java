@@ -152,7 +152,11 @@ final class Voyage extends Screen {
         pose.popPose();
         Shots.bars(g, width, height, 1);
         Component name = Component.translatable("pocketsun.body." + Space.NAMES.get(to));
-        dev.holyalt.pocketsun.client.Glass.name(g, width, height * 7 / 10 - 6, name.getString(), Component.translatable("pocketsun.flight.way").getString(), t / 20 - 2, (way - t) / 20 - 0.5f);
+        // название поверх ракеты
+        pose.pushPose();
+        pose.translate(0, 0, 880);
+        dev.holyalt.pocketsun.client.Glass.name(g, width, height * 7 / 10, name.getString(), Component.translatable("pocketsun.flight.way").getString(), t / 20 - 2, (way - t) / 20 - 0.5f);
+        pose.popPose();
         float dark = Math.max(1 - t / 14, (t - way + 12) / 12);
         if (far) for (float cut : to == Flight.VENUS ? new float[]{0.26f, 0.68f} : new float[]{0.30f, 0.62f}) dark = Math.max(dark, 1 - Math.abs(k - cut) * way / 9);
         if (dark > 0.02f) {

@@ -72,7 +72,7 @@ public final class Glass {
             }
             x += font.width(big(title, i)) + 3;
         }
-        int half = (int) (total * 0.5f * ease((since - 0.3f) / 1.1f)), line = (int) y + 33;
+        int half = (int) (total * 0.5f * ease((since - 0.3f) / 1.1f)), line = (int) y + 28;
         g.fill(width / 2 - half, line, width / 2 + half, line + 1, (int) (190 * fade) << 24 | 0xE0A060);
         int alpha = (int) (235 * fade * ease((since - 0.9f) / 0.6f));
         if (alpha > 8 && !under.isEmpty()) {

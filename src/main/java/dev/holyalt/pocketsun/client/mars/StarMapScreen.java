@@ -35,7 +35,7 @@ public class StarMapScreen extends Screen {
     private MarsNetwork.ShipState state;
     private boolean wide;
     private int chosen = -1, age;
-    private float zoom, mark, lookX, lookY;
+    private float zoom = 0.12f, mark, lookX, lookY;
     private long last;
     private Glass.Button fly, view;
     private final Glass.Button[] fill = new Glass.Button[3];
@@ -96,7 +96,7 @@ public class StarMapScreen extends Screen {
     private void turn(boolean to) {
         if (wide == to) return;
         wide = to;
-        zoom = 0;
+        zoom = 0.12f;
         chosen = -1;
         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, wide ? 0.7f : 1.2f));
     }
@@ -246,6 +246,8 @@ public class StarMapScreen extends Screen {
             }
             if (busy) continue;
             taken.add(new float[]{p[0], half, top});
+            // тёмная подложка: подпись читается и на фоне Солнца
+            for (int s = 0; s < 4; s++) Glass.centre(g, name, p[0] + (s % 2 == 0 ? 0.7f : -0.7f), top + (s < 2 ? 0.7f : -0.7f), 0x90000000);
             Glass.centre(g, name, p[0], top, i == chosen ? 0xFFBFF0FF : i == hot ? 0xFFFFFFFF : stands ? 0xFFA8E8C0 : 0xC0B8CCDC);
         }
         side(g, t);

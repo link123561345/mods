@@ -324,6 +324,7 @@ public final class Venus {
     }
 
     static void begin(ServerLevel level, MarsData data, int kind) {
+        if (level.players().isEmpty()) kind = CALM;
         data.venusWeather = kind;
         data.venusLeft = kind == ERUPTION ? 1300 + level.random.nextInt(700) : 1900 + level.random.nextInt(1700);
         if (kind == CALM) data.venusLeft = 0;

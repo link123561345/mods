@@ -125,7 +125,9 @@ public final class VenusClient {
 
     @SubscribeEvent
     public static void level(RenderLevelStageEvent event) {
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL && here(Minecraft.getInstance())) Rain.render(event, acid * 0.9f, 1, 0.86f, 0.42f);
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || !here(Minecraft.getInstance())) return;
+        Fountain.render(event, volcano, fire);
+        Rain.render(event, acid * 0.9f, 1, 0.86f, 0.42f);
     }
 
     // ------------------------------------------------------------------ туман
