@@ -1,0 +1,276 @@
+
+Welcome to Gradle 8.12!
+
+Here are the highlights of this release:
+ - Enhanced error and warning reporting with the Problems API
+ - File-system watching support on Alpine Linux
+ - Build and test Swift 6 libraries and apps
+
+For more details see https://docs.gradle.org/8.12/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.12/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :createMinecraftArtifacts
+Performing periodic cache maintenance on /home/runner/.gradle/caches/neoformruntime
+Cleaning intermediate results cache in /home/runner/.gradle/caches/neoformruntime/intermediate_results
+ Maximum age: 744h
+ Maximum cache size: 1 GiB
+ [0;2;3m22 files found[0m
+ [0;2;3m155 MiB overall size[0m
+ [0;2;3m0 expired keys found[0m
+Loaded 110 artifacts from /home/runner/work/mods/mods/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+[1m*** Started working on [4mdownloadJson[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.01s
+[1m*** Started working on [4mdownloadClientMappings[0m[0m
+[1m*** Started working on [4mdownloadServer[0m[0m
+[1m*** Started working on [4mdownloadClient[0m[0m
+[1m*** Started working on [4mlistLibraries[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.03s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.03s
+ [1m[92m✓[0m Completed [4mdownloadClientMappings[0m in 0.03s
+ [1m[92m✓[0m Completed [4mlistLibraries[0m in 0.04s
+[1m*** Started working on [4mmergeMappings[0m[0m
+[1m*** Started working on [4mstripClient[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:2.1.2:fatjar
+[1m*** Started working on [4mextractServer[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:2.1.2:fatjar
+ [1m[92m✓[0m Completed [4mextractServer[0m in 0.77s
+[1m*** Started working on [4mstripServer[0m[0m
+ [1m[92m✓[0m Completed [4mstripServer[0m in 2.10s
+ [1m[92m✓[0m Completed [4mstripClient[0m in 3.13s
+[1m*** Started working on [4mmerge[0m[0m
+ ↳ Running external tool net.neoforged:mergetool:2.0.3:fatjar
+ [1m[92m✓[0m Completed [4mmergeMappings[0m in 3.31s
+ [1m[92m✓[0m Completed [4mmerge[0m in 2.73s
+[1m*** Started working on [4mrename[0m[0m
+ ↳ Running external tool net.neoforged:AutoRenamingTool:2.0.3:all
+ [1m[92m✓[0m Completed [4mrename[0m in 4.72s
+[1m*** Started working on [4mdecompile[0m[0m
+ ↳ Running external tool org.vineflower:vineflower:1.10.1
+ [1m[92m✓[0m Completed [4mdecompile[0m in 48.81s
+[1m*** Started working on [4minject[0m[0m
+ [1m[92m✓[0m Completed [4minject[0m in 1.65s
+[1m*** Started working on [4mpatch[0m[0m
+ ↳ Running external tool io.codechicken:DiffPatch:2.0.0.36:all
+ [1m[92m✓[0m Completed [4mpatch[0m in 2.32s
+[1m*** Started working on [4mapplyNeoforgePatches[0m[0m
+ ↳ Running external tool io.codechicken:DiffPatch:2.0.0.36:all
+ [1m[92m✓[0m Completed [4mapplyNeoforgePatches[0m in 1.76s
+[1m*** Started working on [4mtransformSources[0m[0m
+ ↳ Running external tool net.neoforged.jst:jst-cli-bundle:1.0.66
+ [1m[92m✓[0m Completed [4mtransformSources[0m in 6.67s
+[1m*** Started working on [4mrecompile[0m[0m
+ 110 items on the compile classpath
+ 0 items on the sourcepath
+[1m*** Started working on [4msourcesWithNeoForge[0m[0m
+ Compiling 5364 source files
+ [1m[92m✓[0m Completed [4msourcesWithNeoForge[0m in 3.04s
+Copied 0 resource files
+ [1m[92m✓[0m Completed [4mrecompile[0m in 28.88s
+[1m*** Started working on [4mcompiledWithNeoForge[0m[0m
+Cannot inject duplicate file mcp/client/Start.class
+ [1m[92m✓[0m Completed [4mcompiledWithNeoForge[0m in 3.93s
+[1m*** Started working on [4msourcesAndCompiledWithNeoForge[0m[0m
+ [1m[92m✓[0m Completed [4msourcesAndCompiledWithNeoForge[0m in 2.13s
+Total runtime: 107.71s
+
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :processResources
+> Task :classes
+
+> Task :downloadAssets
+Failed to read downloaded asset index: task ':downloadAssets' property 'assetPropertiesFile'
+Loaded 110 artifacts from /home/runner/work/mods/mods/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+100/3890 downloads
+200/3890 downloads
+300/3890 downloads
+400/3890 downloads
+500/3890 downloads
+600/3890 downloads
+700/3890 downloads
+800/3890 downloads
+900/3890 downloads
+1000/3890 downloads
+1100/3890 downloads
+1200/3890 downloads
+1300/3890 downloads
+1400/3890 downloads
+1500/3890 downloads
+1600/3890 downloads
+1700/3890 downloads
+1800/3890 downloads
+1900/3890 downloads
+2000/3890 downloads
+2100/3890 downloads
+2200/3890 downloads
+2300/3890 downloads
+2400/3890 downloads
+2500/3890 downloads
+2600/3890 downloads
+2700/3890 downloads
+2800/3890 downloads
+2900/3890 downloads
+3000/3890 downloads
+3100/3890 downloads
+3200/3890 downloads
+3300/3890 downloads
+3400/3890 downloads
+3500/3890 downloads
+3600/3890 downloads
+3700/3890 downloads
+3800/3890 downloads
+Downloaded 3890 files with a total size of 790 MiB
+
+> Task :writeServerLegacyClasspath
+> Task :prepareServerRun
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[17:38:20] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserveruserdev, --gameDir, ., --fml.neoForgeVersion, 21.1.77, --fml.fmlVersion, 4.0.31, --fml.mcVersion, 1.21.1, --fml.neoFormVersion, 20240808.144430, --nogui]
+[17:38:20] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[17:38:20] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.4+main.d2e20e43 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[17:38:20] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Configuration file /home/runner/work/mods/mods/run/config/fml.toml is not correct. Correcting
+[17:38:20] [main/INFO] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [disableConfigWatcher] was corrected from null to false
+[17:38:20] [main/INFO] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[17:38:20] [main/INFO] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[17:38:20] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserveruserdev
+[17:38:20] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/2af2f021d8e02a0220dc27a7a72b4666d66d44ca/sponge-mixin-0.15.2+mixin.0.8.7.jar%2387!/ Service=ModLauncher Env=SERVER
+[17:38:20] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[17:38:20] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Collapse planet 3.4.0 (pocketsun)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.77 (neoforge)
+[17:38:21] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[17:38:21] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserveruserdev' with arguments [--gameDir, ., --nogui]
+[17:38:22] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+[17:38:27] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[17:38:27] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[17:38:27] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[17:38:27] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[17:38:27] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[17:38:27] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.77, for MC 1.21.1
+[17:38:28] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[17:38:28] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/mods/mods/build/moddev/artifacts/neoforge-21.1.77.jar%23119!/assets/.mcassetsroot' uses unexpected schema
+[17:38:28] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/mods/mods/build/moddev/artifacts/neoforge-21.1.77.jar%23119!/data/.mcassetsroot' uses unexpected schema
+[17:38:28] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[17:38:29] [main/INFO] [minecraft/RecipeManager]: Loaded 1559 recipes
+[17:38:29] [main/INFO] [minecraft/AdvancementTree]: Loaded 1446 advancements
+[17:38:29] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[17:38:29] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[17:38:29] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[17:38:29] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[17:38:30] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[17:38:30] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[17:38:30] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[17:38:30] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[17:38:30] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[17:38:30] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[17:38:30] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[17:38:35] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[17:38:35] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[17:38:35] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[17:38:36] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[17:38:36] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[17:38:37] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[17:38:37] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[17:38:38] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[17:38:38] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 40%
+[17:38:39] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[17:38:39] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[17:38:40] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[17:38:40] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 5069 ms
+[17:38:40] [Server thread/INFO] [minecraft/DedicatedServer]: Done (10.365s)! For help, type "help"
+[17:38:40] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[17:38:40] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[17:38:43] [Server thread/INFO] [minecraft/PlayerList]: Bot[embedded] logged in with entity id 24 at (8.5, 97.0, 8.5)
+[17:38:43] [Server thread/INFO] [minecraft/MinecraftServer]: Bot joined the game
+[17:38:47] [Server thread/INFO] [minecraft/MinecraftServer]: Bot has made the advancement [Red Soil]
+PROBE [0:00] высадка BlockPos{x=-339, y=68, z=13} шлем 1 pocketsun:spacesuit_helmet
+PROBE [0:00] рецептов 1163, известна цена 337
+PROBE [0:00] сундук: {airlock_door=2, bread=6, cable=7, hull_glass=12, hull_plating=45, hydroponic_bed=8, iron_pickaxe=1, mars_ice=12, oak_log=12, oak_sapling=2, oxygen_canister=6, oxygen_generator=1, potato=10, red_bed=1, signal_scanner=1, solar_panel=1, torch=23}
+PROBE [0:00] готово: ракета на площадке
+PROBE [0:00] грядок 8
+[17:38:49] [Server thread/INFO] [minecraft/MinecraftServer]: Bot has made the advancement [Isn't It Iron Pick]
+PROBE [0:01] блок mars_regolith кирка 1 minecraft:iron_pickaxe 0 тиков 18
+[17:38:50] [Server thread/INFO] [minecraft/MinecraftServer]: Bot has made the advancement [Stone Age]
+PROBE [0:02] поход 1 y36 воздух 4392/6000 1 мин: {coal=12, raw_copper=23, raw_iron=2} штольня 0 м
+PROBE [0:03] цель «деревянная и каменная база» за 2 мин
+[17:38:52] [Server thread/INFO] [minecraft/MinecraftServer]: Bot has reached the goal [A Guest from Afar]
+PROBE [0:05] цель «вторая кирка и баллоны» за 2 мин
+PROBE [0:06] блок mars_stone кирка 1 minecraft:iron_pickaxe 150 тиков 8
+PROBE [0:07] блок mars_stone кирка 1 minecraft:iron_pickaxe 50 тиков 8
+PROBE [0:09] блок mars_stone кирка 1 minecraft:iron_pickaxe 200 тиков 8
+PROBE [0:11] блок mars_ice кирка 1 minecraft:iron_pickaxe 100 тиков 4
+PROBE [0:12] первый баллон: 899 -> 4499
+PROBE [0:13] блок mars_basalt кирка 2 minecraft:quartz 0 тиков 220
+PROBE [0:16] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 149 тиков 9
+PROBE [0:18] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 299 тиков 9
+[17:39:14] [Server thread/INFO] [minecraft/MinecraftServer]: Bot has made the advancement [Fuel of Stars]
+PROBE [0:19] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 449 тиков 9
+PROBE [0:21] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 599 тиков 9
+PROBE [0:22] поход 5 y-18 воздух 3869/6000 8 мин: {helium_crystal=8, raw_gold=5, raw_iron=8, raw_titanium=22, redstone=3, sulfur=29} штольня 307 м
+PROBE [0:25] цель «прессы и ток» за 19 мин
+PROBE [0:25] станок compressor стоит, кабеля осталось 6
+PROBE [0:27] блок hematite_ore кирка 1 pocketsun:titanium_pickaxe 749 тиков 15
+PROBE [0:29] цель «скафандр первого уровня» за 4 мин
+PROBE [0:29] броня 3 запас воздуха 12000
+[17:39:23] [Server thread/INFO] [minecraft/MinecraftServer]: Bot has made the advancement [Spacewalk]
+PROBE [0:30] цель «титановая кирка» за 0 мин
+PROBE [0:30] не хватает для «сборочный стол»: {raw_titanium=1, redstone=9} уголь 4 кирка 1 pocketsun:titanium_pickaxe
+PROBE [0:34] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 899 тиков 9
+[17:39:27] [Server thread/INFO] [minecraft/MinecraftServer]: Bot has made the advancement [Diamonds!]
+PROBE [0:38] цель «сборочный стол» за 8 мин
+[17:39:30] [Server thread/INFO] [minecraft/MinecraftServer]: Bot has made the advancement [Rain from Home]
+PROBE [0:40] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 1049 тиков 9
+PROBE [0:42] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 99 тиков 9
+PROBE [0:44] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 249 тиков 9
+PROBE [0:47] блок mars_stone кирка 1 pocketsun:titanium_pickaxe 399 тиков 6
+PROBE [0:47] поход 9 y50 воздух 11340/12000 0 мин: {coal=9, raw_iron=10} штольня 0 м
+PROBE [0:48] цель «очиститель» за 10 мин
+PROBE [0:48] станок fuel_refinery стоит, кабеля осталось 3
+PROBE [0:50] блок mars_stone кирка 1 pocketsun:titanium_pickaxe 549 тиков 6
+PROBE [0:52] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 699 тиков 9
+PROBE [0:53] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 849 тиков 9
+PROBE [0:55] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 999 тиков 9
+PROBE [0:56] блок mars_copper_ore кирка 1 pocketsun:titanium_pickaxe 49 тиков 15
+PROBE [0:58] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 199 тиков 9
+PROBE [0:59] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 349 тиков 9
+PROBE [1:01] блок sulfur_ore кирка 1 pocketsun:titanium_pickaxe 499 тиков 15
+PROBE [1:03] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 649 тиков 9
+PROBE [1:04] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 799 тиков 9
+PROBE [1:06] блок mars_lichen кирка 1 pocketsun:titanium_pickaxe 949 тиков 3
+PROBE [1:07] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 1099 тиков 9
+PROBE [1:08] не хватает для «детали этапа 1»: {raw_titanium=25} уголь 17 кирка 0 minecraft:air
+PROBE [1:11] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 148 тиков 9
+PROBE [1:13] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 298 тиков 9
+PROBE [1:14] блок mars_basalt кирка 1 pocketsun:titanium_pickaxe 448 тиков 9
+PROBE [1:22] цель «детали этапа 1» за 33 мин
+PROBE [1:22] сдано, осталось в карманах []
+PROBE [1:22] готово: ракета, этап 1
+[17:40:08] [Server thread/INFO] [minecraft/MinecraftServer]: Bot has reached the goal [Back in Shape]
+PROBE [1:39] не хватает для «детали этапа 2»: {potato=28, raw_titanium=1} уголь 6 кирка 1 pocketsun:titanium_pickaxe
+PROBE [2:09] не хватает для «детали этапа 2»: {potato=19, raw_titanium=1} уголь 6 кирка 1 pocketsun:titanium_pickaxe
+PROBE [2:36] блок mars_stone кирка 1 pocketsun:titanium_pickaxe 598 тиков 6
+PROBE [2:37] блок mars_stone кирка 1 pocketsun:titanium_pickaxe 748 тиков 6
+PROBE [2:39] блок mars_stone кирка 1 pocketsun:titanium_pickaxe 898 тиков 6
+PROBE [2:40] блок mars_quartz_ore кирка 1 pocketsun:titanium_pickaxe 1048 тиков 15
+PROBE [2:41] поход 13 y50 воздух 4057/12000 5 мин: {coal=6, raw_copper=129, raw_iron=53} штольня 203 м
+[17:41:10] [Server thread/INFO] [minecraft/MinecraftServer]: Bot has made the advancement [Getting an Upgrade]
+PROBE [2:45] блок mars_stone кирка 1 minecraft:stone_pickaxe 97 тиков 12
+PROBE [2:49] блок mars_stone кирка 1 minecraft:stone_pickaxe 115 тиков 12
+PROBE [2:50] цель «детали этапа 2» за 88 мин
+PROBE [2:50] сдано, осталось в карманах []
+PROBE [2:50] готово: ракета, этап 2
+PROBE [2:50] не хватает для «детали этапа 3»: {raw_titanium=20} уголь 4 кирка 0 minecraft:air
+PROBE [2:53] блок mars_basalt кирка 1 minecraft:iron_pickaxe 133 тиков 11
