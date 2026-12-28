@@ -97,16 +97,16 @@ it = json.load(open(A+"models/block/weather_station.json")); it["textures"]["b"]
 art("acid_flask", ["......kkkk......", "......kooK......", "......kkkk......", ".......ww.......", "......wggw......", ".....wggggw.....", "....wggGgggw....", "...waaaaaaaaw...", "...wAaaaaaBaw...", "...waaBaaaaaw...", "...waaaaaAaaw...", "....waaaaaaw....", ".....wwwwww....."], {"k": "4a3020", "o": "b8783c", "K": "8a5428", "w": "d0e4ec", "g": "8cacbc", "G": "ffffff", "a": "a8b828", "A": "dcec5c", "B": "fbffc0"})
 STEEL_ = STEEL; STEEL = WO+["f0f6fa"]; kit("vault_kit", ("ffe0b0", "c0905c"), [(7, 11, "ff9a48"), (8, 11, "ff9a48"), (7, 9, "2c3038"), (8, 9, "2c3038"), (7, 8, "2c3038"), (8, 8, "2c3038")]); STEEL = STEEL_
 AMB = ["5c2408", "a04810", "e07c1c", "ffb040", "ffdc84", "fff8d8"]
-def recolor3(im):                                               # та же выкройка: тёмный сплав, раскалённые швы, золотое стекло
+def recolor3(im, dim=1.):                                              # та же выкройка: тёмный сплав, раскалённые швы, золотое стекло
     a = np.array(im.convert("RGBA")).astype(float); out = a.copy()
     for y, x in zip(*np.where(a[..., 3] > 0)):
-        r_, g_, b_ = a[y, x, :3]; hi, lo_ = max(r_, g_, b_), min(r_, g_, b_); l_ = (r_+g_+b_)/765
+        r_, g_, b_ = a[y, x, :3]; hi, lo_ = max(r_, g_, b_), min(r_, g_, b_); l_ = (r_+g_+b_)/765*dim
         if r_ > b_+38: out[y, x, :3] = rgb(AMB[min(5, 1+int(l_*5.6))])
         elif hi-lo_ > 60: out[y, x, :3] = rgb(AMB[min(5, 2+int(l_*4))])
         else: out[y, x, :3] = rgb(["15181e", "232830", "363e4a", "4c5866", "6a7886", "96a4b0", "d4dee6"][min(6, int(l_**1.15*7))])
     return Image.fromarray(out.astype("uint8"), "RGBA")
 PARTS_ = ("helmet", "chestplate", "leggings", "boots")
-for l_ in (1, 2): recolor3(Image.open(A+f"textures/models/armor/spacesuit_layer_{l_}.png")).save(A+f"textures/models/armor/refractory_suit_layer_{l_}.png")
+for l_ in (1, 2): recolor3(Image.open(A+f"textures/models/armor/spacesuit_layer_{l_}.png"), .66).save(A+f"textures/models/armor/refractory_suit_layer_{l_}.png")
 for p_ in PARTS_: recolor3(Image.open(A+f"textures/item/spacesuit_{p_}.png")).save(A+f"textures/item/refractory_suit_{p_}.png"); item_flat("refractory_suit_"+p_)
 for t_, p_ in (("head_armor", "helmet"), ("chest_armor", "chestplate"), ("leg_armor", "leggings"), ("foot_armor", "boots")): more(R+f"data/minecraft/tags/item/{t_}.json", ["refractory_suit_"+p_])
 tag("item", "tier_3", ["refractory_suit_"+p_ for p_ in PARTS_])

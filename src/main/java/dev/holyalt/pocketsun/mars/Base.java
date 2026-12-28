@@ -180,7 +180,13 @@ public final class Base {
         for (int b = -3; b <= 3; b++) p.put(-R - 2, 1, b, b % 3 == 0 ? Mars.WIND_TURBINE.get() : Mars.TUNGSTEN_PLATING.get(), 62 + Math.abs(b) * 2);
         // над ветряками пусто, иначе их не раскрутит
         for (int b = -3; b <= 3; b++) p.put(-R - 2, 2, b, Blocks.AIR, 2);
-        p.put(-1, 1, -4, Mars.COOLER.get().defaultBlockState().setValue(Machine.FACING, p.side), 78);
+        // охладитель в полу посередине, чтобы холода хватило на весь купол; ток идёт к нему под плитами
+        for (int a = -R; a <= 0; a++) {
+            p.put(a, -1, 0, Mars.CABLE.get(), 40);
+            p.put(a, -2, 0, Mars.TUNGSTEN_PLATING.get(), 12);
+        }
+        p.put(-R, 0, 0, Mars.CABLE.get(), 41);
+        p.put(0, 0, 0, Mars.COOLER.get().defaultBlockState().setValue(Machine.FACING, back), 78);
         return p;
     }
 
