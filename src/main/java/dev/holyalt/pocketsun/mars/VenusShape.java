@@ -128,4 +128,45 @@ final class VenusShape {
         }
         return Math.max(9, Math.min(228, h));
     }
+
+    // ------------------------------------------------------------------ лавовые трубки
+
+    /** Уровень, по которому ходят в трубке. Лава в русле стоит на два блока ниже. */
+    static final int FLOOR = 23;
+
+    private static double line(Field f, double x, double z) {
+        return f.at(x * 0.19 + 2100, 51, z * 0.19);
+    }
+
+    /** Трубка под этим местом: расстояние до её середины со знаком, полуширина (0 - трубки нет), насколько провалена крыша, от 0 до 1. */
+    static double[] tube(Field f, double x, double z) {
+        double n = line(f, x, z), a = (line(f, x + 3, z) - line(f, x - 3, z)) / 6, b = (line(f, x, z + 3) - line(f, x, z - 3)) / 6, s = n / Math.max(0.0005, Math.hypot(a, b));
+        if (Math.abs(s) > 60) return new double[]{Math.copySign(60, s), 0, 0};
+        double w = Math.max(5, Math.min(11, 7.6 + 13 * f.at(x * 0.9 - 500, 53, z * 0.9))) * (1 - plateau(f, x, z)) * (1 - peaks(f, x, z));
+        return new double[]{s, w < 3.2 ? 0 : w, smooth((f.at(x * 0.7 + 700, 55, z * 0.7) - 0.25) / 0.09)};
+    }
+
+    /** Ближайший провал, через который можно спуститься в трубку, или null. */
+    static int[] skylight(Field f, int x, int z, int reach) {
+        int[] best = null;
+        double far = reach;
+        for (int i = -reach; i <= reach; i += 14) for (int k = -reach; k <= reach; k += 14) {
+            double d = Math.hypot(i, k);
+            if (d >= far) continue;
+            double[] c = tube(f, x + i, z + k);
+            if (c[1] == 0 || c[2] < 0.7 || Math.abs(c[0]) > c[1] + 5) continue;
+            far = d;
+            best = new int[]{x + i, z + k};
+        }
+        return best;
+    }
+
+    /** Форма трубки: меньше нуля - пустота. Свод, ровный пол, русло посередине; под провалом воронка до поверхности и куча обломков. */
+    static double tunnel(double y, double s, double w, double q) {
+        if (w < 3 || y < 17) return 1;
+        double k = s / w;
+        if (y < FLOOR) return q > 0.35 ? 1 : (s - Math.max(1.4, (w - 5) * 0.75)) / 2;
+        double up = (y - FLOOR) / (7.5 + 0.35 * w + 62 * q), wide = w * ((1 - q) * Math.sqrt(Math.max(0, 1 - up * up)) + q * (up > 1 ? 0 : 0.95 + 0.026 * (y - FLOOR)));
+        return Math.max(Math.max(-1, Math.min(1, (s - wide) / 3)), Math.max(-1, (FLOOR - 0.5 + 7 * q * Math.max(0, 1 - k) - y) / 2));
+    }
 }

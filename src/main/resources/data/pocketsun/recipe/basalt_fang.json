@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "#",
+  "#"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:glazed_basalt"
+  }
+ },
+ "result": {
+  "id": "pocketsun:basalt_fang",
+  "count": 4
+ }
+}

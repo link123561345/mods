@@ -1,0 +1,28 @@
+{
+ "variants": {
+  "facing=north,lit=false": {
+   "model": "pocketsun:block/wind_turbine"
+  },
+  "facing=north,lit=true": {
+   "model": "pocketsun:block/wind_turbine"
+  },
+  "facing=east,lit=false": {
+   "model": "pocketsun:block/wind_turbine"
+  },
+  "facing=east,lit=true": {
+   "model": "pocketsun:block/wind_turbine"
+  },
+  "facing=south,lit=false": {
+   "model": "pocketsun:block/wind_turbine"
+  },
+  "facing=south,lit=true": {
+   "model": "pocketsun:block/wind_turbine"
+  },
+  "facing=west,lit=false": {
+   "model": "pocketsun:block/wind_turbine"
+  },
+  "facing=west,lit=true": {
+   "model": "pocketsun:block/wind_turbine"
+  }
+ }
+}

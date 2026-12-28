@@ -1,0 +1,36 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:refractory_suit_helmet"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.suit3"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.suit3.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:refractory_suit_helmet"
+     },
+     {
+      "items": "pocketsun:refractory_suit_chestplate"
+     },
+     {
+      "items": "pocketsun:refractory_suit_leggings"
+     },
+     {
+      "items": "pocketsun:refractory_suit_boots"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/refractory"
+}

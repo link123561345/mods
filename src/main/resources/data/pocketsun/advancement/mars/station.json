@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:weather_station"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.station"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.station.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:weather_station"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/venus"
+}

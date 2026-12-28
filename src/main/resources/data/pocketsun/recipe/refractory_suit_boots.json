@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "R R",
+  "BOB"
+ ],
+ "key": {
+  "R": {
+   "item": "pocketsun:refractory_ingot"
+  },
+  "B": {
+   "item": "pocketsun:bismuth_ingot"
+  },
+  "O": {
+   "item": "pocketsun:phobosite_suit_boots"
+  }
+ },
+ "result": {
+  "id": "pocketsun:refractory_suit_boots",
+  "count": 1
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " R ",
+  "CKC",
+  "PFP"
+ ],
+ "key": {
+  "R": {
+   "item": "pocketsun:titanium_rod"
+  },
+  "C": {
+   "item": "pocketsun:copper_plate"
+  },
+  "K": {
+   "item": "minecraft:clock"
+  },
+  "P": {
+   "item": "pocketsun:iron_plate"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  }
+ },
+ "result": {
+  "id": "pocketsun:weather_station",
+  "count": 1
+ }
+}

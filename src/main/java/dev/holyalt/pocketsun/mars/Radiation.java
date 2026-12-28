@@ -16,10 +16,20 @@ public final class Radiation {
         return Venus.here(level) || level.dimension() == Space.MERCURY || Space.harsh(level) && MarsData.get(level.getServer()).radiation;
     }
 
-    /** Надет весь комплект второго уровня. */
+    /** Уровень скафандра, если он надет целиком: 0, 2 или 3. Детали разных уровней считаются по слабейшей. */
+    public static int tier(Player player) {
+        int least = 3;
+        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            var worn = player.getItemBySlot(slot);
+            least = Math.min(least, worn.is(Mars.HELMET_3.get()) || worn.is(Mars.CHESTPLATE_3.get()) || worn.is(Mars.LEGGINGS_3.get()) || worn.is(Mars.BOOTS_3.get()) ? 3
+                    : worn.is(Mars.HELMET_2.get()) || worn.is(Mars.CHESTPLATE_2.get()) || worn.is(Mars.LEGGINGS_2.get()) || worn.is(Mars.BOOTS_2.get()) ? 2 : 0);
+        }
+        return least;
+    }
+
+    /** Надет весь комплект второго уровня или лучше. */
     public static boolean shielded(Player player) {
-        return player.getItemBySlot(EquipmentSlot.HEAD).is(Mars.HELMET_2.get()) && player.getItemBySlot(EquipmentSlot.CHEST).is(Mars.CHESTPLATE_2.get())
-                && player.getItemBySlot(EquipmentSlot.LEGS).is(Mars.LEGGINGS_2.get()) && player.getItemBySlot(EquipmentSlot.FEET).is(Mars.BOOTS_2.get());
+        return tier(player) >= 2;
     }
 
     /** Раз в тик. Возвращает остаток защиты или -1, если радиации нет. */
@@ -32,18 +42,21 @@ public final class Radiation {
         BlockPos eye = BlockPos.containing(player.getEyePosition());
         boolean venus = Venus.here(player.level());
         // от радиации прикроет и скала, а жара Венеры стоит везде, где нет герметичных стен
-        boolean open = (venus || player.level().canSeeSky(eye)) && !Oxygen.sealed(player.level(), eye) && !Flight.aboard(player.level(), eye) && !(player.getVehicle() instanceof Flight.Ship);
-        if (open && !player.isCreative() && !player.isSpectator()) {
+        boolean open = (venus || player.level().canSeeSky(eye)) && !Oxygen.sealed(player.level(), eye) && !Flight.aboard(player.level(), eye) && !(player.getVehicle() instanceof Flight.Ship) && !(player.getVehicle() instanceof Rover rover && rover.cools());
+        boolean cooled = venus && Heat.cooled(player.level(), eye);
+        if (open && !cooled && !player.isCreative() && !player.isSpectator()) {
             // без полного комплекта защита выгорает за пятнадцать секунд
             double worn = (shielded(player) ? 1 : 20) * (venus ? Venus.drain(player) : 1);
             int next = Math.max(0, left - (int) worn - (player.getRandom().nextDouble() < worn % 1 ? 1 : 0));
-            if (left > 1200 && next <= 1200 || left > 0 && next == 0) player.displayClientMessage(Component.translatable((venus ? "pocketsun.venus.suit." : "pocketsun.radiation.") + (next == 0 ? "over" : "low")), true);
+            // предупреждаем за минуту до конца
+            int minute = venus && tier(player) >= 3 ? 300 : 1200;
+            if (left > minute && next <= minute || left > 0 && next == 0) player.displayClientMessage(Component.translatable((venus ? "pocketsun.venus.suit." : "pocketsun.radiation.") + (next == 0 ? "over" : "low")), true);
             left = next;
             if (left == 0 && player.tickCount % 20 == 0) {
                 player.hurt(MarsDamage.of(player.level(), venus ? MarsDamage.VENUS : MarsDamage.RADIATION, null), 3);
                 if (venus) player.setRemainingFireTicks(30);
             }
-        } else left = Math.min(FULL, left + 5);
+        } else left = Math.min(FULL, left + (cooled ? 12 : 5));
         player.setData(Mars.SHIELD.get(), left);
         return left;
     }

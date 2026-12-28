@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:hull_glass"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.crushed"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.crushed.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/venus"
+}

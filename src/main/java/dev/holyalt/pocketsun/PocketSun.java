@@ -50,7 +50,7 @@ public class PocketSun {
     public static final ModConfigSpec CONFIG;
     public static final ModConfigSpec.IntValue RADIUS;
     public static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue CINEMA, SUN_OPS;
-    public static final ModConfigSpec.BooleanValue STORMS, METEORS, VISOR, DUST_DEVILS, HAZE, MOTION, MOTES, SCENES, QUAKES, STATIC, SUIT_SOUND;
+    public static final ModConfigSpec.BooleanValue STORMS, METEORS, VISOR, DUST_DEVILS, HAZE, MOTION, MOTES, SCENES, QUAKES, STATIC, SUIT_SOUND, PRESSURE, CAVE_INS;
     public static final ModConfigSpec.IntValue HAZE_CHUNKS;
     public static final ModConfigSpec.DoubleValue OXYGEN_USE, SHAKE, TERRA;
 
@@ -68,6 +68,8 @@ public class PocketSun {
         QUAKES = builder.comment("Марсотрясения и разломы. Базы, ракету и постройки предшественников они не трогают.").define("marsquakes", true);
         SHAKE = builder.comment("Как сильно дрожит камера при марсотрясении. 0 = не дрожит (только у себя).").defineInRange("quakeShake", 1.0, 0.0, 2.0);
         TERRA = builder.comment("Скорость терраформирования. 1 = обычная, 5 = впятеро быстрее.").defineInRange("terraformSpeed", 1.0, 0.0, 100.0);
+        PRESSURE = builder.comment("Давление Венеры ломает стены баз, которые не из вольфрама.").define("venusPressure", true);
+        CAVE_INS = builder.comment("Обвалы в лавовых трубках Венеры.").define("caveIns", true);
         METEORS = builder.comment("Падение обломков Земли.").define("earthFragments", true);
         VISOR = builder.comment("Рамка стекла шлема на экране (только у себя).").define("helmetVisor", true);
         DUST_DEVILS = builder.comment("Пылевые смерчи на горизонте (только у себя).").define("dustDevils", true);
@@ -108,7 +110,8 @@ public class PocketSun {
                         }))
                         .then(Commands.literal("weather").requires(ADMIN).then(Commands.argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word())
                                 .suggests((context, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(dev.holyalt.pocketsun.mars.Venus.kinds(context.getSource().getLevel()), builder))
-                                .executes(context -> dev.holyalt.pocketsun.mars.Venus.set(context.getSource().getLevel(), com.mojang.brigadier.arguments.StringArgumentType.getString(context, "kind")) ? 1 : 0)))
+                                .executes(context -> dev.holyalt.pocketsun.mars.Venus.set(context.getSource().getLevel(), com.mojang.brigadier.arguments.StringArgumentType.getString(context, "kind")) ? 1 : 0)
+                                .then(Commands.argument("seconds", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3600)).executes(context -> dev.holyalt.pocketsun.mars.Venus.later(context.getSource().getLevel(), com.mojang.brigadier.arguments.StringArgumentType.getString(context, "kind"), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "seconds")) ? 1 : 0))))
                         .then(Commands.literal("quake").requires(ADMIN).then(Commands.argument("power", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3))
                                 .executes(context -> dev.holyalt.pocketsun.mars.Quake.command(context.getSource().getServer(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "power")) ? 1 : 0)))
                         .then(Commands.literal("rescue").executes(context -> {

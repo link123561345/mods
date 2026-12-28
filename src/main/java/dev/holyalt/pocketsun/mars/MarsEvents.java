@@ -236,6 +236,14 @@ public final class MarsEvents {
         if (event.getEntity() instanceof ServerPlayer player && player.level().dimension() == Mars.LEVEL) Static.touch(player, event.getPos());
     }
 
+    /** Жаростойкому скафандру не страшны ни раскалённый камень, ни огонь, а лава прожигает его медленно. */
+    @SubscribeEvent
+    public static void fireproof(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FIRE) || Radiation.tier(player) < 3) return;
+        if (event.getSource().is(net.minecraft.world.damagesource.DamageTypes.LAVA)) event.setAmount(event.getAmount() * 0.35f);
+        else event.setCanceled(true);
+    }
+
     /** Кремниевые черви чуют, где копают. */
     @SubscribeEvent
     public static void dig(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent event) {
@@ -255,5 +263,6 @@ public final class MarsEvents {
         Awake.clear();
         Venus.clear();
         Flight.clear();
+        WeatherStation.clear();
     }
 }

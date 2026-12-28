@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GGG",
+  "PKP",
+  "PCP"
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:tungsten_glass"
+  },
+  "P": {
+   "item": "pocketsun:tungsten_plating"
+  },
+  "K": {
+   "item": "pocketsun:dome_kit"
+  },
+  "C": {
+   "item": "pocketsun:cooler"
+  }
+ },
+ "result": {
+  "id": "pocketsun:vault_kit",
+  "count": 1
+ }
+}

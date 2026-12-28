@@ -198,6 +198,22 @@ public final class MarsItems {
             ItemStack stack = player.getItemInHand(hand);
             if (level instanceof ServerLevel server) {
                 player.getCooldowns().addCooldown(this, 60);
+                if (Venus.here(level)) {
+                    // на Венере искать некого: сканер показывает вход в трубку и вулкан
+                    int[] hole = Tubes.entrance(server, player.blockPosition());
+                    if (hole == null) player.displayClientMessage(Component.translatable("pocketsun.scanner.none"), true);
+                    else {
+                        BlockPos at = new BlockPos(hole[0], player.getBlockY(), hole[1]);
+                        player.displayClientMessage(Component.translatable("pocketsun.scanner.tube", (int) Math.sqrt(at.distSqr(player.blockPosition())), side(player, at)), true);
+                    }
+                    double[] cone = VenusShape.nearest(Venus.field(server), player.getX(), player.getZ(), 900);
+                    if (cone != null) {
+                        BlockPos at = BlockPos.containing(cone[0], player.getY(), cone[1]);
+                        player.sendSystemMessage(Component.translatable("pocketsun.scanner.volcano", (int) Math.sqrt(at.distSqr(player.blockPosition())), side(player, at)));
+                    }
+                    level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 1, hole == null ? 0.6f : 1.6f);
+                    return InteractionResultHolder.sidedSuccess(stack, false);
+                }
                 BlockPos found = level.dimension() == Mars.LEVEL ? server.findNearestMapStructure(player.isShiftKeyDown() ? Mars.RUINS : Mars.BASES, player.blockPosition(), 40, false) : null;
                 if (found == null) {
                     player.displayClientMessage(Component.translatable("pocketsun.scanner.none"), true);

@@ -1,7 +1,10 @@
 {
  "variants": {
-  "": {
+  "cold=false": {
    "model": "pocketsun:block/venus_crystal_ore"
+  },
+  "cold=true": {
+   "model": "pocketsun:block/venus_crystal_ore_cold"
   }
  }
 }

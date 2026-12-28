@@ -20,12 +20,26 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Подвижные части базы: сверло бура и перо сейсмографа. */
 final class BaseRenderers {
-    static final ModelResourceLocation BIT = ModelResourceLocation.standalone(Mars.id("block/drill_bit"));
+    static final ModelResourceLocation BIT = ModelResourceLocation.standalone(Mars.id("block/drill_bit")), ROTOR = ModelResourceLocation.standalone(Mars.id("block/wind_rotor")),
+            CUPS = ModelResourceLocation.standalone(Mars.id("block/station_cups")), VANE = ModelResourceLocation.standalone(Mars.id("block/station_vane"));
+
+    /** Рисует отдельную модель, повёрнутую вокруг оси блока. */
+    private static void spin(ModelResourceLocation model, float angle, PoseStack pose, MultiBufferSource buffers, int light) {
+        Minecraft mc = Minecraft.getInstance();
+        pose.pushPose();
+        pose.translate(0.5, 0, 0.5);
+        pose.mulPose(Axis.YP.rotationDegrees(angle));
+        pose.translate(-0.5, 0, -0.5);
+        mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(RenderType.cutout()), null, mc.getModelManager().getModel(model), 1, 1, 1, light, OverlayTexture.NO_OVERLAY, net.neoforged.neoforge.client.model.data.ModelData.EMPTY, RenderType.cutout());
+        pose.popPose();
+    }
 
     static class Drill implements BlockEntityRenderer<Machine.Entity> {
         @Override
         public void render(Machine.Entity machine, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-            if (machine.kind != Machine.Kind.DRILL || machine.getLevel() == null) return;
+            if (machine.getLevel() == null) return;
+            if (machine.kind == Machine.Kind.WIND) spin(ROTOR, machine.getBlockState().getValue(Machine.LIT) ? Breeze.angle(partial) + machine.getBlockPos().getX() * 37 : machine.getBlockPos().getX() * 37, pose, buffers, light);
+            if (machine.kind != Machine.Kind.DRILL) return;
             boolean on = machine.getBlockState().getValue(Machine.LIT);
             float t = Math.floorMod(machine.getLevel().getGameTime(), 72000L) + partial;
             pose.pushPose();
@@ -36,6 +50,29 @@ final class BaseRenderers {
             Minecraft mc = Minecraft.getInstance();
             mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(RenderType.cutout()), null, mc.getModelManager().getModel(BIT), 1, 1, 1, light, OverlayTexture.NO_OVERLAY, net.neoforged.neoforge.client.model.data.ModelData.EMPTY, RenderType.cutout());
             pose.popPose();
+        }
+
+        /** Ротор ветряка выше самого блока. */
+        @Override
+        public net.minecraft.world.phys.AABB getRenderBoundingBox(Machine.Entity machine) {
+            net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(machine.getBlockPos());
+            return machine.kind == Machine.Kind.WIND ? box.expandTowards(0, 1.1, 0).inflate(0.3) : box;
+        }
+    }
+
+    /** Метеостанция: чашки ловят ветер, флюгер показывает, куда он дует. */
+    static class Station implements BlockEntityRenderer<dev.holyalt.pocketsun.mars.WeatherStation.Entity> {
+        @Override
+        public void render(dev.holyalt.pocketsun.mars.WeatherStation.Entity station, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+            if (station.getLevel() == null) return;
+            spin(CUPS, Breeze.angle(partial) * 1.7f, pose, buffers, light);
+            float t = Math.floorMod(station.getLevel().getGameTime(), 72000L) + partial;
+            spin(VANE, -Breeze.heading() - 90 + 5 * Mth.sin(t * 0.07f) + Breeze.force * 0.3f * Mth.sin(t * 0.9f), pose, buffers, light);
+        }
+
+        @Override
+        public net.minecraft.world.phys.AABB getRenderBoundingBox(dev.holyalt.pocketsun.mars.WeatherStation.Entity station) {
+            return new net.minecraft.world.phys.AABB(station.getBlockPos()).expandTowards(0, 0.8, 0).inflate(0.4);
         }
     }
 

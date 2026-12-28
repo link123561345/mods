@@ -19,7 +19,8 @@ public final class Oxygen {
     private static final int ROOM_LIMIT = 6000;
     private static final int LEAK_RADIUS = 3;
 
-    public record Room(LongOpenHashSet cells, boolean sealed, long until) {
+    /** walls - блоки, которые держат воздух: по ним проверяется давление. */
+    public record Room(LongOpenHashSet cells, boolean sealed, long until, LongOpenHashSet walls) {
     }
 
     /** Комнаты по мирам: на Марсе и спутниках бывают одинаковые координаты. */
@@ -59,6 +60,10 @@ public final class Oxygen {
         return false;
     }
 
+    static java.util.Collection<Room> all(Level level) {
+        return rooms(level).values();
+    }
+
     /** Комнаты, чей распределитель недалеко от места. */
     static java.util.List<Room> near(Level level, BlockPos pos, int distance) {
         java.util.List<Room> found = new java.util.ArrayList<>();
@@ -82,7 +87,7 @@ public final class Oxygen {
 
     /** Заливка от генератора. Если места больше предела - помещение не закрыто, воздух держится только рядом. */
     public static Room scan(Level level, BlockPos start, long until) {
-        LongOpenHashSet seen = new LongOpenHashSet();
+        LongOpenHashSet seen = new LongOpenHashSet(), walls = new LongOpenHashSet();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         seen.add(start.asLong());
         queue.add(start);
@@ -91,15 +96,19 @@ public final class Oxygen {
             BlockPos at = queue.poll();
             for (Direction side : Direction.values()) {
                 next.setWithOffset(at, side);
-                if (seen.contains(next.asLong()) || !level.isLoaded(next) || airtight(level, next, level.getBlockState(next))) continue;
+                if (seen.contains(next.asLong()) || !level.isLoaded(next)) continue;
+                if (airtight(level, next, level.getBlockState(next))) {
+                    walls.add(next.asLong());
+                    continue;
+                }
                 seen.add(next.asLong());
                 queue.add(next.immutable());
             }
         }
-        if (seen.size() <= ROOM_LIMIT) return new Room(seen, true, until);
+        if (seen.size() <= ROOM_LIMIT) return new Room(seen, true, until, walls);
         LongOpenHashSet near = new LongOpenHashSet();
         for (BlockPos p : BlockPos.betweenClosed(start.offset(-LEAK_RADIUS, -LEAK_RADIUS, -LEAK_RADIUS), start.offset(LEAK_RADIUS, LEAK_RADIUS, LEAK_RADIUS))) near.add(p.asLong());
-        return new Room(near, false, until);
+        return new Room(near, false, until, new LongOpenHashSet());
     }
 
     public static boolean hasHelmet(Player player) {
@@ -108,10 +117,10 @@ public final class Oxygen {
 
     /** Шлем второго уровня сам добывает кислород. */
     public static boolean makesAir(Player player) {
-        return player.getItemBySlot(EquipmentSlot.HEAD).is(Mars.HELMET_2.get());
+        return player.getItemBySlot(EquipmentSlot.HEAD).is(Mars.HELMET_2.get()) || player.getItemBySlot(EquipmentSlot.HEAD).is(Mars.HELMET_3.get());
     }
 
     public static int capacity(Player player) {
-        return BASE + (player.getItemBySlot(EquipmentSlot.CHEST).is(Mars.CHESTPLATE.get()) || player.getItemBySlot(EquipmentSlot.CHEST).is(Mars.CHESTPLATE_2.get()) ? 6000 : 0) + (player.getInventory().hasAnyMatching(stack -> stack.is(Mars.BREATH_AMULET.get())) ? 1200 : 0);
+        return BASE + (player.getItemBySlot(EquipmentSlot.CHEST).is(Mars.CHESTPLATE_3.get()) ? 12000 : player.getItemBySlot(EquipmentSlot.CHEST).is(Mars.CHESTPLATE.get()) || player.getItemBySlot(EquipmentSlot.CHEST).is(Mars.CHESTPLATE_2.get()) ? 6000 : 0) + (player.getInventory().hasAnyMatching(stack -> stack.is(Mars.BREATH_AMULET.get())) ? 1200 : 0);
     }
 }

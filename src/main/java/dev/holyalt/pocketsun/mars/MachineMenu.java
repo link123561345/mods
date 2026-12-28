@@ -33,8 +33,13 @@ public class MachineMenu extends AbstractContainerMenu {
         this.machine = machine;
         this.data = data;
         switch (machine.kind) {
-            case COMBUSTION, OXYGEN -> addSlot(new SlotItemHandler(machine.items, 0, 52, 46));
-            case COMPRESSOR -> {
+            case COMBUSTION -> addSlot(new SlotItemHandler(machine.items, 0, 52, 46));
+            case OXYGEN -> {
+                addSlot(new SlotItemHandler(machine.items, 0, 52, 46));
+                // на Венере воздух делают из кислоты, и пустые склянки надо куда-то складывать
+                if (inventory.player.level().dimension() == Space.VENUS) addSlot(new SlotItemHandler(machine.items, 2, 24, 46));
+            }
+            case COMPRESSOR, ACID -> {
                 addSlot(new SlotItemHandler(machine.items, 0, 44, 40));
                 addSlot(new SlotItemHandler(machine.items, 2, 104, 40));
             }

@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:thermo_plate"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.thermo"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.thermo.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:thermo_plate"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/bismuth"
+}

@@ -1,0 +1,9 @@
+{
+ "parent": "minecraft:block/orientable_with_bottom",
+ "textures": {
+  "front": "pocketsun:block/cooler_front_on",
+  "side": "pocketsun:block/cooler_side",
+  "top": "pocketsun:block/machine_top",
+  "bottom": "pocketsun:block/machine_bottom"
+ }
+}

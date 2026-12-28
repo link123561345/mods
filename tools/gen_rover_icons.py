@@ -23,7 +23,7 @@ def shot(name,size,yaw=.7,pitch=.45,old=False,ss=1):
     prog["m"].write(m.T.astype('f4').tobytes()); ctx.vertex_array(prog,[(ctx.buffer(V.tobytes()),"3f 2f 1f","p","t","s")]).render()
     return Image.frombytes("RGBA",(size,size),fb.read(components=4)).transpose(Image.FLIP_TOP_BOTTOM)
 for n in ROVERS: shot(n,32,.75,.5).save(A+f"textures/item/{n}.png"); item_flat(n)
-img=Image.new("RGB",(4*330,2*330+170),(70,80,100))
+img=Image.new("RGB",(5*330,2*330+170),(70,80,100))
 for k,n in enumerate(ROVERS):
     a=shot(n,320); img.paste(a,(k*330,0),a); a=shot(n,320,.75+math.pi*.9,.35,True); img.paste(a,(k*330,330),a); a=Image.open(A+f"textures/item/{n}.png").resize((160,160),0); img.paste(a,(k*330,665),a)
 img.save("/tmp/r/rovers.png")

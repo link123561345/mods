@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:rover_salamander"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.salamander"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.salamander.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/refractory"
+}

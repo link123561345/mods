@@ -99,7 +99,9 @@ public class BaseScreen extends Screen {
         ty = line(g, tx, ty, "machines", Component.literal("" + v[6]), 0xFFE4E4EA);
         ty = line(g, tx, ty, "plants", Component.translatable("pocketsun.base.ripe", v[7], v[8]), v[8] > 0 ? 0xFF58FF8C : 0xFFE4E4EA);
         if (v[9] >= -1) ty = line(g, tx, ty, "storm", v[9] == 0 ? Component.translatable("pocketsun.base.now") : Component.translatable("pocketsun.base.minutes", Math.max(1, v[9] / 60)), v[9] < 60 ? 0xFFFF7A5C : 0xFFE4E4EA);
-        line(g, tx, ty, "quake", v[10] < 0 ? Component.translatable("pocketsun.base.no_seismo") : v[10] == 0 ? Component.translatable("pocketsun.base.now") : Component.translatable("pocketsun.base.minutes", Math.max(1, v[10] / 60)), v[10] >= 0 && v[10] < 60 ? 0xFFFF7A5C : v[10] < 0 ? 0xFF6A6875 : 0xFFE4E4EA);
+        // на Венере важнее всего, держат ли стены
+        if (v.length > 11 && v[11] >= 0) line(g, tx, ty, "pressure", v[11] == 0 ? Component.translatable("pocketsun.base.holds") : Component.literal(v[11] + "%"), v[11] == 0 ? 0xFF58FF8C : v[11] < 50 ? 0xFFF8B456 : 0xFFFF7A5C);
+        else line(g, tx, ty, "quake", v[10] < 0 ? Component.translatable("pocketsun.base.no_seismo") : v[10] == 0 ? Component.translatable("pocketsun.base.now") : Component.translatable("pocketsun.base.minutes", Math.max(1, v[10] / 60)), v[10] >= 0 && v[10] < 60 ? 0xFFFF7A5C : v[10] < 0 ? 0xFF6A6875 : 0xFFE4E4EA);
     }
 
     private int line(GuiGraphics g, int x, int y, String key, Component value, int color) {

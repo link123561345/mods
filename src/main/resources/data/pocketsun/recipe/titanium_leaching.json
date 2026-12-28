@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "pocketsun:raw_titanium"
+  },
+  {
+   "item": "pocketsun:raw_titanium"
+  },
+  {
+   "item": "pocketsun:acid_flask"
+  }
+ ],
+ "result": {
+  "id": "pocketsun:titanium_ingot",
+  "count": 3
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "pocketsun:raw_rhenium"
+  },
+  {
+   "item": "pocketsun:raw_rhenium"
+  },
+  {
+   "item": "pocketsun:acid_flask"
+  }
+ ],
+ "result": {
+  "id": "pocketsun:rhenium_ingot",
+  "count": 3
+ }
+}

@@ -114,6 +114,21 @@ public final class MarsNetwork {
         }
     }
 
+    /** Метеостанция. values: мир (0 - Марс, 3 - Венера), видно ли небо, погода, сколько секунд осталось, что дальше (-1 - неизвестно), через сколько секунд, градусы, давление в десятых, угол ветра, скорость ветра,
+     * есть ли место извержения и где оно, радиус вулкана и где он, есть ли вход в трубку и где он. */
+    public record Forecast(boolean open, int[] values) implements CustomPacketPayload {
+        public static final Type<Forecast> TYPE = new Type<>(Mars.id("forecast"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Forecast> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeBoolean(p.open);
+            buf.writeVarIntArray(p.values);
+        }, buf -> new Forecast(buf.readBoolean(), buf.readVarIntArray()));
+
+        @Override
+        public Type<Forecast> type() {
+            return TYPE;
+        }
+    }
+
     /** Пульт терраформирования. values: сколько блоков не хватает, всего блоков, заряд в сотнях, запас, горение, зеркала, тепло, газ и прогресс в десятых процента, работает, зеркала наведены. */
     public record TerraState(boolean open, boolean mirror, boolean formed, int[] values) implements CustomPacketPayload {
         public static final Type<TerraState> TYPE = new Type<>(Mars.id("terra_state"));
@@ -189,7 +204,7 @@ public final class MarsNetwork {
         }
     }
 
-    /** Команды с клиента: 0 - высадиться после катсцены, 2 - сцена посадки началась, 3 - закончилась, 4 - обновить пульт базы, 5 - пульт терраформирования, 6 - обновить пульт ракеты, 10..12 - пополнить запасы, 20.. - лететь. */
+    /** Команды с клиента: 0 - высадиться после катсцены, 2 - сцена посадки началась, 3 - закончилась, 4 - обновить пульт базы, 5 - пульт терраформирования, 6 - обновить пульт ракеты, 7 - обновить метеостанцию, 10..12 - пополнить запасы, 20.. - лететь. */
     public record Action(int kind) implements CustomPacketPayload {
         public static final Type<Action> TYPE = new Type<>(Mars.id("mars_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = StreamCodec.of((buf, p) -> buf.writeVarInt(p.kind), buf -> new Action(buf.readVarInt()));
@@ -202,7 +217,7 @@ public final class MarsNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("10");
+        var registrar = event.registrar("11");
         registrar.playToClient(Status.TYPE, Status.CODEC, (payload, context) -> MarsClient.accept(payload));
         registrar.playToClient(RocketState.TYPE, RocketState.CODEC, (payload, context) -> MarsScreens.rocket(payload));
         registrar.playToClient(Scene.TYPE, Scene.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.LandingScene.expect(payload));
@@ -211,6 +226,7 @@ public final class MarsNetwork {
         registrar.playToClient(BaseState.TYPE, BaseState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.BaseScreen.accept(payload));
         registrar.playToClient(TerraState.TYPE, TerraState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.TerraScreen.accept(payload));
         registrar.playToClient(ShipState.TYPE, ShipState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.StarMapScreen.accept(payload));
+        registrar.playToClient(Forecast.TYPE, Forecast.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.StationScreen.accept(payload));
         registrar.playToClient(Table.TYPE, Table.CODEC, (payload, context) -> MarsScreens.table(payload));
         registrar.playToServer(Assemble.TYPE, Assemble.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) AssemblyTable.assemble(player, payload.table, payload.project);
@@ -223,6 +239,7 @@ public final class MarsNetwork {
             else if (payload.kind == 4) Base.refresh(player);
             else if (payload.kind == 5) Titan.refresh(player);
             else if (payload.kind == 6) Flight.send(player, false);
+            else if (payload.kind == 7) WeatherStation.refresh(player);
             else if (payload.kind >= 10 && payload.kind < 13) Flight.refill(player, payload.kind - 10);
             else if (payload.kind >= 20) Flight.launch(player, payload.kind - 20);
         });

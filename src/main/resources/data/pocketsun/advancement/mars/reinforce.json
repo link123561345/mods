@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:tungsten_plating"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.reinforce"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.reinforce.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/tungsten"
+}

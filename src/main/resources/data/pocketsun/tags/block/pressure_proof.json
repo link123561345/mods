@@ -1,0 +1,23 @@
+{
+ "values": [
+  "pocketsun:tungsten_plating",
+  "pocketsun:tungsten_plating_stairs",
+  "pocketsun:tungsten_plating_slab",
+  "pocketsun:tungsten_plating_wall",
+  "pocketsun:tungsten_block",
+  "pocketsun:tungsten_glass",
+  "pocketsun:tungsten_light",
+  "pocketsun:heat_tiles",
+  "pocketsun:pressure_door",
+  "pocketsun:airlock_door",
+  "pocketsun:bismuth_block",
+  "pocketsun:venus_bricks",
+  "pocketsun:tessera_bricks",
+  "pocketsun:polished_venus_basalt",
+  "minecraft:obsidian",
+  "minecraft:crying_obsidian",
+  "minecraft:netherite_block",
+  "minecraft:reinforced_deepslate",
+  "minecraft:bedrock"
+ ]
+}

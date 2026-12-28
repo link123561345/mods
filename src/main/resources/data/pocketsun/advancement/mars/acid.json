@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:acid_flask"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.acid"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.acid.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:acid_flask"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/venus"
+}

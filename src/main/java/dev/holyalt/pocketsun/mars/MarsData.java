@@ -53,7 +53,7 @@ public class MarsData extends SavedData {
     public final java.util.UUID[] folk = new java.util.UUID[7];
 
     /** Венера: погода, сколько она продлится, сколько до следующей и где извергается вулкан. */
-    public int venusWeather = Venus.CALM, venusLeft, venusNext = 2400;
+    public int venusWeather = Venus.CALM, venusLeft, venusNext = 2400, venusPlan;
     public BlockPos venusFire;
 
     /** Проверка защиты: радиация во всех мирах без воздуха. */
@@ -116,6 +116,7 @@ public class MarsData extends SavedData {
             data.venusWeather = tag.getInt("venusWeather");
             data.venusLeft = tag.getInt("venusLeft");
             data.venusNext = tag.getInt("venusNext");
+            data.venusPlan = tag.getInt("venusPlan");
         }
         if (tag.contains("venusFire")) data.venusFire = BlockPos.of(tag.getLong("venusFire"));
         data.radiation = tag.getBoolean("radiation");
@@ -173,6 +174,7 @@ public class MarsData extends SavedData {
         tag.putInt("venusWeather", venusWeather);
         tag.putInt("venusLeft", venusLeft);
         tag.putInt("venusNext", venusNext);
+        tag.putInt("venusPlan", venusPlan);
         if (venusFire != null) tag.putLong("venusFire", venusFire.asLong());
         tag.putBoolean("radiation", radiation);
         return tag;

@@ -14,7 +14,7 @@ public final class MarsDamage {
     public static final ResourceKey<DamageType> METEOR = key("meteor");
     public static final ResourceKey<DamageType> STATIC = key("static");
     public static final ResourceKey<DamageType> RADIATION = key("radiation");
-    public static final ResourceKey<DamageType> VENUS = key("venus");
+    public static final ResourceKey<DamageType> VENUS = key("venus"), CRUSH = key("crush");
 
     private static ResourceKey<DamageType> key(String name) {
         return ResourceKey.create(Registries.DAMAGE_TYPE, Mars.id(name));

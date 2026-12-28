@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cross",
+ "textures": {
+  "cross": "pocketsun:block/ember_cluster_cold"
+ },
+ "render_type": "minecraft:cutout"
+}

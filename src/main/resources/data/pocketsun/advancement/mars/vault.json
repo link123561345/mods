@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:vault_kit"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.vault"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.vault.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/reinforce"
+}

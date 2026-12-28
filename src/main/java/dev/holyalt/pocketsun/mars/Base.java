@@ -48,7 +48,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** Своя база: складные купола и переходы, шлюзовые двери, пульт. */
 public final class Base {
     public enum Kit {
-        HABITAT, GREENHOUSE, TUNNEL
+        HABITAT, GREENHOUSE, TUNNEL,
+        /** Вольфрамовый купол для Венеры. */
+        VAULT
     }
 
     // ------------------------------------------------------------------ чертежи
@@ -167,8 +169,23 @@ public final class Base {
         return p;
     }
 
+    /** Тот же купол, но из вольфрама и с ветряками вместо солнечных панелей. */
+    private static Plan vault(BlockPos center, Direction back) {
+        Plan p = dome(center, back, false);
+        for (Map.Entry<BlockPos, Step> entry : p.steps.entrySet()) {
+            Step step = entry.getValue();
+            BlockState strong = Crush.strong(step.state);
+            if (strong != null) entry.setValue(new Step(step.pos, strong, step.delay));
+        }
+        for (int b = -3; b <= 3; b++) p.put(-R - 2, 1, b, b % 3 == 0 ? Mars.WIND_TURBINE.get() : Mars.TUNGSTEN_PLATING.get(), 62 + Math.abs(b) * 2);
+        // над ветряками пусто, иначе их не раскрутит
+        for (int b = -3; b <= 3; b++) p.put(-R - 2, 2, b, Blocks.AIR, 2);
+        p.put(-1, 1, -4, Mars.COOLER.get().defaultBlockState().setValue(Machine.FACING, p.side), 78);
+        return p;
+    }
+
     static boolean hull(BlockState state) {
-        return state.is(Mars.HULL.get()) || state.is(Mars.HULL_GLASS.get()) || state.is(Mars.HULL_LIGHT.get()) || state.is(Mars.HULL_TILES.get());
+        return state.is(Mars.TUNGSTEN_PLATING.get()) || state.is(Mars.TUNGSTEN_GLASS.get()) || state.is(Mars.TUNGSTEN_LIGHT.get()) || state.is(Mars.HEAT_TILES.get()) || state.is(Mars.HULL.get()) || state.is(Mars.HULL_GLASS.get()) || state.is(Mars.HULL_LIGHT.get()) || state.is(Mars.HULL_TILES.get());
     }
 
     /** Переход от стены купола: до соседнего купола напротив, а если его нет - девять блоков и дверь наружу. */
@@ -205,6 +222,12 @@ public final class Base {
                     p.put(a, y, b, block, block == Blocks.AIR && a > 0 ? 1 : a * 4 + Math.max(0, y) * 2 + (a == 0 ? 60 : 0));
                 }
         p.door(length, 0, length * 4 + 14);
+        // от вольфрамового купола идёт вольфрамовый переход
+        BlockState from = level.getBlockState(wall);
+        if (from.is(Mars.TUNGSTEN_GLASS.get()) || from.is(Mars.TUNGSTEN_PLATING.get())) for (Map.Entry<BlockPos, Step> entry : p.steps.entrySet()) {
+            BlockState strong = Crush.strong(entry.getValue().state);
+            if (strong != null) entry.setValue(new Step(entry.getKey(), strong, entry.getValue().delay));
+        }
         return p;
     }
 
@@ -264,7 +287,7 @@ public final class Base {
                 for (int d = 1; d < 8; d++) {
                     BlockPos low = step.pos.below(d);
                     if (level.getBlockState(low).isSolid()) break;
-                    level.setBlock(low, Mars.HULL.get().defaultBlockState(), 2);
+                    level.setBlock(low, (kit == Kit.VAULT ? Mars.TUNGSTEN_PLATING : Mars.HULL).get().defaultBlockState(), 2);
                 }
             }
             for (Step step : steps) if (level.getBlockEntity(step.pos) instanceof Machine.Entity machine) {
@@ -319,7 +342,8 @@ public final class Base {
             } else if (face == Direction.UP) {
                 // туда, куда щёлкнули, встанет наружная дверь
                 Direction way = context.getHorizontalDirection();
-                plan = dome(context.getClickedPos().relative(way, R + 3), way.getOpposite(), kit == Kit.GREENHOUSE);
+                BlockPos mid = context.getClickedPos().relative(way, R + 3);
+                plan = kit == Kit.VAULT ? vault(mid, way.getOpposite()) : dome(mid, way.getOpposite(), kit == Kit.GREENHOUSE);
             }
             if (plan == null || !fits(level, plan, kit == Kit.TUNNEL)) {
                 player.displayClientMessage(Component.translatable(plan == null && kit == Kit.TUNNEL ? "pocketsun.kit.wall" : "pocketsun.kit.blocked"), true);
@@ -330,6 +354,7 @@ public final class Base {
             context.getItemInHand().consume(1, player);
             level.playSound(null, context.getClickedPos(), SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 1.2f, 0.6f);
             MarsEvents.award(server, "dome");
+            if (kit == Kit.VAULT) MarsEvents.award(server, "vault");
             return InteractionResult.CONSUME;
         }
     }
@@ -479,6 +504,6 @@ public final class Base {
         MarsData data = MarsData.get(player.server);
         int storm = level.dimension() != Mars.LEVEL ? -2 : data.storm > 0 ? 0 : Math.max(1, data.nextStorm / 20);
         int quake = !seismo || level.dimension() != Mars.LEVEL ? -1 : data.quake > 0 ? 0 : Math.max(1, data.nextQuake / 20);
-        PacketDistributor.sendToPlayer(player, new MarsNetwork.BaseState(open, sealed, new int[]{cells, air, (int) (energy / 100), (int) (capacity / 100), make, use, machines, crops, ripe, storm, quake}, map));
+        PacketDistributor.sendToPlayer(player, new MarsNetwork.BaseState(open, sealed, new int[]{cells, air, (int) (energy / 100), (int) (capacity / 100), make, use, machines, crops, ripe, storm, quake, Crush.worst(level, pos, 40)}, map));
     }
 }

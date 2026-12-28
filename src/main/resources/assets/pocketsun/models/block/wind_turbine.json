@@ -1,0 +1,132 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "side": "pocketsun:block/machine_side",
+  "top": "pocketsun:block/machine_top",
+  "leg": "pocketsun:block/machine_bottom",
+  "particle": "pocketsun:block/machine_side"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    0,
+    2
+   ],
+   "to": [
+    14,
+    4,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#side",
+     "uv": [
+      2,
+      10,
+      14,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#side",
+     "uv": [
+      2,
+      10,
+      14,
+      14
+     ]
+    },
+    "east": {
+     "texture": "#side",
+     "uv": [
+      2,
+      10,
+      14,
+      14
+     ]
+    },
+    "west": {
+     "texture": "#side",
+     "uv": [
+      2,
+      10,
+      14,
+      14
+     ]
+    },
+    "up": {
+     "texture": "#top"
+    },
+    "down": {
+     "texture": "#leg",
+     "cullface": "down"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    4,
+    6
+   ],
+   "to": [
+    10,
+    14,
+    10
+   ],
+   "faces": {
+    "north": {
+     "texture": "#leg"
+    },
+    "south": {
+     "texture": "#leg"
+    },
+    "east": {
+     "texture": "#leg"
+    },
+    "west": {
+     "texture": "#leg"
+    },
+    "up": {
+     "texture": "#leg"
+    },
+    "down": {
+     "texture": "#leg"
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    13,
+    5
+   ],
+   "to": [
+    11,
+    15,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#side"
+    },
+    "south": {
+     "texture": "#side"
+    },
+    "east": {
+     "texture": "#side"
+    },
+    "west": {
+     "texture": "#side"
+    },
+    "up": {
+     "texture": "#side"
+    },
+    "down": {
+     "texture": "#side"
+    }
+   }
+  }
+ ]
+}

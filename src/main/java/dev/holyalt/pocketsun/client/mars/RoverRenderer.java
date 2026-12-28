@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
-/** Общий рендер четырёх марсоходов: колёса крутятся, мачта осматривается, бур вращается. */
+/** Общий рендер марсоходов: колёса крутятся, мачта осматривается, бур вращается. */
 class RoverRenderer extends MobRenderer<Rover, RoverRenderer.Model> {
     static ModelLayerLocation layer(Rover.Kind kind) {
         return new ModelLayerLocation(Mars.id(kind.id), "main");
@@ -66,10 +66,10 @@ class RoverRenderer extends MobRenderer<Rover, RoverRenderer.Model> {
             }
             // подвеска: корпус подпрыгивает и покачивается на ходу, а стоя тихо дрожит от моторов
             float bump = (float) (Math.sin(swing * 1.9f) + 0.6 * Math.sin(swing * 3.1f + 1)) * Math.min(1, amount), hum = rover.working() ? (float) Math.sin(age * 1.3f) * 0.06f : 0;
-            for (String part : new String[]{"body", "mast", "wing_l", "wing_r", "tail", "dish", "rtg", "arm", "drill", "cage"}) if (root.hasChild(part)) root.getChild(part).y += bump * 0.45f + hum;
+            for (String part : new String[]{"body", "mast", "wing_l", "wing_r", "tail", "dish", "rtg", "arm", "drill", "cage", "cabin", "fin_l", "fin_r"}) if (root.hasChild(part)) root.getChild(part).y += bump * 0.45f + hum;
             for (String wing : new String[]{"wing_l", "wing_r"}) if (root.hasChild(wing)) root.getChild(wing).zRot += (wing.endsWith("l") ? 1 : -1) * bump * 0.05f;
             if (root.hasChild("dish")) root.getChild("dish").yRot += (float) Math.sin(age * 0.02f) * 0.6f;
-            if (root.hasChild("mast") && rover.kind != Rover.Kind.NOMAD) root.getChild("mast").yRot += rover.working() ? (float) Math.sin(age * 0.05f) * 0.8f : 0;
+            if (root.hasChild("mast") && !rover.kind.rides()) root.getChild("mast").yRot += rover.working() ? (float) Math.sin(age * 0.05f) * 0.8f : 0;
             if (rover.working() && root.hasChild("drill")) {
                 root.getChild("drill").zRot += age * 0.9f;
                 root.getChild("arm").xRot += 0.06f * (float) Math.sin(age * 0.2f);

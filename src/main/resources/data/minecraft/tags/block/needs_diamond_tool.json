@@ -13,6 +13,9 @@
   "pocketsun:venus_crystal_ore",
   "pocketsun:tungsten_block",
   "pocketsun:tungsten_plating",
-  "pocketsun:heat_tiles"
+  "pocketsun:heat_tiles",
+  "pocketsun:tungsten_glass",
+  "pocketsun:tungsten_light",
+  "pocketsun:ember_cluster"
  ]
 }

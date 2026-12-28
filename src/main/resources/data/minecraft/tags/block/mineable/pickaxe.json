@@ -210,6 +210,16 @@
   "pocketsun:tungsten_block",
   "pocketsun:tungsten_plating",
   "pocketsun:heat_tiles",
-  "pocketsun:bismuth_block"
+  "pocketsun:bismuth_block",
+  "pocketsun:wind_turbine",
+  "pocketsun:thermo_plate",
+  "pocketsun:cooler",
+  "pocketsun:acid_collector",
+  "pocketsun:weather_station",
+  "pocketsun:glazed_basalt",
+  "pocketsun:basalt_fang",
+  "pocketsun:tungsten_glass",
+  "pocketsun:tungsten_light",
+  "pocketsun:ember_cluster"
  ]
 }

@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "hanging=true": {
+   "model": "pocketsun:block/basalt_fang"
+  },
+  "hanging=false": {
+   "model": "pocketsun:block/basalt_fang_up"
+  }
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PRP",
+  "PRP",
+  "CFC"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "R": {
+   "item": "pocketsun:titanium_rod"
+  },
+  "C": {
+   "item": "pocketsun:copper_plate"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  }
+ },
+ "result": {
+  "id": "pocketsun:wind_turbine",
+  "count": 1
+ }
+}

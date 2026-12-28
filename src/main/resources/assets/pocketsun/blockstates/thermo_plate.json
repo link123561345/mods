@@ -1,0 +1,28 @@
+{
+ "variants": {
+  "facing=north,lit=false": {
+   "model": "pocketsun:block/thermo_plate"
+  },
+  "facing=north,lit=true": {
+   "model": "pocketsun:block/thermo_plate_on"
+  },
+  "facing=east,lit=false": {
+   "model": "pocketsun:block/thermo_plate"
+  },
+  "facing=east,lit=true": {
+   "model": "pocketsun:block/thermo_plate_on"
+  },
+  "facing=south,lit=false": {
+   "model": "pocketsun:block/thermo_plate"
+  },
+  "facing=south,lit=true": {
+   "model": "pocketsun:block/thermo_plate_on"
+  },
+  "facing=west,lit=false": {
+   "model": "pocketsun:block/thermo_plate"
+  },
+  "facing=west,lit=true": {
+   "model": "pocketsun:block/thermo_plate_on"
+  }
+ }
+}

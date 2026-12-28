@@ -258,7 +258,26 @@
     "name": "pocketsun:music_venus_2",
     "stream": true,
     "volume": 0.8
+   },
+   {
+    "name": "pocketsun:music_venus_3",
+    "stream": true,
+    "volume": 0.8
    }
   ]
+ },
+ "tube_rumble": {
+  "sounds": [
+   {
+    "name": "pocketsun:tube_rumble",
+    "stream": true
+   }
+  ]
+ },
+ "implosion": {
+  "sounds": [
+   "pocketsun:implosion"
+  ],
+  "subtitle": "subtitles.pocketsun.implosion"
  }
 }

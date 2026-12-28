@@ -61,6 +61,10 @@ public final class MarsClient {
         status = next;
     }
 
+    static MarsNetwork.Status status() {
+        return status;
+    }
+
     private static boolean onMars() {
         Minecraft mc = Minecraft.getInstance();
         return mc.level != null && mc.level.dimension() == Mars.LEVEL;
@@ -192,8 +196,8 @@ public final class MarsClient {
     /** Уровень скафандра, топлива и ракеты в подсказке предмета. */
     @SubscribeEvent
     public static void tier(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) {
-        int tier = event.getItemStack().is(Mars.TIER_1) ? 1 : event.getItemStack().is(Mars.TIER_2) ? 2 : 0;
-        if (tier > 0) event.getToolTip().add(1, Component.translatable("pocketsun.tier", tier).withStyle(tier == 1 ? net.minecraft.ChatFormatting.GOLD : net.minecraft.ChatFormatting.LIGHT_PURPLE));
+        int tier = event.getItemStack().is(Mars.TIER_1) ? 1 : event.getItemStack().is(Mars.TIER_2) ? 2 : event.getItemStack().is(Mars.TIER_3) ? 3 : 0;
+        if (tier > 0) event.getToolTip().add(1, Component.translatable("pocketsun.tier", tier).withStyle(tier == 1 ? net.minecraft.ChatFormatting.GOLD : tier == 2 ? net.minecraft.ChatFormatting.LIGHT_PURPLE : net.minecraft.ChatFormatting.RED));
     }
 
     private static boolean dark;
@@ -646,6 +650,7 @@ public final class MarsClient {
             event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN), RoverShapes::twin);
             event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.ATLAS), RoverShapes::atlas);
             event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.NOMAD), RoverShapes::nomad);
+            event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.SALAMANDER), RoverShapes::salamander);
         }
 
         @SubscribeEvent
@@ -660,11 +665,15 @@ public final class MarsClient {
             event.registerBlockEntityRenderer(Mars.MACHINE_ENTITY.get(), context -> new BaseRenderers.Drill());
             event.registerBlockEntityRenderer(Mars.TITAN_ENTITY.get(), context -> new BaseRenderers.Blueprint());
             event.registerBlockEntityRenderer(Mars.SEISMOGRAPH_ENTITY.get(), context -> new BaseRenderers.Needle());
+            event.registerBlockEntityRenderer(Mars.STATION_ENTITY.get(), context -> new BaseRenderers.Station());
         }
 
         @SubscribeEvent
         public static void models(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) {
             event.register(BaseRenderers.BIT);
+            event.register(BaseRenderers.ROTOR);
+            event.register(BaseRenderers.CUPS);
+            event.register(BaseRenderers.VANE);
         }
     }
 }

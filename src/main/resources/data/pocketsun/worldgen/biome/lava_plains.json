@@ -43,7 +43,9 @@
    "pocketsun:ore_venus_titanium",
    "pocketsun:ore_venus_iron"
   ],
-  [],
+  [
+   "pocketsun:venus_tube"
+  ],
   [],
   [],
   []

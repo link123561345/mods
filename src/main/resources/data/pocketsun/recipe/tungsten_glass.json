@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GPG",
+  "PGP",
+  "GPG"
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:hull_glass"
+  },
+  "P": {
+   "item": "pocketsun:tungsten_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:tungsten_glass",
+  "count": 8
+ }
+}

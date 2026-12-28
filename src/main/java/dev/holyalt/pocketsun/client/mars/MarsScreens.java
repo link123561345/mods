@@ -14,6 +14,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -149,6 +150,8 @@ public final class MarsScreens {
 
     /** Сборочный стол: слева проекты, справа модель и список деталей. */
     static class TableScreen extends Screen implements Smooth {
+        /** Ракета и все марсоходы. */
+        private static final int PROJECTS = dev.holyalt.pocketsun.mars.Rover.Kind.values().length + 1;
         MarsNetwork.Table state;
         private static int project;
         private dev.holyalt.pocketsun.client.Glass.Button build;
@@ -189,8 +192,8 @@ public final class MarsScreens {
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             int x = (width - panel()) / 2 + 8, y = height / 2 - 78;
-            for (int i = 0; i < 5; i++) {
-                if (mouseX < x || mouseX >= x + 30 || mouseY < y + i * 31 || mouseY >= y + i * 31 + 28) continue;
+            for (int i = 0; i < PROJECTS; i++) {
+                if (mouseX < x || mouseX >= x + 30 || mouseY < y + i * 26 || mouseY >= y + i * 26 + 24) continue;
                 project = i;
                 minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.3f));
                 return true;
@@ -204,13 +207,13 @@ public final class MarsScreens {
             int w = panel(), x = (width - w) / 2, y = height / 2 - 100;
             Glass.panel(g, x, y, w, 210, 10, 0.3f);
             Glass.write(g, Glass.text(title), x + 12, y + 7, Glass.WHITE);
-            for (int i = 0; i < 5; i++) {
-                int sy = y + 22 + i * 31;
-                boolean on = i == project && Math.abs(MenuMotion.smooth("project", project, 0.93f) - project) < 0.3f, hot = mouseX >= x + 8 && mouseX < x + 38 && mouseY >= sy && mouseY < sy + 28;
-                Glass.panel(g, x + 8, sy, 30, 28, 6, on ? 0.9f : hot ? 0.5f : 0, 0xC0121C28, on ? 0xFF6CDCFF : 0xFF34566C);
+            for (int i = 0; i < PROJECTS; i++) {
+                int sy = y + 22 + i * 26;
+                boolean on = i == project && Math.abs(MenuMotion.smooth("project", project, 0.93f) - project) < 0.3f, hot = mouseX >= x + 8 && mouseX < x + 38 && mouseY >= sy && mouseY < sy + 24;
+                Glass.panel(g, x + 8, sy, 30, 24, 6, on ? 0.9f : hot ? 0.5f : 0, 0xC0121C28, on ? 0xFF6CDCFF : 0xFF34566C);
                 g.pose().pushPose();
-                g.pose().translate(x + 11, sy + 2, 0);
-                g.pose().scale(1.5f, 1.5f, 1);
+                g.pose().translate(x + 13, sy + 2, 0);
+                g.pose().scale(1.25f, 1.25f, 1);
                 g.renderItem(icon(i), 0, 0);
                 g.pose().popPose();
             }
@@ -294,11 +297,17 @@ public final class MarsScreens {
 
     /** Справочник: разделы слева, текст справа. */
     static class GuideScreen extends Screen implements Held {
-        private static final int PAGES = 24, TAB = 7;
+        private static final int PAGES = 28, ROWS = 15, TALL = 11, WIDE = 13;
         private static int page;
         private long turned = System.currentTimeMillis();
         private final ItemStack[] icons = {new ItemStack(Mars.HELMET.get()), new ItemStack(Mars.GENERATOR.get()), new ItemStack(Mars.HYDROPONIC.get()), new ItemStack(Mars.TITANIUM.get()),
-                new ItemStack(Mars.SOLAR.get()), new ItemStack(Mars.FIN.get()), new ItemStack(Mars.SCANNER.get()), new ItemStack(Mars.CRUST.get()), new ItemStack(Mars.ROVER_ITEMS.get(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN).get()), new ItemStack(Mars.OXYFRUIT.get()), new ItemStack(Mars.CARVED_SUN_BRICK.get()), new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Mars.id("rust_hopper_spawn_egg"))), new ItemStack(Mars.DOME_KIT.get()), new ItemStack(Mars.SEISMOGRAPH.get()), new ItemStack(Mars.IRIDIUM_ORE.get()), new ItemStack(Mars.ROD.get()), new ItemStack(Mars.METHANE_CELL.get()), new ItemStack(Mars.MAGLEV_ENGINE.get()), new ItemStack(Mars.GREENHOUSE_CORE.get()), new ItemStack(Mars.ORBITAL_MIRROR.get()), new ItemStack(Mars.PHOBOSITE_ORE.get()), new ItemStack(Mars.CRYSTAL_ROD.get()), new ItemStack(Mars.FRIEND.get()), new ItemStack(Mars.VENUS_CRYSTAL.get())};
+                new ItemStack(Mars.SOLAR.get()), new ItemStack(Mars.FIN.get()), new ItemStack(Mars.SCANNER.get()), new ItemStack(Mars.CRUST.get()), new ItemStack(Mars.ROVER_ITEMS.get(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN).get()), new ItemStack(Mars.OXYFRUIT.get()), new ItemStack(Mars.CARVED_SUN_BRICK.get()), new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Mars.id("rust_hopper_spawn_egg"))), new ItemStack(Mars.DOME_KIT.get()), new ItemStack(Mars.SEISMOGRAPH.get()), new ItemStack(Mars.IRIDIUM_ORE.get()), new ItemStack(Mars.ROD.get()), new ItemStack(Mars.METHANE_CELL.get()), new ItemStack(Mars.MAGLEV_ENGINE.get()), new ItemStack(Mars.GREENHOUSE_CORE.get()), new ItemStack(Mars.ORBITAL_MIRROR.get()), new ItemStack(Mars.PHOBOSITE_ORE.get()), new ItemStack(Mars.CRYSTAL_ROD.get()), new ItemStack(Mars.FRIEND.get()), new ItemStack(Mars.VENUS_CRYSTAL.get()), new ItemStack(Mars.EMBER_CLUSTER.get()), new ItemStack(Mars.TUNGSTEN_GLASS.get()), new ItemStack(Mars.THERMO.get()), new ItemStack(Mars.STATION.get())};
+
+        /** Какой раздел под курсором, -1 - никакой. */
+        private int tab(double mouseX, double mouseY) {
+            int col = Mth.floor((mouseX - left() - 10) / WIDE), row = Mth.floor((mouseY - height / 2f + 80) / TALL), i = col * ROWS + row;
+            return col < 0 || col > 1 || row < 0 || row >= ROWS || i >= PAGES ? -1 : i;
+        }
 
         GuideScreen() {
             super(Component.translatable("item.pocketsun.colonist_guide"));
@@ -324,9 +333,8 @@ public final class MarsScreens {
 
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            int x = left() + 10, y = height / 2 - 80;
-            for (int i = 0; i < PAGES; i++) {
-                if (mouseX < x || mouseX >= x + 20 || mouseY < y + i * TAB || mouseY >= y + (i + 1) * TAB) continue;
+            int i = tab(mouseX, mouseY);
+            if (i >= 0) {
                 if (page != i) turned = System.currentTimeMillis();
                 page = i;
                 minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
@@ -349,17 +357,19 @@ public final class MarsScreens {
             MarsUi.panel(g, x, y, w, 210);
             g.drawString(font, title, x + 12, y + 7, 0xFFE4E4EA, false);
             MarsUi.inset(g, x + 36, y + 20, w - 44, 158);
-            for (int i = 0; i < PAGES; i++) g.fill(x + 10, y + 20 + i * TAB, x + 37, y + 20 + (i + 1) * TAB, i % 2 == 0 ? 0xFF2B2834 : 0xFF322F3C);
+            for (int i = 0; i < ROWS * 2; i++) {
+                int px = x + 10 + i / ROWS * WIDE, py = y + 20 + i % ROWS * TALL;
+                g.fill(px, py, px + WIDE, py + TALL, (i % ROWS + i / ROWS) % 2 == 0 ? 0xFF2B2834 : 0xFF322F3C);
+            }
             // выделение скользит к выбранному разделу
-            int mark = y + 20 + Math.round(MenuMotion.smooth("guide", page, 0.93f) * TAB);
-            g.fill(x + 10, mark, x + 39, mark + TAB, 0xFF2A8CC0);
-            g.fill(x + 10, mark, x + 12, mark + TAB, 0xFF7CE8FF);
+            int mx = x + 10 + Math.round(MenuMotion.smooth("guide_x", page / ROWS, 0.93f) * WIDE), my = y + 20 + Math.round(MenuMotion.smooth("guide_y", page % ROWS, 0.93f) * TALL);
+            g.fill(mx, my, mx + WIDE, my + TALL, 0xFF2A8CC0);
+            g.fill(mx, my, mx + WIDE, my + 1, 0xFF7CE8FF);
+            int hover = tab(mouseX, mouseY);
             for (int i = 0; i < PAGES; i++) {
-                int sy = y + 20 + i * TAB;
-                boolean hot = mouseX >= x + 10 && mouseX < x + 30 && mouseY >= sy && mouseY < sy + TAB;
                 g.pose().pushPose();
-                g.pose().translate(x + 23 + 2 * MenuMotion.smooth("icon" + i, hot || i == page ? 1 : 0, 0.9f), sy + TAB / 2f, 0);
-                float zoom = 0.54f + 0.40f * MenuMotion.smooth("zoom" + i, hot ? 1 : 0, 0.9f);
+                g.pose().translate(x + 10 + i / ROWS * WIDE + WIDE / 2f, y + 20 + i % ROWS * TALL + TALL / 2f, 0);
+                float zoom = 0.66f + 0.34f * MenuMotion.smooth("zoom" + i, hover == i ? 1 : 0, 0.9f);
                 g.pose().scale(zoom, zoom, 1);
                 g.renderItem(icons[i], -8, -8);
                 g.pose().popPose();
@@ -380,8 +390,8 @@ public final class MarsScreens {
         @Override
         public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
             super.render(g, mouseX, mouseY, partial);
-            int x = left() + 10, y = height / 2 - 80;
-            if (mouseX >= x && mouseX < x + 20 && mouseY >= y && mouseY < y + PAGES * TAB) g.renderTooltip(font, Component.translatable("pocketsun.guide." + ((mouseY - y) / TAB + 1) + ".title"), mouseX, mouseY);
+            int i = tab(mouseX, mouseY);
+            if (i >= 0) g.renderTooltip(font, Component.translatable("pocketsun.guide." + (i + 1) + ".title"), mouseX, mouseY);
         }
     }
 

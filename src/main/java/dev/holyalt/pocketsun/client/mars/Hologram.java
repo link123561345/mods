@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 class Hologram implements BlockEntityRenderer<AssemblyTable.Entity> {
     private static final int HOLD = 90;
     private final ItemStack[] shown = {new ItemStack(Mars.NOSE.get()), new ItemStack(Mars.ROVER_ITEMS.get(Rover.Kind.SPARK).get()), new ItemStack(Mars.ROVER_ITEMS.get(Rover.Kind.TWIN).get()),
-            new ItemStack(Mars.ROVER_ITEMS.get(Rover.Kind.ATLAS).get()), new ItemStack(Mars.ROVER_ITEMS.get(Rover.Kind.NOMAD).get())};
+            new ItemStack(Mars.ROVER_ITEMS.get(Rover.Kind.ATLAS).get()), new ItemStack(Mars.ROVER_ITEMS.get(Rover.Kind.NOMAD).get()), new ItemStack(Mars.ROVER_ITEMS.get(Rover.Kind.SALAMANDER).get())};
 
     @Override
     public void render(AssemblyTable.Entity table, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {

@@ -43,6 +43,9 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             case SABATIER -> 0xFF6CB8FF;
             case PACKER -> 0xFFFF9CE0;
             case DRILL -> 0xFFF0A830;
+            case ACID -> 0xFFC8D83C;
+            case THERMO -> 0xFFE878B4;
+            case WIND -> 0xFFE4F0F8;
             default -> 0xFF3CC4E8;
         };
         // трубы к батарее
@@ -149,6 +152,67 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 g.fill(x + 67, y + 65 - h, x + 71, y + 65, 0xFFDCC8FF);
                 arrow(g, x + 86, y + 46, 15, done, accent);
             }
+            case WIND -> {
+                // ротор сверху: лопасти бегут по кругу
+                MarsUi.box(g, x + 22, y + 24, 96, 42);
+                float turn = Breeze.angle(partial) * 0.0175f, on = menu.data.get(3) > 0 ? 1 : 0;
+                for (int k = 0; k < 4; k++) {
+                    float a = turn * on + k * (float) Math.PI / 2, depth = (float) Math.sin(a);
+                    int cx = x + 70 + Math.round((float) Math.cos(a) * 28), shade = 0x70 + Math.round(0x50 * (depth + 1) / 2);
+                    g.fill(cx - 3, y + 29, cx + 3, y + 61, 0xFF000000 | shade << 16 | shade + 8 << 8 | shade + 16);
+                    g.fill(cx - 3, y + 29, cx + 3, y + 33, 0xFFE8853A);
+                }
+                g.fill(x + 68, y + 27, x + 72, y + 64, 0xFF8B8994);
+                // струйки ветра
+                for (int k = 0; k < 5; k++) {
+                    int px = x + 25 + (int) ((minecraft.level.getGameTime() * (1 + menu.data.get(3) / 18) + k * 23) % 80);
+                    if (on > 0) g.fill(px, y + 31 + k * 7, px + 10, y + 32 + k * 7, 0x50E4F0F8);
+                }
+            }
+            case THERMO -> {
+                int hot = menu.data.get(1), cold = menu.data.get(2);
+                MarsUi.box(g, x + 22, y + 24, 96, 42);
+                // тепло перетекает от горячей пластины к холодной
+                for (int k = 0; k < 64; k++) {
+                    float w = k / 63f, wave = 0.85f + 0.15f * (float) Math.sin(k * 0.5f - minecraft.level.getGameTime() * 0.25f);
+                    int red = (int) ((255 * (1 - w) + 70 * w) * wave), green = (int) ((120 * (1 - w) + 170 * w) * wave), blue = (int) ((40 * (1 - w) + 240 * w) * wave);
+                    g.fill(x + 38 + k, y + 28, x + 39 + k, y + 50, 0xFF000000 | red << 16 | green << 8 | blue);
+                }
+                g.fill(x + 26, y + 27, x + 36, y + 51, 0xFFE0602A);
+                g.fill(x + 26, y + 27, x + 28, y + 51, 0xFFFFC070);
+                g.fill(x + 104, y + 27, x + 114, y + 51, 0xFF3C8CD0);
+                g.fill(x + 112, y + 27, x + 114, y + 51, 0xFFB0E4FF);
+                g.drawString(font, hot + "°", x + 26, y + 55, 0xFFFFA860, false);
+                g.drawString(font, cold + "°", x + 114 - font.width(cold + "°"), y + 55, 0xFF8CD0FF, false);
+            }
+            case COOLER -> {
+                MarsUi.box(g, x + 46, y + 22, 48, 46);
+                boolean on = menu.data.get(3) > 0;
+                float turn = on ? (minecraft.level.getGameTime() + partial) * 0.5f : 0.4f;
+                for (int k = 0; k < 6; k++) for (int j = 4; j < 19; j++) {
+                    float a = turn + k * (float) Math.PI / 3 + j * 0.045f;
+                    int px = x + 70 + Math.round((float) Math.cos(a) * j), py = y + 45 + Math.round((float) Math.sin(a) * j);
+                    g.fill(px - 1, py - 1, px + 1, py + 1, on ? 0xFF7CD8F8 : 0xFF5A6474);
+                }
+                g.fill(x + 67, y + 42, x + 73, y + 48, on ? 0xFFE4FBFF : 0xFF8B8994);
+                if (on) for (int k = 0; k < 7; k++) {
+                    int up = (int) ((minecraft.level.getGameTime() + k * 13) % 44);
+                    g.fill(x + 98 + k * 3 % 20, y + 24 + up, x + 99 + k * 3 % 20, y + 25 + up, 0xFFE4FBFF);
+                }
+            }
+            case ACID -> {
+                MarsUi.pipe(g, x + 62, y + 46, 12, true);
+                // капли падают в колбу, пока она не наполнится
+                MarsUi.box(g, x + 74, y + 22, 18, 46);
+                int h = (int) (34 * done);
+                g.fill(x + 77, y + 65 - h, x + 89, y + 65, 0xFFA8B428);
+                g.fill(x + 77, y + 65 - h, x + 80, y + 65, 0xFFECF48C);
+                if (menu.data.get(3) > 0) for (int k = 0; k < 2; k++) {
+                    int fall = (int) ((minecraft.level.getGameTime() * 2 + k * 17) % Math.max(4, 38 - h));
+                    g.fill(x + 82 + k * 3, y + 25 + fall, x + 83 + k * 3, y + 28 + fall, 0xFFECF48C);
+                }
+                arrow(g, x + 93, y + 46, 9, done, accent);
+            }
             case OXYGEN -> {
                 MarsUi.pipe(g, x + 70, y + 54, 12, true);
                 MarsUi.box(g, x + 82, y + 26, 36, 40);
@@ -170,6 +234,11 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             return Component.translatable(menu.data.get(5) == 1 ? "pocketsun.generator.sealed" : "pocketsun.generator.leak", time, menu.data.get(4)).getString();
         }
         if (kind == Machine.Kind.SABATIER && menu.data.get(5) == 0) return Component.translatable("pocketsun.sabatier.intake").getString();
+        if (kind == Machine.Kind.ACID && menu.data.get(5) == 0) return Component.translatable("pocketsun.acid.sky").getString();
+        if (kind == Machine.Kind.WIND && rate == 0) return Component.translatable("pocketsun.wind.none").getString();
+        if (kind == Machine.Kind.WIND && menu.data.get(4) > 0) return Component.translatable("pocketsun.wind.crowd", rate, menu.data.get(4)).getString();
+        if (kind == Machine.Kind.THERMO && rate == 0) return Component.translatable("pocketsun.thermo.none").getString();
+        if (kind == Machine.Kind.COOLER) return rate == 0 ? Component.translatable("pocketsun.cooler.off").getString() : Component.translatable("pocketsun.cooler.on", rate, dev.holyalt.pocketsun.mars.Heat.REACH).getString();
         if (kind == Machine.Kind.BATTERY) return (rate > 0 ? "+" : "") + rate + " FE/t";
         return (kind.generator() ? "+" : "−") + rate + " FE/t";
     }

@@ -66,6 +66,10 @@ public final class Venus {
         public double compute(FunctionContext context) {
             VenusShape.Field field = (x, y, z) -> noise.getValue(x, y, z) * SCALE;
             if (part.equals("zone")) return -0.8 + 0.4 * VenusShape.zone(field, context.blockX(), context.blockZ());
+            // трубка: расстояние до середины, ширина и провал крыши
+            if (part.equals("tube_side")) return VenusShape.tube(field, context.blockX(), context.blockZ())[0] / 64;
+            if (part.equals("tube_wide")) return VenusShape.tube(field, context.blockX(), context.blockZ())[1] / 16;
+            if (part.equals("tube_open")) return VenusShape.tube(field, context.blockX(), context.blockZ())[2];
             return (VenusShape.height(field, context.blockX(), context.blockZ()) - 128) / 160;
         }
 
@@ -189,14 +193,16 @@ public final class Venus {
         return (int) Math.round(920 - (y - 64) * 2.4);
     }
 
-    /** Укрытие: ракета или герметичная комната. Пещера от жары не спасает. */
+    /** Укрытие: ракета, герметичная комната или место рядом с охладителем. Пещера от жары не спасает. */
     static boolean shelter(Level level, BlockPos eye) {
-        return Oxygen.sealed(level, eye) || Flight.aboard(level, eye);
+        return Oxygen.sealed(level, eye) || Flight.aboard(level, eye) || Heat.cooled(level, eye);
     }
 
     /** Во сколько раз быстрее обычного изнашивается защита. */
     static double drain(ServerPlayer player) {
         double y = player.getY(), k = y > 118 ? 0.6 : y < 42 ? 1.6 : 1;
+        // жаростойкий скафандр держит вчетверо дольше
+        if (Radiation.tier(player) >= 3) k *= 0.25;
         if (acid(player)) k += 0.8;
         if (player.isInLava()) k += 12;
         return k;
@@ -206,11 +212,17 @@ public final class Venus {
         return MarsData.get(player.server).venusWeather == ACID && player.level().canSeeSky(player.blockPosition().above());
     }
 
+    /** Куда дует ветер. */
+    static double angle(Level level) {
+        return level.getGameTime() / 1400.0;
+    }
+
     /** Раз в тик на каждого игрока под открытым небом. */
     static void player(ServerPlayer player, boolean safe) {
         MarsData data = MarsData.get(player.server);
         if (safe || player.isCreative() || player.isSpectator()) return;
-        if (acid(player) && player.tickCount % 80 == 0) {
+        boolean hard = Radiation.tier(player) >= 3;
+        if (acid(player) && !hard && player.tickCount % 80 == 0) {
             for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
                 ItemStack worn = player.getItemBySlot(slot);
                 if (worn.isDamageableItem()) worn.hurtAndBreak(1, player, slot);
@@ -218,7 +230,7 @@ public final class Venus {
             player.level().playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.25f, 1.7f);
         }
         if (data.venusWeather == GALE && player.level().canSeeSky(player.blockPosition().above()) && player.tickCount % 10 == 0) {
-            double angle = player.level().getGameTime() / 1400.0, gust = 0.16 + 0.16 * player.getRandom().nextDouble();
+            double angle = angle(player.level()), gust = (0.16 + 0.16 * player.getRandom().nextDouble()) * (hard ? 0.4 : 1);
             player.setDeltaMovement(player.getDeltaMovement().add(new Vec3(Math.cos(angle) * gust, 0.02, Math.sin(angle) * gust)));
             player.hurtMarked = true;
         }
@@ -230,6 +242,9 @@ public final class Venus {
 
     static void clear() {
         doomed.clear();
+        Heat.clear();
+        Crush.clear();
+        Tubes.clear();
     }
 
     private static boolean ice(BlockState state) {
@@ -301,13 +316,18 @@ public final class Venus {
         data.setDirty();
         Base.tick(level);
         consume(level);
+        Crush.tick(level);
+        Tubes.tick(level, data);
         if (data.venusWeather == CALM) {
-            if (--data.venusNext <= 0) begin(level, data, next(level, data));
+            data.venusNext--;
+            if (data.venusNext <= WARNING && data.venusPlan == 0) plan(level, data, next(level, data));
+            if (data.venusNext <= 0) begin(level, data, data.venusPlan);
             return;
         }
         if (--data.venusLeft <= 0) {
             say(level, "pocketsun.weather." + NAMES[data.venusWeather - CALM] + ".over");
             data.venusWeather = CALM;
+            data.venusPlan = 0;
             data.venusNext = 3600 + level.random.nextInt(5200);
             return;
         }
@@ -323,27 +343,53 @@ public final class Venus {
         return ACID + level.random.nextInt(3);
     }
 
+    /** За сколько тиков до события метеостанция уже знает, каким оно будет. */
+    static final int WARNING = 1200;
+
+    /** Решает, что начнётся, и если это извержение, то где. */
+    private static void plan(ServerLevel level, MarsData data, int kind) {
+        data.venusPlan = kind;
+        if (kind != ERUPTION || level.players().isEmpty()) return;
+        ServerPlayer near = level.players().get(level.random.nextInt(level.players().size()));
+        double[] c = VenusShape.nearest(field(level), near.getX(), near.getZ(), 420);
+        if (c == null) {
+            // вулкана поблизости нет: лопается сама равнина
+            double a = level.random.nextDouble() * Math.PI * 2, far = 70 + level.random.nextInt(50);
+            int x = near.getBlockX() + (int) (Math.cos(a) * far), z = near.getBlockZ() + (int) (Math.sin(a) * far);
+            data.venusFire = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
+        } else data.venusFire = BlockPos.containing(c[0], c[3] - 6, c[1]);
+    }
+
     static void begin(ServerLevel level, MarsData data, int kind) {
         if (level.players().isEmpty()) kind = CALM;
+        if (kind == ERUPTION && (data.venusPlan != ERUPTION || data.venusFire == null)) plan(level, data, kind);
+        data.venusPlan = 0;
         data.venusWeather = kind;
         data.venusLeft = kind == ERUPTION ? 1300 + level.random.nextInt(700) : 1900 + level.random.nextInt(1700);
-        if (kind == CALM) data.venusLeft = 0;
+        if (kind == CALM) {
+            data.venusLeft = 0;
+            data.venusNext = Math.max(data.venusNext, 3600);
+        }
         if (kind == ERUPTION) {
-            ServerPlayer near = level.players().get(level.random.nextInt(level.players().size()));
-            double[] c = VenusShape.nearest(field(level), near.getX(), near.getZ(), 420);
-            if (c == null) {
-                // вулкана поблизости нет: лопается сама равнина
-                double a = level.random.nextDouble() * Math.PI * 2, far = 70 + level.random.nextInt(50);
-                int x = near.getBlockX() + (int) (Math.cos(a) * far), z = near.getBlockZ() + (int) (Math.sin(a) * far);
-                data.venusFire = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
-            } else data.venusFire = BlockPos.containing(c[0], c[3] - 6, c[1]);
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayersInDimension(level, new MarsNetwork.Cut(11, data.venusFire, data.venusLeft, ""));
             for (ServerPlayer player : level.players()) player.playNotifySound(sound("quake"), SoundSource.WEATHER, 1, 0.8f);
         }
         if (kind != CALM) say(level, "pocketsun.weather." + NAMES[kind - CALM]);
     }
 
-    private static SoundEvent sound(String name) {
+    /** Для команды: событие начнётся через столько секунд, а метеостанция успеет о нём сказать. */
+    public static boolean later(ServerLevel level, String name, int seconds) {
+        int kind = java.util.List.of(NAMES).indexOf(name);
+        if (!here(level) || kind <= 0) return false;
+        MarsData data = MarsData.get(level.getServer());
+        data.venusWeather = CALM;
+        data.venusLeft = 0;
+        data.venusNext = seconds * 20;
+        plan(level, data, CALM + kind);
+        return true;
+    }
+
+    static SoundEvent sound(String name) {
         return SoundEvent.createVariableRangeEvent(Mars.id(name));
     }
 
@@ -383,6 +429,7 @@ public final class Venus {
             player.playNotifySound(sound("quake_far"), SoundSource.WEATHER, 1, 0.7f + level.random.nextFloat() * 0.3f);
             if (player.blockPosition().closerThan(fire, 200)) MarsEvents.award(player, "eruption");
         }
+        // толчки извержения обваливают своды трубок
         if (level.isLoaded(fire) && time % 7 == 0) bomb(level, at.add(level.random.nextGaussian() * 3, 3, level.random.nextGaussian() * 3), new Vec3(level.random.nextGaussian() * 0.55, 1.2 + level.random.nextDouble() * 0.9, level.random.nextGaussian() * 0.55));
         // вулканические бомбы долетают и до тех, кто далеко
         if (time % 28 == 0) {

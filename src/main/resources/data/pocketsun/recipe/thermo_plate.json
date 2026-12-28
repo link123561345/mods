@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "CBC",
+  "BSB",
+  "CBC"
+ ],
+ "key": {
+  "C": {
+   "item": "pocketsun:copper_plate"
+  },
+  "B": {
+   "item": "pocketsun:bismuth_ingot"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  }
+ },
+ "result": {
+  "id": "pocketsun:thermo_plate",
+  "count": 2
+ }
+}

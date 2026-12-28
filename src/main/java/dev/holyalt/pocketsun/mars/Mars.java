@@ -51,7 +51,9 @@ public final class Mars {
     public static final TagKey<Block> GROUND = TagKey.create(Registries.BLOCK, id("mars_ground"));
     public static final TagKey<Block> LOOSE = TagKey.create(Registries.BLOCK, id("storm_loose"));
     /** Уровень снаряжения показывает подсказка предмета. */
-    public static final TagKey<Item> TIER_1 = TagKey.create(Registries.ITEM, id("tier_1")), TIER_2 = TagKey.create(Registries.ITEM, id("tier_2"));
+    public static final TagKey<Item> TIER_1 = TagKey.create(Registries.ITEM, id("tier_1")), TIER_2 = TagKey.create(Registries.ITEM, id("tier_2")), TIER_3 = TagKey.create(Registries.ITEM, id("tier_3"));
+    /** Что держит давление Венеры всегда и что держит втрое дольше обычного. */
+    public static final TagKey<Block> PROOF = TagKey.create(Registries.BLOCK, id("pressure_proof")), TOUGH = TagKey.create(Registries.BLOCK, id("pressure_tough"));
     public static final TagKey<Item> RATIONS = TagKey.create(Registries.ITEM, id("rations"));
     public static final TagKey<Structure> RUINS = TagKey.create(Registries.STRUCTURE, id("ruins"));
     public static final TagKey<Structure> BASES = TagKey.create(Registries.STRUCTURE, id("ancient_base"));
@@ -93,7 +95,7 @@ public final class Mars {
     }
 
     private static DeferredBlock<Machine> machine(String name, Machine.Kind kind) {
-        return block(name, () -> new Machine(kind, (kind == Machine.Kind.DRILL ? metal(3).noOcclusion() : metal(3)).lightLevel(s -> kind == Machine.Kind.SOLAR || kind == Machine.Kind.DRILL || !s.getValue(Machine.LIT) ? 0 : kind == Machine.Kind.LAMP ? 15 : 9)));
+        return block(name, () -> new Machine(kind, (kind == Machine.Kind.DRILL || kind == Machine.Kind.WIND ? metal(3).noOcclusion() : metal(3)).lightLevel(s -> kind == Machine.Kind.SOLAR || kind == Machine.Kind.DRILL || kind == Machine.Kind.WIND || !s.getValue(Machine.LIT) ? 0 : kind == Machine.Kind.LAMP ? 15 : 9)));
     }
 
     private static DeferredBlock<Block> ore(String name, SoundType sound, int light, int minXp, int maxXp) {
@@ -202,6 +204,13 @@ public final class Mars {
     /** Упаковывает кристаллы Деймоса в стержни - топливо второго уровня. */
     public static final DeferredBlock<Machine> PACKER = machine("crystal_packer", Machine.Kind.PACKER);
 
+    // ---------------------------------------------------------------- станки Венеры
+    public static final DeferredBlock<Machine> WIND_TURBINE = machine("wind_turbine", Machine.Kind.WIND);
+    public static final DeferredBlock<Machine> THERMO = machine("thermo_plate", Machine.Kind.THERMO);
+    public static final DeferredBlock<Machine> COOLER = machine("cooler", Machine.Kind.COOLER);
+    public static final DeferredBlock<Machine> ACID_COLLECTOR = machine("acid_collector", Machine.Kind.ACID);
+    public static final DeferredBlock<WeatherStation> STATION = block("weather_station", () -> new WeatherStation(metal(2).noOcclusion().lightLevel(s -> s.getValue(WeatherStation.POWERED) ? 10 : 3)));
+
     private static BlockBehaviour.Properties track() {
         return BlockBehaviour.Properties.of().noCollission().strength(0.9f).sound(SoundType.COPPER).lightLevel(s -> 5);
     }
@@ -239,7 +248,12 @@ public final class Mars {
     public static final DeferredBlock<Block> TUNGSTEN_ORE = ore("tungsten_ore", SoundType.BASALT, 0, 3, 6);
     public static final DeferredBlock<Block> RHENIUM_ORE = ore("rhenium_ore", SoundType.BASALT, 0, 5, 10);
     public static final DeferredBlock<Block> BISMUTH_ORE = ore("bismuth_ore", SoundType.TUFF, 0, 3, 7);
-    public static final DeferredBlock<Block> VENUS_CRYSTAL_ORE = ore("venus_crystal_ore", SoundType.AMETHYST, 9, 6, 11);
+    /** Жар-кристаллы взрываются, если добывать их горячими. */
+    public static final DeferredBlock<Ember.Ore> VENUS_CRYSTAL_ORE = block("venus_crystal_ore", () -> new Ember.Ore(UniformInt.of(6, 11), stone(MapColor.TERRACOTTA_ORANGE, 3.5f).sound(SoundType.AMETHYST).lightLevel(s -> s.getValue(Ember.COLD) ? 4 : 9)));
+    public static final DeferredBlock<Ember.Cluster> EMBER_CLUSTER = block("ember_cluster", () -> new Ember.Cluster(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1.5f).requiresCorrectToolForDrops().forceSolidOn().noOcclusion().sound(SoundType.AMETHYST_CLUSTER).lightLevel(s -> s.getValue(Ember.COLD) ? 5 : 12).pushReaction(PushReaction.DESTROY)));
+    /** Стенка трубки, по которой текла лава. */
+    public static final DeferredBlock<Block> GLAZED_BASALT = plain("glazed_basalt", () -> stone(MapColor.COLOR_BLACK, 2.6f).sound(SoundType.BASALT));
+    public static final DeferredBlock<Tubes.Fang> BASALT_FANG = block("basalt_fang", () -> new Tubes.Fang(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.7f).noOcclusion().noCollission().sound(SoundType.POINTED_DRIPSTONE).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY)));
     public static final DeferredBlock<Block> VENUS_TITANIUM = ore("venus_titanium_ore", SoundType.STONE, 0, 1, 3);
     public static final DeferredBlock<Block> VENUS_IRON = ore("venus_iron_ore", SoundType.STONE, 0, 0, 2);
     public static final DeferredBlock<Block> VENUS_BRICKS = plain("venus_bricks", () -> stone(MapColor.TERRACOTTA_ORANGE, 2.2f));
@@ -248,6 +262,10 @@ public final class Mars {
     public static final DeferredBlock<Block> TUNGSTEN_BLOCK = plain("tungsten_block", () -> metal(8));
     public static final DeferredBlock<Block> TUNGSTEN_PLATING = plain("tungsten_plating", () -> metal(6));
     public static final DeferredBlock<Block> HEAT_TILES = plain("heat_tiles", () -> metal(4).sound(SoundType.DEEPSLATE_TILES));
+    /** Стекло и свет для баз под давлением: обычные здесь лопаются. */
+    public static final DeferredBlock<Block> TUNGSTEN_GLASS = block("tungsten_glass", () -> new TransparentBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(5, 40).sound(SoundType.GLASS).noOcclusion()
+            .isValidSpawn((s, l, p, e) -> false).isRedstoneConductor((s, l, p) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)));
+    public static final DeferredBlock<Block> TUNGSTEN_LIGHT = plain("tungsten_light", () -> metal(5).lightLevel(s -> 15));
     public static final DeferredBlock<Block> BISMUTH_BLOCK = plain("bismuth_block", () -> metal(4).sound(SoundType.AMETHYST));
     public static final DeferredBlock<Flight.Cockpit> COCKPIT = block("flight_console", () -> new Flight.Cockpit(metal(4).noOcclusion().lightLevel(s -> 9).noLootTable()));
     public static final DeferredBlock<Base.Monitor> MONITOR = block("base_monitor", () -> new Base.Monitor(metal(3).lightLevel(s -> 7)));
@@ -258,6 +276,8 @@ public final class Mars {
     public static final DeferredItem<Item> DOME_KIT = ITEMS.register("dome_kit", () -> new Base.Packed(Base.Kit.HABITAT, new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> GREENHOUSE_KIT = ITEMS.register("greenhouse_kit", () -> new Base.Packed(Base.Kit.GREENHOUSE, new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> TUNNEL_KIT = ITEMS.register("tunnel_kit", () -> new Base.Packed(Base.Kit.TUNNEL, new Item.Properties().stacksTo(16)));
+    /** Купол из вольфрама: единственный, который выдерживает Венеру. */
+    public static final DeferredItem<Item> VAULT_KIT = ITEMS.register("vault_kit", () -> new Base.Packed(Base.Kit.VAULT, new Item.Properties().stacksTo(4).rarity(Rarity.RARE).fireResistant()));
     public static final DeferredItem<Item> DEPTH_CRYSTAL = ITEMS.register("depth_crystal", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
     public static final DeferredBlock<Cable> CABLE = block("cable", () -> new Cable(metal(1).noOcclusion()));
     public static final DeferredBlock<Block> FRAME = plain("machine_frame", () -> metal(3));
@@ -274,7 +294,9 @@ public final class Mars {
     public static final DeferredBlock<RocketConsole> CONSOLE = block("rocket_console", () -> new RocketConsole(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).sound(SoundType.COPPER).lightLevel(s -> 8).noLootTable()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Machine.Entity>> MACHINE_ENTITY =
-            BLOCK_ENTITIES.register("machine", () -> BlockEntityType.Builder.of(Machine.Entity::new, GENERATOR.get(), SOLAR.get(), COMBUSTION.get(), COMPRESSOR.get(), REFINERY.get(), BATTERY.get(), GROW_LAMP.get(), DRILL.get(), SABATIER.get(), PACKER.get()).build(null));
+            BLOCK_ENTITIES.register("machine", () -> BlockEntityType.Builder.of(Machine.Entity::new, GENERATOR.get(), SOLAR.get(), COMBUSTION.get(), COMPRESSOR.get(), REFINERY.get(), BATTERY.get(), GROW_LAMP.get(), DRILL.get(), SABATIER.get(), PACKER.get(), WIND_TURBINE.get(), THERMO.get(), COOLER.get(), ACID_COLLECTOR.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WeatherStation.Entity>> STATION_ENTITY =
+            BLOCK_ENTITIES.register("weather_station", () -> BlockEntityType.Builder.of(WeatherStation.Entity::new, STATION.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Titan.Entity>> TITAN_ENTITY =
             BLOCK_ENTITIES.register("titan", () -> BlockEntityType.Builder.of(Titan.Entity::new, GREENHOUSE_CORE.get(), MIRROR_STATION.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Seismograph.Entity>> SEISMOGRAPH_ENTITY =
@@ -388,6 +410,8 @@ public final class Mars {
     public static final DeferredItem<Item> REFRACTORY = ITEMS.register("refractory_ingot", () -> new MarsItems.Find(new Item.Properties().fireResistant().rarity(Rarity.RARE)));
     /** Баллон хладагента: возвращает скафандру две минуты защиты. */
     public static final DeferredItem<Item> COOLANT = ITEMS.register("coolant_cell", () -> new MarsItems.Coolant(new Item.Properties().stacksTo(16)));
+    /** Серная кислота из облаков. Из неё же получают воду, а значит, и воздух. */
+    public static final DeferredItem<Item> ACID_FLASK = ITEMS.register("acid_flask", () -> new MarsItems.Find(new Item.Properties().stacksTo(16).craftRemainder(Items.GLASS_BOTTLE)));
     public static final DeferredItem<Item> STRAP = ITEMS.register("grounding_strap", () -> new MarsItems.Find(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> METHANE_CELL = ITEMS.registerSimpleItem("methane_cell");
     public static final DeferredItem<Item> SUPERCONDUCTOR = ITEMS.register("superconductor", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
@@ -453,6 +477,30 @@ public final class Mars {
         });
     }
 
+    /** Скафандр третьего уровня: жаростойкий сплав и охлаждающие нити висмута. */
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SUIT_3 = ARMOR.register("refractory_suit", () -> {
+        EnumMap<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
+        defense.put(ArmorItem.Type.BOOTS, 4);
+        defense.put(ArmorItem.Type.LEGGINGS, 7);
+        defense.put(ArmorItem.Type.CHESTPLATE, 9);
+        defense.put(ArmorItem.Type.HELMET, 4);
+        defense.put(ArmorItem.Type.BODY, 14);
+        return new ArmorMaterial(defense, 15, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(REFRACTORY.get()), List.of(new ArmorMaterial.Layer(id("refractory_suit"))), 4, 0.15f);
+    });
+
+    private static DeferredItem<Item> suit3(String name, ArmorItem.Type type) {
+        return ITEMS.register(name, () -> new ArmorItem(SUIT_3, type, new Item.Properties().rarity(Rarity.EPIC).fireResistant().durability(type.getDurability(55))) {
+            @Override
+            public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+                lines.add(Component.translatable(type == ArmorItem.Type.HELMET ? "pocketsun.suit2.air" : type == ArmorItem.Type.CHESTPLATE ? "pocketsun.suit3.air" : "pocketsun.suit3.shield").withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
+            }
+        });
+    }
+
+    public static final DeferredItem<Item> HELMET_3 = suit3("refractory_suit_helmet", ArmorItem.Type.HELMET);
+    public static final DeferredItem<Item> CHESTPLATE_3 = suit3("refractory_suit_chestplate", ArmorItem.Type.CHESTPLATE);
+    public static final DeferredItem<Item> LEGGINGS_3 = suit3("refractory_suit_leggings", ArmorItem.Type.LEGGINGS);
+    public static final DeferredItem<Item> BOOTS_3 = suit3("refractory_suit_boots", ArmorItem.Type.BOOTS);
     public static final DeferredItem<Item> HELMET_2 = suit2("phobosite_suit_helmet", ArmorItem.Type.HELMET);
     public static final DeferredItem<Item> CHESTPLATE_2 = suit2("phobosite_suit_chestplate", ArmorItem.Type.CHESTPLATE);
     public static final DeferredItem<Item> LEGGINGS_2 = suit2("phobosite_suit_leggings", ArmorItem.Type.LEGGINGS);
@@ -540,6 +588,7 @@ public final class Mars {
         feature("venus_fumarole", Venus::fumarole);
         feature("venus_columns", Venus::columns);
         feature("venus_probe", Venus::probe);
+        feature("venus_tube", Tubes::fill);
     }
 
     private static final DeferredRegister<MapCodec<? extends net.minecraft.world.level.levelgen.DensityFunction>> DENSITY = DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, PocketSun.ID);
@@ -548,6 +597,7 @@ public final class Mars {
         DENSITY.register("volcano", () -> Volcano.CODEC);
         DENSITY.register("moon_relief", () -> Space.Relief.CODEC);
         DENSITY.register("venus_relief", () -> Venus.Relief.CODEC);
+        DENSITY.register("venus_tube", () -> Tubes.Bore.CODEC);
     }
 
     private static final DeferredRegister<net.minecraft.core.particles.ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, "pocketsun");

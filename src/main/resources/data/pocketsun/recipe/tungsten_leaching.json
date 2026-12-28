@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "pocketsun:raw_tungsten"
+  },
+  {
+   "item": "pocketsun:raw_tungsten"
+  },
+  {
+   "item": "pocketsun:acid_flask"
+  }
+ ],
+ "result": {
+  "id": "pocketsun:tungsten_ingot",
+  "count": 3
+ }
+}

@@ -48,10 +48,12 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 public class Machine extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    private static final VoxelShape PANEL = Block.box(0, 0, 0, 16, 6, 16);
+    private static final VoxelShape PANEL = Block.box(0, 0, 0, 16, 6, 16), MAST = net.minecraft.world.phys.shapes.Shapes.or(Block.box(2, 0, 2, 14, 4, 14), Block.box(6, 4, 6, 10, 16, 10));
 
     public enum Kind {
-        SOLAR(20000), COMBUSTION(20000), COMPRESSOR(12000), OXYGEN(12000), REFINERY(20000), BATTERY(400000), LAMP(8000), DRILL(40000), SABATIER(24000), PACKER(40000);
+        SOLAR(20000), COMBUSTION(20000), COMPRESSOR(12000), OXYGEN(12000), REFINERY(20000), BATTERY(400000), LAMP(8000), DRILL(40000), SABATIER(24000), PACKER(40000),
+        /** Ветряк, термоэлемент, охладитель и сборщик кислоты появляются на Венере, но работают не только там. */
+        WIND(20000), THERMO(20000), COOLER(24000), ACID(24000);
 
         public final int capacity;
 
@@ -65,7 +67,7 @@ public class Machine extends BaseEntityBlock {
         }
 
         public boolean generator() {
-            return this == SOLAR || this == COMBUSTION;
+            return this == SOLAR || this == COMBUSTION || this == WIND || this == THERMO;
         }
     }
 
@@ -99,7 +101,7 @@ public class Machine extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return kind == Kind.SOLAR ? PANEL : super.getShape(state, level, pos, context);
+        return kind == Kind.SOLAR ? PANEL : kind == Kind.WIND ? MAST : super.getShape(state, level, pos, context);
     }
 
     @Override
@@ -184,6 +186,16 @@ public class Machine extends BaseEntityBlock {
                 if (random.nextInt(8) == 0) level.playLocalSound(pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.4f, 0.7f, false);
             }
             case PACKER -> level.addParticle(ParticleTypes.END_ROD, x, pos.getY() + 1.05, z, 0, 0.03, 0);
+            case COOLER -> {
+                for (int i = 0; i < 2; i++) level.addParticle(ParticleTypes.SNOWFLAKE, pos.getX() + 0.5 + random.nextGaussian() * 2.2, pos.getY() + 0.4 + random.nextDouble() * 2.4, pos.getZ() + 0.5 + random.nextGaussian() * 2.2, 0, -0.02, 0);
+                level.addParticle(ParticleTypes.CLOUD, x, pos.getY() + 0.5, z, front.getStepX() * 0.07, -0.01, front.getStepZ() * 0.07);
+                if (random.nextInt(7) == 0) level.playLocalSound(pos, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.35f, 1.6f, false);
+            }
+            case ACID -> {
+                level.addParticle(ParticleTypes.CLOUD, pos.getX() + 0.5 + random.nextGaussian() * 0.2, pos.getY() + 1.1, pos.getZ() + 0.5 + random.nextGaussian() * 0.2, 0, 0.02, 0);
+                if (random.nextInt(8) == 0) level.playLocalSound(pos, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS, 0.5f, 0.7f, false);
+            }
+            case THERMO -> level.addParticle(ParticleTypes.ELECTRIC_SPARK, pos.getX() + random.nextDouble(), pos.getY() + 1.02, pos.getZ() + random.nextDouble(), 0, 0.02, 0);
             case REFINERY -> level.addParticle(ParticleTypes.WITCH, x, pos.getY() + 0.5, z, 0, 0.05, 0);
             default -> {
             }
@@ -214,6 +226,8 @@ public class Machine extends BaseEntityBlock {
         if (stack.is(Mars.ICE.get().asItem()) || stack.is(Items.ICE)) return 3600;
         if (stack.is(Items.PACKED_ICE)) return 32400;
         if (stack.is(Items.SNOW_BLOCK)) return 1200;
+        // из серной кислоты выделяют воду, а из воды кислород: единственный местный воздух на Венере
+        if (stack.is(Mars.ACID_FLASK.get())) return 3600;
         return 0;
     }
 
@@ -277,11 +291,11 @@ public class Machine extends BaseEntityBlock {
             public int get(int index) {
                 return switch (index) {
                     case 0 -> energy.getEnergyStored() / kind.unit();
-                    case 1 -> kind == Kind.OXYGEN ? Math.min(32000, progress / 20) : progress;
-                    case 2 -> total;
+                    case 1 -> kind == Kind.OXYGEN ? Math.min(32000, progress / 20) : kind == Kind.THERMO ? sides[0] : progress;
+                    case 2 -> kind == Kind.THERMO ? sides[1] : total;
                     case 3 -> rate;
                     case 4 -> kind == Kind.SABATIER ? tank.getFluidAmount() : cells;
-                    default -> kind == Kind.SABATIER ? intake ? 1 : 0 : sealed ? 1 : 0;
+                    default -> kind == Kind.SABATIER || kind == Kind.ACID ? intake ? 1 : 0 : sealed ? 1 : 0;
                 };
             }
 
@@ -317,9 +331,10 @@ public class Machine extends BaseEntityBlock {
                 case COMPRESSOR -> slot == 0 && !pressed(stack).isEmpty();
                 case OXYGEN -> slot == 0 && ice(stack) > 0;
                 case REFINERY -> slot == 0 && stack.is(Mars.HELIUM_CRYSTAL.get()) || slot == 1 && stack.is(Mars.SULFUR_DUST.get());
-                case SABATIER -> slot == 0 && ice(stack) > 0 || slot == 1 && stack.is(Mars.NICKEL.get());
+                case SABATIER -> slot == 0 && ice(stack) > 0 && !stack.is(Mars.ACID_FLASK.get()) || slot == 1 && stack.is(Mars.NICKEL.get());
                 case PACKER -> slot == 0 && stack.is(Mars.DEIMOS_CRYSTAL.get()) || slot == 1 && stack.is(Mars.EMPTY_ROD.get());
-                case SOLAR, BATTERY, LAMP, DRILL -> false;
+                case ACID -> slot == 0 && stack.is(Items.GLASS_BOTTLE);
+                case SOLAR, BATTERY, LAMP, DRILL, WIND, THERMO, COOLER -> false;
             };
         }
 
@@ -354,6 +369,10 @@ public class Machine extends BaseEntityBlock {
                 case SABATIER -> entity.react((ServerLevel) level, pos);
                 case LAMP -> entity.grow((ServerLevel) level, pos);
                 case DRILL -> entity.dig((ServerLevel) level, pos);
+                case WIND -> entity.turn((ServerLevel) level, pos);
+                case THERMO -> entity.heat((ServerLevel) level, pos);
+                case COOLER -> entity.chill((ServerLevel) level, pos);
+                case ACID -> entity.condense((ServerLevel) level, pos);
             };
             if (entity.kind.generator() || entity.kind == Kind.BATTERY) entity.share(level, pos);
             if (level.getGameTime() % 20 == 0) level.updateNeighbourForOutputSignal(pos, state.getBlock());
@@ -401,6 +420,78 @@ public class Machine extends BaseEntityBlock {
                 wear--;
                 tank.fill(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 500), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
             });
+        }
+
+        /** Горячая и холодная сторона термоэлемента. */
+        private int[] sides = {0, 0};
+
+        /** Ветряк: на Венере воздух густой и работает всегда, на Марсе нужна буря. */
+        private boolean turn(ServerLevel level, BlockPos pos) {
+            if (level.getGameTime() % 20 == 0 || total == 0) {
+                total = 1;
+                cells = 0;
+                // соседние ветряки отбирают ветер друг у друга
+                for (BlockPos p : BlockPos.betweenClosed(pos.offset(-3, -1, -3), pos.offset(3, 1, 3))) if (!p.equals(pos) && level.getBlockState(p).is(Mars.WIND_TURBINE.get())) cells++;
+                BlockState up = level.getBlockState(pos.above());
+                boolean open = level.canSeeSky(pos.above()) && up.getCollisionShape(level, pos.above()).isEmpty() && !Oxygen.sealed(level, pos.above());
+                rate = open ? (int) Math.round(breeze(level, pos.getY()) * Math.max(0.35, 1 - 0.13 * cells)) : 0;
+            }
+            energy.set(energy.getEnergyStored() + rate);
+            return rate > 0;
+        }
+
+        /** Сила ветра в мире на этой высоте. */
+        static double breeze(ServerLevel level, int y) {
+            MarsData data = MarsData.get(level.getServer());
+            if (Venus.here(level)) return new double[]{15, 20, 36, 72, 24}[Math.max(0, Math.min(4, data.venusWeather - Venus.CALM))] * (1 + Math.max(-0.35, Math.min(0.9, (y - 68) / 65.0)));
+            if (level.dimension() == Mars.LEVEL) return data.storm > 0 ? 34 : 3 + data.terra * 0.07;
+            if (Space.harsh(level)) return 0;
+            return level.isThundering() ? 26 : level.isRaining() ? 16 : 9;
+        }
+
+        /** Термоэлемент: ток рождается между горячей и холодной стороной. */
+        private boolean heat(ServerLevel level, BlockPos pos) {
+            if (level.getGameTime() % 10 == 0 || total == 0) {
+                total = 1;
+                sides = Heat.pair(level, pos);
+                rate = Heat.current(sides[0], sides[1]);
+            }
+            energy.set(energy.getEnergyStored() + rate);
+            // в холодном мире лава рядом постепенно застывает
+            if (rate > 8 && sides[0] >= 1200 && !Venus.here(level) && level.random.nextInt(7000) == 0) for (Direction side : Direction.values()) {
+                BlockPos next = pos.relative(side);
+                if (!level.getFluidState(next).is(net.minecraft.tags.FluidTags.LAVA)) continue;
+                level.setBlockAndUpdate(next, (level.dimension() == Mars.LEVEL ? Mars.ROPE.get() : net.minecraft.world.level.block.Blocks.OBSIDIAN).defaultBlockState());
+                level.playSound(null, next, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.7f, 0.8f);
+                break;
+            }
+            return rate > 0;
+        }
+
+        /** Охладитель: прохлада для людей, льда и жар-кристаллов, холодная сторона для термоэлементов. */
+        private boolean chill(ServerLevel level, BlockPos pos) {
+            if (level.getGameTime() % 10 == 0) {
+                cells = 0;
+                for (Direction side : Direction.values()) if (level.getBlockEntity(pos.relative(side)) instanceof Entity other && other.kind == Kind.THERMO) cells++;
+            }
+            // каждый термоэлемент греет охладитель, и на это уходит энергия
+            int cost = 12 + 14 * cells;
+            rate = 0;
+            if (energy.getEnergyStored() < cost) return false;
+            energy.set(energy.getEnergyStored() - cost);
+            rate = cost;
+            Heat.cool(level, pos);
+            if (level.getGameTime() % 60 == 0) Ember.chill(level, pos, Heat.REACH);
+            return true;
+        }
+
+        /** Сборщик кислоты: сгущает облака Венеры в склянки, в кислотный дождь впятеро быстрее. */
+        private boolean condense(ServerLevel level, BlockPos pos) {
+            if (level.getGameTime() % 20 == 0) intake = Venus.here(level) && level.canSeeSky(pos.above()) && !Oxygen.sealed(level, pos.above());
+            boolean ready = intake && !items.getStackInSlot(0).isEmpty(), lit = false;
+            int speed = ready && MarsData.get(level.getServer()).venusWeather == Venus.ACID ? 5 : 1;
+            for (int i = 0; i < speed; i++) lit = work(ready && !items.getStackInSlot(0).isEmpty() ? new ItemStack(Mars.ACID_FLASK.get()) : ItemStack.EMPTY, 360, speed == 1 ? 30 : 8, () -> items.extractItem(0, 1, false));
+            return lit;
         }
 
         private int before;
@@ -546,7 +637,12 @@ public class Machine extends BaseEntityBlock {
             if (!Space.harsh(level)) return false;
             int worth = ice(items.getStackInSlot(0));
             if (progress <= 40 && worth > 0) {
-                items.extractItem(0, 1, false);
+                if (items.extractItem(0, 1, false).is(Mars.ACID_FLASK.get())) {
+                    // пустая склянка возвращается
+                    ItemStack back = items.getStackInSlot(2);
+                    if (back.isEmpty() || back.is(Items.GLASS_BOTTLE) && back.getCount() < 64) items.setStackInSlot(2, new ItemStack(Items.GLASS_BOTTLE, back.getCount() + 1));
+                    else Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, new ItemStack(Items.GLASS_BOTTLE));
+                }
                 progress += worth;
             }
             if (progress <= 0) {

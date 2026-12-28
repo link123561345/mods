@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PGP",
+  "CFC",
+  "PTP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:tungsten_plate"
+  },
+  "G": {
+   "item": "pocketsun:cryo_gel"
+  },
+  "C": {
+   "item": "pocketsun:coolant_cell"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "T": {
+   "item": "pocketsun:thermo_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:cooler",
+  "count": 1
+ }
+}

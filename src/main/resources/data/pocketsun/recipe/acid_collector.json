@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "G G",
+  "PFP",
+  "PBP"
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:tungsten_glass"
+  },
+  "P": {
+   "item": "pocketsun:tungsten_plate"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "B": {
+   "item": "minecraft:bucket"
+  }
+ },
+ "result": {
+  "id": "pocketsun:acid_collector",
+  "count": 1
+ }
+}

@@ -58,7 +58,9 @@ public class Rover extends PathfinderMob {
         /** Бурильщик: достаёт руду с большой глубины. */
         ATLAS("rover_atlas", 1.6f, 1.7f, 0.14, 8, 56, 0.08f, 2),
         /** Вездеход: возит игрока и снабжает его воздухом. */
-        NOMAD("rover_nomad", 2.1f, 2.35f, 0.36, 0, 0, 0, 3);
+        NOMAD("rover_nomad", 2.1f, 2.35f, 0.36, 0, 0, 0, 3),
+        /** Жаростойкая «Саламандра»: закрытая кабина на двоих, не боится Венеры и ходит по лаве. */
+        SALAMANDER("rover_salamander", 2.3f, 2.4f, 0.31, 0, 0, 0, 2);
 
         public final String id;
         public final float width, height, luck;
@@ -76,6 +78,11 @@ public class Rover extends PathfinderMob {
             this.solar = solar;
         }
 
+        /** На этих машинах ездят, остальные работают сами. */
+        public boolean rides() {
+            return this == NOMAD || this == SALAMANDER;
+        }
+
         private static Rocket.Need n(java.util.function.Supplier<? extends net.minecraft.world.level.ItemLike> item, int count) {
             return Rocket.need(item, count);
         }
@@ -87,6 +94,7 @@ public class Rover extends PathfinderMob {
                 case TWIN -> List.of(n(Mars.ROVER_CHASSIS, 1), n(Mars.ROVER_WHEEL, 6), n(Mars.ROVER_BATTERY, 2), n(Mars.ROVER_CORE, 1), n(Mars.CAMERA_MAST, 1), n(Mars.SOLAR_WING, 2), n(Mars.TITANIUM_PLATE, 12));
                 case ATLAS -> List.of(n(Mars.ROVER_CHASSIS, 2), n(Mars.ROVER_WHEEL, 6), n(Mars.ROVER_BATTERY, 2), n(Mars.ROVER_CORE, 1), n(Mars.CAMERA_MAST, 1), n(Mars.DRILL_HEAD, 2), n(Mars.FUEL_CELL, 4), n(Mars.TITANIUM_PLATE, 24));
                 case NOMAD -> List.of(n(Mars.ROVER_CHASSIS, 2), n(Mars.ROVER_WHEEL, 6), n(Mars.ROVER_BATTERY, 3), n(Mars.ROVER_CORE, 1), n(Mars.SOLAR_WING, 1), n(Mars.CANISTER, 8), n(() -> Items.LEATHER, 4), n(Mars.TITANIUM_PLATE, 20));
+                case SALAMANDER -> List.of(n(Mars.ROVER_CHASSIS, 2), n(Mars.ROVER_WHEEL, 6), n(Mars.ROVER_BATTERY, 4), n(Mars.ROVER_CORE, 1), n(Mars.HEAT_TILES, 16), n(Mars.TUNGSTEN_PLATE, 24), n(Mars.REFRACTORY, 4), n(Mars.COOLANT, 4));
             };
         }
     }
@@ -125,6 +133,12 @@ public class Rover extends PathfinderMob {
             }
         });
         getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(kind.speed);
+        if (kind == Kind.SALAMANDER) {
+            getAttribute(Attributes.MAX_HEALTH).setBaseValue(120);
+            setHealth(120);
+            // по лаве едет как по дороге
+            setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.LAVA, 0);
+        }
     }
 
     public static AttributeSupplier.Builder attributes() {
@@ -166,7 +180,9 @@ public class Rover extends PathfinderMob {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (kind == Kind.SALAMANDER) wade();
         if (level().isClientSide || derelict()) return;
+        if (tickCount % 80 == 0 && kind != Kind.SALAMANDER && Venus.here(level()) && !Venus.shelter(level(), blockPosition().above())) melt();
         if (stall > 0) {
             stall--;
             setDeltaMovement(getDeltaMovement().multiply(0.3, 1, 0.3));
@@ -190,14 +206,39 @@ public class Rover extends PathfinderMob {
                     if (getFirstPassenger() instanceof Player rider) rider.displayClientMessage(net.minecraft.network.chat.Component.translatable("pocketsun.static.rover"), true);
                 }
             } else charge = 0;
+            // «Саламандру» греет лава под колёсами: термоэлементы в днище заряжают батарею
+            if (kind == Kind.SALAMANDER && (isInLava() || level().getFluidState(blockPosition().below()).is(net.minecraft.tags.FluidTags.LAVA))) gain += 150;
             int cost = ridden ? moving ? 40 : 6 : working() ? 14 : 0;
+            // кабину надо охлаждать
+            if (kind == Kind.SALAMANDER && ridden && Venus.here(level())) cost += 8;
             energy(energy() + (stormy ? gain / 6 : gain) - cost);
         }
-        if (!working() || kind == Kind.NOMAD || --pause > 0) return;
+        if (!working() || kind.rides() || --pause > 0) return;
         pause = 90 + random.nextInt(110);
         if (energy() < 150) return;
         energy(energy() - 150);
         survey((ServerLevel) level());
+    }
+
+    /** Держится на поверхности лавы, как лавомерка. */
+    private void wade() {
+        if (!isInLava()) return;
+        var context = net.minecraft.world.phys.shapes.CollisionContext.of(this);
+        if (context.isAbove(net.minecraft.world.level.block.LiquidBlock.STABLE_SHAPE, blockPosition(), true) && !level().getFluidState(blockPosition().above()).is(net.minecraft.tags.FluidTags.LAVA)) setOnGround(true);
+        else setDeltaMovement(getDeltaMovement().scale(0.5).add(0, 0.06, 0));
+    }
+
+    @Override
+    public boolean canStandOnFluid(net.minecraft.world.level.material.FluidState fluid) {
+        return kind == Kind.SALAMANDER && fluid.is(net.minecraft.tags.FluidTags.LAVA);
+    }
+
+    /** Марсианская техника на Венере плавится: её электроника рассчитана на холод. */
+    private void melt() {
+        hurt(MarsDamage.of(level(), MarsDamage.VENUS, null), 3);
+        energy(energy() - 240);
+        ((ServerLevel) level()).sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + kind.height * 0.6, getZ(), 12, 0.5, 0.4, 0.5, 0.02);
+        for (Player player : level().players()) if (player.distanceTo(this) < 24) player.displayClientMessage(Component.translatable("pocketsun.rover.melts", getDisplayName()), true);
     }
 
     /** Один замер: достаёт настоящую руду под собой и иногда поднимает артефакт. */
@@ -255,10 +296,11 @@ public class Rover extends PathfinderMob {
             return InteractionResult.CONSUME;
         }
         if (service(player, held)) return InteractionResult.CONSUME;
-        if (kind == Kind.NOMAD) {
+        if (kind.rides()) {
             if (player.isSecondaryUseActive()) open(player);
             else {
                 player.startRiding(this);
+                if (kind == Kind.SALAMANDER && player instanceof ServerPlayer driver && Venus.here(level())) MarsEvents.award(driver, "salamander");
             }
         } else if (player.isSecondaryUseActive()) {
             entityData.set(WORKING, !working());
@@ -336,7 +378,7 @@ public class Rover extends PathfinderMob {
     // ---------------------------------------------------------------- вождение
     @Override
     public LivingEntity getControllingPassenger() {
-        return kind == Kind.NOMAD && energy() > 0 && getFirstPassenger() instanceof Player player ? player : null;
+        return kind.rides() && energy() > 0 && getFirstPassenger() instanceof Player player ? player : null;
     }
 
     @Override
@@ -360,7 +402,24 @@ public class Rover extends PathfinderMob {
 
     /** Бортовая система снабжает водителя воздухом, пока есть заряд. */
     public boolean givesAir() {
-        return kind == Kind.NOMAD && energy() > 0;
+        return kind.rides() && energy() > 0;
+    }
+
+    /** В закрытой кабине «Саламандры» прохладно. */
+    public boolean cools() {
+        return kind == Kind.SALAMANDER && energy() > 0;
+    }
+
+    /** В «Саламандре» два места: водитель впереди, пассажир за ним. */
+    @Override
+    protected boolean canAddPassenger(net.minecraft.world.entity.Entity passenger) {
+        return getPassengers().size() < (kind == Kind.SALAMANDER ? 2 : 1);
+    }
+
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(net.minecraft.world.entity.Entity passenger, net.minecraft.world.entity.EntityDimensions size, float scale) {
+        if (kind != Kind.SALAMANDER) return super.getPassengerAttachmentPoint(passenger, size, scale);
+        return new Vec3(0, 1.0, getPassengers().indexOf(passenger) == 1 ? -0.31 : 0.44).yRot(-getYRot() * net.minecraft.util.Mth.DEG_TO_RAD);
     }
 
     // ---------------------------------------------------------------- прочее
@@ -445,8 +504,8 @@ public class Rover extends PathfinderMob {
         @Override
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
             lines.add(Component.translatable("item.pocketsun." + kind.id + ".tip").withStyle(ChatFormatting.GRAY));
-            lines.add(Component.translatable(kind == Kind.NOMAD ? "pocketsun.rover.controls.nomad" : "pocketsun.rover.controls").withStyle(ChatFormatting.DARK_AQUA));
-            if (kind == Kind.NOMAD) lines.add(Component.translatable("pocketsun.rover.controls.nomad2").withStyle(ChatFormatting.DARK_AQUA));
+            lines.add(Component.translatable(kind.rides() ? "pocketsun.rover.controls.nomad" : "pocketsun.rover.controls").withStyle(ChatFormatting.DARK_AQUA));
+            if (kind.rides()) lines.add(Component.translatable("pocketsun.rover.controls.nomad2").withStyle(ChatFormatting.DARK_AQUA));
         }
     }
 }

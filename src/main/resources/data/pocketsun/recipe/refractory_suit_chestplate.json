@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "RAR",
+  "BKB",
+  "RCR"
+ ],
+ "key": {
+  "R": {
+   "item": "pocketsun:refractory_ingot"
+  },
+  "A": {
+   "item": "pocketsun:acid_flask"
+  },
+  "B": {
+   "item": "pocketsun:thermo_plate"
+  },
+  "K": {
+   "item": "pocketsun:phobosite_suit_chestplate"
+  },
+  "C": {
+   "item": "pocketsun:coolant_cell"
+  }
+ },
+ "result": {
+  "id": "pocketsun:refractory_suit_chestplate",
+  "count": 1
+ }
+}

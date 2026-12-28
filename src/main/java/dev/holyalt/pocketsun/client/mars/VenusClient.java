@@ -38,9 +38,9 @@ import org.joml.Vector3f;
 @EventBusSubscriber(modid = "pocketsun", bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
 public final class VenusClient {
     /** Плавная сила кислотного дождя, грозы, урагана и извержения. */
-    private static float acid, storm, gale, fire, flash, open;
+    private static float acid, storm, gale, fire, flash, open, under;
     private static BlockPos volcano;
-    private static int burning, wind, creak = 200;
+    private static int burning, wind, creak = 200, rumble;
 
     static boolean here(Minecraft mc) {
         return mc.level != null && mc.level.dimension() == Space.VENUS;
@@ -77,6 +77,12 @@ public final class VenusClient {
         BlockPos eye = BlockPos.containing(mc.player.getEyePosition());
         boolean safe = status != null && status.safe();
         open += ((safe ? 0 : mc.level.getBrightness(LightLayer.SKY, eye) / 15f) - open) * 0.05f;
+        // в трубке туман темнее и краснее, а вместо ветра гудит лава
+        under += ((safe ? 0 : 1 - mc.level.getBrightness(LightLayer.SKY, eye) / 15f) - under) * 0.06f;
+        if (under > 0.8f && mc.player.getY() < 50 && --rumble <= 0) {
+            Sounds.play("tube_rumble", SoundSource.AMBIENT, 0.5f * under, 0.9f + 0.2f * mc.level.random.nextFloat());
+            rumble = 210;
+        }
         RandomSource random = mc.level.random;
         // пепел и искры в горячем воздухе
         if (open > 0.2f) for (int i = 0; i < 2 + 5 * fire; i++) mc.level.addParticle(fire > 0.3f && i % 2 == 0 ? ParticleTypes.ASH : ParticleTypes.WHITE_ASH, at(mc, random, 26), mc.player.getY() + random.nextDouble() * 14 - 2, mc.player.getZ() + (random.nextDouble() - 0.5) * 26, 0, 0, 0);
@@ -135,10 +141,10 @@ public final class VenusClient {
     @SubscribeEvent
     public static void fogColor(ViewportEvent.ComputeFogColor event) {
         if (!here(Minecraft.getInstance()) || event.getCamera().getFluidInCamera() != net.minecraft.world.level.material.FogType.NONE) return;
-        float dark = (1 - 0.42f * storm) * (1 - 0.22f * acid) * (1 - 0.30f * fire), light = flash * (0.25f + 0.5f * storm);
+        float deep = under * (float) Mth.clamp((70 - event.getCamera().getPosition().y) / 24, 0, 1), dark = (1 - 0.66f * deep) * (1 - 0.42f * storm) * (1 - 0.22f * acid) * (1 - 0.30f * fire), light = flash * (0.25f + 0.5f * storm);
         event.setRed(Math.min(1, event.getRed() * dark * (1 + 0.10f * fire) + light * 0.5f));
-        event.setGreen(Math.min(1, event.getGreen() * dark * (1 - 0.18f * fire) + light * 0.5f));
-        event.setBlue(Math.min(1, event.getBlue() * dark * (1 - 0.25f * fire) + light * 0.65f));
+        event.setGreen(Math.min(1, event.getGreen() * dark * (1 - 0.18f * fire) * (1 - 0.35f * deep) + light * 0.5f));
+        event.setBlue(Math.min(1, event.getBlue() * dark * (1 - 0.25f * fire) * (1 - 0.55f * deep) + light * 0.65f));
     }
 
     @SubscribeEvent
@@ -156,7 +162,8 @@ public final class VenusClient {
 
     /** Температура, давление и сколько ещё выдержит скафандр. */
     static void hud(Minecraft mc, GuiGraphics g, MarsNetwork.Status status, int x, int y) {
-        int left = Math.max(0, status.shield()) / 20;
+        // скафандр третьего уровня тратит охлаждение вчетверо медленнее
+        int left = Math.max(0, status.shield()) / 20 * (Radiation.tier(mc.player) >= 3 ? 4 : 1);
         float k = MenuMotion.smooth("venus_suit", status.shield() / (float) Radiation.FULL, 0.92f);
         boolean blink = left < 60 && mc.level.getGameTime() / 6 % 2 == 0;
         int tone = left == 0 || blink ? 0xFFFF5040 : left < 60 ? 0xFFFFA83C : k > 0.6f ? 0xFF7CE8FF : 0xFFF8E04A;

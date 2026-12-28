@@ -1,0 +1,56 @@
+{
+ "variants": {
+  "cold=false,facing=up": {
+   "model": "pocketsun:block/ember_cluster"
+  },
+  "cold=true,facing=up": {
+   "model": "pocketsun:block/ember_cluster_cold"
+  },
+  "cold=false,facing=down": {
+   "model": "pocketsun:block/ember_cluster",
+   "x": 180
+  },
+  "cold=true,facing=down": {
+   "model": "pocketsun:block/ember_cluster_cold",
+   "x": 180
+  },
+  "cold=false,facing=north": {
+   "model": "pocketsun:block/ember_cluster",
+   "x": 90
+  },
+  "cold=true,facing=north": {
+   "model": "pocketsun:block/ember_cluster_cold",
+   "x": 90
+  },
+  "cold=false,facing=south": {
+   "model": "pocketsun:block/ember_cluster",
+   "x": 90,
+   "y": 180
+  },
+  "cold=true,facing=south": {
+   "model": "pocketsun:block/ember_cluster_cold",
+   "x": 90,
+   "y": 180
+  },
+  "cold=false,facing=east": {
+   "model": "pocketsun:block/ember_cluster",
+   "x": 90,
+   "y": 90
+  },
+  "cold=true,facing=east": {
+   "model": "pocketsun:block/ember_cluster_cold",
+   "x": 90,
+   "y": 90
+  },
+  "cold=false,facing=west": {
+   "model": "pocketsun:block/ember_cluster",
+   "x": 90,
+   "y": 270
+  },
+  "cold=true,facing=west": {
+   "model": "pocketsun:block/ember_cluster_cold",
+   "x": 90,
+   "y": 270
+  }
+ }
+}

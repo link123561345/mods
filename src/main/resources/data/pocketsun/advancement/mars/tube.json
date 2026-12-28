@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:basalt_fang"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.tube"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.tube.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/venus"
+}

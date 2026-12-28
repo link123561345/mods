@@ -156,8 +156,13 @@ ROVERS = {
     ("mast", (-5, 16, -8), (0, 0, 0), [("dark", -6, 16, -9, 2, 9, 2), ("white", -9, 25, -11, 8, 5, 5), ("lens", -7, 26, -12, 4, 3, 1)]), ("arm", (4, 13, -11), (.35, 0, 0), [("dark", 3, 12, -20, 2, 2, 9), ("orange", 1.5, 10, -24, 5, 5, 4)]), ("drill", (4, 12.5, -24), (.35, 0, 0), [("drill", 2.5, 11, -29, 3, 3, 5), ("drill", 3.2, 11.7, -32, 1.6, 1.6, 3)])],
 "rover_nomad": wheels((-14, 14), (-17, 0, 17), 5.5, 5) + [("body", (0, 0, 0), (0, 0, 0), [("white", -12, 8, -20, 24, 5, 40), ("dark", -13, 7, -21, 3, 3, 42), ("dark", 10, 7, -21, 3, 3, 42), ("orange", -12.2, 10, -20.2, 24.4, 2, 8), ("seat", -5, 13, -3, 10, 2, 9), ("seat", -5, 15, 5, 10, 11, 2), ("dark", -10, 13, -14, 20, 5, 4), ("lens", -9, 9, -21, 4, 3, 1), ("lens", 5, 9, -21, 4, 3, 1), ("white", -11, 13, 8, 22, 9, 11), ("tank", -10, 22, 9, 6, 6, 9), ("tank", 4, 22, 9, 6, 6, 9)]),
     ("cage", (0, 0, 0), (0, 0, 0), [("orange", -11, 18, -13, 1, 20, 1), ("orange", 10, 18, -13, 1, 20, 1), ("orange", -11, 22, 7, 1, 16, 1), ("orange", 10, 22, 7, 1, 16, 1), ("solar", -11, 38, -13, 22, 1, 21)]), ("mast", (9, 22, 17), (0, 0, 0), [("dark", 8.5, 22, 16.5, 1, 15, 1), ("orange", 8, 37, 16, 2, 2, 2)])],
+# «Саламандра»: вольфрамовый корпус на плитке, закрытая кабина на двоих, сзади радиаторы
+"rover_salamander": wheels((-14, 14), (-16, 0, 16), 5.5, 5) + [("body", (0, 0, 0), (0, 0, 0), [("tile", -12, 5, -20, 24, 4, 40), ("tung", -14, 9, -19, 28, 5, 39), ("ember", -14.2, 11, -16, 28.4, 1, 33), ("tung", -10, 7, -23, 20, 6, 4), ("lamp", -9, 9, -24, 4, 3, 1), ("lamp", 5, 9, -24, 4, 3, 1), ("tung", -11, 14, 11, 22, 9, 9),
+    ("seat", -5, 14, -11, 10, 2, 8), ("seat", -5, 16, -3, 10, 9, 2), ("seat", -5, 14, 1, 10, 2, 8), ("tile", -9, 14, -16, 18, 5, 4)]),
+    ("cabin", (0, 0, 0), (0, 0, 0), [("tung", -11, 36, -14, 22, 2, 25), ("tung", -11, 14, -14, 1.5, 22, 1.5), ("tung", 9.5, 14, -14, 1.5, 22, 1.5), ("tung", -11, 14, 9.5, 1.5, 22, 1.5), ("tung", 9.5, 14, 9.5, 1.5, 22, 1.5), ("glass", -9.5, 14, -13.6, 19, 22, .8), ("glass", -10.6, 14, -12.5, .8, 22, 22), ("glass", 9.8, 14, -12.5, .8, 22, 22), ("ember", -8, 38, -10, 16, 1, 2)]),
+    ("fin_l", (-8, 23, 15), (0, 0, .28), [("rtg", -9, 23, 11, 2, 11, 8)]), ("fin_r", (8, 23, 15), (0, 0, -.28), [("rtg", 7, 23, 11, 2, 11, 8)]), ("mast", (0, 23, 18), (0, 0, 0), [("dark", -.5, 23, 17.5, 1, 18, 1), ("ember", -1, 41, 17, 2, 2, 2)])],
 }
-ptab = {"gold": ["7a4414", "b06c1c", "dc9a30", "f6c85c", "ffeca0"], "white": ["8b8994", "aeadb5", "cfd0d8", "e8e8ee", "ffffff"], "dark": ["1d1a24", "2b2834", "3b3846", "504d5b", "6a6875"], "orange": ["5a1f24", "8e3524", "c2562a", "e8853a", "f8b456"], "wheel": ["15131a", "24212c", "3b3846", "6a6875", "aeadb5"], "tread": ["15131a", "24212c", "302d3a", "504d5b", "6a6875"], "seat": ["3a2018", "54301f", "74462c", "94603c", "b48054"], "rtg": ["1d1a24", "2b2834", "504d5b", "8b8994", "aeadb5"], "tank": ["2a6c98", "3c9ccc", "7cd4f0", "dcf6ff", "ffffff"], "drill": ["504d5b", "8b8994", "c8a040", "f8d860", "fff6c0"]}
+ptab = {"gold": ["7a4414", "b06c1c", "dc9a30", "f6c85c", "ffeca0"], "white": ["8b8994", "aeadb5", "cfd0d8", "e8e8ee", "ffffff"], "dark": ["1d1a24", "2b2834", "3b3846", "504d5b", "6a6875"], "orange": ["5a1f24", "8e3524", "c2562a", "e8853a", "f8b456"], "wheel": ["15131a", "24212c", "3b3846", "6a6875", "aeadb5"], "tread": ["15131a", "24212c", "302d3a", "504d5b", "6a6875"], "seat": ["3a2018", "54301f", "74462c", "94603c", "b48054"], "rtg": ["1d1a24", "2b2834", "504d5b", "8b8994", "aeadb5"], "tank": ["2a6c98", "3c9ccc", "7cd4f0", "dcf6ff", "ffffff"], "drill": ["504d5b", "8b8994", "c8a040", "f8d860", "fff6c0"], "tung": ["2c343c", "465260", "66737f", "8c9ca8", "c4d0d8"], "tile": ["15161a", "22242a", "32353d", "484c56", "646a76"], "ember": ["a03410", "e06818", "ffa038", "ffd070", "fff4c0"], "lamp": ["8c5a20", "f0b050", "ffe08c", "fff4c8", "ffffff"], "glass": ["3c4650", "5e6c78", "8c9ca8", "c8ecf8", "ffffff"]}
 def face(mat, w, h, side, rr):
     w, h = max(1, w), max(1, h); f = np.zeros((h, w, 3)); p = ptab.get(mat, ptab["dark"]); sh = {"up": 1, "down": -1, "front": 0, "back": 0, "left": 0, "right": 0}[side]
     for y in range(h):
@@ -185,6 +190,10 @@ def face(mat, w, h, side, rr):
     if mat == "drill":
         for y in range(h):
             for x in range(w): f[y, x] = c_(p, (x+y) % 3+1)
+    if mat == "tung" and w > 9 and h > 3: f[1, 1] = f[1, -2] = f[-2, 1] = f[-2, -2] = c_(p, 0); f[:, w//3] *= .86; f[:, 2*w//3] *= .86
+    if mat == "tile":
+        for y in range(h):
+            for x in range(w): f[y, x] = c_(p, 0 if x % 4 == 0 or y % 4 == 0 else 2 if (x//4+y//4) % 2 else 3)
     if mat == "tank" and side in ("left", "right", "up") and w > 5: f[:, 1] = rgb("f0a830"); f[:, -2] = rgb("f0a830")
     return f
 java = ['package dev.holyalt.pocketsun.client.mars;', '', 'import net.minecraft.client.model.geom.PartPose;', 'import net.minecraft.client.model.geom.builders.CubeListBuilder;', 'import net.minecraft.client.model.geom.builders.LayerDefinition;', 'import net.minecraft.client.model.geom.builders.MeshDefinition;', 'import net.minecraft.client.model.geom.builders.PartDefinition;', '', '/** Создано tools/gen_more.py: модели и текстуры марсоходов описаны там. */', 'final class RoverShapes {']
@@ -202,6 +211,10 @@ for name, parts_ in ROVERS.items():
         assert y+nh <= W_T, (name, k, y+nh); keys[k] = (x, y); row = max(row, nh)
         for nm, u, v_, fw, fh in (("up", x+d, y, w, d), ("down", x+d+w, y, w, d), ("right", x, y+d, d, h), ("front", x+d, y+d, w, h), ("left", x+d+w, y+d, d, h), ("back", x+2*d+w, y+d, w, h)):
             tex_[v_:v_+fh, u:u+fw, :3] = np.clip(face(k[0], fw, fh, nm, rr), 0, 255); tex_[v_:v_+fh, u:u+fw, 3] = 255
+            # стекло: рамка и пара косых бликов, остальное прозрачно
+            if k[0] == "glass":
+                for yy in range(fh):
+                    for xx in range(fw): tex_[v_+yy, u+xx, 3] = 255 if fw > 3 and fh > 3 and (yy in (0, fh-1) or xx in (0, fw-1) or (xx+yy) % 17 == 5 and 3 < yy < fh-6) else 0
         x += nw
     os.makedirs(A+"textures/entity", exist_ok=True); Image.fromarray(tex_).save(A+f"textures/entity/{name}.png")
     old = tex_.astype(float); n_ = np.kron(np.random.default_rng(3).random((W_T//2, W_T//2)), np.ones((2, 2))); k_ = np.where(n_ > .72, .8, np.where(n_ > .35, .5, .28))[..., None]
