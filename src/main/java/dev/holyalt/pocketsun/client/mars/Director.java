@@ -310,8 +310,8 @@ public final class Director {
                 // вдоль крышек: внутри кто-то стучит
                 float k = Shots.glide(time / 62f);
                 Vec3 look = center.add(along.scale(-3.4 + 6.4 * k)).add(0, 0.7, 0);
-                Shots.point(camera, clear(mc, look, center.add(along.scale(-4.6 + 6.6 * k)).add(ahead.scale(2.5 - 0.4 * k)).add(0, 1.9 - 0.3 * k, 0)), look, cut);
-                Shots.lens(54, 3, 0.8f, cut);
+                Shots.point(camera, clear(mc, look, center.add(along.scale(-4.6 + 6.6 * k)).add(ahead.scale(1.95 - 0.15 * k)).add(0, 1.75 - 0.2 * k, 0)), look, cut);
+                Shots.lens(64, 2.6f, 0.7f, cut);
                 Shots.body(0.3f, time % 14 > 4 && time % 14 < 9 ? 0.25f : 0.05f, 3 - 6 * k, cut);
             } else if (time < 146) {
                 // лёд трескается, пятеро поднимаются

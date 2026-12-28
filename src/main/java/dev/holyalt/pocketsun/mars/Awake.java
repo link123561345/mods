@@ -291,12 +291,20 @@ public final class Awake {
         data.water = null;
         for (Spot spot : spots.subList(0, Math.min(40, spots.size()))) {
             BlockPos water = water(level, spot.x, spot.z);
-            if (water == null) continue;
+            if (water == null || ruins(level, new BlockPos(spot.x, spot.low, spot.z))) continue;
             data.water = water;
             return new BlockPos(spot.x, spot.low, spot.z);
         }
         if (spots.isEmpty()) return from.offset(70, 0, 0);
         return new BlockPos(spots.get(0).x, spots.get(0).low, spots.get(0).z);
+    }
+
+    private static boolean ruins(ServerLevel level, BlockPos at) {
+        for (var tag : List.of(Mars.RUINS, Mars.BASES)) {
+            BlockPos found = level.findNearestMapStructure(tag, at, 5, false);
+            if (found != null && Math.hypot(found.getX() + 8 - at.getX(), found.getZ() + 8 - at.getZ()) < 72) return true;
+        }
+        return false;
     }
 
     /** Ближайшая к точке середина русла. */
@@ -511,7 +519,7 @@ public final class Awake {
     static Vec3 seat(MarsData data, int role) {
         if (data.villageStage < 1) return null;
         double a = role * Math.PI * 2 / (FOLK + KIDS) + 0.4;
-        return new Vec3(data.village.getX() + 0.5 + Math.cos(a) * 2.9, data.grounds[0] + 1, data.village.getZ() + 0.5 + Math.sin(a) * 2.9);
+        return new Vec3(data.village.getX() + Math.round(Math.cos(a) * 3) + 0.5, data.grounds[0] + 1, data.village.getZ() + Math.round(Math.sin(a) * 3) + 0.5);
     }
 
     /** Мелководье у причала. */

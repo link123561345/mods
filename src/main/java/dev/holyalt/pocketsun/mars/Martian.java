@@ -195,7 +195,7 @@ public class Martian extends AbstractVillager {
             } else go(bed.getCenter(), 0.55, 1.6);
         } else if (night || evening) {
             Vec3 seat = Awake.seat(data, role());
-            if (seat == null || go(seat, 0.5, 0.9)) sitBy(data);
+            if (seat == null || go(seat, 0.5, 1.2)) sitBy(data);
         } else if (role() >= Awake.FOLK) play(server, data);
         else labour(server, data);
     }
@@ -218,7 +218,7 @@ public class Martian extends AbstractVillager {
         act(SIT);
         BlockPos fire = data.village;
         getLookControl().setLookAt(fire.getX() + 0.5, getEyeY() - 0.4, fire.getZ() + 0.5);
-        if (goal != null && position().distanceToSqr(goal) < 1.5) setDeltaMovement(getDeltaMovement().multiply(0.2, 1, 0.2));
+        if (goal != null && position().distanceToSqr(goal) < 2) setDeltaMovement(getDeltaMovement().multiply(0.2, 1, 0.2));
     }
 
     private void labour(ServerLevel level, MarsData data) {
