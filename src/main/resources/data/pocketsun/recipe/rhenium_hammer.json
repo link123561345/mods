@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "HHH",
+  "HTH",
+  " S "
+ ],
+ "key": {
+  "H": {
+   "item": "pocketsun:rhenium_ingot"
+  },
+  "T": {
+   "item": "pocketsun:tungsten_block"
+  },
+  "S": {
+   "item": "pocketsun:titanium_rod"
+  }
+ },
+ "result": {
+  "id": "pocketsun:rhenium_hammer",
+  "count": 1
+ }
+}

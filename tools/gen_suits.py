@@ -26,6 +26,11 @@ s["chest"] = {"body": [("hull", -4.8, -.3, -2.7, 9.6, 12.5, 5.4), ("plate", -4.5
 rl = [("hull", -2.5, -.2, -2.5, 5, 9.4, 5), ("plate", -3.2, -.4, -3.1, 4.4, 4.2, 6.2), ("glow", -3.3, 3.6, -3.2, 4.5, .5, 6.4), ("plate", -2.2, 4.6, -3.8, 4.4, 3.4, 1.8), ("glow", -.5, 5.2, -4.1, 1, 2, .5)]; rl, ll = both(rl)
 s["legs"] = {"body": [("dark", -5.0, 9.8, -3.0, 10, 2.5, 6), ("plate", -1.8, 9.4, -3.7, 3.6, 3.8, 1), ("glow", -.7, 10.4, -3.9, 1.4, 1.2, .4)], "right_leg": rl, "left_leg": ll}
 rf = [("plate", -2.9, 6.8, -2.9, 5.8, 4.8, 5.8), ("dark", -3.1, 11.0, -4.2, 6.2, 1.4, 7.8), ("hull", -2.6, 8.8, -4.4, 5.2, 2.6, 2), ("glow", -2.6, 10.9, -4.5, 5.2, .5, .5), ("tank", -1.5, 7.8, 2.6, 3, 3.4, 1.6), ("glow", -1.0, 11.0, 2.9, 2, .8, 1.2)]; rf, lf = both(rf); s["feet"] = {"right_leg": rf, "left_leg": lf}
+# реактивный ранец: две капсулы по бокам от ранца жизнеобеспечения, чтобы подходил к любому скафандру
+PAL["4"] = {**PAL["2"], "plate": ["7a2c14", "a8401c", "d05a28", "ec8044", "ffb078"], "hull": ["5a5864", "7c7a88", "9c9aa8", "bcbac8", "dcdae4"], "glow": ["a03808", "e06814", "ff9c30", "ffc868", "fff0b8"], "visor": ["0c1218", "141c26", "1c2834", "283846", "3c5064"], "tank": ["2a2c34", "42444e", "5c5e6a", "7c7e8c", "a4a6b4"]}
+pod = [("plate", 4.4, .6, 2.9, 3.8, 9.6, 3.8), ("hull", 4.9, -.8, 3.4, 2.8, 1.6, 2.8), ("glow", 5.7, -1.5, 4.2, 1.2, .8, 1.2), ("dark", 4.2, 3.0, 2.7, 4.2, .7, 4.2), ("dark", 4.2, 8.4, 2.7, 4.2, .7, 4.2), ("hull", 5.0, 10.1, 3.5, 2.6, 1.2, 2.6),
+       ("tank", 4.5, 11.1, 3.0, 3.6, 2.5, 3.6), ("visor", 5.55, 1.5, 6.6, 1.5, 8.0, .4), ("plate", 8.1, 3.8, 4.2, 1.7, 4.8, 1.2)]; pod, pod_ = both(pod)
+SUITS["4"] = {"pack": {"body": pod+pod_+[("dark", -4.6, 2.2, 2.6, 9.2, 1.6, 1.2), ("dark", -4.6, 7.4, 2.6, 9.2, 1.4, 1.2), ("hull", -2.4, 1.6, 2.2, 4.8, 7.6, 2), ("glow", -1, 3, 4.1, 2, 1, .3)]}}
 def face(p, m, w, h, side, rr):
     P = p[m]; f = np.zeros((h, w, 3)); sh = {"up": 1, "down": -1}.get(side, 0)
     for y in range(h):
@@ -59,8 +64,8 @@ for tier, slots in SUITS.items():
         for nm, u, v, fw, fh in (("up", x+d, y, w, d), ("down", x+d+w, y, w, d), ("right", x, y+d, d, h), ("front", x+d, y+d, w, h), ("left", x+d+w, y+d, d, h), ("back", x+2*d+w, y+d, w, h)):
             tex[v:v+fh, u:u+fw, :3] = np.clip(face(PAL[tier], m, fw, fh, nm, rr), 0, 255); tex[v:v+fh, u:u+fw, 3] = 255
         x += nw
-    name = {"2": "phobosite_suit", "3": "refractory_suit"}[tier]
-    for l in (1, 2): Image.fromarray(tex).save(A+f"textures/models/armor/{name}_layer_{l}.png")
+    name = {"2": "phobosite_suit", "3": "refractory_suit", "4": "jetpack"}[tier]
+    for l in (1, 2): Image.fromarray(tex).save(A+f"textures/models/armor/{name}{'' if tier == '4' else f'_layer_{l}'}.png")
     GEOM[tier] = (tex, [])
     for slot, ps in slots.items():
         java += ["", f"    static LayerDefinition {slot}{tier}() {{", "        MeshDefinition mesh = new MeshDefinition();", "        PartDefinition root = mesh.getRoot();"]

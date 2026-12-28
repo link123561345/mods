@@ -53,7 +53,7 @@ public final class Flight {
 
     /** Есть ли такой маршрут: на Венеру летают только с Марса и только на ракете второго уровня. */
     public static boolean route(int from, int to, int stage) {
-        return from != to && (to == VENUS ? from == 0 && stage >= Rocket.STAGES.size() : from != VENUS || to == 0);
+        return from != to && (to == VENUS ? from == 0 && stage >= Rocket.SECOND : from != VENUS || to == 0);
     }
 
     /** Дорога в одну сторону в десятых процента. */
@@ -61,14 +61,18 @@ public final class Flight {
         return place == 1 ? 100 : place == 2 ? 150 : place == VENUS ? 350 : 0;
     }
 
-    /** Сколько уйдёт на перелёт. */
-    public static int spend(int from, int to) {
-        return to == 0 ? cost(from) : cost(to);
+    /** Сколько уйдёт на перелёт. Ракета третьего уровня тратит на треть меньше. */
+    public static int spend(int from, int to, int stage) {
+        return spare(to == 0 ? cost(from) : cost(to), stage);
+    }
+
+    private static int spare(int cost, int stage) {
+        return stage >= Rocket.THIRD ? cost * 2 / 3 / 10 * 10 : cost;
     }
 
     /** С каким запасом пульт выпускает: туда и обратно на Марс. */
-    public static int need(int from, int to) {
-        return spend(from, to) + cost(to);
+    public static int need(int from, int to, int stage) {
+        return spend(from, to, stage) + spare(cost(to), stage);
     }
 
     private static Ship ship;
@@ -164,8 +168,10 @@ public final class Flight {
     static void send(ServerPlayer player, boolean open) {
         MarsData data = MarsData.get(player.server);
         // ракета второго уровня готова, а рассказ о дальних планетах игрок ещё не видел
-        if (open && data.stage >= Rocket.STAGES.size() && player.addTag("pocketsun_beyond")) {
-            PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(9, player.blockPosition(), 0, ""));
+        boolean third = data.stage >= Rocket.THIRD;
+        if (open && data.stage >= Rocket.SECOND && player.addTag(third ? "pocketsun_beyond3" : "pocketsun_beyond")) {
+            player.addTag("pocketsun_beyond");
+            PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(9, player.blockPosition(), third ? 3 : 2, ""));
             return;
         }
         PacketDistributor.sendToPlayer(player, new MarsNetwork.ShipState(open, new int[]{data.stage, data.place, data.air, data.food, data.fuel, Math.round(data.terra * 10), Math.round(data.warmth * 10)}));
@@ -175,11 +181,16 @@ public final class Flight {
     static void refill(ServerPlayer player, int kind) {
         MarsData data = MarsData.get(player.server);
         if (data.stage < 4 || data.flight > 0 || !aboard(player.level(), player.blockPosition().above())) return;
-        boolean second = kind == 2 && data.stage >= Rocket.STAGES.size();
-        int have = kind == 0 ? data.air : kind == 1 ? data.food : data.fuel, worth = kind == 1 ? 16 : second ? 125 : 63, limit = (1000 - have + worth - 1) / worth;
-        int taken = player.isCreative() ? limit : Rocket.take(player, second ? RODS : SUPPLIES.get(kind), limit);
-        if (taken > 0) {
-            have = Math.min(1000, have + taken * worth);
+        boolean second = kind == 2 && data.stage >= Rocket.SECOND;
+        int have = kind == 0 ? data.air : kind == 1 ? data.food : data.fuel, worth = kind == 1 ? 16 : second ? 125 : 63, taken = 0;
+        // жар-кристаллы вдвое сытнее, но подходят только двигателям третьего уровня
+        if (kind == 2 && data.stage >= Rocket.THIRD && !player.isCreative()) {
+            taken = Rocket.take(player, EMBERS, (1000 - have + 249) / 250);
+            have = Math.min(1000, have + taken * 250);
+        }
+        int limit = (1000 - have + worth - 1) / worth, more = player.isCreative() ? limit : Rocket.take(player, second ? RODS : SUPPLIES.get(kind), limit);
+        have = Math.min(1000, have + more * worth);
+        if (taken + more > 0) {
             if (kind == 0) data.air = have;
             else if (kind == 1) data.food = have;
             else data.fuel = have;
@@ -190,7 +201,7 @@ public final class Flight {
     }
 
     /** Топливо второго уровня для ракеты второго уровня. */
-    private static final Rocket.Need RODS = Rocket.need(Mars.CRYSTAL_ROD, 1);
+    private static final Rocket.Need RODS = Rocket.need(Mars.CRYSTAL_ROD, 1), EMBERS = Rocket.need(Mars.EMBER_ROD, 1);
 
     /** Баллоны, любая еда, топливо первого уровня. */
     public static final List<Rocket.Need> SUPPLIES = List.of(Rocket.need(Mars.CANISTER, 1), new Rocket.Need("pocketsun.rocket.rations", () -> new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BAKED_POTATO), s -> s.is(Mars.RATIONS), 1),
@@ -210,7 +221,7 @@ public final class Flight {
                 return;
             }
         }
-        int need = need(data.place, to), spend = spend(data.place, to);
+        int need = need(data.place, to, data.stage), spend = spend(data.place, to, data.stage);
         if (Math.min(data.air, Math.min(data.food, data.fuel)) < need) {
             pilot.displayClientMessage(Component.translatable("pocketsun.flight.short"), true);
             return;
@@ -256,7 +267,7 @@ public final class Flight {
         else if (!player.isSecondaryUseActive()) player.displayClientMessage(Component.translatable("pocketsun.recall.hint", where), true);
         else {
             level(player.server, data.place).getChunk(base(data));
-            int spend = Math.min(spend(data.place, 0), Math.min(data.air, Math.min(data.food, data.fuel)));
+            int spend = Math.min(spend(data.place, 0, data.stage), Math.min(data.air, Math.min(data.food, data.fuel)));
             depart(player.server, data, List.of(), 0, spend);
             player.displayClientMessage(Component.translatable("pocketsun.recall.go", where), true);
         }

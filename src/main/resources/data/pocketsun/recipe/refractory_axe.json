@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PP",
+  "PS",
+  " S"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:refractory_ingot"
+  },
+  "S": {
+   "item": "pocketsun:titanium_rod"
+  }
+ },
+ "result": {
+  "id": "pocketsun:refractory_axe",
+  "count": 1
+ }
+}

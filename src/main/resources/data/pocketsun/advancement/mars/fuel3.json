@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:ember_fuel_rod"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.fuel3"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.fuel3.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:ember_fuel_rod"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/ember"
+}

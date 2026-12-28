@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "RT",
+  "TR"
+ ],
+ "key": {
+  "R": {
+   "item": "pocketsun:refractory_plate"
+  },
+  "T": {
+   "item": "pocketsun:tungsten_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:refractory_plating",
+  "count": 8
+ }
+}

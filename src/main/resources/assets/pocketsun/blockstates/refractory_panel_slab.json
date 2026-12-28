@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "pocketsun:block/refractory_panel_slab"
+  },
+  "type=top": {
+   "model": "pocketsun:block/refractory_panel_slab_top"
+  },
+  "type=double": {
+   "model": "pocketsun:block/refractory_panel"
+  }
+ }
+}

@@ -97,7 +97,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 centre = Math.round(charge * 100) + "%";
             }
             case SOLAR, WIND, THERMO -> {
-                value = MenuMotion.smooth("rate", Math.min(1, rate / (kind == Machine.Kind.SOLAR ? 24f : 80f)), 0.85f);
+                value = MenuMotion.smooth("rate", Math.min(1, rate / (kind == Machine.Kind.SOLAR && menu.machine.getBlockState().is(dev.holyalt.pocketsun.mars.Mars.SOLAR.get()) ? 24f : 80f)), 0.85f);
                 centre = "+" + rate;
             }
             case LAMP, COOLER -> {

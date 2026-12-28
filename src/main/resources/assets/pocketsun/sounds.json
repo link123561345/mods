@@ -288,5 +288,14 @@
    }
   ],
   "subtitle": "subtitles.pocketsun.cargo_engine"
+ },
+ "jet_loop": {
+  "sounds": [
+   {
+    "name": "pocketsun:jet_loop",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.pocketsun.jet_loop"
  }
 }

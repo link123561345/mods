@@ -18,7 +18,7 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 /** Скафандры второго и третьего уровня: своя форма вместо перекрашенного первого. */
 final class SuitModels {
     private static final Map<String, Supplier<LayerDefinition>> SHAPES = Map.of("head2", SuitShapes::head2, "chest2", SuitShapes::chest2, "legs2", SuitShapes::legs2, "feet2", SuitShapes::feet2,
-            "head3", SuitShapes::head3, "chest3", SuitShapes::chest3, "legs3", SuitShapes::legs3, "feet3", SuitShapes::feet3);
+            "head3", SuitShapes::head3, "chest3", SuitShapes::chest3, "legs3", SuitShapes::legs3, "feet3", SuitShapes::feet3, "pack4", SuitShapes::pack4);
 
     private static ModelLayerLocation layer(String name) {
         return new ModelLayerLocation(Mars.id("suit"), name);

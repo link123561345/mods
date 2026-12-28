@@ -221,6 +221,19 @@
   "pocketsun:tungsten_glass",
   "pocketsun:tungsten_light",
   "pocketsun:ember_cluster",
-  "pocketsun:cargo_dock"
+  "pocketsun:cargo_dock",
+  "pocketsun:refractory_plating_stairs",
+  "pocketsun:refractory_panel_stairs",
+  "pocketsun:refractory_plating_slab",
+  "pocketsun:refractory_panel_slab",
+  "pocketsun:refractory_plating_wall",
+  "pocketsun:refractory_panel_wall",
+  "pocketsun:refractory_block",
+  "pocketsun:refractory_plating",
+  "pocketsun:refractory_panel",
+  "pocketsun:tungsten_panel",
+  "pocketsun:bismuth_panel",
+  "pocketsun:ember_crystal_block",
+  "pocketsun:bismuth_solar_panel"
  ]
 }

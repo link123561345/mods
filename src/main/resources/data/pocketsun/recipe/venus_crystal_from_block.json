@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "pocketsun:ember_crystal_block"
+  }
+ ],
+ "result": {
+  "id": "pocketsun:venus_crystal",
+  "count": 9
+ }
+}

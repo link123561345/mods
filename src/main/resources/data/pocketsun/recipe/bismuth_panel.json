@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "TBT"
+ ],
+ "key": {
+  "T": {
+   "item": "pocketsun:tungsten_plate"
+  },
+  "B": {
+   "item": "pocketsun:bismuth_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:bismuth_panel",
+  "count": 8
+ }
+}

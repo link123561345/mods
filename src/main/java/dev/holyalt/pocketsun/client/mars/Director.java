@@ -80,7 +80,7 @@ public final class Director {
             return;
         }
         if (cut.kind() == 9) {
-            Beyond.expect();
+            Beyond.expect(cut.a());
             return;
         }
         boolean flight = cut.kind() == 7 || cut.kind() == 8;

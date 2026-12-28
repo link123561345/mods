@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " P",
+  "PP",
+  "PC"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:refractory_plate"
+  },
+  "C": {
+   "item": "pocketsun:venus_crystal"
+  }
+ },
+ "result": {
+  "id": "pocketsun:refractory_fin",
+  "count": 2
+ }
+}

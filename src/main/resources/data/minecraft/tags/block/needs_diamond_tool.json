@@ -16,6 +16,10 @@
   "pocketsun:heat_tiles",
   "pocketsun:tungsten_glass",
   "pocketsun:tungsten_light",
-  "pocketsun:ember_cluster"
+  "pocketsun:ember_cluster",
+  "pocketsun:refractory_block",
+  "pocketsun:refractory_plating",
+  "pocketsun:refractory_panel",
+  "pocketsun:ember_crystal_block"
  ]
 }

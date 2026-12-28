@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:refractory_panel"
+  }
+ },
+ "result": {
+  "id": "pocketsun:refractory_panel_wall",
+  "count": 6
+ }
+}

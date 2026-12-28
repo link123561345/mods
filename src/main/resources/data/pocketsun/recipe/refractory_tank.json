@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PBP",
+  "PGP",
+  "PBP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:refractory_plate"
+  },
+  "B": {
+   "item": "pocketsun:bismuth_ingot"
+  },
+  "G": {
+   "item": "pocketsun:tungsten_glass"
+  }
+ },
+ "result": {
+  "id": "pocketsun:refractory_tank",
+  "count": 1
+ }
+}

@@ -103,7 +103,7 @@ s = s.rstrip()[:-1]+'''
 '''
 wr(P+"landing/LandingScene.java", s)
 part = rd(P+"mars/Rocket.java"); part = part[part.index("    public static final int HEIGHT = 24;"):part.index("    /** Ставит ракету в состоянии")]
-part = re.sub(r" *// второй уровень:.*\n| *if \(stage > [56] &&.*\n", "", part)          # в первой части ракета не выше первого уровня
+part = re.sub(r" *// второй уровень:.*\n| *if \(stage > [568] &&.*\n", "", part)          # в первой части ракета не выше первого уровня
 for a, b in (("(stage < 8 ? Mars.SHELL : h == 17 || h > 21 ? Mars.CRYSTAL_BLOCK : Mars.PHOBOSITE_PLATING).get()", "Mars.SHELL.get()"), ("(stage > 4 ? Mars.PHOBOSITE_BLOCK : Mars.SHELL).get()", "Mars.SHELL.get()"), ("(stage > 4 ? Mars.PHOBOSITE_PLATING : Mars.PLATING).get()", "Mars.PLATING.get()")): assert a in part, a; part = part.replace(a, b)
 for a, b in {"HULL_STAIRS": "POLISHED_DEEPSLATE_STAIRS", "HULL_LIGHT": "SEA_LANTERN", "HULL_GLASS": "LIGHT_BLUE_STAINED_GLASS", "HULL": "POLISHED_DEEPSLATE", "SHELL": "ORANGE_CONCRETE", "CRUST": "POLISHED_BLACKSTONE", "BASALT": "SMOOTH_BASALT", "HAZARD": "YELLOW_CONCRETE", "PLATING": "WHITE_CONCRETE"}.items(): part = part.replace(f"Mars.{a}.get()", f"Blocks.{b}").replace(f"Mars.{a} ", f"Blocks.{b} ")
 part = part.replace("(landed && stage < 3 && roll < 55 ? Mars.CRUST : Mars.BASALT).get()", "(landed && stage < 3 && roll < 55 ? Blocks.POLISHED_BLACKSTONE : Blocks.SMOOTH_BASALT)").replace("(landed && stage < 3 && roll < 55 ? Blocks.POLISHED_BLACKSTONE : Mars.BASALT).get()", "(landed && stage < 3 && roll < 55 ? Blocks.POLISHED_BLACKSTONE : Blocks.SMOOTH_BASALT)")

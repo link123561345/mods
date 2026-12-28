@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:jetpack"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.jetpack"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.jetpack.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/refractory"
+}

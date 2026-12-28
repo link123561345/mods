@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/stairs",
+ "textures": {
+  "bottom": "pocketsun:block/refractory_plating",
+  "top": "pocketsun:block/refractory_plating",
+  "side": "pocketsun:block/refractory_plating"
+ }
+}

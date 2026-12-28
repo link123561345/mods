@@ -267,6 +267,15 @@ public final class Mars {
     public static final DeferredBlock<Block> TUNGSTEN_GLASS = block("tungsten_glass", () -> new TransparentBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(5, 40).sound(SoundType.GLASS).noOcclusion()
             .isValidSpawn((s, l, p, e) -> false).isRedstoneConductor((s, l, p) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)));
     public static final DeferredBlock<Block> TUNGSTEN_LIGHT = plain("tungsten_light", () -> metal(5).lightLevel(s -> 15));
+    // ---------------------------------------------------------------- третий уровень
+    public static final DeferredBlock<Block> REFRACTORY_BLOCK = plain("refractory_block", () -> metal(10));
+    public static final DeferredBlock<Block> REFRACTORY_PLATING = plain("refractory_plating", () -> metal(8));
+    public static final DeferredBlock<Block> REFRACTORY_PANEL = plain("refractory_panel", () -> metal(7));
+    public static final DeferredBlock<Block> TUNGSTEN_PANEL = plain("tungsten_panel", () -> metal(6));
+    public static final DeferredBlock<Block> BISMUTH_PANEL = plain("bismuth_panel", () -> metal(5).lightLevel(s -> 6));
+    public static final DeferredBlock<Block> EMBER_BLOCK = plain("ember_crystal_block", () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(4, 12).sound(SoundType.AMETHYST).lightLevel(s -> 15));
+    /** Ловит и тот свет, что проходит сквозь облака и бурю. */
+    public static final DeferredBlock<Machine> SOLAR_3 = machine("bismuth_solar_panel", Machine.Kind.SOLAR);
     public static final DeferredBlock<Block> BISMUTH_BLOCK = plain("bismuth_block", () -> metal(4).sound(SoundType.AMETHYST));
     public static final DeferredBlock<Flight.Cockpit> COCKPIT = block("flight_console", () -> new Flight.Cockpit(metal(4).noOcclusion().lightLevel(s -> 9).noLootTable()));
     public static final DeferredBlock<Base.Monitor> MONITOR = block("base_monitor", () -> new Base.Monitor(metal(3).lightLevel(s -> 7)));
@@ -317,7 +326,7 @@ public final class Mars {
     public static final DeferredBlock<RocketConsole> CONSOLE = block("rocket_console", () -> new RocketConsole(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).sound(SoundType.COPPER).lightLevel(s -> 8).noLootTable()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Machine.Entity>> MACHINE_ENTITY =
-            BLOCK_ENTITIES.register("machine", () -> BlockEntityType.Builder.of(Machine.Entity::new, GENERATOR.get(), SOLAR.get(), COMBUSTION.get(), COMPRESSOR.get(), REFINERY.get(), BATTERY.get(), GROW_LAMP.get(), DRILL.get(), SABATIER.get(), PACKER.get(), WIND_TURBINE.get(), THERMO.get(), COOLER.get(), ACID_COLLECTOR.get()).build(null));
+            BLOCK_ENTITIES.register("machine", () -> BlockEntityType.Builder.of(Machine.Entity::new, GENERATOR.get(), SOLAR.get(), SOLAR_3.get(), COMBUSTION.get(), COMPRESSOR.get(), REFINERY.get(), BATTERY.get(), GROW_LAMP.get(), DRILL.get(), SABATIER.get(), PACKER.get(), WIND_TURBINE.get(), THERMO.get(), COOLER.get(), ACID_COLLECTOR.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WeatherStation.Entity>> STATION_ENTITY =
             BLOCK_ENTITIES.register("weather_station", () -> BlockEntityType.Builder.of(WeatherStation.Entity::new, STATION.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Titan.Entity>> TITAN_ENTITY =
@@ -362,7 +371,7 @@ public final class Mars {
             String name = base.getId().getPath();
             family(name.endsWith("bricks") || name.endsWith("tiles") ? name.substring(0, name.length() - 1) : name, base, true, true, true);
         }
-        for (DeferredBlock<Block> base : List.of(VENUS_ROCK, VENUS_BRICKS, TESSERA_BRICKS, POLISHED_VENUS_BASALT, TUNGSTEN_PLATING)) family(base.getId().getPath().endsWith("bricks") ? base.getId().getPath().substring(0, base.getId().getPath().length() - 1) : base.getId().getPath(), base, true, true, true);
+        for (DeferredBlock<Block> base : List.of(VENUS_ROCK, VENUS_BRICKS, TESSERA_BRICKS, POLISHED_VENUS_BASALT, TUNGSTEN_PLATING, REFRACTORY_PLATING, REFRACTORY_PANEL)) family(base.getId().getPath().endsWith("bricks") ? base.getId().getPath().substring(0, base.getId().getPath().length() - 1) : base.getId().getPath(), base, true, true, true);
         family("mars_brick", BRICKS, false, false, true);
         family("hull", HULL, false, false, true);
         family("sun_brick", SUN_BRICK, false, true, true);
@@ -455,6 +464,18 @@ public final class Mars {
     public static final DeferredItem<Item> ENGINE_2 = ITEMS.register("crystal_engine", () -> new Item(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     public static final DeferredItem<Item> TANK_2 = ITEMS.register("crystal_tank", () -> new Item(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<Item> CORE_2 = ITEMS.register("deep_navigation_core", () -> new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant()));
+    /** Детали ракеты третьего уровня: всё из металлов Венеры. */
+    public static final DeferredItem<Item> REFRACTORY_PLATE = ITEMS.register("refractory_plate", () -> new Item(new Item.Properties().fireResistant().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> FIN_3 = ITEMS.register("refractory_fin", () -> new Item(new Item.Properties().stacksTo(16).fireResistant()));
+    public static final DeferredItem<Item> NOSE_3 = ITEMS.register("refractory_nose_cone", () -> new Item(new Item.Properties().stacksTo(16).fireResistant()));
+    public static final DeferredItem<Item> FILTER_3 = ITEMS.register("heat_filter", () -> new Item(new Item.Properties().stacksTo(16).fireResistant()));
+    public static final DeferredItem<Item> ENGINE_3 = ITEMS.register("rhenium_engine", () -> new Item(new Item.Properties().stacksTo(16).rarity(Rarity.RARE).fireResistant()));
+    public static final DeferredItem<Item> TANK_3 = ITEMS.register("refractory_tank", () -> new Item(new Item.Properties().stacksTo(16).fireResistant()));
+    public static final DeferredItem<Item> CORE_3 = ITEMS.register("stellar_navigation_core", () -> new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant()));
+    public static final DeferredItem<Item> EMBER_ROD = ITEMS.register("ember_fuel_rod", () -> new Item(new Item.Properties().rarity(Rarity.RARE).fireResistant()));
+    /** Топливо ранца: сорт в младшей цифре, дальше оставшиеся тики. Лежит и на самом ранце, и на нагруднике, к которому он пристёгнут. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> JET = COMPONENTS.register("jet", () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    public static final DeferredItem<Item> JETPACK = ITEMS.register("jetpack", () -> new Jetpack.Pack(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     public static final DeferredItem<Item> EMPTY_ROD = ITEMS.registerSimpleItem("empty_fuel_rod");
     public static final DeferredItem<Item> CRYSTAL_ROD = ITEMS.register("deimos_fuel_rod", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> TITANIUM_PLATE = ITEMS.registerSimpleItem("titanium_plate");
@@ -557,6 +578,7 @@ public final class Mars {
         ITEMS.register("tungsten_axe", () -> new AxeItem(hard, new Item.Properties().fireResistant().attributes(AxeItem.createAttributes(hard, 5, -3))));
         ITEMS.register("tungsten_shovel", () -> new ShovelItem(hard, new Item.Properties().fireResistant().attributes(ShovelItem.createAttributes(hard, 1.5f, -3))));
         ITEMS.register("tungsten_sword", () -> new SwordItem(hard, new Item.Properties().fireResistant().attributes(SwordItem.createAttributes(hard, 3, -2.4f))));
+        Gear.register(ITEMS);
         ITEMS.register("dust_crawler_spawn_egg", () -> new DeferredSpawnEggItem(CRAWLER, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
         for (var entry : List.<java.util.Map.Entry<String, java.util.function.Supplier<? extends EntityType<? extends net.minecraft.world.entity.Mob>>>>of(java.util.Map.entry("dust_ray", RAY), java.util.Map.entry("tardigrade", TARDIGRADE), java.util.Map.entry("silicon_worm", SILICON_WORM), java.util.Map.entry("rust_hopper", HOPPER), java.util.Map.entry("rock_crab", CRAB), java.util.Map.entry("sand_worm", WORM), java.util.Map.entry("shard_wisp", WISP)))
             ITEMS.register(entry.getKey() + "_spawn_egg", () -> new DeferredSpawnEggItem(entry.getValue(), 0xFFFFFF, 0xFFFFFF, new Item.Properties()));

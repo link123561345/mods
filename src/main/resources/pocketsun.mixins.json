@@ -3,5 +3,6 @@
   "minVersion": "0.8",
   "package": "dev.holyalt.pocketsun.mixin",
   "compatibilityLevel": "JAVA_21",
+  "mixins": ["FloatAccessor"],
   "client": ["ChannelAccessor", "HumanoidModelMixin"]
 }

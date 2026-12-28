@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "  B",
+  " BR",
+  "S  "
+ ],
+ "key": {
+  "B": {
+   "item": "pocketsun:bismuth_block"
+  },
+  "R": {
+   "item": "pocketsun:refractory_ingot"
+  },
+  "S": {
+   "item": "pocketsun:titanium_rod"
+  }
+ },
+ "result": {
+  "id": "pocketsun:bismuth_sabre",
+  "count": 1
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " B ",
+  "BAB",
+  " P "
+ ],
+ "key": {
+  "B": {
+   "item": "pocketsun:bismuth_ingot"
+  },
+  "A": {
+   "item": "pocketsun:acid_flask"
+  },
+  "P": {
+   "item": "pocketsun:refractory_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:heat_filter",
+  "count": 2
+ }
+}

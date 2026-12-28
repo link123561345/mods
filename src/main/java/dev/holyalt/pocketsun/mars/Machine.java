@@ -219,6 +219,7 @@ public class Machine extends BaseEntityBlock {
         if (in.is(Items.COPPER_INGOT)) return new ItemStack(Mars.COPPER_PLATE.get());
         if (in.is(Mars.PHOBOSITE.get())) return new ItemStack(Mars.PHOBOSITE_PLATE.get());
         if (in.is(Mars.TUNGSTEN.get())) return new ItemStack(Mars.TUNGSTEN_PLATE.get());
+        if (in.is(Mars.REFRACTORY.get())) return new ItemStack(Mars.REFRACTORY_PLATE.get());
         return ItemStack.EMPTY;
     }
 
@@ -332,7 +333,7 @@ public class Machine extends BaseEntityBlock {
                 case OXYGEN -> slot == 0 && ice(stack) > 0;
                 case REFINERY -> slot == 0 && stack.is(Mars.HELIUM_CRYSTAL.get()) || slot == 1 && stack.is(Mars.SULFUR_DUST.get());
                 case SABATIER -> slot == 0 && ice(stack) > 0 && !stack.is(Mars.ACID_FLASK.get()) || slot == 1 && stack.is(Mars.NICKEL.get());
-                case PACKER -> slot == 0 && stack.is(Mars.DEIMOS_CRYSTAL.get()) || slot == 1 && stack.is(Mars.EMPTY_ROD.get());
+                case PACKER -> slot == 0 && (stack.is(Mars.DEIMOS_CRYSTAL.get()) || stack.is(Mars.VENUS_CRYSTAL.get())) || slot == 1 && stack.is(Mars.EMPTY_ROD.get());
                 case ACID -> slot == 0 && stack.is(Items.GLASS_BOTTLE);
                 case SOLAR, BATTERY, LAMP, DRILL, WIND, THERMO, COOLER -> false;
             };
@@ -563,11 +564,12 @@ public class Machine extends BaseEntityBlock {
         private boolean solar(ServerLevel level, BlockPos pos) {
             rate = 0;
             if (level.canSeeSky(pos.above())) {
+                boolean third = getBlockState().is(Mars.SOLAR_3.get());
                 double height = Math.cos(level.getTimeOfDay(1) * Math.PI * 2);
-                rate = (int) Math.max(0, Math.round(24 * Math.min(1, height * 1.6)));
-                if (level.dimension() == Mars.LEVEL && MarsData.get(level.getServer()).storm > 0) rate /= 8;
+                rate = (int) Math.max(0, Math.round((third ? 72 : 24) * Math.min(1, height * 1.6)));
+                if (level.dimension() == Mars.LEVEL && MarsData.get(level.getServer()).storm > 0) rate /= third ? 3 : 8;
                 // сквозь облака Венеры света почти нет
-                if (Venus.here(level)) rate /= 4;
+                if (Venus.here(level)) rate /= third ? 2 : 4;
             }
             energy.set(energy.getEnergyStored() + rate);
             return rate > 0;
@@ -626,7 +628,7 @@ public class Machine extends BaseEntityBlock {
         /** Четыре кристалла прессуются в один пустой стержень. */
         private boolean pack() {
             boolean ready = items.getStackInSlot(0).getCount() >= 4 && !items.getStackInSlot(1).isEmpty();
-            return work(ready ? new ItemStack(Mars.CRYSTAL_ROD.get()) : ItemStack.EMPTY, 240, 120, () -> {
+            return work(ready ? new ItemStack(items.getStackInSlot(0).is(Mars.VENUS_CRYSTAL.get()) ? Mars.EMBER_ROD.get() : Mars.CRYSTAL_ROD.get()) : ItemStack.EMPTY, 240, 120, () -> {
                 items.extractItem(0, 4, false);
                 items.extractItem(1, 1, false);
             });

@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "BCB",
+  "RDR",
+  "BCB"
+ ],
+ "key": {
+  "B": {
+   "item": "pocketsun:bismuth_ingot"
+  },
+  "C": {
+   "item": "pocketsun:venus_crystal"
+  },
+  "R": {
+   "item": "pocketsun:refractory_ingot"
+  },
+  "D": {
+   "item": "pocketsun:data_crystal"
+  }
+ },
+ "result": {
+  "id": "pocketsun:stellar_navigation_core",
+  "count": 1
+ }
+}

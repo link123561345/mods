@@ -44,7 +44,7 @@ public class StarMapScreen extends Screen {
     private StarMapScreen(MarsNetwork.ShipState state) {
         super(Component.translatable("block.pocketsun.flight_console"));
         this.state = state;
-        wide = tier() == 2 && state.values()[1] == 0;
+        wide = tier() > 1 && state.values()[1] == 0;
     }
 
     public static void accept(MarsNetwork.ShipState state) {
@@ -56,7 +56,7 @@ public class StarMapScreen extends Screen {
     }
 
     private int tier() {
-        return state.values()[0] >= 8 ? 2 : 1;
+        return dev.holyalt.pocketsun.mars.Rocket.tier(state.values()[0]);
     }
 
     private int here() {
@@ -305,9 +305,9 @@ public class StarMapScreen extends Screen {
         int[] v = state.values();
         Glass.panel(g, 6, 6, SIDE - 6, height - 12, 9, 0.25f);
         Glass.write(g, Glass.text(title), 16, 13, Glass.WHITE);
-        Glass.write(g, Glass.small(Component.translatable("pocketsun.flight.tier", tier())), 16, 25, tier() == 2 ? 0xFFE8A8FF : Glass.AMBER);
+        Glass.write(g, Glass.small(Component.translatable("pocketsun.flight.tier", tier())), 16, 25, tier() == 3 ? 0xFFFFB060 : tier() == 2 ? 0xFFE8A8FF : Glass.AMBER);
         Glass.write(g, Glass.small(Component.translatable("pocketsun.flight.here", Component.translatable("pocketsun.body." + Space.NAMES.get(v[1])))), 16, 35, Glass.DIM);
-        int place = chosen < 0 ? -1 : bodies()[chosen].place, cost = place >= 0 && Flight.route(v[1], place, v[0]) ? Flight.spend(v[1], place) : 0;
+        int place = chosen < 0 ? -1 : bodies()[chosen].place, cost = place >= 0 && Flight.route(v[1], place, v[0]) ? Flight.spend(v[1], place, v[0]) : 0;
         int step = step(), size = Math.min(step - 4, 46);
         for (int i = 0; i < 3; i++) {
             int y = gauge(i), have = v[2 + i];
@@ -319,7 +319,7 @@ public class StarMapScreen extends Screen {
             Glass.write(g, Glass.small(Component.translatable("pocketsun.flight." + SUPPLY[i])), 18 + size, y + size / 2f + 9, Glass.DIM);
             fill[i].active = have < 1000;
         }
-        Glass.block(g, Glass.small(Component.translatable(tier() == 2 ? "pocketsun.flight.fill2" : "pocketsun.flight.fill")), 16, gauge(3) + 2, SIDE - 26, 8, height - 18, 0xFF6C8294);
+        Glass.block(g, Glass.small(Component.translatable(tier() == 3 ? "pocketsun.flight.fill3" : tier() == 2 ? "pocketsun.flight.fill2" : "pocketsun.flight.fill")), 16, gauge(3) + 2, SIDE - 26, 8, height - 18, 0xFF6C8294);
     }
 
     private void card(GuiGraphics g) {
@@ -329,7 +329,7 @@ public class StarMapScreen extends Screen {
         fly.active = false;
         fly.visible = chosen >= 0;
         if (chosen < 0) {
-            Glass.block(g, Glass.text(Component.translatable(tier() == 2 ? "pocketsun.flight.pick2" : "pocketsun.flight.pick")), x + 14, y + 13, w - 28, 11, y + CARD - 14, Glass.DIM);
+            Glass.block(g, Glass.text(Component.translatable(tier() == 3 ? "pocketsun.flight.pick3" : tier() == 2 ? "pocketsun.flight.pick2" : "pocketsun.flight.pick")), x + 14, y + 13, w - 28, 11, y + CARD - 14, Glass.DIM);
             return;
         }
         Body body = bodies()[chosen];
@@ -339,16 +339,17 @@ public class StarMapScreen extends Screen {
         if (body.place == v[1]) {
             key = "pocketsun.flight.already";
             tone = Glass.GREEN;
-        } else if (body.name.equals("mercury")) key = v[1] == Flight.VENUS ? "pocketsun.flight.third" : "pocketsun.flight.viavenus";
+        } else if (body.name.equals("mercury") && tier() == 3) key = "pocketsun.flight.later";
+        else if (body.name.equals("mercury")) key = v[1] == Flight.VENUS ? "pocketsun.flight.third" : "pocketsun.flight.viavenus";
         else if (body.tier == 0) key = "pocketsun.flight.never." + body.name;
         else if (body.place < 0 || body.tier > tier()) {
             key = body.place < 0 ? "pocketsun.flight.later" : "pocketsun.flight.locked";
             number = body.tier;
         } else if (!Flight.route(v[1], body.place, v[0])) key = "pocketsun.flight.viamars";
         else {
-            int need = Flight.need(v[1], body.place);
+            int need = Flight.need(v[1], body.place, v[0]);
             key = low < need ? "pocketsun.flight.need" : "pocketsun.flight.cost";
-            number = (low < need ? need : Flight.spend(v[1], body.place)) / 10;
+            number = (low < need ? need : Flight.spend(v[1], body.place, v[0])) / 10;
             tone = low < need ? Glass.RED : 0xFFFFDCA0;
             fly.active = low >= need;
         }

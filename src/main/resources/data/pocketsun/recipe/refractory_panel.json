@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "R",
+  "R"
+ ],
+ "key": {
+  "R": {
+   "item": "pocketsun:refractory_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:refractory_panel",
+  "count": 8
+ }
+}

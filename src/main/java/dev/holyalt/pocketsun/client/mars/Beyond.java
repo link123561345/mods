@@ -16,12 +16,14 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-/** Ракета второго уровня готова: сразу после сборки рассказываем о Венере, Меркурии и газовых гигантах. */
+/** Ракета второго уровня готова: сразу после сборки рассказываем о Венере, Меркурии и газовых гигантах. После третьего уровня рассказ короче: только о Меркурии. */
 @EventBusSubscriber(modid = "pocketsun", bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
 final class Beyond extends Screen {
     /** Начало каждой части в тиках: Марс, Венера, Меркурий, Юпитер, титр. */
-    private static final int[] PARTS = {0, 130, 270, 400, 560, 700};
+    private static final int[] SECOND = {0, 130, 270, 400, 560, 700}, THIRD = {0, 150, 300, 460};
     private static boolean waiting;
+    private static boolean third;
+    private final int[] parts = third ? THIRD : SECOND;
     private final ScaledScene view = new ScaledScene();
     private int age;
     private float lookX, lookY;
@@ -32,8 +34,9 @@ final class Beyond extends Screen {
         super(Component.empty());
     }
 
-    static void expect() {
+    static void expect(int tier) {
         waiting = true;
+        third = tier == 3;
     }
 
     /** Ждёт, пока закончится сцена сборки. */
@@ -59,7 +62,7 @@ final class Beyond extends Screen {
 
     @Override
     public void tick() {
-        if (++age >= PARTS[5]) onClose();
+        if (++age >= parts[parts.length - 1]) onClose();
     }
 
     @Override
@@ -87,28 +90,31 @@ final class Beyond extends Screen {
         lookX += (mouseX * 2f / Math.max(1, width) - 1 - lookX) * follow;
         lookY += (1 - mouseY * 2f / Math.max(1, height) - lookY) * follow;
         float t = age + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
-        int part = 0;
-        while (part < 4 && t >= PARTS[part + 1]) part++;
-        float k = (t - PARTS[part]) / (PARTS[part + 1] - PARTS[part]);
+        int part = 0, last = parts.length - 2, end = parts[last + 1];
+        while (part < last && t >= parts[part + 1]) part++;
+        float k = (t - parts[part]) / (parts[part + 1] - parts[part]);
+        // что на экране: после третьего уровня Венера, дальше Меркурий
+        boolean title = part == last;
+        int place = parts == THIRD ? Math.min(2, part + 1) : title ? 1 : part;
         g.fill(0, 0, width, height, 0xFF000000);
         g.flush();
         if (SunShaders.beyond != null) {
-            // последний титр: снова Венера, к ней и лететь
-            boolean title = part == 4;
-            SunShaders.beyond.safeGetUniform("Path").set(title ? 1f : (float) part, title ? 0.05f + k * 0.4f : k, 0f, 0f);
+            // последний титр: снова та планета, к которой лететь
+            SunShaders.beyond.safeGetUniform("Path").set((float) place, title ? 0.05f + k * 0.4f : k, 0f, 0f);
             view.draw(SunShaders.beyond, width, height, t / 20, lookX, lookY);
         }
-        ship(g, part == 4 ? 1 : part, part == 4 ? k * 0.6f : k, t);
+        ship(g, place, title ? k * 0.6f : k, t);
         Shots.bars(g, width, height, 1);
         // склейки через темноту
         float dark = 0;
-        for (int i = 0; i < 6; i++) dark = Math.max(dark, 1 - Math.abs(t - PARTS[i]) / (i == 0 || i == 5 ? 26 : 12));
+        for (int i = 0; i < parts.length; i++) dark = Math.max(dark, 1 - Math.abs(t - parts[i]) / (i == 0 || i == parts.length - 1 ? 26 : 12));
         var pose = g.pose();
         pose.pushPose();
         pose.translate(0, 0, 900);
         if (dark > 0.02f) g.fill(0, 0, width, height, (int) (255 * Math.min(1, dark)) << 24);
-        if (part < 4) caption(g, "pocketsun.beyond." + (part + 1), t - PARTS[part] - 18, PARTS[part + 1] - 10 - t);
-        else dev.holyalt.pocketsun.client.Glass.name(g, width, height * 6 / 10, Component.translatable("pocketsun.beyond.title").getString(), Component.translatable("pocketsun.beyond.end").getString(), (t - PARTS[4]) / 20, (PARTS[5] - t) / 20);
+        String key = parts == THIRD ? "pocketsun.beyond3." : "pocketsun.beyond.";
+        if (!title) caption(g, key + (part + 1), t - parts[part] - 18, parts[part + 1] - 10 - t);
+        else dev.holyalt.pocketsun.client.Glass.name(g, width, height * 6 / 10, Component.translatable(key + "title").getString(), Component.translatable(key + "end").getString(), (t - parts[last]) / 20, (end - t) / 20);
         pose.popPose();
     }
 
@@ -136,7 +142,7 @@ final class Beyond extends Screen {
         pose.mulPose(Axis.YP.rotationDegrees(t * 0.6f));
         pose.translate(0, -12, 0);
         com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
-        ShipRenderer.draw(pose, g.bufferSource(), 8, LightTexture.FULL_BRIGHT);
+        ShipRenderer.draw(pose, g.bufferSource(), parts == THIRD ? 12 : 8, LightTexture.FULL_BRIGHT);
         g.flush();
         pose.popPose();
     }

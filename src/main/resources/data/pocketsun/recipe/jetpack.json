@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PCP",
+  "TBT",
+  "R R"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:refractory_plate"
+  },
+  "C": {
+   "item": "pocketsun:venus_crystal"
+  },
+  "T": {
+   "item": "pocketsun:refractory_tank"
+  },
+  "B": {
+   "item": "pocketsun:bismuth_ingot"
+  },
+  "R": {
+   "item": "pocketsun:rhenium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:jetpack",
+  "count": 1
+ }
+}

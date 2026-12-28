@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PRP",
+  "CTC",
+  "RRR"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:refractory_plate"
+  },
+  "R": {
+   "item": "pocketsun:rhenium_ingot"
+  },
+  "C": {
+   "item": "pocketsun:venus_crystal"
+  },
+  "T": {
+   "item": "pocketsun:tungsten_block"
+  }
+ },
+ "result": {
+  "id": "pocketsun:rhenium_engine",
+  "count": 1
+ }
+}

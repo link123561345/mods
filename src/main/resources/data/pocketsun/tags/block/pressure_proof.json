@@ -18,6 +18,18 @@
   "minecraft:crying_obsidian",
   "minecraft:netherite_block",
   "minecraft:reinforced_deepslate",
-  "minecraft:bedrock"
+  "minecraft:bedrock",
+  "pocketsun:refractory_plating",
+  "pocketsun:refractory_plating_stairs",
+  "pocketsun:refractory_plating_slab",
+  "pocketsun:refractory_plating_wall",
+  "pocketsun:refractory_panel",
+  "pocketsun:refractory_panel_stairs",
+  "pocketsun:refractory_panel_slab",
+  "pocketsun:refractory_panel_wall",
+  "pocketsun:refractory_block",
+  "pocketsun:tungsten_panel",
+  "pocketsun:bismuth_panel",
+  "pocketsun:ember_crystal_block"
  ]
 }

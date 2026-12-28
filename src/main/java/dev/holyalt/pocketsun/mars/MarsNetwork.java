@@ -254,6 +254,20 @@ public final class MarsNetwork {
         }
     }
 
+    /** У игрока рядом заработал или заглох реактивный ранец: 0 - выключен, 1 - подъём, 2 - зависание. */
+    public record Jet(int id, int mode) implements CustomPacketPayload {
+        public static final Type<Jet> TYPE = new Type<>(Mars.id("jet"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Jet> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeVarInt(p.id);
+            buf.writeVarInt(p.mode);
+        }, buf -> new Jet(buf.readVarInt(), buf.readVarInt()));
+
+        @Override
+        public Type<Jet> type() {
+            return TYPE;
+        }
+    }
+
     /** Команды с клиента: 0 - высадиться после катсцены, 2 - сцена посадки началась, 3 - закончилась, 4 - обновить пульт базы, 5 - пульт терраформирования, 6 - обновить пульт ракеты, 7 - обновить метеостанцию, 10..12 - пополнить запасы, 20.. - лететь. */
     public record Action(int kind) implements CustomPacketPayload {
         public static final Type<Action> TYPE = new Type<>(Mars.id("mars_action"));
@@ -267,7 +281,7 @@ public final class MarsNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("12");
+        var registrar = event.registrar("13");
         registrar.playToClient(Status.TYPE, Status.CODEC, (payload, context) -> MarsClient.accept(payload));
         registrar.playToClient(RocketState.TYPE, RocketState.CODEC, (payload, context) -> MarsScreens.rocket(payload));
         registrar.playToClient(Scene.TYPE, Scene.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.LandingScene.expect(payload));
@@ -281,6 +295,7 @@ public final class MarsNetwork {
         registrar.playToClient(CargoState.TYPE, CargoState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.CargoScreen.accept(payload.tag));
         registrar.playToClient(JournalState.TYPE, JournalState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.JournalScreen.accept(payload.tag));
         registrar.playToClient(Snap.TYPE, Snap.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.Snapshots.ask(payload.expedition, payload.key));
+        registrar.playToClient(Jet.TYPE, Jet.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.JetpackClient.accept(payload));
         registrar.playToServer(CargoAct.TYPE, CargoAct.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof Cargo.Menu menu) menu.act(player, payload.kind, payload.value);
         });
@@ -296,6 +311,7 @@ public final class MarsNetwork {
             else if (payload.kind == 5) Titan.refresh(player);
             else if (payload.kind == 6) Flight.send(player, false);
             else if (payload.kind == 7) WeatherStation.refresh(player);
+            else if (payload.kind >= 13 && payload.kind < 16) Jetpack.key(player, payload.kind - 13);
             else if (payload.kind >= 10 && payload.kind < 13) Flight.refill(player, payload.kind - 10);
             else if (payload.kind >= 20) Flight.launch(player, payload.kind - 20);
         });

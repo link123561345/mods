@@ -657,6 +657,11 @@ public final class MarsClient {
         }
 
         @SubscribeEvent
+        public static void worn(EntityRenderersEvent.AddLayers event) {
+            JetpackClient.attach(event);
+        }
+
+        @SubscribeEvent
         public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
             Mars.ROVERS.forEach((kind, type) -> event.registerEntityRenderer(type.get(), context -> new RoverRenderer(context, kind)));
             event.registerEntityRenderer(Mars.METEOR.get(), MeteorRenderer::new);

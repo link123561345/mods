@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "R",
+  "R"
+ ],
+ "key": {
+  "R": {
+   "item": "pocketsun:tungsten_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:tungsten_panel",
+  "count": 8
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:rhenium_hammer"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.hammer"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.hammer.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:rhenium_hammer"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/refractory"
+}

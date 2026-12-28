@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:refractory_plating"
+  }
+ },
+ "result": {
+  "id": "pocketsun:refractory_plating_wall",
+  "count": 6
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GGG",
+  "BSB",
+  "RCR"
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:tungsten_glass"
+  },
+  "B": {
+   "item": "pocketsun:bismuth_ingot"
+  },
+  "S": {
+   "item": "pocketsun:solar_panel"
+  },
+  "R": {
+   "item": "pocketsun:refractory_ingot"
+  },
+  "C": {
+   "item": "pocketsun:cable"
+  }
+ },
+ "result": {
+  "id": "pocketsun:bismuth_solar_panel",
+  "count": 1
+ }
+}
