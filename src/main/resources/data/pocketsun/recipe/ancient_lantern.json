@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " A ",
+  "AGA",
+  " A "
+ ],
+ "key": {
+  "A": {
+   "item": "pocketsun:ancient_metal"
+  },
+  "G": {
+   "item": "pocketsun:aurorite_crystal"
+  }
+ },
+ "result": {
+  "id": "pocketsun:ancient_lantern",
+  "count": 4
+ }
+}

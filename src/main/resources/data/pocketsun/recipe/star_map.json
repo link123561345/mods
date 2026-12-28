@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "SAS",
+  "ABA",
+  "SAS"
+ ],
+ "key": {
+  "S": {
+   "item": "pocketsun:polished_mars_basalt"
+  },
+  "A": {
+   "item": "pocketsun:aurorite_crystal"
+  },
+  "B": {
+   "item": "minecraft:gold_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:star_map",
+  "count": 4
+ }
+}

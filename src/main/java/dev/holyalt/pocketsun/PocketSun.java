@@ -42,7 +42,7 @@ public class PocketSun {
     public static final ModConfigSpec CONFIG;
     public static final ModConfigSpec.IntValue RADIUS;
     public static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue CINEMA;
-    public static final ModConfigSpec.BooleanValue STORMS, METEORS, VISOR, DUST_DEVILS, HAZE, MOTION;
+    public static final ModConfigSpec.BooleanValue STORMS, METEORS, VISOR, DUST_DEVILS, HAZE, MOTION, MOTES;
     public static final ModConfigSpec.IntValue HAZE_CHUNKS;
     public static final ModConfigSpec.DoubleValue OXYGEN_USE;
 
@@ -57,6 +57,7 @@ public class PocketSun {
         METEORS = builder.comment("Падение обломков Земли.").define("earthFragments", true);
         VISOR = builder.comment("Рамка стекла шлема на экране (только у себя).").define("helmetVisor", true);
         DUST_DEVILS = builder.comment("Пылевые смерчи на горизонте (только у себя).").define("dustDevils", true);
+        MOTES = builder.comment("Пылинки, которые медленно падают в воздухе Марса (только у себя).").define("dustMotes", true);
         MOTION = builder.comment("Особые движения игрока на Марсе (только у себя).").define("playerMotion", true);
         HAZE = builder.comment("Пыльная дымка вдали. Она же сокращает прорисовку чанков на Марсе (только у себя).").define("dustHaze", true);
         HAZE_CHUNKS = builder.comment("Сколько чанков видно сквозь дымку (только у себя).").defineInRange("hazeChunks", 9, 4, 32);

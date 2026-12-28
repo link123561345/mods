@@ -1,0 +1,14 @@
+{
+ "structures": [
+  {
+   "structure": "pocketsun:frost_crypt",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "salt": 20773104,
+  "spacing": 16,
+  "separation": 7
+ }
+}

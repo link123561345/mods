@@ -19,7 +19,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 public final class MarsItems {
-    public static final int TABLETS = 10;
+    public static final int TABLETS = 14;
 
     public static ItemStack tablet(int number) {
         ItemStack stack = new ItemStack(Mars.TABLET.get());

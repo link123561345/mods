@@ -150,6 +150,14 @@ public final class Mars {
     public static final DeferredBlock<RuinBlocks.Vent> VENT_TILE = block("vent_tile", () -> new RuinBlocks.Vent(stone(MapColor.COLOR_CYAN, 2)));
     public static final DeferredBlock<RuinBlocks.Sarcophagus> SARCOPHAGUS = block("sarcophagus", () -> new RuinBlocks.Sarcophagus(stone(MapColor.TERRACOTTA_RED, 2.4f).noOcclusion()));
     public static final DeferredBlock<RuinBlocks.Urn> CLAY_URN = block("clay_urn", () -> new RuinBlocks.Urn(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).instabreak().sound(SoundType.DECORATED_POT).noOcclusion().pushReaction(PushReaction.DESTROY)));
+    public static final DeferredBlock<net.minecraft.world.level.block.IronBarsBlock> ANCIENT_BARS = block("ancient_bars", () -> new net.minecraft.world.level.block.IronBarsBlock(metal(4).noOcclusion()));
+    public static final DeferredBlock<net.minecraft.world.level.block.LanternBlock> ANCIENT_LANTERN = block("ancient_lantern", () -> new net.minecraft.world.level.block.LanternBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(2).sound(SoundType.LANTERN).lightLevel(s -> 14).noOcclusion().pushReaction(PushReaction.DESTROY)));
+    public static final DeferredBlock<net.minecraft.world.level.block.TransparentBlock> STAR_GLASS = block("star_glass", () -> new net.minecraft.world.level.block.TransparentBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(0.6f).sound(SoundType.GLASS).lightLevel(s -> 4).noOcclusion().isValidSpawn((s, l, p, t) -> false).isRedstoneConductor((s, l, p) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)));
+    public static final DeferredBlock<Block> STAR_MAP = plain("star_map", () -> stone(MapColor.COLOR_BLUE, 2.4f).lightLevel(s -> 7));
+    public static final DeferredBlock<Block> CARVED_ICE = plain("carved_ice_bricks", () -> stone(MapColor.ICE, 1.5f).sound(SoundType.GLASS).lightLevel(s -> 6));
+    public static final DeferredBlock<RotatedPillarBlock> FROST_PILLAR = block("frost_pillar", () -> new RotatedPillarBlock(stone(MapColor.ICE, 1.5f).sound(SoundType.GLASS)));
+    public static final DeferredBlock<RotatedPillarBlock> MINE_BEAM = block("mine_beam", () -> new RotatedPillarBlock(metal(3)));
+    public static final DeferredBlock<RuinBlocks.Seal> SEAL = block("ancient_seal", () -> new RuinBlocks.Seal(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1, 3600000).noLootTable().sound(SoundType.NETHERITE_BLOCK).lightLevel(s -> 9).pushReaction(PushReaction.BLOCK)));
     public static final DeferredBlock<Block> PLATING = plain("rocket_plating", () -> metal(4));
 
     public static final DeferredBlock<Block> TITANIUM_BLOCK = plain("titanium_block", () -> metal(5));
@@ -264,6 +272,7 @@ public final class Mars {
     public static final DeferredItem<Item> CLAY_DOLL = ITEMS.register("clay_doll", () -> new MarsItems.Find(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<Item> ANCIENT_COIN = ITEMS.register("ancient_coin", () -> new MarsItems.Find(new Item.Properties()));
     public static final DeferredItem<Item> BREATH_AMULET = ITEMS.register("breath_amulet", () -> new MarsItems.Find(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredItem<Item> SEAL_KEY = ITEMS.register("seal_key", () -> new MarsItems.Find(new Item.Properties().stacksTo(16).rarity(Rarity.RARE).fireResistant()));
     public static final DeferredItem<Item> ROVER_WHEEL = ITEMS.registerSimpleItem("rover_wheel");
     public static final DeferredItem<Item> ROVER_CHASSIS = ITEMS.registerSimpleItem("rover_chassis");
     public static final DeferredItem<Item> ROVER_BATTERY = ITEMS.registerSimpleItem("rover_battery");
@@ -366,6 +375,9 @@ public final class Mars {
     public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType> DUST = PARTICLES.register("dust_puff", () -> new net.minecraft.core.particles.SimpleParticleType(true));
     /** Снежинка из углекислоты. */
     public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType> DRY_SNOW = PARTICLES.register("dry_snow", () -> new net.minecraft.core.particles.SimpleParticleType(true));
+
+    /** Пылинка, медленно падающая в воздухе. */
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType> MOTE = PARTICLES.register("dust_mote", () -> new net.minecraft.core.particles.SimpleParticleType(false));
 
     public static void register(IEventBus bus) {
         for (DeferredRegister<?> r : List.of(PARTICLES, BLOCKS, ITEMS, BLOCK_ENTITIES, MENUS, ENTITIES, ARMOR, TABS, COMPONENTS, ATTACHMENTS, FEATURES, STRUCTURES, PIECES)) r.register(bus);

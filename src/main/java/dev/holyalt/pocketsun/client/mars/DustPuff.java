@@ -58,7 +58,7 @@ class DustPuff extends TextureSheetParticle {
     }
 
     /** Как обычные прозрачные частицы, но без записи глубины: сквозь пыль видно, и дымка её не обводит. */
-    private static final ParticleRenderType SOFT = new ParticleRenderType() {
+    static final ParticleRenderType SOFT = new ParticleRenderType() {
         @Override
         public com.mojang.blaze3d.vertex.BufferBuilder begin(com.mojang.blaze3d.vertex.Tesselator tesselator, net.minecraft.client.renderer.texture.TextureManager textures) {
             com.mojang.blaze3d.systems.RenderSystem.depthMask(false);

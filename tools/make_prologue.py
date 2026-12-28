@@ -21,9 +21,10 @@ for f in ["Countdown", "FinalePayload", "Network", "PocketSun", "SunBlock", "Sun
 s = rd(P+"client/mars/LandingScene.java").replace("package dev.holyalt.pocketsun.client.mars;", "package dev.holyalt.pocketsun.landing;")
 s = re.sub(r"import dev\.holyalt\.pocketsun\.mars\..*;\n", "", s)
 for a, b in (("MarsNetwork", "RedNetwork"), ("Mars.LEVEL", "RedLanding.LEVEL"), ("Rocket.HEIGHT", "RocketShape.HEIGHT"), ("Rocket.part", "RocketShape.part"), ("Mars.HULL_LIGHT.get()", "Blocks.SEA_LANTERN"), ("Mars.DUST.get()", "ParticleTypes.CAMPFIRE_COSY_SMOKE"), ("Mars.SAND.get()", "Blocks.RED_SAND"), ("Mars.HULL.get()", "Blocks.POLISHED_DEEPSLATE")): s = s.replace(a, b)
-s = s.replace("PacketDistributor.sendToServer(new RedNetwork.Action(3));", "PacketDistributor.sendToServer(new RedNetwork.Action(3));\n                mc.setScreen(new Ending());")
+s = s.replace("PacketDistributor.sendToServer(new RedNetwork.Action(3));", "PacketDistributor.sendToServer(new RedNetwork.Action(3));\n                mc.setScreen(new Ending());").replace("            mc.setCameraEntity(mc.player);\n", "            if (!tell || base == null) mc.setCameraEntity(mc.player);\n").replace("        camera = null;\n        mc.options.hideGui = hidden;", "        mc.options.hideGui = hidden;")
+assert "if (!tell ||" in s
 s = s.rstrip()[:-1]+'''
-    /** Последний кадр: надпись над пустой планетой. После неё можно остаться и осмотреться. */
+    /** Последний кадр: игрок у ракеты и надпись. На этом первая часть кончается, дальше только главное меню. */
     private static class Ending extends Screen {
         private int age;
 
@@ -33,12 +34,25 @@ s = s.rstrip()[:-1]+'''
 
         @Override
         public void tick() {
-            if (++age == 90) addRenderableWidget(new dev.holyalt.pocketsun.client.SpaceButton(width / 2 - 90, height - 46, 180, 24, Component.translatable("pocketsun.prologue.stay"), this::onClose));
+            if (++age == 90) button();
         }
 
         @Override
         protected void init() {
-            if (age >= 90) addRenderableWidget(new dev.holyalt.pocketsun.client.SpaceButton(width / 2 - 90, height - 46, 180, 24, Component.translatable("pocketsun.prologue.stay"), this::onClose));
+            if (age >= 90) button();
+        }
+
+        private void button() {
+            addRenderableWidget(new dev.holyalt.pocketsun.client.SpaceButton(width / 2 - 90, height - 46, 180, 24, Component.translatable("pocketsun.prologue.menu"), () -> {
+                minecraft.level.disconnect();
+                minecraft.disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(Component.translatable("menu.savingLevel")));
+                minecraft.setScreen(new net.minecraft.client.gui.screens.TitleScreen());
+            }));
+        }
+
+        @Override
+        public boolean shouldCloseOnEsc() {
+            return false;
         }
 
         @Override
@@ -265,7 +279,7 @@ public final class RedLanding {
         }
         site.setDirty();
         player.setData(LANDED.get(), true);
-        player.setGameMode(GameType.SURVIVAL);
+        player.setGameMode(GameType.ADVENTURE);
         BlockPos spot = site.base.offset(-8, 0, 0);
         player.teleportTo(mars, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 90, 0);
         player.setRespawnPosition(LEVEL, spot, 90, true, false);
@@ -323,12 +337,20 @@ public final class RedLanding {
         }
     }
 
+    /** Кто вернулся в мир после высадки, снова видит её конец: ходить по Марсу в этой части нельзя. */
+    @SubscribeEvent
+    public static void login(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.getData(LANDED.get()) && player.level().dimension() == LEVEL) PacketDistributor.sendToPlayer(player, new RedNetwork.Scene(Site.get(player.server).base, false));
+    }
+
     @SubscribeEvent
     public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !player.getData(LANDED.get()) || player.level().dimension() == LEVEL || !SunData.get(player.server).isDestroyed()) return;
         ServerLevel mars = player.server.getLevel(LEVEL);
         BlockPos spot = Site.get(player.server).base.offset(-8, 0, 0);
-        if (mars != null) player.teleportTo(mars, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 90, 0);
+        if (mars == null) return;
+        player.teleportTo(mars, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 90, 0);
+        PacketDistributor.sendToPlayer(player, new RedNetwork.Scene(Site.get(player.server).base, false));
     }
 }
 ''')
@@ -358,9 +380,9 @@ for f in os.listdir(SRC+A+"shaders/core"):
 snd = {k: v for k, v in json.loads(rd(A+"sounds.json")).items() if k in ("music_0", "music_1", "music_2", "music_3", "last_seconds", "earth_crack", "earth_boom", "moon_boom", "finale", "shockwave", "rocket_land", "hatch")}
 js(A+"sounds.json", snd); [cp(A+f"sounds/{k}.ogg") for k in snd]
 code = "".join(open(os.path.join(r, f)).read() for r, _, fs in os.walk(OUT+"java") for f in fs); lits = {x for x in re.findall(r'"((?:pocketsun|death|block|item)\.[a-z0-9_.]+)"', code)}
-EXTRA = {"ru_ru": "Осмотреться", "en_us": "Look around", "uk_ua": "Роззирнутися"}
+EXTRA = {"ru_ru": "В главное меню", "en_us": "Main menu", "uk_ua": "До головного меню"}
 for l in EXTRA:
-    j = json.loads(rd(A+f"lang/{l}.json")); o = {k: v for k, v in j.items() if "pocket_sun" in k or "star" in k and k.startswith("death") or any(k == x or x.endswith(".") and k.startswith(x) for x in lits)}; o["pocketsun.prologue.stay"] = EXTRA[l]; js(A+f"lang/{l}.json", o)
+    j = json.loads(rd(A+f"lang/{l}.json")); o = {k: v for k, v in j.items() if "pocket_sun" in k or "star" in k and k.startswith("death") or any(k == x or x.endswith(".") and k.startswith(x) for x in lits)}; o["pocketsun.prologue.menu"] = EXTRA[l]; js(A+f"lang/{l}.json", o)
 cp(D+"damage_type/star.json"); cp(D+"dimension_type/mars.json")
 for f in os.listdir(SRC+"resources/data/minecraft/tags/damage_type"):
     o = json.loads(rd("resources/data/minecraft/tags/damage_type/"+f)); o["values"] = [v for v in o["values"] if v == "pocketsun:star"]

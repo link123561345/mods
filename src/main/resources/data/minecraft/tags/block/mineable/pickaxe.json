@@ -138,6 +138,12 @@
   "pocketsun:polished_mars_basalt",
   "pocketsun:cracked_mars_bricks",
   "pocketsun:mossy_mars_bricks",
-  "pocketsun:hull_tiles"
+  "pocketsun:hull_tiles",
+  "pocketsun:star_map",
+  "pocketsun:carved_ice_bricks",
+  "pocketsun:frost_pillar",
+  "pocketsun:mine_beam",
+  "pocketsun:ancient_bars",
+  "pocketsun:ancient_lantern"
  ]
 }

@@ -92,6 +92,43 @@ public final class RuinBlocks {
         }
     }
 
+    /** Печать предшественников: рассыпается вся сразу, если приложить ключ. */
+    public static class Seal extends Block {
+        public Seal(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+            if (!stack.is(Mars.SEAL_KEY.get())) {
+                if (!level.isClientSide && hand == net.minecraft.world.InteractionHand.MAIN_HAND) player.displayClientMessage(net.minecraft.network.chat.Component.translatable("pocketsun.seal.locked"), true);
+                return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            if (level instanceof ServerLevel server) {
+                stack.consume(1, player);
+                server.playSound(null, pos, SoundEvents.VAULT_OPEN_SHUTTER, SoundSource.BLOCKS, 1.2f, 0.8f);
+                // дальние печати осыпаются позже ближних
+                java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>(java.util.List.of(pos));
+                java.util.Set<BlockPos> seen = new java.util.HashSet<>(queue);
+                while (!queue.isEmpty() && seen.size() < 80) {
+                    BlockPos next = queue.poll();
+                    server.scheduleTick(next, this, 4 + 5 * next.distManhattan(pos));
+                    for (Direction side : Direction.values()) {
+                        BlockPos other = next.relative(side);
+                        if (server.getBlockState(other).is(this) && seen.add(other)) queue.add(other);
+                    }
+                }
+            }
+            return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        @Override
+        protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+            level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.3, 0.3, 0.3, 0.04);
+            level.destroyBlock(pos, false);
+        }
+    }
+
     public static class Sarcophagus extends HorizontalDirectionalBlock {
         public static final MapCodec<Sarcophagus> CODEC = simpleCodec(Sarcophagus::new);
         private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 13, 16);

@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "I",
+  "I"
+ ],
+ "key": {
+  "I": {
+   "item": "pocketsun:ice_bricks"
+  }
+ },
+ "result": {
+  "id": "pocketsun:frost_pillar",
+  "count": 2
+ }
+}

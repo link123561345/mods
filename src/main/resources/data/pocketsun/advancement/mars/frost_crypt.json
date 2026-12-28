@@ -1,0 +1,33 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:carved_ice_bricks"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.frost_crypt"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.frost_crypt.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:location",
+   "conditions": {
+    "player": [
+     {
+      "condition": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+       "location": {
+        "structures": "pocketsun:frost_crypt"
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/not_first"
+}

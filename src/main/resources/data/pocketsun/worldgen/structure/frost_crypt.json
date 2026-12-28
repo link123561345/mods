@@ -1,0 +1,8 @@
+{
+ "type": "pocketsun:ruin",
+ "kind": "frost_crypt",
+ "biomes": "#pocketsun:has_frost_crypt",
+ "step": "underground_structures",
+ "spawn_overrides": {},
+ "terrain_adaptation": "none"
+}

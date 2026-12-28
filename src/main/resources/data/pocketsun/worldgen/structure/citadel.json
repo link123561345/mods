@@ -1,0 +1,8 @@
+{
+ "type": "pocketsun:ruin",
+ "kind": "citadel",
+ "biomes": "#pocketsun:has_citadel",
+ "step": "surface_structures",
+ "spawn_overrides": {},
+ "terrain_adaptation": "none"
+}

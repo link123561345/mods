@@ -117,11 +117,10 @@ public final class LandingScene {
     private static void stop(boolean tell) {
         Minecraft mc = Minecraft.getInstance();
         time = -1;
-        camera = null;
         mc.options.hideGui = hidden;
         if (mc.screen instanceof Letterbox) mc.setScreen(null);
         if (mc.player != null) {
-            mc.setCameraEntity(mc.player);
+            if (!tell || base == null) mc.setCameraEntity(mc.player);
             if (tell && base != null) {
                 mc.player.moveTo(base.getX() - 7.5, base.getY(), base.getZ() + 0.5, 90, 0);
                 mc.player.setDeltaMovement(Vec3.ZERO);
@@ -315,7 +314,7 @@ public final class LandingScene {
         }
     }
 
-    /** Последний кадр: надпись над пустой планетой. После неё можно остаться и осмотреться. */
+    /** Последний кадр: игрок у ракеты и надпись. На этом первая часть кончается, дальше только главное меню. */
     private static class Ending extends Screen {
         private int age;
 
@@ -325,12 +324,25 @@ public final class LandingScene {
 
         @Override
         public void tick() {
-            if (++age == 90) addRenderableWidget(new dev.holyalt.pocketsun.client.SpaceButton(width / 2 - 90, height - 46, 180, 24, Component.translatable("pocketsun.prologue.stay"), this::onClose));
+            if (++age == 90) button();
         }
 
         @Override
         protected void init() {
-            if (age >= 90) addRenderableWidget(new dev.holyalt.pocketsun.client.SpaceButton(width / 2 - 90, height - 46, 180, 24, Component.translatable("pocketsun.prologue.stay"), this::onClose));
+            if (age >= 90) button();
+        }
+
+        private void button() {
+            addRenderableWidget(new dev.holyalt.pocketsun.client.SpaceButton(width / 2 - 90, height - 46, 180, 24, Component.translatable("pocketsun.prologue.menu"), () -> {
+                minecraft.level.disconnect();
+                minecraft.disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(Component.translatable("menu.savingLevel")));
+                minecraft.setScreen(new net.minecraft.client.gui.screens.TitleScreen());
+            }));
+        }
+
+        @Override
+        public boolean shouldCloseOnEsc() {
+            return false;
         }
 
         @Override

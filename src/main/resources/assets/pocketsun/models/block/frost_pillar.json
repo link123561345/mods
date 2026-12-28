@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {
+  "side": "pocketsun:block/frost_pillar",
+  "end": "pocketsun:block/frost_pillar_top"
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:mine_beam"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.mine"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.mine.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:location",
+   "conditions": {
+    "player": [
+     {
+      "condition": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+       "location": {
+        "structures": "pocketsun:mine"
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/not_first"
+}

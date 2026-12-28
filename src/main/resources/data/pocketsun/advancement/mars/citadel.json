@@ -1,0 +1,33 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:ancient_seal"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.citadel"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.citadel.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:location",
+   "conditions": {
+    "player": [
+     {
+      "condition": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+       "location": {
+        "structures": "pocketsun:citadel"
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/not_first"
+}

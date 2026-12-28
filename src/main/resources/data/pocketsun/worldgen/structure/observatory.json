@@ -1,0 +1,8 @@
+{
+ "type": "pocketsun:ruin",
+ "kind": "observatory",
+ "biomes": "#pocketsun:has_observatory",
+ "step": "surface_structures",
+ "spawn_overrides": {},
+ "terrain_adaptation": "none"
+}

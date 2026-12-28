@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "pocketsun:block/mine_beam"
+  },
+  "axis=x": {
+   "model": "pocketsun:block/mine_beam",
+   "x": 90,
+   "y": 90
+  },
+  "axis=z": {
+   "model": "pocketsun:block/mine_beam",
+   "x": 90
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PC",
+  "PC",
+  "PC"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:iron_plate"
+  },
+  "C": {
+   "item": "pocketsun:copper_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:mine_beam",
+  "count": 6
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GGG",
+  "GSG",
+  "GGG"
+ ],
+ "key": {
+  "G": {
+   "item": "minecraft:glass"
+  },
+  "S": {
+   "item": "pocketsun:star_shard"
+  }
+ },
+ "result": {
+  "id": "pocketsun:star_glass",
+  "count": 8
+ }
+}

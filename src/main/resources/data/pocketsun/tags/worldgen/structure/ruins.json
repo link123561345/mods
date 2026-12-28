@@ -2,6 +2,10 @@
  "values": [
   "pocketsun:sun_temple",
   "pocketsun:ark",
-  "pocketsun:catacombs"
+  "pocketsun:catacombs",
+  "pocketsun:observatory",
+  "pocketsun:frost_crypt",
+  "pocketsun:mine",
+  "pocketsun:citadel"
  ]
 }

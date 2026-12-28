@@ -99,6 +99,7 @@ public final class MarsClient {
             }
         }
         weather(mc, open);
+        DustMote.around(mc, open, storm);
         ambience(mc);
         if (--wind <= 0 && status != null && status.storm()) {
             Sounds.play("storm", SoundSource.WEATHER, 0.25f + 0.75f * Math.max(storm, open * 0.6f));
@@ -393,6 +394,7 @@ public final class MarsClient {
 
         @SubscribeEvent
         public static void particles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
+            event.registerSpriteSet(Mars.MOTE.get(), DustMote.Provider::new);
             event.registerSpriteSet(Mars.DUST.get(), sprites -> new DustPuff.Provider(sprites, false));
             event.registerSpriteSet(Mars.DRY_SNOW.get(), sprites -> new DustPuff.Provider(sprites, true));
         }

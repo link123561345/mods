@@ -45,14 +45,14 @@ public class Ruins extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         int x = context.chunkPos().getMiddleBlockX(), z = context.chunkPos().getMiddleBlockZ();
-        int y = height(context, x, z), low = y, limit = kind.equals("catacombs") ? 5 : 8;
-        for (int[] d : new int[][]{{11, 0}, {-11, 0}, {0, 11}, {0, -11}}) {
+        int y = height(context, x, z), low = y, limit = kind.equals("catacombs") || kind.equals("mine") || kind.equals("frost_crypt") ? 6 : 8, reach = kind.equals("citadel") ? 17 : 11;
+        for (int[] d : new int[][]{{reach, 0}, {-reach, 0}, {0, reach}, {0, -reach}}) {
             int other = height(context, x + d[0], z + d[1]);
             if (Math.abs(other - y) > limit) return Optional.empty();
             low = Math.min(low, other);
         }
         if (y < context.heightAccessor().getMinBuildHeight() + 60) return Optional.empty();
-        BlockPos origin = new BlockPos(x, kind.equals("catacombs") ? y : (y + low) / 2, z);
+        BlockPos origin = new BlockPos(x, limit == 6 ? y : (y + low) / 2, z);
         return Optional.of(new GenerationStub(origin, builder -> builder.addPiece(new Piece(kind, origin, context.seed() ^ origin.asLong()))));
     }
 
@@ -76,6 +76,10 @@ public class Ruins extends Structure {
             super(Mars.RUIN_PIECE.get(), 0, switch (kind) {
                 case "sun_temple" -> new BoundingBox(o.getX() - 17, o.getY() - 18, o.getZ() - 17, o.getX() + 17, o.getY() + 19, o.getZ() + 38);
                 case "ark" -> new BoundingBox(o.getX() - 32, o.getY() - 20, o.getZ() - 12, o.getX() + 30, o.getY() + 18, o.getZ() + 12);
+                case "observatory" -> new BoundingBox(o.getX() - 10, o.getY() - 12, o.getZ() - 10, o.getX() + 10, o.getY() + 28, o.getZ() + 10);
+                case "frost_crypt" -> new BoundingBox(o.getX() - 20, o.getY() - 24, o.getZ() - 24, o.getX() + 20, o.getY() + 11, o.getZ() + 14);
+                case "mine" -> new BoundingBox(o.getX() - 32, o.getY() - 33, o.getZ() - 32, o.getX() + 32, o.getY() + 8, o.getZ() + 32);
+                case "citadel" -> new BoundingBox(o.getX() - 22, o.getY() - 12, o.getZ() - 22, o.getX() + 22, o.getY() + 18, o.getZ() + 22);
                 default -> new BoundingBox(o.getX() - 28, o.getY() - 32, o.getZ() - 28, o.getX() + 28, o.getY() + 9, o.getZ() + 28);
             });
             this.kind = kind;
@@ -104,40 +108,44 @@ public class Ruins extends Structure {
             switch (kind) {
                 case "sun_temple" -> temple();
                 case "ark" -> ark();
+                case "observatory" -> Depths.observatory(this);
+                case "frost_crypt" -> Depths.frost(this);
+                case "mine" -> Depths.mine(this);
+                case "citadel" -> Depths.citadel(this);
                 default -> catacombs();
             }
         }
 
         // ------------------------------------------------------------ инструменты
-        private double chance(int x, int y, int z) {
+        double chance(int x, int y, int z) {
             long h = seed ^ (x * 341873128712L) ^ (y * 132897987541L) ^ (z * 42317861L);
             h = (h ^ (h >>> 31)) * 0x7FB5D329728EA185L;
             h ^= h >>> 27;
             return (h & 0xFFFFFF) / (double) 0x1000000;
         }
 
-        private void put(int x, int y, int z, BlockState state) {
+        void put(int x, int y, int z, BlockState state) {
             BlockPos pos = origin.offset(x, y, z);
             if (box.isInside(pos)) level.setBlock(pos, state, 2);
         }
 
-        private void put(int x, int y, int z, Block block) {
+        void put(int x, int y, int z, Block block) {
             put(x, y, z, block.defaultBlockState());
         }
 
-        private BlockState at(int x, int y, int z) {
+        BlockState at(int x, int y, int z) {
             BlockPos pos = origin.offset(x, y, z);
             return box.isInside(pos) ? level.getBlockState(pos) : Blocks.AIR.defaultBlockState();
         }
 
-        private void chest(int x, int y, int z, Direction facing, String loot) {
+        void chest(int x, int y, int z, Direction facing, String loot) {
             BlockPos pos = origin.offset(x, y, z);
             if (!box.isInside(pos)) return;
             level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing), 2);
             RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create(seed ^ pos.asLong()), pos, ResourceKey.create(Registries.LOOT_TABLE, Mars.id("chests/" + loot)));
         }
 
-        private void spawner(int x, int y, int z, EntityType<?> type) {
+        void spawner(int x, int y, int z, EntityType<?> type) {
             BlockPos pos = origin.offset(x, y, z);
             if (!box.isInside(pos)) return;
             level.setBlock(pos, Blocks.SPAWNER.defaultBlockState(), 2);
@@ -145,7 +153,7 @@ public class Ruins extends Structure {
         }
 
         /** Хранитель подземелья: крупный страж с именем и полосой здоровья. */
-        private void guardian(int x, int y, int z) {
+        void guardian(int x, int y, int z) {
             BlockPos pos = origin.offset(x, y, z);
             if (!box.isInside(pos)) return;
             MarsMobs.Sentinel guard = Mars.SENTINEL.get().create(level.getLevel());
@@ -165,7 +173,7 @@ public class Ruins extends Structure {
             return c < 0.16 ? Mars.COBBLE.get() : c < 0.24 ? Mars.STONE.get() : c < 0.27 && y % 4 == 2 ? Mars.RUNE_BLOCK.get() : Mars.BRICKS.get();
         }
 
-        private void urns(int x, int y, int z) {
+        void urns(int x, int y, int z) {
             if (chance(x, y + 90, z) < 0.6) put(x, y, z, Mars.CLAY_URN.get());
         }
 

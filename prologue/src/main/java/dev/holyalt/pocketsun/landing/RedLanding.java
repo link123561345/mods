@@ -135,7 +135,7 @@ public final class RedLanding {
         }
         site.setDirty();
         player.setData(LANDED.get(), true);
-        player.setGameMode(GameType.SURVIVAL);
+        player.setGameMode(GameType.ADVENTURE);
         BlockPos spot = site.base.offset(-8, 0, 0);
         player.teleportTo(mars, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 90, 0);
         player.setRespawnPosition(LEVEL, spot, 90, true, false);
@@ -193,11 +193,19 @@ public final class RedLanding {
         }
     }
 
+    /** Кто вернулся в мир после высадки, снова видит её конец: ходить по Марсу в этой части нельзя. */
+    @SubscribeEvent
+    public static void login(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.getData(LANDED.get()) && player.level().dimension() == LEVEL) PacketDistributor.sendToPlayer(player, new RedNetwork.Scene(Site.get(player.server).base, false));
+    }
+
     @SubscribeEvent
     public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !player.getData(LANDED.get()) || player.level().dimension() == LEVEL || !SunData.get(player.server).isDestroyed()) return;
         ServerLevel mars = player.server.getLevel(LEVEL);
         BlockPos spot = Site.get(player.server).base.offset(-8, 0, 0);
-        if (mars != null) player.teleportTo(mars, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 90, 0);
+        if (mars == null) return;
+        player.teleportTo(mars, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 90, 0);
+        PacketDistributor.sendToPlayer(player, new RedNetwork.Scene(Site.get(player.server).base, false));
     }
 }

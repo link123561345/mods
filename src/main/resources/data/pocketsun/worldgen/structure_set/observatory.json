@@ -1,0 +1,14 @@
+{
+ "structures": [
+  {
+   "structure": "pocketsun:observatory",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "salt": 71230455,
+  "spacing": 32,
+  "separation": 14
+ }
+}

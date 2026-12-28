@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "hanging=false": {
+   "model": "pocketsun:block/ancient_lantern"
+  },
+  "hanging=true": {
+   "model": "pocketsun:block/ancient_lantern_hanging"
+  }
+ }
+}

@@ -1,0 +1,90 @@
+package dev.holyalt.pocketsun.client.mars;
+
+import dev.holyalt.pocketsun.PocketSun;
+import dev.holyalt.pocketsun.mars.Mars;
+import net.minecraft.client.GraphicsStatus;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+
+/** Пылинка: один светлый пиксель, который долго и плавно опускается, покачиваясь. */
+class DustMote extends TextureSheetParticle {
+    private final float phase, sway, thick, fall;
+
+    private DustMote(ClientLevel level, double x, double y, double z, SpriteSet sprites) {
+        super(level, x, y, z);
+        lifetime = 170 + random.nextInt(140);
+        hasPhysics = false;
+        gravity = 0;
+        phase = random.nextFloat() * Mth.TWO_PI;
+        sway = 0.004f + random.nextFloat() * 0.006f;
+        fall = 0.010f + random.nextFloat() * 0.016f;
+        // мелких много, крупные редки
+        float k = random.nextFloat();
+        quadSize = 0.014f + 0.030f * k * k;
+        thick = 0.55f + random.nextFloat() * 0.40f;
+        float warm = random.nextFloat() * 0.16f;
+        setColor(1, 0.95f - warm * 0.5f, 0.86f - warm);
+        alpha = 0;
+        pickSprite(sprites);
+    }
+
+    @Override
+    public void tick() {
+        xo = x;
+        yo = y;
+        zo = z;
+        if (age++ >= lifetime) {
+            remove();
+            return;
+        }
+        float t = age * 0.045f + phase;
+        x += Math.sin(t) * sway + 0.004;
+        y -= fall * (0.8 + 0.35 * Math.sin(t * 1.7));
+        z += Math.cos(t * 0.8) * sway + 0.002;
+        // едва заметное мерцание, когда пылинка поворачивается к свету
+        alpha = thick * Math.min(1, Math.min(age / 25f, (lifetime - age) / 35f)) * (0.8f + 0.2f * Mth.sin(t * 2.6f));
+        if (age % 5 == 0 && !level.getBlockState(BlockPos.containing(x, y - 0.05, z)).getCollisionShape(level, BlockPos.containing(x, y - 0.05, z)).isEmpty()) lifetime = Math.min(lifetime, age + 20);
+    }
+
+    /** В темноте пылинки тоже чуть видны. */
+    @Override
+    protected int getLightColor(float partial) {
+        int light = super.getLightColor(partial);
+        return Math.max(light & 0xFFFF, 80) | Math.max(light >> 16 & 0xFFFF, 96) << 16;
+    }
+
+    @Override
+    public ParticleRenderType getRenderType() {
+        return DustPuff.SOFT;
+    }
+
+    /** Поддерживает облако пылинок вокруг игрока. */
+    static void around(Minecraft mc, float open, float storm) {
+        if (!PocketSun.MOTES.get()) return;
+        RandomSource random = mc.level.random;
+        int count = mc.options.graphicsMode().get() == GraphicsStatus.FAST ? 2 : 6;
+        if (open < 0.3f) count = Math.max(1, count / 3);
+        var eye = mc.gameRenderer.getMainCamera().getPosition();
+        for (int i = 0; i < count * (1 - 0.6f * storm); i++) {
+            // ближе к игроку гуще
+            double far = 2 + 15 * Math.sqrt(random.nextDouble()), turn = random.nextDouble() * Math.PI * 2;
+            double x = eye.x + Math.cos(turn) * far, y = eye.y - 2 + random.nextDouble() * 9, z = eye.z + Math.sin(turn) * far;
+            if (mc.level.getBlockState(BlockPos.containing(x, y, z)).isAir()) mc.level.addParticle(Mars.MOTE.get(), x, y, z, 0, 0, 0);
+        }
+    }
+
+    record Provider(SpriteSet sprites) implements ParticleProvider<SimpleParticleType> {
+        @Override
+        public DustMote createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double dx, double dy, double dz) {
+            return new DustMote(level, x, y, z, sprites);
+        }
+    }
+}

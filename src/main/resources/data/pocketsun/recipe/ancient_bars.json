@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "AAA",
+  "AAA"
+ ],
+ "key": {
+  "A": {
+   "item": "pocketsun:ancient_metal"
+  }
+ },
+ "result": {
+  "id": "pocketsun:ancient_bars",
+  "count": 16
+ }
+}
