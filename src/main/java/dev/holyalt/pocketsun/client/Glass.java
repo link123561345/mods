@@ -41,6 +41,16 @@ public final class Glass {
         g.drawString(Minecraft.getInstance().font, c.getVisualOrderText(), x, y, color, false);
     }
 
+    /** Строка, которая сжимается, если не помещается по ширине. */
+    public static void fit(GuiGraphics g, Component c, float x, float y, float wide, int color) {
+        float k = Math.min(1, wide / Math.max(1, Minecraft.getInstance().font.width(c)));
+        g.pose().pushPose();
+        g.pose().translate(x, y + 4 * (1 - k), 0);
+        g.pose().scale(k, k, 1);
+        write(g, c, 0, 0, color);
+        g.pose().popPose();
+    }
+
     public static void centre(GuiGraphics g, Component c, float x, float y, int color) {
         write(g, c, x - Minecraft.getInstance().font.width(c) / 2f, y, color);
     }

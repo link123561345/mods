@@ -269,7 +269,7 @@ public final class MarsScreens {
                 boolean full = got >= need.count();
                 String count = got + "/" + need.count();
                 Component label = need.name() == null ? icon.getHoverName() : Component.translatable(need.name());
-                Glass.write(g, Glass.small(Component.literal(font.plainSubstrByWidth(label.getString(), lw - 18 - font.width(count)))), lx + 23, row, full ? 0xFFBFE8C8 : Glass.WHITE);
+                Glass.fit(g, Glass.small(label.copy()), lx + 23, row, lw - 35 - font.width(Glass.small(Component.literal(count))), full ? 0xFFBFE8C8 : Glass.WHITE);
                 Glass.write(g, Glass.small(Component.literal(count)), lx + lw - 6 - font.width(Glass.small(Component.literal(count))), row, full ? Glass.GREEN : Glass.AMBER);
                 int pw = lw - 28;
                 Glass.bar(g, lx + 22, row + 10, pw, 4, MenuMotion.smooth("need" + project + "_" + i, got / (float) Math.max(1, need.count()), 0.8f), full ? 0xFF4FC070 : 0xFFE0A040);

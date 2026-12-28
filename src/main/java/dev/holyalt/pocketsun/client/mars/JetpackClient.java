@@ -93,7 +93,7 @@ public final class JetpackClient {
         ItemStack worn = Jetpack.worn(player);
         boolean able = !worn.isEmpty() && Jetpack.left(worn) > 0 && player.isAlive() && !player.isSpectator() && !player.isPassenger() && !player.getAbilities().flying && !player.isFallFlying() && !player.isSleeping();
         held = player.input.jumping ? held + 1 : 0;
-        int next = !able || held == 0 || player.onGround() && held < 4 || held < 5 && mode == 0 ? 0 : player.input.shiftKeyDown ? 2 : 1;
+        int next = !able || held == 0 || player.onGround() && held < 4 || held < 5 && mode == 0 && player.getDeltaMovement().y > -0.25 ? 0 : player.input.shiftKeyDown ? 2 : 1;
         if (next != mode || next > 0 && ++sent >= 10) {
             PacketDistributor.sendToServer(new MarsNetwork.Action(13 + next));
             sent = 0;

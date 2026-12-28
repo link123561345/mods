@@ -54,11 +54,15 @@ pocketsun.rocket.stage9|Корпус|Hull|Корпус
 pocketsun.rocket.stage10|Жизнеобеспечение|Life Support|Життєзабезпечення
 pocketsun.rocket.stage11|Топливо|Fuel|Паливо
 pocketsun.rocket.stage12|Навигация|Navigation|Навігація
-pocketsun.rocket.stage9.done|Корпус третьего уровня|Tier 3 hull|Корпус третього рівня
-pocketsun.rocket.stage10.done|Фильтры держат жар|Filters hold the heat|Фільтри тримають жар
-pocketsun.rocket.stage11.done|Четыре ускорителя на месте|Four boosters in place|Чотири прискорювачі на місці
+pocketsun.rocket.stage9.done|Корпус готов|Hull Ready|Корпус готовий
+pocketsun.rocket.stage10.done|Жар не страшен|Heat Tamed|Жар не страшний
+pocketsun.rocket.stage11.done|Тяга выросла|More Thrust|Тяга зросла
+pocketsun.rocket.stage5.done|Корпус усилен|Hull Reinforced|Корпус посилено
+pocketsun.rocket.stage7.done|Новая тяга|New Thrust|Нова тяга
+pocketsun.body.venus.about|465 °C, 90 атмосфер, кислотные дожди. Берите еду и дерево.|465 °C, 90 atmospheres, acid rain. Bring food and wood.|465 °C, 90 атмосфер, кислотні дощі. Беріть їжу й дерево.
+pocketsun.titan.hint|Голограмма показывает места. Щелчок крадучись расставит блоки из инвентаря.|The hologram shows the places. Sneak-click sets blocks from your inventory.|Голограма показує місця. Клацання крадучись розставить блоки з інвентарю.
 pocketsun.table.rocket.third|Ракета уже летает. Детали из металлов Венеры поднимут её до третьего уровня.|The rocket already flies. Parts made of Venus metals raise it to tier 3.|Ракета вже літає. Деталі з металів Венери піднімуть її до третього рівня.
-pocketsun.flight.fill3|«+» берёт из инвентаря баллоны, еду и стержни. Стержень с жар-кристаллами заменяет два обычных.|"+" takes canisters, food and rods from your inventory. An ember rod counts as two.|«+» бере з інвентарю балони, їжу та стрижні. Стрижень із жар-кристалами замінює два звичайні.
+pocketsun.flight.fill3|«+» берёт из инвентаря баллоны, еду и любые стержни|"+" takes canisters, food and any rods|«+» бере з інвентарю балони, їжу та будь-які стрижні
 pocketsun.flight.pick3|Выберите на карте, куда лететь. Ракета третьего уровня тратит на треть меньше запасов.|Choose where to fly on the map. A tier 3 rocket uses a third less supplies.|Виберіть на карті, куди летіти. Ракета третього рівня витрачає на третину менше запасів.
 pocketsun.beyond3.1|Ракета третьего уровня готова. Её собрали из того, что нашлось под облаками Венеры.|The tier 3 rocket is ready. It was built from what lay beneath the clouds of Venus.|Ракета третього рівня готова. Її зібрали з того, що знайшлося під хмарами Венери.
 pocketsun.beyond3.2|Меркурий. Днём там плавится свинец, ночью замерзает всё остальное.|Mercury. By day lead melts there, by night everything else freezes.|Меркурій. Удень там плавиться свинець, уночі замерзає все інше.
@@ -77,10 +81,10 @@ G = """#31|Ракета третьего уровня|Tier 3 Rocket|Ракета
 Из чего: тугоплавкий сплав, рений, висмут и жар-кристаллы. Всё это есть на Венере. Кристалл данных лежит в старых зондах, еду и баллоны берите с собой.|Made of: refractory alloy, rhenium, bismuth and ember crystals. All of it is on Venus. Old probes hold data crystals, bring food and canisters with you.|З чого: тугоплавкий сплав, реній, вісмут і жар-кристали. Усе це є на Венері. Кристал даних лежить у старих зондах, їжу й балони беріть із собою.
 Сборка: тот же стол внутри ракеты, снова четыре этапа. Летать во время улучшения можно.|Assembly: the same table inside the rocket, four stages again. You can still fly while upgrading.|Збирання: той самий стіл усередині ракети, знову чотири етапи. Літати під час покращення можна.
 Топливо: упаковщик делает стержень из четырёх жар-кристаллов и пустого стержня.|Fuel: the packer turns four ember crystals and an empty rod into a fuel rod.|Паливо: пакувальник робить стрижень із чотирьох жар-кристалів і порожнього стрижня.
-Что даёт: перелёты на треть дешевле.|What it gives: flights cost a third less.|Що дає: перельоти на третину дешевші.
+Что даёт: перелёты на треть дешевле. Стержень с жар-кристаллами заменяет два обычных.|What it gives: flights cost a third less. An ember rod counts as two.|Що дає: перельоти на третину дешевші. Стрижень із жар-кристалами замінює два звичайні.
 #32|Реактивный ранец|Jetpack|Реактивний ранець
 Надеть: возьмите ранец в руку и нажмите ПКМ, он пристегнётся к нагруднику. Скафандр снимать не нужно.|Attach: hold the jetpack and right-click, it clips onto your chestplate. No need to take the suit off.|Вдягнути: візьміть ранець у руку й натисніть ПКМ, він пристебнеться до нагрудника. Скафандр знімати не треба.
-Лететь: держите прыжок. Вместе с приседанием ранец удерживает высоту и тратит вдвое меньше.|Fly: hold jump. With sneak held too, it hovers and burns half as much.|Летіти: тримайте стрибок. Разом із присіданням ранець тримає висоту й витрачає вдвічі менше.
+Лететь: держите прыжок. Вместе с приседанием ранец удерживает высоту и тратит вдвое меньше. Прыжок у самой земли гасит падение.|Fly: hold jump. With sneak held too, it hovers and burns half as much. A burst just above the ground cancels the fall.|Летіти: тримайте стрибок. Разом із присіданням ранець тримає висоту й витрачає вдвічі менше. Стрибок біля самої землі гасить падіння.
 Заправить: топливо в руку и ПКМ, крадучись зальёте полный бак.|Refuel: fuel in hand and right-click, sneak to fill the whole tank.|Заправити: паливо в руку і ПКМ, крадучись заллєте повний бак.
 Топливо: уголь слабый и на 6 секунд, метан 14, гелий-3 22, кристаллы Деймоса минута, жар-кристаллы полторы минуты и самая сильная тяга.|Fuel: coal is weak and lasts 6 seconds, methane 14, helium-3 22, Deimos crystals a minute, ember crystals a minute and a half with the strongest thrust.|Паливо: вугілля слабке й на 6 секунд, метан 14, гелій-3 22, кристали Деймоса хвилина, жар-кристали півтори хвилини й найсильніша тяга.
 Снять: возьмите нагрудник в руку и нажмите ПКМ крадучись.|Detach: hold the chestplate and right-click while sneaking.|Зняти: візьміть нагрудник у руку й натисніть ПКМ крадучись.
