@@ -144,3 +144,20 @@ for f_ in _g.glob(D+"worldgen/biome/*.json"):
 kill = lambda n: {"done": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": [{"condition": "minecraft:entity_properties", "entity": "this", "predicate": {"type": i(n)}}]}}}
 adv("worm", "not_first", "sand_worm_spawn_egg", kill("sand_worm"), "challenge")
 print("life ok", len(every), "shapes")
+
+# ====================================================================== частицы: клубы пыли и снежинки
+os.makedirs(A+"textures/particle", exist_ok=True); os.makedirs(A+"particles", exist_ok=True)
+for k in range(4):
+    a = np.zeros((16, 16, 4)); nz = tnoise(4, 700+k*2)*.65+tnoise(8, 701+k*2)*.35
+    for y in range(16):
+        for x in range(16):
+            r = ((x-7.5)**2+(y-7.5)**2)**.5/8; v = (1-r)*1.55*(.45+nz[y, x])
+            a[y, x] = (*[255*(.80+.20*min(1, max(0, .5+(7.5-y)/16+(nz[y, x]-.5))))]*3, 255*(0 if v < .22 else .35 if v < .42 else .65 if v < .66 else 1))
+    Image.fromarray(a.clip(0, 255).astype("uint8")).save(A+f"textures/particle/dust_puff_{k}.png")
+for k, r_ in enumerate((["...#....", ".#.#.#..", "..###...", "#######.", "..###...", ".#.#.#..", "...#...."], ["........", "...#....", "..#.#...", ".#.#.#..", "..#.#...", "...#...."], ["........", "...##...", "..####..", "..####..", "...##..."])):
+    a = np.zeros((8, 8, 4), "uint8")
+    for y, l in enumerate(r_):
+        for x, ch in enumerate(l):
+            if ch == "#": a[y, x] = 255
+    Image.fromarray(a).save(A+f"textures/particle/dry_snow_{k}.png")
+dump(A+"particles/dust_puff.json", {"textures": [i(f"dust_puff_{k}") for k in range(4)]}); dump(A+"particles/dry_snow.json", {"textures": [i(f"dry_snow_{k}") for k in range(3)]})

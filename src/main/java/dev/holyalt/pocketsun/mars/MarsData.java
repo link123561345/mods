@@ -21,6 +21,9 @@ public class MarsData extends SavedData {
     public int storm;
     public int nextStorm = 12000;
     public int nextMeteor = 3600;
+    /** Редкая погода: 0 - нет, 1 - углекислый снег, 2 - ледяной туман, 3 - сияние, 4 - метеорный дождь; 5 - разряды, бывает только в бурю. */
+    public int weather, weatherLeft;
+    public int nextWeather = 9000;
 
     public static MarsData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(MarsData::new, MarsData::load), "pocketsun_mars");
@@ -39,6 +42,9 @@ public class MarsData extends SavedData {
         data.storm = tag.getInt("storm");
         data.nextStorm = tag.getInt("nextStorm");
         data.nextMeteor = tag.getInt("nextMeteor");
+        data.weather = tag.getInt("weather");
+        data.weatherLeft = tag.getInt("weatherLeft");
+        if (tag.contains("nextWeather")) data.nextWeather = tag.getInt("nextWeather");
         return data;
     }
 
@@ -54,6 +60,9 @@ public class MarsData extends SavedData {
         tag.putInt("storm", storm);
         tag.putInt("nextStorm", nextStorm);
         tag.putInt("nextMeteor", nextMeteor);
+        tag.putInt("weather", weather);
+        tag.putInt("weatherLeft", weatherLeft);
+        tag.putInt("nextWeather", nextWeather);
         return tag;
     }
 }

@@ -81,7 +81,7 @@ public final class MarsEvents {
             if (air == 0 && player.tickCount % 20 == 0) player.hurt(MarsDamage.of(player.level(), MarsDamage.NO_AIR, null), 3);
         } else air = max;
         player.setData(Mars.AIR.get(), air);
-        if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.storm > 0));
+        if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.storm > 0, data.weather));
     }
 
     /** Водитель чинит и заправляет марсоход, не выходя из него. */
@@ -113,13 +113,14 @@ public final class MarsEvents {
                 say(level, "pocketsun.storm.start");
             }
         } else if (data.nextStorm == 600) say(level, "pocketsun.storm.soon");
+        Weather.tick(level, data);
         if (PocketSun.METEORS.get() && --data.nextMeteor <= 0) {
             data.nextMeteor = 6000 + level.random.nextInt(9000);
             meteor(level);
         }
     }
 
-    private static void say(ServerLevel level, String key) {
+    static void say(ServerLevel level, String key) {
         for (ServerPlayer player : level.players()) player.displayClientMessage(Component.translatable(key), true);
     }
 

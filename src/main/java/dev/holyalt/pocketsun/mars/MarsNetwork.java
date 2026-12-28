@@ -14,14 +14,15 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 @EventBusSubscriber(modid = "pocketsun", bus = EventBusSubscriber.Bus.MOD)
 public final class MarsNetwork {
     /** Кислород и погода для интерфейса. */
-    public record Status(int air, int max, boolean safe, boolean storm) implements CustomPacketPayload {
+    public record Status(int air, int max, boolean safe, boolean storm, int weather) implements CustomPacketPayload {
         public static final Type<Status> TYPE = new Type<>(Mars.id("mars_status"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Status> CODEC = StreamCodec.of((buf, p) -> {
             buf.writeVarInt(p.air);
             buf.writeVarInt(p.max);
             buf.writeBoolean(p.safe);
             buf.writeBoolean(p.storm);
-        }, buf -> new Status(buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean()));
+            buf.writeVarInt(p.weather);
+        }, buf -> new Status(buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarInt()));
 
         @Override
         public Type<Status> type() {

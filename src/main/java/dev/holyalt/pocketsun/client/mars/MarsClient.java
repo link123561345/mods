@@ -29,11 +29,11 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
@@ -90,12 +90,15 @@ public final class MarsClient {
         if (storm > 0.05f) {
             RandomSource random = mc.level.random;
             double angle = mc.level.getGameTime() / 900.0;
-            for (int i = 0; i < 16 * storm; i++) {
+            for (int i = 0; i < 26 * storm; i++) {
                 double x = mc.player.getX() + (random.nextDouble() - 0.5) * 26, y = mc.player.getY() + random.nextDouble() * 9 - 2, z = mc.player.getZ() + (random.nextDouble() - 0.5) * 26;
                 if (mc.level.getBrightness(LightLayer.SKY, BlockPos.containing(x, y, z)) < 14) continue;
-                mc.level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Mars.SAND.get().defaultBlockState()), x, y, z, Math.cos(angle) * 9, 0.6, Math.sin(angle) * 9);
+                double gust = 0.35 + random.nextDouble() * 0.35;
+                if (i % 5 == 0) mc.level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Mars.SAND.get().defaultBlockState()), x, y, z, Math.cos(angle) * 9, 0.6, Math.sin(angle) * 9);
+                else mc.level.addParticle(Mars.DUST.get(), x, y, z, Math.cos(angle) * gust, (random.nextDouble() - 0.4) * 0.05, Math.sin(angle) * gust);
             }
         }
+        weather(mc, open);
         ambience(mc);
         if (--wind <= 0 && status != null && status.storm()) {
             Sounds.play("storm", SoundSource.WEATHER, 0.25f + 0.75f * Math.max(storm, open * 0.6f));
@@ -110,7 +113,33 @@ public final class MarsClient {
     public static void level(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
         if (!onMars()) return;
         if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES) Tracks.render(event);
-        if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL) Haze.render(event, storm);
+        if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL) Haze.render(event, storm, air(2) * 0.9f + air(1) * 0.25f, flash);
+    }
+
+    /** Плавная сила погоды: снег, туман, сияние, метеоры; отдельно вспышка. */
+    private static final float[] air = new float[5];
+    private static float flash;
+
+    private static void weather(Minecraft mc, float open) {
+        int now = status == null ? 0 : status.weather();
+        for (int k = 1; k < 5; k++) air[k] += Mth.clamp((now == k ? 1 : 0) - air[k], -0.004f, 0.004f);
+        flash = mc.level.getSkyFlashTime() > 0 && now == dev.holyalt.pocketsun.mars.Weather.LIGHTNING ? 0.55f : flash * 0.75f;
+        RandomSource random = mc.level.random;
+        if (air[1] > 0.02f && open > 0.05f) for (int i = 0; i < 14 * air[1]; i++) {
+            double x = mc.player.getX() + (random.nextDouble() - 0.5) * 30, y = mc.player.getY() + random.nextDouble() * 14 - 1, z = mc.player.getZ() + (random.nextDouble() - 0.5) * 30;
+            if (mc.level.getBrightness(LightLayer.SKY, BlockPos.containing(x, y, z)) >= 14) mc.level.addParticle(Mars.DRY_SNOW.get(), x, y, z, 0.02 + random.nextDouble() * 0.02, -0.05 - random.nextDouble() * 0.03, 0.01);
+        }
+        // лёгкие порывы поднимают пыль и в ясный день
+        if (storm < 0.05f && open > 0.9f && random.nextInt(3) == 0) {
+            double x = mc.player.getX() + (random.nextDouble() - 0.5) * 36, z = mc.player.getZ() + (random.nextDouble() - 0.5) * 36;
+            int y = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
+            if (Math.abs(y - mc.player.getY()) < 9 && mc.level.getBlockState(BlockPos.containing(x, y - 0.5, z)).is(Mars.GROUND)) mc.level.addParticle(Mars.DUST.get(), x, y + 0.15, z, 0.10 + random.nextDouble() * 0.08, 0.012, 0.05);
+        }
+    }
+
+    /** Значения для шейдеров неба. */
+    private static float air(int kind) {
+        return air[kind] * air[kind] * (3 - 2 * air[kind]);
     }
 
     private static long guardian;
@@ -154,11 +183,11 @@ public final class MarsClient {
         int ground = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) devilX, (int) devilZ);
         boolean fast = mc.options.graphicsMode().get() == net.minecraft.client.GraphicsStatus.FAST;
         float life = Math.min(1, Math.min(devil, 400 - devil) / 60f);
-        for (int i = 0; i < (fast ? 5 : 12); i++) {
+        for (int i = 0; i < (fast ? 7 : 20); i++) {
             double h = random.nextDouble(), turn = mc.level.getGameTime() * 0.55 + h * 9 + i * Math.PI * 2 / 3;
             double r = (0.5 + 2.6 * h * h) * (0.8 + 0.4 * random.nextDouble());
-            mc.level.addAlwaysVisibleParticle(new DustParticleOptions(new Vector3f(0.80f, 0.50f + 0.06f * random.nextFloat(), 0.30f), 2.6f + (float) h), true,
-                    devilX + Math.cos(turn) * r, ground + h * 15 * life, devilZ + Math.sin(turn) * r, 0, 0, 0);
+            // клубы закручиваются по спирали вверх
+            mc.level.addAlwaysVisibleParticle(Mars.DUST.get(), true, devilX + Math.cos(turn) * r, ground + h * 15 * life, devilZ + Math.sin(turn) * r, -Math.sin(turn) * (0.16 + 0.2 * h), 0.08 + 0.05 * random.nextDouble(), Math.cos(turn) * (0.16 + 0.2 * h));
         }
     }
 
@@ -281,6 +310,7 @@ public final class MarsClient {
             shader.safeGetUniform("ViewMat").set(view);
             shader.safeGetUniform("Time").set((level.getGameTime() % 240000 + partial) / 20);
             shader.safeGetUniform("Look").set(level.getTimeOfDay(partial), storm);
+            shader.safeGetUniform("Air").set(air(3), air(4), Math.max(air(1), air(2) * 0.5f), flash);
             RenderSystem.setShader(() -> shader);
             RenderSystem.depthMask(false);
             RenderSystem.disableDepthTest();
@@ -359,6 +389,12 @@ public final class MarsClient {
             if (event.getPackType() != net.minecraft.server.packs.PackType.CLIENT_RESOURCES || !net.neoforged.fml.ModList.get().isLoaded("ad_astra")) return;
             event.addPackFinders(Mars.id("resourcepacks/ad_astra_mars"), net.minecraft.server.packs.PackType.CLIENT_RESOURCES, Component.literal("Collapse planet: Ad Astra Mars"),
                     net.minecraft.server.packs.repository.PackSource.BUILT_IN, true, net.minecraft.server.packs.repository.Pack.Position.TOP);
+        }
+
+        @SubscribeEvent
+        public static void particles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
+            event.registerSpriteSet(Mars.DUST.get(), sprites -> new DustPuff.Provider(sprites, false));
+            event.registerSpriteSet(Mars.DRY_SNOW.get(), sprites -> new DustPuff.Provider(sprites, true));
         }
 
         @SubscribeEvent

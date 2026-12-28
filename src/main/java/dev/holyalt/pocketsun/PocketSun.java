@@ -86,6 +86,9 @@ public class PocketSun {
                         .then(Commands.literal("mars").executes(context -> {
                             dev.holyalt.pocketsun.mars.Landing.land(context.getSource().getPlayerOrException());
                             return 1;
-                        }))));
+                        }))
+                        .then(Commands.literal("weather").then(Commands.argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .suggests((context, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(dev.holyalt.pocketsun.mars.Weather.NAMES, builder))
+                                .executes(context -> dev.holyalt.pocketsun.mars.Weather.set(context.getSource().getServer(), com.mojang.brigadier.arguments.StringArgumentType.getString(context, "kind")) ? 1 : 0)))));
     }
 }

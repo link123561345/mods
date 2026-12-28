@@ -64,7 +64,7 @@ final class Tracks {
             if (old.left != null && Math.abs(step.y) < 0.05) {
                 marks.add(new Mark(old.left, old.right, left, right, now, old.v, BlockPos.containing(pos.x, pos.y + 0.5, pos.z)));
                 for (Vec3 wheel : new Vec3[]{left, right}) if (mc.level.random.nextInt(3) == 0)
-                    mc.level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), wheel.x, wheel.y + 0.1, wheel.z, -step.x * 3, 0.8, -step.z * 3);
+                    mc.level.addParticle(mc.level.random.nextInt(4) > 0 ? Mars.DUST.get() : new BlockParticleOption(ParticleTypes.BLOCK, ground), wheel.x, wheel.y + 0.1, wheel.z, -step.x * 0.3, 0.04, -step.z * 0.3);
             }
             last.put(rover.getId(), new Last(pos, left, right, v % 64));
         }

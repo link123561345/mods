@@ -1,0 +1,68 @@
+package dev.holyalt.pocketsun.client.mars;
+
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.Mth;
+
+/** Пиксельный клуб пыли: растёт, медленно поворачивается и тает. Снег из углекислоты - он же, но мелкий и белый. */
+class DustPuff extends TextureSheetParticle {
+    private final float thick, size, spin;
+    private final boolean snow;
+
+    DustPuff(ClientLevel level, double x, double y, double z, double dx, double dy, double dz, SpriteSet sprites, boolean snow) {
+        super(level, x, y, z);
+        this.snow = snow;
+        xd = dx;
+        yd = dy;
+        zd = dz;
+        lifetime = snow ? 90 + random.nextInt(60) : 26 + random.nextInt(26);
+        friction = snow ? 0.99f : 0.95f;
+        gravity = snow ? 0.004f : -0.002f;
+        hasPhysics = snow;
+        size = snow ? 0.045f + random.nextFloat() * 0.05f : 0.35f + random.nextFloat() * 0.75f;
+        thick = snow ? 0.9f : 0.20f + random.nextFloat() * 0.22f;
+        spin = (random.nextFloat() - 0.5f) * (snow ? 0.10f : 0.035f);
+        roll = oRoll = random.nextFloat() * Mth.TWO_PI;
+        float tone = 0.86f + random.nextFloat() * 0.20f;
+        if (snow) setColor(0.93f, 0.97f, 1);
+        else setColor(Math.min(1, 0.90f * tone), 0.60f * tone, 0.37f * tone);
+        quadSize = size * 0.4f;
+        alpha = 0;
+        pickSprite(sprites);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        oRoll = roll;
+        roll += spin;
+        float k = age / (float) lifetime;
+        quadSize = snow ? size : size * (0.45f + 0.95f * (1 - (1 - k) * (1 - k)));
+        alpha = thick * Math.min(1, Math.min(k * 7, (1 - k) * 2.2f));
+        if (snow) {
+            xd += Math.sin(age * 0.11 + spin * 90) * 0.0009;
+            if (onGround) spinless();
+        }
+    }
+
+    private void spinless() {
+        roll = oRoll;
+        xd = zd = 0;
+    }
+
+    @Override
+    public ParticleRenderType getRenderType() {
+        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    }
+
+    record Provider(SpriteSet sprites, boolean snow) implements ParticleProvider<SimpleParticleType> {
+        @Override
+        public DustPuff createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double dx, double dy, double dz) {
+            return new DustPuff(level, x, y, z, dx, dy, dz, sprites, snow);
+        }
+    }
+}

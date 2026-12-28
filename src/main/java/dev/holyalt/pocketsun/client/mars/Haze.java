@@ -64,7 +64,7 @@ final class Haze {
         }
     }
 
-    static void render(RenderLevelStageEvent event, float storm) {
+    static void render(RenderLevelStageEvent event, float storm, float cold, float flash) {
         ShaderInstance shader = SunShaders.marsDust;
         Minecraft mc = Minecraft.getInstance();
         if (shader == null || !on() || shaderpack() || event.getCamera().getFluidInCamera() != net.minecraft.world.level.material.FogType.NONE) return;
@@ -85,7 +85,8 @@ final class Haze {
         shader.safeGetUniform("SunDir").set((float) -Math.sin(angle), (float) Math.cos(angle), 0f);
         shader.safeGetUniform("Time").set((mc.level.getGameTime() % 72000 + partial) / 20);
         // дальность, буря, открытое небо над головой, число шагов по лучу
-        shader.safeGetUniform("Haze").set(end(mc), storm, open, mc.options.graphicsMode().get() == GraphicsStatus.FAST ? 0f : 6f);
+        shader.safeGetUniform("Haze").set(end(mc), storm, open, mc.options.graphicsMode().get() == GraphicsStatus.FAST ? 0f : 10f);
+        shader.safeGetUniform("Air").set(cold, 1 - cold, 0f, flash);
         int r = (int) (255 * Math.min(1, fog[0])), g = (int) (255 * Math.min(1, fog[1])), b = (int) (255 * Math.min(1, fog[2]));
         RenderSystem.setShader(() -> shader);
         // режим смешивания у шейдера запоминается игрой, поэтому включаем его сами

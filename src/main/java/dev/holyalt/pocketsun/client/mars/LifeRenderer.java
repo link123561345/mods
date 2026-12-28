@@ -27,7 +27,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 /** Рисует всех существ Марса: общая модель, у каждого своя анимация и светящиеся глаза. */
 class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> {
     /** Движение: части модели, существо, фаза шага, сила шага, время с дробной частью, поворот и наклон головы в радианах. */
-    interface Motion<T> {
+    interface Motion<T extends Mob> {
         void play(Model<T> m, T mob, float walk, float power, float time, float yaw, float pitch);
     }
 

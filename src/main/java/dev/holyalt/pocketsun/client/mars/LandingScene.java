@@ -157,7 +157,7 @@ public final class LandingScene {
         float near = time < DOWN ? Math.max(0, 1 - up / 28) : Math.max(0, 1 - (time - DOWN) / 30f);
         for (int i = 0; i < 34 * near; i++) {
             double a = random.nextDouble() * Math.PI * 2, r = 2 + random.nextDouble() * 3, push = 0.35 + random.nextDouble() * 0.5;
-            if (i % 3 == 0) mc.level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, x + Math.cos(a) * r, y + 0.3, z + Math.sin(a) * r, Math.cos(a) * push * 0.5, 0.02, Math.sin(a) * push * 0.5);
+            if (i % 3 != 0) mc.level.addAlwaysVisibleParticle(Mars.DUST.get(), true, x + Math.cos(a) * r, y + 0.3, z + Math.sin(a) * r, Math.cos(a) * push * 0.5, 0.02, Math.sin(a) * push * 0.5);
             else mc.level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Mars.SAND.get().defaultBlockState()), true, x + Math.cos(a) * r, y + 0.4, z + Math.sin(a) * r, Math.cos(a) * 12 * push, 2, Math.sin(a) * 12 * push);
         }
         // пар из открывшегося люка

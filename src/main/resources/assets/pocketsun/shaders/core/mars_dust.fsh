@@ -7,6 +7,8 @@ uniform vec3 Cam;
 uniform vec3 SunDir;
 uniform float Time;
 uniform vec4 Haze;
+// x - ледяной туман, y - сила ветра у земли, w - вспышка разряда
+uniform vec4 Air;
 
 in vec2 uv;
 in vec4 tint;
@@ -41,22 +43,48 @@ void main() {
     float d = dist / far;
 
     // общая дымка: рядом чисто, к краю непрозрачно
-    float veil = 1.0 - exp(-pow(d * 1.75, 2.6));
+    float veil = 1.0 - exp(-pow(d * (1.75 + 1.6 * Air.x), 2.6 - 0.9 * Air.x));
     veil = max(veil, smoothstep(0.80, 0.99, d));
 
-    // полосы пыли, которые несёт ветер у самой земли
-    float wisps = 0.0;
+    // клубы пыли: луч проходит через объём, каждый клуб освещён солнцем и затеняет то, что за ним
+    float cover = 0.0, lit = 0.0;
     int steps = int(Haze.w);
+    float fog = Air.x, gust = 0.55 + 0.45 * sin(Time * 0.11) * sin(Time * 0.047 + 2.0);
     if (steps > 0 && open > 0.02) {
-        float reach = min(dist, 72.0), jitter = hash(vec3(gl_FragCoord.xy, fract(Time) * 61.0));
-        vec3 wind = vec3(Time * 2.6, 0.0, Time * 1.1);
+        float reach = min(dist, 84.0);
+        // шахматный сдвиг даёт гораздо меньше зерна, чем случайный
+        float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+        vec3 wind = vec3(Time * 3.1, 0.0, Time * 1.3);
+        float clear = 1.0;
         for (int i = 0; i < steps; i++) {
-            float t = reach * (float(i) + jitter) / float(steps);
-            vec3 p = Cam + dir * t;
-            float n = noise((p - wind) * vec3(0.055, 0.16, 0.085)) * 0.65 + noise((p - wind * 1.7) * vec3(0.16, 0.34, 0.21)) * 0.35;
-            wisps += smoothstep(0.50, 0.86, n) * smoothstep(2.0, 16.0, t) * exp(-max(p.y - Cam.y + 1.0, 0.0) * 0.16);
+            float k = (float(i) + jitter) / float(steps), t = reach * k * k + 1.5;
+            if (t > dist) break;
+            vec3 p = Cam + dir * t, q = p * vec3(0.045, 0.13, 0.065) - wind * vec3(0.045, 0.0, 0.065);
+            // искажённый шум закручивает клубы
+            float w = noise(q * 0.7 + 3.0);
+            float n = noise(q + w * 1.6) * 0.60 + noise(q * 2.7 - wind * 0.05 + w) * 0.28 + noise(q * 6.1) * 0.12;
+            float height = p.y - Cam.y + 1.6;
+            float body = smoothstep(0.50 - 0.16 * storm - 0.10 * fog, 0.82, n) * exp(-max(height, 0.0) * mix(0.17, 0.05, max(storm, fog)));
+            float dens = body * smoothstep(1.0, 11.0, t) * (0.030 * gust + 0.10 * storm + 0.055 * fog) * (reach * 2.0 * k / float(steps));
+            // свет: насколько клуб редеет в сторону солнца
+            float shade = clamp(0.62 + (n - noise(q + w * 1.6 + SunDir * vec3(0.10, 0.22, 0.10))) * 1.9, 0.25, 1.25);
+            float a = 1.0 - exp(-dens);
+            lit += clear * a * shade;
+            cover += clear * a;
+            clear *= 1.0 - a;
         }
-        wisps *= reach / 72.0 / float(steps) * (1.5 + 2.5 * storm);
+        lit = cover > 0.001 ? lit / cover : 0.8;
+    }
+
+    // струйки песка бегут по самой земле, вытянутые по ветру
+    float sand = 0.0;
+    if (!sky && open > 0.3 && dist < 60.0) {
+        vec3 at = Cam + pos;
+        vec2 along = vec2(at.x * 0.92 + at.z * 0.39, at.z * 0.92 - at.x * 0.39);
+        float snake = noise(vec3(along.x * 0.16 - Time * 2.1, along.y * 1.5 + sin(along.x * 0.25 - Time * 0.9) * 0.9, 1.0)) * 0.65 + noise(vec3(along.x * 0.5 - Time * 4.0, along.y * 4.2, 4.0)) * 0.35;
+        // только на горизонтальной поверхности
+        vec3 flatn = normalize(cross(dFdx(pos), dFdy(pos)));
+        sand = smoothstep(0.60, 0.84, snake) * smoothstep(0.75, 0.95, abs(flatn.y)) * smoothstep(60.0, 25.0, dist) * smoothstep(2.0, 6.0, dist) * (0.20 * gust * Air.y + 0.45 * storm);
     }
 
     float amount = veil;
@@ -66,13 +94,20 @@ void main() {
     }
     // под крышей и в пещере пыли нет, но край прорисовки всё равно спрятан
     amount = mix(sky ? 0.0 : smoothstep(0.80, 0.99, d), amount, open);
-    amount = 1.0 - (1.0 - amount) * (1.0 - clamp(wisps * open, 0.0, 0.75));
+    amount = 1.0 - (1.0 - amount) * (1.0 - clamp(cover, 0.0, 0.92) * open) * (1.0 - sand);
 
     // к солнцу пыль светлее; вечером она вокруг него голубая, как на настоящем Марсе
     float toSun = max(dot(dir, SunDir), 0.0), day = clamp(SunDir.y * 3.0 + 0.35, 0.0, 1.0), dusk = exp(-SunDir.y * SunDir.y * 26.0);
     vec3 col = tint.rgb;
     col += vec3(0.20, 0.13, 0.07) * pow(toSun, 5.0) * day * open;
     col += vec3(-0.02, 0.05, 0.12) * pow(toSun, 9.0) * dusk * open;
+    // освещённые клубы и холодный туман
+    float share = cover * open / max(0.02, amount);
+    col *= mix(1.0, 0.72 + 0.42 * lit, clamp(share, 0.0, 1.0));
+    col = mix(col, col * vec3(1.18, 1.10, 0.98), sand / max(0.02, amount) * 0.8);
+    float bright = dot(col, vec3(0.35, 0.45, 0.20));
+    col = mix(col, vec3(0.86, 0.93, 1.02) * (bright * 1.15 + 0.03), Air.x * 0.75);
+    col += vec3(0.55, 0.60, 0.80) * Air.w * open;
     col *= 1.0 + 0.06 * (noise(vec3(dir.xz * 7.0, Time * 0.05)) - 0.5) * open;
     // зерно против полос на градиенте
     col += (hash(vec3(gl_FragCoord.xy, 1.0)) - 0.5) / 255.0;

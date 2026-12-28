@@ -361,7 +361,13 @@ public final class Mars {
         feature("frost_cluster", MarsFeatures::frost);
     }
 
+    private static final DeferredRegister<net.minecraft.core.particles.ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, "pocketsun");
+    /** Мягкий клуб марсианской пыли. */
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType> DUST = PARTICLES.register("dust_puff", () -> new net.minecraft.core.particles.SimpleParticleType(true));
+    /** Снежинка из углекислоты. */
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType> DRY_SNOW = PARTICLES.register("dry_snow", () -> new net.minecraft.core.particles.SimpleParticleType(true));
+
     public static void register(IEventBus bus) {
-        for (DeferredRegister<?> r : List.of(BLOCKS, ITEMS, BLOCK_ENTITIES, MENUS, ENTITIES, ARMOR, TABS, COMPONENTS, ATTACHMENTS, FEATURES, STRUCTURES, PIECES)) r.register(bus);
+        for (DeferredRegister<?> r : List.of(PARTICLES, BLOCKS, ITEMS, BLOCK_ENTITIES, MENUS, ENTITIES, ARMOR, TABS, COMPONENTS, ATTACHMENTS, FEATURES, STRUCTURES, PIECES)) r.register(bus);
     }
 }
