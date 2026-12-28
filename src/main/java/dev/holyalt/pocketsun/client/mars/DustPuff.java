@@ -57,9 +57,26 @@ class DustPuff extends TextureSheetParticle {
         xd = zd = 0;
     }
 
+    /** Как обычные прозрачные частицы, но без записи глубины: сквозь пыль видно, и дымка её не обводит. */
+    private static final ParticleRenderType SOFT = new ParticleRenderType() {
+        @Override
+        public com.mojang.blaze3d.vertex.BufferBuilder begin(com.mojang.blaze3d.vertex.Tesselator tesselator, net.minecraft.client.renderer.texture.TextureManager textures) {
+            com.mojang.blaze3d.systems.RenderSystem.depthMask(false);
+            com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_PARTICLES);
+            com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+            com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+            return tesselator.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.PARTICLE);
+        }
+
+        @Override
+        public String toString() {
+            return "POCKETSUN_DUST";
+        }
+    };
+
     @Override
     public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        return SOFT;
     }
 
     record Provider(SpriteSet sprites, boolean snow) implements ParticleProvider<SimpleParticleType> {

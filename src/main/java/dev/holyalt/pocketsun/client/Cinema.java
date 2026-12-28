@@ -96,7 +96,8 @@ public final class Cinema {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void light(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
+        // до воды, частиц и погоды: тени ложатся только на твёрдое
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
         Minecraft mc = Minecraft.getInstance();
         active = PocketSun.CINEMA.get() && SunShaders.cinemaFinal != null && mc.level != null && (mars(mc) || ClientSun.busy()) && !shaderpack();
         if (!active) return;
@@ -138,6 +139,8 @@ public final class Cinema {
         Minecraft mc = Minecraft.getInstance();
         RenderTarget main = mc.getMainRenderTarget();
         // копия готового кадра
+        active = false;
+        scene.copyDepthFrom(main);
         GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
         GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, scene.frameBufferId);
         GL30.glBlitFramebuffer(0, 0, main.width, main.height, 0, 0, scene.width, scene.height, GL30.GL_COLOR_BUFFER_BIT, GL30.GL_NEAREST);

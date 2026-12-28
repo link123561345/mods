@@ -1,5 +1,6 @@
 package dev.holyalt.pocketsun.client;
 
+import dev.holyalt.pocketsun.SunData;
 import dev.holyalt.pocketsun.SunSyncPayload;
 import net.minecraft.client.Minecraft;
 
@@ -18,7 +19,7 @@ public final class ClientSun {
     /** Солнце на Земле растёт или взрывается прямо сейчас. */
     static boolean busy() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.level != null && mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD && (elapsed(0, 1, 1) >= 0 || elapsed(0, 2, 1) >= 0 || state != null && (state.phase() == 1 || state.phase() == 2));
+        return mc.level != null && mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD && (state != null && (state.phase() == SunData.Phase.COUNTDOWN.ordinal() || state.phase() == SunData.Phase.ERUPTION.ordinal()));
     }
 
     /** Тики с начала текущей фазы или -1, если рисовать нечего. */

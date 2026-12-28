@@ -26,7 +26,7 @@ void main() {
     vec3 cold = mix(vec3(0.96, 0.99, 1.07), vec3(0.95, 0.96, 1.10), Mood.y), warm = mix(vec3(1.03, 1.01, 0.97), vec3(1.05, 1.00, 0.93), Mood.y);
     g *= mix(cold, warm, smoothstep(0.12, 0.62, light));
     // ночью цвет почти гаснет и синеет
-    g = mix(mix(vec3(light), g, 0.82) * vec3(0.93, 0.99, 1.12), g, Mood.x);
+    g = mix(mix(vec3(light), g, 0.86) * vec3(1.02, 1.07, 1.20), g, Mood.x);
     c = mix(c, g, Mood.z);
     vec2 q = uv - 0.5;
     c *= 1.0 - dot(q, q) * 0.34 * Mood.z;
