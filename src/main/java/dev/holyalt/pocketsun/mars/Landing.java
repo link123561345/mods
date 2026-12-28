@@ -61,12 +61,22 @@ public final class Landing {
 
     /** Ставит игрока рядом с пультом в шлеме и привязывает возрождение к месту крушения. */
     static void arrive(ServerPlayer player, ServerLevel mars, BlockPos crash) {
-        BlockPos spot = crash.offset(3, 0, 0);
+        BlockPos spot = free(player, mars, crash.offset(3, 0, 0));
         player.teleportTo(mars, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 90, 0);
         player.setRespawnPosition(Mars.LEVEL, spot, 90, true, false);
         helmet(player);
         MarsEvents.gravity(player);
         PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(player.getData(Mars.AIR.get()), Oxygen.capacity(player), true, MarsData.get(player.server).storm > 0, MarsData.get(player.server).weather, 0, Math.round(MarsData.get(player.server).terra * 10), 0, -1));
+    }
+
+    /** Если на месте высадки уже кто-то стоит, следующий встаёт рядом, а не внутрь него. */
+    private static BlockPos free(ServerPlayer player, ServerLevel mars, BlockPos spot) {
+        for (int[] d : new int[][]{{0, 0}, {0, 1}, {0, -1}, {1, 0}, {1, 1}, {1, -1}, {0, 2}, {0, -2}, {1, 2}, {1, -2}, {2, 0}, {2, 1}, {2, -1}}) {
+            BlockPos at = spot.offset(d[0], 0, d[1]);
+            net.minecraft.world.phys.AABB body = player.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+            if (mars.noBlockCollision(null, body) && mars.players().stream().noneMatch(p -> p != player && p.getBoundingBox().intersects(body))) return at;
+        }
+        return spot;
     }
 
     static void helmet(ServerPlayer player) {
