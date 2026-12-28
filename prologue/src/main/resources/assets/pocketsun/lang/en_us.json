@@ -12,5 +12,6 @@
  "death.attack.pocketsun.star": "%1$s burned up in the pocket sun",
  "death.attack.pocketsun.star.player": "%1$s burned up in the pocket sun while escaping %2$s",
  "block.pocketsun.scorched_rock": "Scorched Block",
+ "pocketsun.sun.ops": "On a server only an operator can place the Pocket Sun. The sunForOps setting changes this.",
  "pocketsun.prologue.menu": "Main menu"
 }

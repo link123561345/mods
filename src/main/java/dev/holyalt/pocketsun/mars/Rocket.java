@@ -33,15 +33,15 @@ public final class Rocket {
 
     /** Корпус, жизнеобеспечение, топливо, навигация. */
     public static final List<List<Need>> STAGES = List.of(
-            List.of(need(Mars.TITANIUM_PLATE, 48), need(Mars.FIN, 4), need(Mars.NOSE, 1)),
+            List.of(need(Mars.TITANIUM_PLATE, 40), need(Mars.FIN, 4), need(Mars.NOSE, 1)),
             List.of(need(Mars.CANISTER, 16), new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 64), need(Mars.HULL_GLASS, 16)),
             List.of(need(Mars.ENGINE, 2), need(Mars.TANK, 2), new Need("pocketsun.rocket.fuel", () -> new ItemStack(Mars.METHANE_CELL.get()), stack -> stack.is(Mars.METHANE_CELL.get()) || stack.is(Mars.FUEL_CELL.get()), 16)),
-            List.of(need(Mars.NAVIGATION_CORE, 1), need(Mars.STAR_SHARD, 6), need(Mars.COPPER_PLATE, 16)),
-            // второй уровень
-            List.of(need(Mars.PHOBOSITE_PLATE, 48), need(Mars.TITANIUM_PLATE, 32), need(Mars.FIN, 4)),
-            List.of(need(Mars.CANISTER, 24), need(Mars.DEIMOS_CRYSTAL, 12), need(Mars.HULL_GLASS, 24)),
-            List.of(need(Mars.ENGINE, 4), need(Mars.SUPERCONDUCTOR, 8), need(Mars.CRYSTAL_ROD, 8)),
-            List.of(need(Mars.DEIMOS_CRYSTAL, 24), need(Mars.PHOBOSITE_BLOCK, 8), need(Mars.IRIDIUM, 6)));
+            List.of(need(Mars.NAVIGATION_CORE, 1), need(Mars.STAR_SHARD, 4), need(Mars.COPPER_PLATE, 16)),
+            // второй уровень: те же четыре этапа с деталями из фобосита и кристаллов
+            List.of(need(Mars.PHOBOSITE_PLATE, 32), need(Mars.FIN_2, 4), need(Mars.NOSE_2, 1)),
+            List.of(need(Mars.CANISTER, 16), new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 64), need(Mars.FILTER_2, 4)),
+            List.of(need(Mars.ENGINE_2, 2), need(Mars.TANK_2, 2), need(Mars.CRYSTAL_ROD, 8)),
+            List.of(need(Mars.CORE_2, 1), need(Mars.STAR_SHARD, 4), need(Mars.PHOBOSITE_PLATING, 16)));
     /** Сколько этапов занимает ракета первого уровня. */
     public static final int FIRST = 4;
 

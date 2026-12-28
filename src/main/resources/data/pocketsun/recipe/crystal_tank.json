@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PCP",
+  "PTP",
+  "PCP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:phobosite_plate"
+  },
+  "C": {
+   "item": "pocketsun:deimos_crystal"
+  },
+  "T": {
+   "item": "pocketsun:fuel_tank"
+  }
+ },
+ "result": {
+  "id": "pocketsun:crystal_tank",
+  "count": 1
+ }
+}

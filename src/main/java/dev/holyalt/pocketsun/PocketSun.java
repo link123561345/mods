@@ -46,9 +46,10 @@ public class PocketSun {
     public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType> EMBER = PARTICLES.register("ember_ash", () -> new net.minecraft.core.particles.SimpleParticleType(true));
     public static final DeferredItem<BlockItem> SUN_ITEM = ITEMS.registerSimpleBlockItem(
             SUN, new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant());
+    private static final java.util.function.Predicate<net.minecraft.commands.CommandSourceStack> ADMIN = source -> source.hasPermission(2);
     public static final ModConfigSpec CONFIG;
     public static final ModConfigSpec.IntValue RADIUS;
-    public static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue CINEMA;
+    public static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue CINEMA, SUN_OPS;
     public static final ModConfigSpec.BooleanValue STORMS, METEORS, VISOR, DUST_DEVILS, HAZE, MOTION, MOTES, SCENES, QUAKES, STATIC, SUIT_SOUND;
     public static final ModConfigSpec.IntValue HAZE_CHUNKS;
     public static final ModConfigSpec.DoubleValue OXYGEN_USE, SHAKE, TERRA;
@@ -57,6 +58,7 @@ public class PocketSun {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         RADIUS = builder.comment("Радиус разрушения вокруг Солнца в блоках. 0 = блоки не ломаются.")
                 .defineInRange("destructionRadius", 64, 0, 128);
+        SUN_OPS = builder.comment("На выделенном сервере карманное солнце может поставить только оператор: оно необратимо уничтожает Землю.").define("sunForOps", true);
         CINEMA = builder.comment("Свой шейдер: тени, лучи, свечение и цвет на Марсе и во время взрыва Солнца (только у себя).").define("cinemaShader", true);
         builder.push("mars");
         OXYGEN_USE = builder.comment("Расход кислорода на Марсе. 1 = обычный, 0.5 = вдвое медленнее, 0 = воздух не тратится.").defineInRange("oxygenUse", 1.0, 0.0, 5.0);
@@ -93,30 +95,35 @@ public class PocketSun {
         NeoForge.EVENT_BUS.addListener(Countdown::onLogin);
         NeoForge.EVENT_BUS.addListener(Countdown::onServerStopped);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> event.getDispatcher().register(
-                Commands.literal("pocketsun").requires(source -> source.hasPermission(2))
-                        .then(Commands.literal("restore").executes(context -> {
+                Commands.literal("pocketsun")
+                        .then(Commands.literal("restore").requires(ADMIN).executes(context -> {
                             boolean done = Countdown.restore(context.getSource().getServer());
                             context.getSource().sendSuccess(() -> Component.translatable(
                                     done ? "pocketsun.restored" : "pocketsun.nothing_to_restore"), true);
                             return done ? 1 : 0;
                         }))
-                        .then(Commands.literal("mars").executes(context -> {
+                        .then(Commands.literal("mars").requires(ADMIN).executes(context -> {
                             dev.holyalt.pocketsun.mars.Landing.land(context.getSource().getPlayerOrException());
                             return 1;
                         }))
-                        .then(Commands.literal("weather").then(Commands.argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word())
+                        .then(Commands.literal("weather").requires(ADMIN).then(Commands.argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word())
                                 .suggests((context, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(dev.holyalt.pocketsun.mars.Weather.NAMES, builder))
                                 .executes(context -> dev.holyalt.pocketsun.mars.Weather.set(context.getSource().getServer(), com.mojang.brigadier.arguments.StringArgumentType.getString(context, "kind")) ? 1 : 0)))
-                        .then(Commands.literal("quake").then(Commands.argument("power", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3))
+                        .then(Commands.literal("quake").requires(ADMIN).then(Commands.argument("power", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3))
                                 .executes(context -> dev.holyalt.pocketsun.mars.Quake.command(context.getSource().getServer(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "power")) ? 1 : 0)))
-                        .then(Commands.literal("radiation").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                        .then(Commands.literal("rescue").executes(context -> {
+                            boolean done = dev.holyalt.pocketsun.mars.Flight.rescue(context.getSource().getPlayerOrException());
+                            if (!done) context.getSource().sendFailure(Component.translatable("pocketsun.rescue.no"));
+                            return done ? 1 : 0;
+                        }))
+                        .then(Commands.literal("radiation").requires(ADMIN).then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool())
                                 .executes(context -> {
                                     var data = dev.holyalt.pocketsun.mars.MarsData.get(context.getSource().getServer());
                                     data.radiation = com.mojang.brigadier.arguments.BoolArgumentType.getBool(context, "on");
                                     data.setDirty();
                                     return 1;
                                 })))
-                        .then(Commands.literal("terra").then(Commands.argument("percent", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 100))
+                        .then(Commands.literal("terra").requires(ADMIN).then(Commands.argument("percent", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 100))
                                 .executes(context -> dev.holyalt.pocketsun.mars.Terra.set(context.getSource().getServer(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "percent")) ? 1 : 0)))));
     }
 }

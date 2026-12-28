@@ -22,18 +22,23 @@ public final class Oxygen {
     public record Room(LongOpenHashSet cells, boolean sealed, long until) {
     }
 
-    private static final Map<BlockPos, Room> ROOMS = new HashMap<>();
+    /** Комнаты по мирам: на Марсе и спутниках бывают одинаковые координаты. */
+    private static final Map<net.minecraft.resources.ResourceKey<Level>, Map<BlockPos, Room>> ROOMS = new HashMap<>();
+
+    private static Map<BlockPos, Room> rooms(Level level) {
+        return ROOMS.getOrDefault(level.dimension(), Map.of());
+    }
 
     public static void clear() {
         ROOMS.clear();
     }
 
-    public static void put(BlockPos generator, Room room) {
-        ROOMS.put(generator.immutable(), room);
+    public static void put(Level level, BlockPos generator, Room room) {
+        ROOMS.computeIfAbsent(level.dimension(), key -> new HashMap<>()).put(generator.immutable(), room);
     }
 
-    public static void remove(BlockPos generator) {
-        ROOMS.remove(generator);
+    public static void remove(Level level, BlockPos generator) {
+        if (ROOMS.containsKey(level.dimension())) ROOMS.get(level.dimension()).remove(generator);
     }
 
     public static boolean breathable(Level level, BlockPos pos) {
@@ -44,28 +49,28 @@ public final class Oxygen {
         }
         if (Flight.aboard(level, pos)) return true;
         long cell = pos.asLong(), now = level.getGameTime();
-        for (Room room : ROOMS.values()) if (room.until >= now && room.cells.contains(cell)) return true;
+        for (Room room : rooms(level).values()) if (room.until >= now && room.cells.contains(cell)) return true;
         return false;
     }
 
     /** Место внутри герметичной комнаты; утечка у распределителя не считается. */
     static boolean sealed(Level level, BlockPos pos) {
-        for (Room room : ROOMS.values()) if (room.sealed && room.until >= level.getGameTime() && room.cells.contains(pos.asLong())) return true;
+        for (Room room : rooms(level).values()) if (room.sealed && room.until >= level.getGameTime() && room.cells.contains(pos.asLong())) return true;
         return false;
     }
 
     /** Комнаты, чей распределитель недалеко от места. */
-    static java.util.List<Room> near(BlockPos pos, int distance) {
+    static java.util.List<Room> near(Level level, BlockPos pos, int distance) {
         java.util.List<Room> found = new java.util.ArrayList<>();
-        ROOMS.forEach((generator, room) -> {
+        rooms(level).forEach((generator, room) -> {
             if (generator.closerThan(pos, distance)) found.add(room);
         });
         return found;
     }
 
     /** Рядом с постройками игроков метеориты не падают. */
-    public static boolean nearRoom(BlockPos pos, int distance) {
-        for (BlockPos generator : ROOMS.keySet()) if (generator.closerThan(pos, distance)) return true;
+    public static boolean nearRoom(Level level, BlockPos pos, int distance) {
+        for (BlockPos generator : rooms(level).keySet()) if (generator.closerThan(pos, distance)) return true;
         return false;
     }
 

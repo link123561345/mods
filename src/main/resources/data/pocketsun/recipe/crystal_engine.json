@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PSP",
+  "CEC",
+  "PPP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:phobosite_plate"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  },
+  "C": {
+   "item": "pocketsun:deimos_crystal"
+  },
+  "E": {
+   "item": "pocketsun:rocket_engine"
+  }
+ },
+ "result": {
+  "id": "pocketsun:crystal_engine",
+  "count": 1
+ }
+}

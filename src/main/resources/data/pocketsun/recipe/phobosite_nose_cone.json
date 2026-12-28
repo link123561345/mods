@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " P ",
+  "PNP",
+  "PCP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:phobosite_plate"
+  },
+  "N": {
+   "item": "pocketsun:rocket_nose_cone"
+  },
+  "C": {
+   "item": "pocketsun:deimos_crystal"
+  }
+ },
+ "result": {
+  "id": "pocketsun:phobosite_nose_cone",
+  "count": 1
+ }
+}

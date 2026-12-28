@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " P",
+  "PP",
+  "PC"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:phobosite_plate"
+  },
+  "C": {
+   "item": "pocketsun:deimos_crystal"
+  }
+ },
+ "result": {
+  "id": "pocketsun:phobosite_fin",
+  "count": 2
+ }
+}

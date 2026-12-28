@@ -185,7 +185,7 @@ public final class MarsEvents {
             if (!level.isLoaded(at)) continue;
             BlockPos target = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
             boolean crowded = level.players().stream().anyMatch(p -> p.blockPosition().closerThan(target, 28));
-            if (crowded || Oxygen.nearRoom(target, 44) || data.built && data.crash.closerThan(target, 48) || !MarsFeatures.ground(level.getBlockState(target.below()))) continue;
+            if (crowded || Oxygen.nearRoom(level, target, 44) || data.built && data.crash.closerThan(target, 48) || !MarsFeatures.ground(level.getBlockState(target.below()))) continue;
             // чаще падает настоящий метеорит, реже кусок Земли
             boolean iron = level.random.nextInt(100) < 58;
             Meteor.launch(level, target, iron);

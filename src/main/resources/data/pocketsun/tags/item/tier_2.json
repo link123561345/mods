@@ -4,6 +4,12 @@
   "pocketsun:phobosite_suit_chestplate",
   "pocketsun:phobosite_suit_leggings",
   "pocketsun:phobosite_suit_boots",
-  "pocketsun:deimos_fuel_rod"
+  "pocketsun:deimos_fuel_rod",
+  "pocketsun:phobosite_fin",
+  "pocketsun:phobosite_nose_cone",
+  "pocketsun:crystal_filter",
+  "pocketsun:crystal_engine",
+  "pocketsun:crystal_tank",
+  "pocketsun:deep_navigation_core"
  ]
 }

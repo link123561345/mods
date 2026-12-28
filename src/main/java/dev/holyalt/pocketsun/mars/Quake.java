@@ -31,7 +31,8 @@ public final class Quake {
         }
         if (!PocketSun.QUAKES.get()) return;
         data.nextQuake--;
-        if (data.nextQuake == HINT) shake(level, level.players().get(0).blockPosition(), 0, 50);
+        // предвестник чувствуют все, где бы они ни были
+        if (data.nextQuake == HINT) for (ServerPlayer player : level.players()) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new MarsNetwork.Shake(player.blockPosition(), 0, 50));
         if (data.nextQuake <= 0) start(level, data, 0);
     }
 
@@ -62,7 +63,7 @@ public final class Quake {
 
     /** Трещина не проходит под базами, ракетой и постройками предшественников. */
     private static boolean free(ServerLevel level, MarsData data, BlockPos at) {
-        if (Oxygen.nearRoom(at, 26 + reach(data)) || data.built && data.crash.closerThan(at, 34 + reach(data))) return false;
+        if (Oxygen.nearRoom(level, at, 26 + reach(data)) || data.built && data.crash.closerThan(at, 34 + reach(data))) return false;
         for (int k = -3; k <= 3; k++) {
             double s = k / 3.0;
             BlockPos p = BlockPos.containing(x(data, at, s), at.getY(), z(data, at, s));
@@ -209,7 +210,7 @@ public final class Quake {
     private static void stones(ServerLevel level, ServerPlayer player, int power) {
         RandomSource random = level.random;
         BlockPos at = player.blockPosition();
-        if (player.isSpectator() || level.canSeeSky(at) || Oxygen.nearRoom(at, 16) || random.nextInt(5 - power) != 0) return;
+        if (player.isSpectator() || level.canSeeSky(at) || Oxygen.nearRoom(level, at, 16) || random.nextInt(5 - power) != 0) return;
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(at.getX() + random.nextInt(11) - 5, at.getY() + 1, at.getZ() + random.nextInt(11) - 5);
         if (!level.getBlockState(p).isAir()) return;
         for (int k = 0; k < 15; k++) {

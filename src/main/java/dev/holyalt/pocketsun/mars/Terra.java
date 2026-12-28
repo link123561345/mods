@@ -98,7 +98,10 @@ public final class Terra {
         for (ServerPlayer player : level.players()) {
             if (stage == 5) MarsEvents.award(player, "new_world");
             else if (stage == 2) MarsEvents.award(player, "blue_sky");
-            if (PocketSun.SCENES.get() && !player.isPassenger() && !player.isSpectator() && level.canSeeSky(player.blockPosition())) PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(6, player.blockPosition(), stage, key));
+            if (PocketSun.SCENES.get() && !player.isPassenger() && !player.isSpectator() && level.canSeeSky(player.blockPosition())) {
+                MarsNetwork.guard(player, 200);
+                PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(6, player.blockPosition(), stage, key));
+            }
             else MarsEvents.title(player, key, key + ".sub");
         }
     }
@@ -219,7 +222,7 @@ public final class Terra {
     /** База рядом: воду и русла туда не пускаем. */
     private static boolean home(ServerLevel level, ChunkPos at, MarsData data) {
         BlockPos mid = at.getMiddleBlockPosition(60);
-        if (Oxygen.nearRoom(mid, 40) || data.built && Math.hypot(data.crash.getX() - mid.getX(), data.crash.getZ() - mid.getZ()) < 44) return true;
+        if (Oxygen.nearRoom(level, mid, 40) || data.built && Math.hypot(data.crash.getX() - mid.getX(), data.crash.getZ() - mid.getZ()) < 44) return true;
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
             LevelChunk chunk = level.getChunkSource().getChunkNow(at.x + x, at.z + z);
             if (chunk != null) for (var entity : chunk.getBlockEntities().values()) if (entity instanceof Machine.Entity || entity instanceof Titan.Entity || entity instanceof Cable.Entity) return true;

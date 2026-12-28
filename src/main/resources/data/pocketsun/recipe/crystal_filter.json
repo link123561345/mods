@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " C ",
+  "CLC",
+  " P "
+ ],
+ "key": {
+  "C": {
+   "item": "pocketsun:deimos_crystal"
+  },
+  "L": {
+   "item": "pocketsun:mars_lichen"
+  },
+  "P": {
+   "item": "pocketsun:phobosite_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:crystal_filter",
+  "count": 2
+ }
+}

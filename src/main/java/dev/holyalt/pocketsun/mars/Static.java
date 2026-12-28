@@ -41,6 +41,7 @@ public final class Static {
     /** Ближайший работающий заземлитель в пределах reach; null - нет. */
     static BlockPos rod(Level level, BlockPos pos, int reach) {
         BlockPos best = null;
+        if (level.dimension() != Mars.LEVEL) return null;
         for (var entry : RODS.entrySet()) if (entry.getValue() >= level.getGameTime() && entry.getKey().closerThan(pos, reach) && (best == null || entry.getKey().distSqr(pos) < best.distSqr(pos))) best = entry.getKey();
         return best;
     }
@@ -163,7 +164,7 @@ public final class Static {
                 for (int i = 0; i < 5; i++) {
                     BlockState under = l.getBlockState(down.move(Direction.DOWN));
                     if (under.is(Mars.GROUND)) {
-                        RODS.put(pos.immutable(), l.getGameTime() + 40);
+                        if (l.dimension() == Mars.LEVEL) RODS.put(pos.immutable(), l.getGameTime() + 40);
                         return;
                     }
                     if (!metal(under) && !under.is(this)) return;

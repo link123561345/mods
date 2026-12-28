@@ -364,6 +364,13 @@ public final class Mars {
     public static final DeferredItem<Item> PHOBOSITE = ITEMS.register("phobosite_ingot", () -> new Item(new Item.Properties().fireResistant()));
     public static final DeferredItem<Item> PHOBOSITE_PLATE = ITEMS.register("phobosite_plate", () -> new Item(new Item.Properties().fireResistant()));
     public static final DeferredItem<Item> DEIMOS_CRYSTAL = ITEMS.register("deimos_crystal", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
+    /** Детали ракеты второго уровня. */
+    public static final DeferredItem<Item> FIN_2 = ITEMS.register("phobosite_fin", () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> NOSE_2 = ITEMS.register("phobosite_nose_cone", () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> FILTER_2 = ITEMS.register("crystal_filter", () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> ENGINE_2 = ITEMS.register("crystal_engine", () -> new Item(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
+    public static final DeferredItem<Item> TANK_2 = ITEMS.register("crystal_tank", () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> CORE_2 = ITEMS.register("deep_navigation_core", () -> new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant()));
     public static final DeferredItem<Item> EMPTY_ROD = ITEMS.registerSimpleItem("empty_fuel_rod");
     public static final DeferredItem<Item> CRYSTAL_ROD = ITEMS.register("deimos_fuel_rod", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> TITANIUM_PLATE = ITEMS.registerSimpleItem("titanium_plate");

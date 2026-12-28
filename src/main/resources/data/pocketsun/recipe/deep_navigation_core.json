@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "CSC",
+  "IDI",
+  "CSC"
+ ],
+ "key": {
+  "C": {
+   "item": "pocketsun:deimos_crystal"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  },
+  "I": {
+   "item": "pocketsun:iridium_ingot"
+  },
+  "D": {
+   "item": "pocketsun:data_crystal"
+  }
+ },
+ "result": {
+  "id": "pocketsun:deep_navigation_core",
+  "count": 1
+ }
+}

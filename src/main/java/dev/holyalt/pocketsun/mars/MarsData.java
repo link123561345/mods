@@ -14,6 +14,8 @@ public class MarsData extends SavedData {
     public BlockPos crash = BlockPos.ZERO;
     /** Ракета уже стоит на площадке. */
     public boolean touched;
+    /** Посадку уже кто-то смотрит. Не сохраняется: после перезапуска ракета просто появится. */
+    public boolean descending;
     /** Тиков до касания, 0 - посадки нет. */
     public int touchdown;
     /** Тиков до того, как летящие детали станут блоками. */

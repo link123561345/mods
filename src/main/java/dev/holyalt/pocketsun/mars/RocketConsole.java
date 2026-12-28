@@ -39,7 +39,11 @@ public class RocketConsole extends HorizontalDirectionalBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (player instanceof ServerPlayer server) MarsNetwork.sendRocket(server, MarsData.get(server.server));
+        if (player instanceof ServerPlayer server) {
+            MarsData data = MarsData.get(server.server);
+            if (data.place > 0 && data.flight == 0) Flight.recall(server);
+            else MarsNetwork.sendRocket(server, data);
+        }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 }

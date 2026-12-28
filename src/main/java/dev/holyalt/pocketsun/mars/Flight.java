@@ -65,6 +65,7 @@ public final class Flight {
 
     static void clear() {
         ship = null;
+        warned = -1000;
     }
 
     // ------------------------------------------------------------------ где ракета
@@ -184,6 +185,16 @@ public final class Flight {
         MinecraftServer server = pilot.server;
         MarsData data = MarsData.get(server);
         if (to < 0 || to >= Space.PLACES.size() || to == data.place || data.stage < 4 || data.flight > 0 || data.raising > 0 || !aboard(pilot.level(), pilot.blockPosition().above())) return;
+        // не бросаем тех, кто снаружи: первый раз только предупреждаем
+        if (data.place > 0) {
+            List<String> left = new ArrayList<>();
+            for (ServerPlayer other : level(server, data.place).players()) if (other.isAlive() && !other.isSpectator() && !aboard(other.level(), other.blockPosition().above())) left.add(other.getGameProfile().getName());
+            if (!left.isEmpty() && server.getTickCount() - warned > 200) {
+                warned = server.getTickCount();
+                pilot.sendSystemMessage(Component.translatable("pocketsun.flight.left", String.join(", ", left)));
+                return;
+            }
+        }
         int need = need(data.place, to), spend = spend(data.place, to);
         if (Math.min(data.air, Math.min(data.food, data.fuel)) < need) {
             pilot.displayClientMessage(Component.translatable("pocketsun.flight.short"), true);
@@ -191,9 +202,19 @@ public final class Flight {
         }
         ServerLevel from = level(server, data.place), target = level(server, to);
         if (from == null || target == null) return;
-        BlockPos base = base(data);
         List<ServerPlayer> crew = new ArrayList<>();
         for (ServerPlayer player : from.players()) if (player.isAlive() && !player.isSpectator() && aboard(from, player.blockPosition().above())) crew.add(player);
+        depart(server, data, crew, to, spend);
+        // оставшимся объясняем, как вернуться
+        if (data.place > 0) for (ServerPlayer other : from.players()) if (!crew.contains(other)) stranded(other);
+    }
+
+    private static int warned = -1000;
+
+    /** Ракета уходит. Экипажа может и не быть: тогда её ведёт автопилот. */
+    private static void depart(MinecraftServer server, MarsData data, List<ServerPlayer> crew, int to, int spend) {
+        ServerLevel from = level(server, data.place), target = level(server, to);
+        BlockPos base = base(data);
         data.air -= spend;
         data.food -= spend;
         data.fuel -= spend;
@@ -209,6 +230,39 @@ public final class Flight {
         BlockPos pad = to == 0 ? Rocket.base(data.crash) : data.pads[to];
         target.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(pad), 4, pad);
         for (ServerPlayer player : crew) PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(7, base, ship.getId() * 10 + to, ""));
+    }
+
+    /** Вызов с Марса: пустая ракета возвращается сама. */
+    static void recall(ServerPlayer player) {
+        MarsData data = MarsData.get(player.server);
+        if (data.place == 0 || data.flight > 0) return;
+        Component where = Component.translatable("pocketsun.body." + Space.NAMES.get(data.place));
+        if (!level(player.server, data.place).players().isEmpty()) player.displayClientMessage(Component.translatable("pocketsun.recall.busy", where), true);
+        else if (!player.isSecondaryUseActive()) player.displayClientMessage(Component.translatable("pocketsun.recall.hint", where), true);
+        else {
+            level(player.server, data.place).getChunk(base(data));
+            int spend = Math.min(spend(data.place, 0), Math.min(data.air, Math.min(data.food, data.fuel)));
+            depart(player.server, data, List.of(), 0, spend);
+            player.displayClientMessage(Component.translatable("pocketsun.recall.go", where), true);
+        }
+    }
+
+    /** Игрок на спутнике без ракеты: в чат приходит кнопка, которая возвращает на Марс. */
+    private static void stranded(ServerPlayer player) {
+        player.sendSystemMessage(Component.translatable("pocketsun.rescue.offer").withStyle(style -> style.withColor(0xF8B456).withUnderlined(true)
+                .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, "/pocketsun rescue"))));
+    }
+
+    /** Спасательная капсула: только со спутника, где нет ракеты. Доступна всем, а не одним операторам. */
+    public static boolean rescue(ServerPlayer player) {
+        MarsData data = MarsData.get(player.server);
+        ServerLevel mars = level(player.server, 0);
+        if (!Space.moon(player.level()) || mars == null || !data.built) return false;
+        if (data.flight > 0 && data.riders.contains(player.getUUID()) || data.flight == 0 && player.level().dimension() == Space.PLACES.get(data.place)) return false;
+        Landing.arrive(player, mars, data.crash);
+        player.setData(Mars.AIR.get(), Oxygen.BASE);
+        player.fallDistance = 0;
+        return true;
     }
 
     private static Ship spawn(ServerLevel level, BlockPos base, double up, int stage) {
@@ -327,7 +381,9 @@ public final class Flight {
     /** Возрождение и вход: если ракета улетела с Марса, экипаж оказывается в ней, иначе вернуться было бы не на чем. */
     static boolean home(ServerPlayer player) {
         MarsData data = MarsData.get(player.server);
-        if (data.flight > 0 || data.place == 0 || base(data) == null) return false;
+        // только для тех, кто погиб там же, где стоит ракета: остальные возрождаются на Марсе
+        boolean there = player.getLastDeathLocation().map(at -> at.dimension() == Space.PLACES.get(data.place)).orElse(false);
+        if (data.flight > 0 || data.place == 0 || !there || base(data) == null) return false;
         ServerLevel level = level(player.server, data.place);
         level.getChunk(base(data));
         seat(player, level, base(data));
@@ -345,7 +401,7 @@ public final class Flight {
             level.getChunk(base(data));
             seat(player, level, base(data));
             data.setDirty();
-        }
+        } else if (Space.moon(player.level()) && !data.riders.contains(player.getUUID()) && (data.flight > 0 || player.level().dimension() != Space.PLACES.get(data.place))) stranded(player);
     }
 
     @SubscribeEvent

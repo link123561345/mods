@@ -46,14 +46,16 @@ public class PocketSun {
     public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType> EMBER = PARTICLES.register("ember_ash", () -> new net.minecraft.core.particles.SimpleParticleType(true));
     public static final DeferredItem<BlockItem> SUN_ITEM = ITEMS.registerSimpleBlockItem(
             SUN, new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant());
+    private static final java.util.function.Predicate<net.minecraft.commands.CommandSourceStack> ADMIN = source -> source.hasPermission(2);
     public static final ModConfigSpec CONFIG;
     public static final ModConfigSpec.IntValue RADIUS;
-    public static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue CINEMA;
+    public static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue CINEMA, SUN_OPS;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         RADIUS = builder.comment("Радиус разрушения вокруг Солнца в блоках. 0 = блоки не ломаются.")
                 .defineInRange("destructionRadius", 64, 0, 128);
+        SUN_OPS = builder.comment("На выделенном сервере карманное солнце может поставить только оператор: оно необратимо уничтожает Землю.").define("sunForOps", true);
         CINEMA = builder.comment("Свой шейдер: тени, лучи, свечение и цвет на Марсе и во время взрыва Солнца (только у себя).").define("cinemaShader", true);
         CONFIG = builder.build();
     }
@@ -73,14 +75,14 @@ public class PocketSun {
         NeoForge.EVENT_BUS.addListener(Countdown::onLogin);
         NeoForge.EVENT_BUS.addListener(Countdown::onServerStopped);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> event.getDispatcher().register(
-                Commands.literal("pocketsun").requires(source -> source.hasPermission(2))
-                        .then(Commands.literal("restore").executes(context -> {
+                Commands.literal("pocketsun")
+                        .then(Commands.literal("restore").requires(ADMIN).executes(context -> {
                             boolean done = Countdown.restore(context.getSource().getServer());
                             context.getSource().sendSuccess(() -> Component.translatable(
                                     done ? "pocketsun.restored" : "pocketsun.nothing_to_restore"), true);
                             return done ? 1 : 0;
                         }))
-                        .then(Commands.literal("mars").executes(context -> {
+                        .then(Commands.literal("mars").requires(ADMIN).executes(context -> {
                             dev.holyalt.pocketsun.landing.RedLanding.land(context.getSource().getPlayerOrException());
                             return 1;
                         }))));

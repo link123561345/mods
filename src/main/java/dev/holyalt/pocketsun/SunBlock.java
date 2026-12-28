@@ -15,6 +15,11 @@ public class SunBlock extends Block {
 
    public BlockState getStateForPlacement(BlockPlaceContext context) {
       Level level = context.getLevel();
+      // один щелчок губит мир для всех, поэтому на сервере решает оператор
+      if (level instanceof ServerLevel server && server.getServer().isDedicatedServer() && PocketSun.SUN_OPS.get() && context.getPlayer() != null && !context.getPlayer().hasPermissions(2)) {
+         context.getPlayer().displayClientMessage(net.minecraft.network.chat.Component.translatable("pocketsun.sun.ops"), true);
+         return null;
+      }
       if (level.dimension() != Level.OVERWORLD) {
          return null;
       } else {

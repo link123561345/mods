@@ -548,7 +548,7 @@ public class Machine extends BaseEntityBlock {
             }
             if (progress <= 0) {
                 if (cells > 0) {
-                    Oxygen.remove(pos);
+                    Oxygen.remove(level, pos);
                     cells = 0;
                     sealed = false;
                     level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1, 0.8f);
@@ -563,7 +563,7 @@ public class Machine extends BaseEntityBlock {
             if (wait-- > 0) return true;
             wait = 40;
             Oxygen.Room room = Oxygen.scan(level, pos, level.getGameTime() + 60);
-            Oxygen.put(pos, room);
+            Oxygen.put(level, pos, room);
             if (room.sealed() && !sealed) {
                 level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1, 1.2f);
                 for (ServerPlayer player : level.players()) if (room.cells().contains(player.blockPosition().asLong())) MarsEvents.award(player, "breathe");
@@ -592,7 +592,7 @@ public class Machine extends BaseEntityBlock {
         @Override
         public void setRemoved() {
             super.setRemoved();
-            if (level != null && !level.isClientSide && kind == Kind.OXYGEN) Oxygen.remove(worldPosition);
+            if (level != null && !level.isClientSide && kind == Kind.OXYGEN) Oxygen.remove(level, worldPosition);
         }
 
         @Override

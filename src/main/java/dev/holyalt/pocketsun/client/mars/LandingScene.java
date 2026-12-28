@@ -105,6 +105,7 @@ public final class LandingScene {
         }
         time++;
         stood = mc.level.getBlockState(base.offset(0, 2, 0)).is(Mars.HULL.get()) ? stood + 1 : 0;
+        if (stood > 8 && time < DOWN - 20) time = DOWN - 1;
         sounds();
         particles(mc);
         move(mc.player);
@@ -114,7 +115,9 @@ public final class LandingScene {
 
     private static void start(Minecraft mc) {
         base = pending.base();
-        time = pending.full() ? 0 : DOWN + 25;
+        // другой игрок мог посадить ракету раньше
+        boolean landed = mc.level.getBlockState(base.offset(0, 2, 0)).is(Mars.HULL.get());
+        time = pending.full() && !landed ? 0 : DOWN + 25;
         pending = null;
         pieces.clear();
         stood = 0;

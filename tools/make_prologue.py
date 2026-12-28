@@ -429,3 +429,4 @@ open("prologue/README.md", "w").write("# Collapse planet: Prologue\n\nПерва
 print("prologue ok", len(code), "java chars", {k: len(json.load(open(OUT+A+f'lang/{k}.json'))) for k in EXTRA})
 for n in ("moon_sky", "voyage", "beyond"):                       # космос после Марса первой части не нужен
     for e in ("fsh", "json"): os.path.exists(OUT+f"resources/assets/pocketsun/shaders/core/{n}.{e}") and os.remove(OUT+f"resources/assets/pocketsun/shaders/core/{n}.{e}")
+os.makedirs(OUT+"resources/data/pocketsun/recipe", exist_ok=True); shutil.copy(SRC+"resources/data/pocketsun/recipe/pocket_sun.json", OUT+"resources/data/pocketsun/recipe/pocket_sun.json")

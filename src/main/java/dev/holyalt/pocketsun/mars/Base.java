@@ -437,7 +437,7 @@ public final class Base {
         int crops = 0, ripe = 0, cells = 0, half = MAP / 2;
         boolean sealed = false;
         // комнаты, соединённые дверями, показываем все: берём каждую поблизости
-        for (Oxygen.Room room : Oxygen.near(pos, 40)) {
+        for (Oxygen.Room room : Oxygen.near(level, pos, 40)) {
             if (!room.sealed()) continue;
             sealed = true;
             cells += room.cells().size();

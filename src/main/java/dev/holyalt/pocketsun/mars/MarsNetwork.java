@@ -146,7 +146,15 @@ public final class MarsNetwork {
 
     /** Показывает сцену всем, кто рядом. */
     static void cut(net.minecraft.server.level.ServerLevel level, int kind, net.minecraft.core.BlockPos pos, int a, double near) {
-        for (ServerPlayer player : level.players()) if (player.blockPosition().closerThan(pos, near)) PacketDistributor.sendToPlayer(player, new Cut(kind, pos, a, ""));
+        for (ServerPlayer player : level.players()) if (player.blockPosition().closerThan(pos, near)) {
+            guard(player, 170);
+            PacketDistributor.sendToPlayer(player, new Cut(kind, pos, a, ""));
+        }
+    }
+
+    /** Пока идёт сцена, управление у камеры, а мир на сервере не стоит: игрока в это время нельзя ранить. */
+    static void guard(ServerPlayer player, int ticks) {
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, ticks, 4, false, false));
     }
 
     /** Открывает сборочный стол. near - ракета достаточно близко. */

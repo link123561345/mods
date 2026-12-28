@@ -424,12 +424,15 @@ public final class MarsScreens {
             int[][] cells = {{0, 26, 3}, {0, 46, 1}, {0, 66, 1}, {0, 86, 0}, {0, 106, 0}, {-20, 126, 0}, {0, 126, 2}, {20, 126, 0}, {0, 146, 2}};
             net.minecraft.world.item.Item[] icons = {dev.holyalt.pocketsun.mars.Mars.NOSE.get(), dev.holyalt.pocketsun.mars.Mars.HULL_GLASS.get().asItem(), dev.holyalt.pocketsun.mars.Mars.CANISTER.get(), dev.holyalt.pocketsun.mars.Mars.TITANIUM_PLATE.get(), dev.holyalt.pocketsun.mars.Mars.TITANIUM_PLATE.get(),
                     dev.holyalt.pocketsun.mars.Mars.FIN.get(), dev.holyalt.pocketsun.mars.Mars.TANK.get(), dev.holyalt.pocketsun.mars.Mars.FIN.get(), dev.holyalt.pocketsun.mars.Mars.ENGINE.get()};
+            var m2 = new net.minecraft.world.item.Item[]{Mars.NOSE_2.get(), Mars.FILTER_2.get(), Mars.PHOBOSITE_PLATE.get(), Mars.FIN_2.get(), Mars.TANK_2.get(), Mars.ENGINE_2.get()};
+            net.minecraft.world.item.Item[] icons2 = {m2[0], m2[1], Mars.CANISTER.get(), m2[2], m2[2], m2[3], m2[4], m2[3], m2[5]};
+            boolean second = state.stage() >= Rocket.FIRST;
             cells[0][2] = 0;
             for (int i = 0; i < cells.length; i++) {
                 int px = cx - 8 + cells[i][0], py = y + cells[i][1];
                 boolean built = cells[i][2] < state.stage() - (state.stage() >= Rocket.FIRST && !ready ? Rocket.FIRST : 0);
                 MarsUi.slot(g, px, py);
-                g.renderItem(new ItemStack(icons[i]), px, py);
+                g.renderItem(new ItemStack(second ? icons2[i] : icons[i]), px, py);
                 if (!built) g.fill(net.minecraft.client.renderer.RenderType.guiOverlay(), px, py, px + 16, py + 16, 0xB0211E29);
                 else g.fill(px, py + 15, px + 16, py + 16, 0xFF58FF8C);
             }

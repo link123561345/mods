@@ -47,7 +47,11 @@ public final class Landing {
     /** Клиент загрузил Марс и начал сцену: до касания остаётся ровно столько же, сколько на экране. */
     static void begin(ServerPlayer player) {
         MarsData data = MarsData.get(player.server);
-        if (data.built && !data.touched) data.touchdown = MarsNetwork.DESCENT;
+        // время задаёт первый: остальные присоединяются к той же посадке
+        if (data.built && !data.touched && !data.descending) {
+            data.descending = true;
+            data.touchdown = MarsNetwork.DESCENT;
+        }
     }
 
     static void finish(ServerPlayer player) {

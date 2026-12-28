@@ -5,6 +5,11 @@
   "pocketsun:spacesuit_leggings",
   "pocketsun:spacesuit_boots",
   "pocketsun:methane_cell",
-  "pocketsun:fuel_cell"
+  "pocketsun:fuel_cell",
+  "pocketsun:rocket_fin",
+  "pocketsun:rocket_nose_cone",
+  "pocketsun:rocket_engine",
+  "pocketsun:fuel_tank",
+  "pocketsun:navigation_core"
  ]
 }
