@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PHP",
+  "CKC",
+  "PPP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:phobosite_plate"
+  },
+  "C": {
+   "item": "pocketsun:deimos_crystal"
+  },
+  "K": {
+   "item": "pocketsun:spacesuit_chestplate"
+  },
+  "H": {
+   "item": "pocketsun:superconductor"
+  }
+ },
+ "result": {
+  "id": "pocketsun:phobosite_suit_chestplate",
+  "count": 1
+ }
+}

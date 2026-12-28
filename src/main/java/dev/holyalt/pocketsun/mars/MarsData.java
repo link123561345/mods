@@ -44,6 +44,9 @@ public class MarsData extends SavedData {
     public final java.util.Set<java.util.UUID> riders = new java.util.HashSet<>();
     public net.minecraft.nbt.ListTag cargo = new net.minecraft.nbt.ListTag();
 
+    /** Проверка защиты: радиация во всех мирах без воздуха. */
+    public boolean radiation;
+
     public static MarsData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(MarsData::new, MarsData::load), "pocketsun_mars");
     }
@@ -88,6 +91,7 @@ public class MarsData extends SavedData {
         data.flightTo = tag.getInt("flightTo");
         for (var id : tag.getList("riders", net.minecraft.nbt.Tag.TAG_INT_ARRAY)) data.riders.add(net.minecraft.nbt.NbtUtils.loadUUID(id));
         data.cargo = tag.getList("cargo", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        data.radiation = tag.getBoolean("radiation");
         return data;
     }
 
@@ -130,6 +134,7 @@ public class MarsData extends SavedData {
         for (java.util.UUID id : riders) crew.add(net.minecraft.nbt.NbtUtils.createUUID(id));
         tag.put("riders", crew);
         tag.put("cargo", cargo);
+        tag.putBoolean("radiation", radiation);
         return tag;
     }
 }

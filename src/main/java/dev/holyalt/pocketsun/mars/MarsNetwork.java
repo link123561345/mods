@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 @EventBusSubscriber(modid = "pocketsun", bus = EventBusSubscriber.Bus.MOD)
 public final class MarsNetwork {
     /** Кислород и погода для интерфейса. */
-    public record Status(int air, int max, boolean safe, boolean storm, int weather, int charge, int terra, int mirrors) implements CustomPacketPayload {
+    public record Status(int air, int max, boolean safe, boolean storm, int weather, int charge, int terra, int mirrors, int shield) implements CustomPacketPayload {
         public static final Type<Status> TYPE = new Type<>(Mars.id("mars_status"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Status> CODEC = StreamCodec.of((buf, p) -> {
             buf.writeVarInt(p.air);
@@ -25,7 +25,8 @@ public final class MarsNetwork {
             buf.writeVarInt(p.charge);
             buf.writeVarInt(p.terra);
             buf.writeVarInt(p.mirrors);
-        }, buf -> new Status(buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
+            buf.writeVarInt(p.shield + 1);
+        }, buf -> new Status(buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt() - 1));
 
         @Override
         public Type<Status> type() {
@@ -66,7 +67,7 @@ public final class MarsNetwork {
         }
     }
 
-    /** Короткая сцена: 1 - сборка этапа ракеты (a - этап), 2 - пробуждение стража (a - существо), 3 - облёт подземелья (a - размах), 4 - рассыпается печать, 6 - новая ступень терраформирования (a - ступень), 7 - взлёт и 8 - посадка (a - существо * 10 + куда), 5 - раскрывается разлом (a - направление в градусах * 100 + половина длины). */
+    /** Короткая сцена: 1 - сборка этапа ракеты (a - этап), 2 - пробуждение стража (a - существо), 3 - облёт подземелья (a - размах), 4 - рассыпается печать, 6 - новая ступень терраформирования (a - ступень), 7 - взлёт и 8 - посадка (a - существо * 10 + куда), 9 - финал главы, 5 - раскрывается разлом (a - направление в градусах * 100 + половина длины). */
     public record Cut(int kind, net.minecraft.core.BlockPos pos, int a, String text) implements CustomPacketPayload {
         public static final Type<Cut> TYPE = new Type<>(Mars.id("cut"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Cut> CODEC = StreamCodec.of((buf, p) -> {
@@ -193,7 +194,7 @@ public final class MarsNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("9");
+        var registrar = event.registrar("10");
         registrar.playToClient(Status.TYPE, Status.CODEC, (payload, context) -> MarsClient.accept(payload));
         registrar.playToClient(RocketState.TYPE, RocketState.CODEC, (payload, context) -> MarsScreens.rocket(payload));
         registrar.playToClient(Scene.TYPE, Scene.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.LandingScene.expect(payload));

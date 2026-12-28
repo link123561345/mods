@@ -5,7 +5,7 @@
   "dstrgb": "1-srcalpha"
  },
  "vertex": "pocketsun:sun",
- "fragment": "pocketsun:voyage",
+ "fragment": "pocketsun:beyond",
  "samplers": [],
  "uniforms": [
   {

@@ -98,7 +98,7 @@ final class ItemMotion {
                 float walk = Mth.sin((player.tickCount + partial) * 0.07f);
                 pose.mulPose(Axis.ZP.rotationDegrees(walk * 1.2f));
             }
-        }, java.util.stream.Stream.of("pickaxe", "axe", "shovel", "sword").map(tool -> net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Mars.id("titanium_" + tool))).toArray(net.minecraft.world.item.Item[]::new));
+        }, java.util.stream.Stream.of("titanium_pickaxe", "titanium_axe", "titanium_shovel", "titanium_sword", "phobosite_pickaxe", "phobosite_axe", "phobosite_shovel", "phobosite_sword").map(tool -> net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Mars.id(tool))).toArray(net.minecraft.world.item.Item[]::new));
     }
 
     /** Обычное положение предмета в руке плюс своё движение. */

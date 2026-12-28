@@ -159,8 +159,9 @@ public final class Flight {
     static void refill(ServerPlayer player, int kind) {
         MarsData data = MarsData.get(player.server);
         if (data.stage < 4 || data.flight > 0 || !aboard(player.level(), player.blockPosition().above())) return;
-        int have = kind == 0 ? data.air : kind == 1 ? data.food : data.fuel, worth = kind == 1 ? 16 : 63, limit = (1000 - have + worth - 1) / worth;
-        int taken = player.isCreative() ? limit : Rocket.take(player, SUPPLIES.get(kind), limit);
+        boolean second = kind == 2 && data.stage >= Rocket.STAGES.size();
+        int have = kind == 0 ? data.air : kind == 1 ? data.food : data.fuel, worth = kind == 1 ? 16 : second ? 125 : 63, limit = (1000 - have + worth - 1) / worth;
+        int taken = player.isCreative() ? limit : Rocket.take(player, second ? RODS : SUPPLIES.get(kind), limit);
         if (taken > 0) {
             have = Math.min(1000, have + taken * worth);
             if (kind == 0) data.air = have;
@@ -171,6 +172,9 @@ public final class Flight {
         } else player.level().playSound(null, player.blockPosition(), SoundEvents.DISPENSER_FAIL, SoundSource.BLOCKS, 0.6f, 1.2f);
         send(player, false);
     }
+
+    /** Топливо второго уровня для ракеты второго уровня. */
+    private static final Rocket.Need RODS = Rocket.need(Mars.CRYSTAL_ROD, 1);
 
     /** Баллоны, любая еда, топливо первого уровня. */
     public static final List<Rocket.Need> SUPPLIES = List.of(Rocket.need(Mars.CANISTER, 1), new Rocket.Need("pocketsun.rocket.rations", () -> new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BAKED_POTATO), s -> s.is(Mars.RATIONS), 1),

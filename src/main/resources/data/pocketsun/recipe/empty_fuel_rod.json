@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " RG",
+  "RGR",
+  "GR "
+ ],
+ "key": {
+  "R": {
+   "item": "pocketsun:titanium_rod"
+  },
+  "G": {
+   "item": "minecraft:glass"
+  }
+ },
+ "result": {
+  "id": "pocketsun:empty_fuel_rod",
+  "count": 4
+ }
+}

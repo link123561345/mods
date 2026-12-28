@@ -14,7 +14,7 @@ import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 public final class SunShaders {
     static ShaderInstance cinemaLight, cinemaApply, cinemaBright, cinemaBlur, cinemaFinal;
     static ShaderInstance corona, flare, pulse, fireball, finale, space, hudSun, bar, plasma;
-    public static ShaderInstance marsSky, marsDust, moonSky, voyage, entry;
+    public static ShaderInstance marsSky, marsDust, moonSky, voyage, beyond, entry;
 
     @SubscribeEvent
     public static void register(RegisterShadersEvent event) throws IOException {
@@ -36,6 +36,7 @@ public final class SunShaders {
         load(event, "mars_dust", s -> marsDust = s);
         load(event, "moon_sky", s -> moonSky = s);
         load(event, "voyage", s -> voyage = s);
+        load(event, "beyond", s -> beyond = s);
         load(event, "mars_sky", s -> marsSky = s);
     }
 

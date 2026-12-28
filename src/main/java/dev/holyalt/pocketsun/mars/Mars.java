@@ -199,6 +199,9 @@ public final class Mars {
     public static final DeferredBlock<Machine> GROW_LAMP = machine("grow_lamp", Machine.Kind.LAMP);
     public static final DeferredBlock<Machine> DRILL = machine("mining_drill", Machine.Kind.DRILL);
     public static final DeferredBlock<Machine> SABATIER = machine("sabatier_reactor", Machine.Kind.SABATIER);
+    /** Упаковывает кристаллы Деймоса в стержни - топливо второго уровня. */
+    public static final DeferredBlock<Machine> PACKER = machine("crystal_packer", Machine.Kind.PACKER);
+
     private static BlockBehaviour.Properties track() {
         return BlockBehaviour.Properties.of().noCollission().strength(0.9f).sound(SoundType.COPPER).lightLevel(s -> 5);
     }
@@ -249,7 +252,7 @@ public final class Mars {
     public static final DeferredBlock<RocketConsole> CONSOLE = block("rocket_console", () -> new RocketConsole(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).sound(SoundType.COPPER).lightLevel(s -> 8).noLootTable()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Machine.Entity>> MACHINE_ENTITY =
-            BLOCK_ENTITIES.register("machine", () -> BlockEntityType.Builder.of(Machine.Entity::new, GENERATOR.get(), SOLAR.get(), COMBUSTION.get(), COMPRESSOR.get(), REFINERY.get(), BATTERY.get(), GROW_LAMP.get(), DRILL.get(), SABATIER.get()).build(null));
+            BLOCK_ENTITIES.register("machine", () -> BlockEntityType.Builder.of(Machine.Entity::new, GENERATOR.get(), SOLAR.get(), COMBUSTION.get(), COMPRESSOR.get(), REFINERY.get(), BATTERY.get(), GROW_LAMP.get(), DRILL.get(), SABATIER.get(), PACKER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Titan.Entity>> TITAN_ENTITY =
             BLOCK_ENTITIES.register("titan", () -> BlockEntityType.Builder.of(Titan.Entity::new, GREENHOUSE_CORE.get(), MIRROR_STATION.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Seismograph.Entity>> SEISMOGRAPH_ENTITY =
@@ -361,6 +364,8 @@ public final class Mars {
     public static final DeferredItem<Item> PHOBOSITE = ITEMS.register("phobosite_ingot", () -> new Item(new Item.Properties().fireResistant()));
     public static final DeferredItem<Item> PHOBOSITE_PLATE = ITEMS.register("phobosite_plate", () -> new Item(new Item.Properties().fireResistant()));
     public static final DeferredItem<Item> DEIMOS_CRYSTAL = ITEMS.register("deimos_crystal", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
+    public static final DeferredItem<Item> EMPTY_ROD = ITEMS.registerSimpleItem("empty_fuel_rod");
+    public static final DeferredItem<Item> CRYSTAL_ROD = ITEMS.register("deimos_fuel_rod", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> TITANIUM_PLATE = ITEMS.registerSimpleItem("titanium_plate");
     public static final DeferredItem<Item> IRON_PLATE = ITEMS.registerSimpleItem("iron_plate");
     public static final DeferredItem<Item> COPPER_PLATE = ITEMS.registerSimpleItem("copper_plate");
@@ -387,6 +392,30 @@ public final class Mars {
         defense.put(ArmorItem.Type.BODY, 11);
         return new ArmorMaterial(defense, 10, SoundEvents.ARMOR_EQUIP_IRON, REPAIR, List.of(new ArmorMaterial.Layer(id("spacesuit"))), 2, 0);
     });
+    /** Скафандр второго уровня: прочнее незеритового, сам делает кислород и держит радиацию. */
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SUIT_2 = ARMOR.register("phobosite_suit", () -> {
+        EnumMap<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
+        defense.put(ArmorItem.Type.BOOTS, 3);
+        defense.put(ArmorItem.Type.LEGGINGS, 6);
+        defense.put(ArmorItem.Type.CHESTPLATE, 8);
+        defense.put(ArmorItem.Type.HELMET, 4);
+        defense.put(ArmorItem.Type.BODY, 12);
+        return new ArmorMaterial(defense, 15, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(PHOBOSITE.get()), List.of(new ArmorMaterial.Layer(id("phobosite_suit"))), 3.5f, 0.1f);
+    });
+
+    private static DeferredItem<Item> suit2(String name, ArmorItem.Type type) {
+        return ITEMS.register(name, () -> new ArmorItem(SUIT_2, type, new Item.Properties().rarity(Rarity.RARE).fireResistant().durability(type.getDurability(40))) {
+            @Override
+            public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+                lines.add(Component.translatable(type == ArmorItem.Type.HELMET ? "pocketsun.suit2.air" : "pocketsun.suit2.shield").withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
+            }
+        });
+    }
+
+    public static final DeferredItem<Item> HELMET_2 = suit2("phobosite_suit_helmet", ArmorItem.Type.HELMET);
+    public static final DeferredItem<Item> CHESTPLATE_2 = suit2("phobosite_suit_chestplate", ArmorItem.Type.CHESTPLATE);
+    public static final DeferredItem<Item> LEGGINGS_2 = suit2("phobosite_suit_leggings", ArmorItem.Type.LEGGINGS);
+    public static final DeferredItem<Item> BOOTS_2 = suit2("phobosite_suit_boots", ArmorItem.Type.BOOTS);
     public static final DeferredItem<Item> HELMET = suit("spacesuit_helmet", ArmorItem.Type.HELMET);
     public static final DeferredItem<Item> CHESTPLATE = suit("spacesuit_chestplate", ArmorItem.Type.CHESTPLATE);
     public static final DeferredItem<Item> LEGGINGS = suit("spacesuit_leggings", ArmorItem.Type.LEGGINGS);
@@ -426,6 +455,8 @@ public final class Mars {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> AIR = ATTACHMENTS.register("air", () -> AttachmentType.<Integer>builder(() -> Oxygen.BASE).serialize(Codec.INT).build());
     /** Статический заряд скафандра, от 0 до 1000. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> CHARGE = ATTACHMENTS.register("charge", () -> AttachmentType.<Integer>builder(() -> 0).serialize(Codec.INT).build());
+    /** Сколько тиков ещё выдержит защита от радиации. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> SHIELD = ATTACHMENTS.register("shield", () -> AttachmentType.<Integer>builder(() -> Radiation.FULL).serialize(Codec.INT).build());
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> LANDED = ATTACHMENTS.register("landed", () -> AttachmentType.<Boolean>builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
 
     /** До какого процента терраформирования этот чанк уже изменился. */

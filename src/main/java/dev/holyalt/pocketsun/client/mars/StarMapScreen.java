@@ -277,7 +277,7 @@ public class StarMapScreen extends Screen {
             fill[i].active = have < 1000;
         }
         int y = 170;
-        for (FormattedCharSequence row : font.split(Component.translatable("pocketsun.flight.fill"), SIDE - 22)) {
+        for (FormattedCharSequence row : font.split(Component.translatable(tier() == 2 ? "pocketsun.flight.fill2" : "pocketsun.flight.fill"), SIDE - 22)) {
             if (y > height - 20) break;
             g.drawString(font, row, 12, y, 0xFF6A7480, false);
             y += 9;
@@ -290,7 +290,7 @@ public class StarMapScreen extends Screen {
         fly.active = false;
         if (chosen < 0) {
             int ty = y + 10;
-            for (FormattedCharSequence row : font.split(Component.translatable("pocketsun.flight.pick"), w - 24)) {
+            for (FormattedCharSequence row : font.split(Component.translatable(tier() == 2 ? "pocketsun.flight.pick2" : "pocketsun.flight.pick"), w - 24)) {
                 g.drawString(font, row, x + 12, ty, 0xFF93B6D0, false);
                 ty += 10;
             }

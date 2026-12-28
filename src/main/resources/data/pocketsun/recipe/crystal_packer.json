@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PCP",
+  "IFI",
+  "PSP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:phobosite_plate"
+  },
+  "C": {
+   "item": "pocketsun:deimos_crystal"
+  },
+  "I": {
+   "item": "pocketsun:iridium_ingot"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  }
+ },
+ "result": {
+  "id": "pocketsun:crystal_packer",
+  "count": 1
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "P P",
+  "CBC"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:phobosite_plate"
+  },
+  "C": {
+   "item": "pocketsun:deimos_crystal"
+  },
+  "B": {
+   "item": "pocketsun:spacesuit_boots"
+  }
+ },
+ "result": {
+  "id": "pocketsun:phobosite_suit_boots",
+  "count": 1
+ }
+}

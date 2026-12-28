@@ -14,7 +14,7 @@ for f in ["Countdown", "HeatFront", "ScorchedBlock", "FinalePayload", "Network",
     if f == "PocketSun":
         s = cut(s, '        builder.push("mars");', "        CONFIG = builder.build();"); s = re.sub(r"    public static final ModConfigSpec\.(BooleanValue|DoubleValue) .*\n|    public static final ModConfigSpec\.IntValue HAZE_CHUNKS;\n", "", s)
         s = cut(s, '\n                        .then(Commands.literal("weather")', ";\n    }\n}", "))")
-    if f == "client/SunShaders": s = s.replace("marsSky, marsDust, moonSky, voyage", "marsSky"); s = re.sub(r'.*"(mars_dust|moon_sky|voyage)".*\n', "", s)
+    if f == "client/SunShaders": s = s.replace("marsSky, marsDust, moonSky, voyage, beyond", "marsSky"); s = re.sub(r'.*"(mars_dust|moon_sky|voyage|beyond)".*\n', "", s)
     if f == "client/FinaleScreen": s = s.replace("        if (time > TITLE) title(g, time - TITLE);\n", ""); s = cut(s, "    /** Буквы по одной влетают", "    private static float clamp("); s = re.sub(r"    /\*\* Когда появляется .*\n    private static final float TITLE.*\n", "", s)
     assert "pocketsun.mars" not in s and "client.mars" not in s, (f, re.findall(r".*(?:pocketsun|client)\.mars.*", s))
     wr(P+f+".java", s)
@@ -98,6 +98,8 @@ s = s.rstrip()[:-1]+'''
 '''
 wr(P+"landing/LandingScene.java", s)
 part = rd(P+"mars/Rocket.java"); part = part[part.index("    public static final int HEIGHT = 24;"):part.index("    /** Ставит ракету в состоянии")]
+part = re.sub(r" *// второй уровень:.*\n| *if \(stage > [56] &&.*\n", "", part)          # в первой части ракета не выше первого уровня
+for a, b in (("(stage < 8 ? Mars.SHELL : h == 17 || h > 21 ? Mars.CRYSTAL_BLOCK : Mars.PHOBOSITE_PLATING).get()", "Mars.SHELL.get()"), ("(stage > 4 ? Mars.PHOBOSITE_BLOCK : Mars.SHELL).get()", "Mars.SHELL.get()"), ("(stage > 4 ? Mars.PHOBOSITE_PLATING : Mars.PLATING).get()", "Mars.PLATING.get()")): assert a in part, a; part = part.replace(a, b)
 for a, b in {"HULL_STAIRS": "POLISHED_DEEPSLATE_STAIRS", "HULL_LIGHT": "SEA_LANTERN", "HULL_GLASS": "LIGHT_BLUE_STAINED_GLASS", "HULL": "POLISHED_DEEPSLATE", "SHELL": "ORANGE_CONCRETE", "CRUST": "POLISHED_BLACKSTONE", "BASALT": "SMOOTH_BASALT", "HAZARD": "YELLOW_CONCRETE", "PLATING": "WHITE_CONCRETE"}.items(): part = part.replace(f"Mars.{a}.get()", f"Blocks.{b}").replace(f"Mars.{a} ", f"Blocks.{b} ")
 part = part.replace("(landed && stage < 3 && roll < 55 ? Mars.CRUST : Mars.BASALT).get()", "(landed && stage < 3 && roll < 55 ? Blocks.POLISHED_BLACKSTONE : Blocks.SMOOTH_BASALT)").replace("(landed && stage < 3 && roll < 55 ? Blocks.POLISHED_BLACKSTONE : Mars.BASALT).get()", "(landed && stage < 3 && roll < 55 ? Blocks.POLISHED_BLACKSTONE : Blocks.SMOOTH_BASALT)")
 assert "Mars." not in part, re.findall(r".*Mars\..*", part)
@@ -425,3 +427,5 @@ shutil.copy("settings.gradle", "prologue/settings.gradle") if os.path.exists("se
 if os.path.exists("gradle.properties"): shutil.copy("gradle.properties", "prologue/")
 open("prologue/README.md", "w").write("# Collapse planet: Prologue\n\nПервая часть мода отдельно: Солнце, гибель Земли, полёт и высадка на Марс. Марсианских блоков, предметов и существ здесь нет, планета сложена из обычных блоков игры.\n\nПапка создаётся скриптом `tools/make_prologue.py`. Ставьте либо эту часть, либо полный мод, но не оба сразу.\n")
 print("prologue ok", len(code), "java chars", {k: len(json.load(open(OUT+A+f'lang/{k}.json'))) for k in EXTRA})
+for n in ("moon_sky", "voyage", "beyond"):                       # космос после Марса первой части не нужен
+    for e in ("fsh", "json"): os.path.exists(OUT+f"resources/assets/pocketsun/shaders/core/{n}.{e}") and os.remove(OUT+f"resources/assets/pocketsun/shaders/core/{n}.{e}")

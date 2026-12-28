@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:phobosite_plating"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.rocket2"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.rocket2.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/fuel2"
+}

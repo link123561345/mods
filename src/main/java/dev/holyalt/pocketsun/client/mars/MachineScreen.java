@@ -41,6 +41,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             case SOLAR -> 0xFFF8D860;
             case LAMP -> 0xFFFF7AD8;
             case SABATIER -> 0xFF6CB8FF;
+            case PACKER -> 0xFFFF9CE0;
             case DRILL -> 0xFFF0A830;
             default -> 0xFF3CC4E8;
         };
@@ -124,6 +125,20 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 int water = (int) (34 * MenuMotion.smooth("water", menu.data.get(4) / 8000f, 0.8f));
                 g.fill(x + 85, y + 59, x + 85 + water, y + 66, 0xFF2F74E0);
                 g.fill(x + 85, y + 59, x + 85 + water, y + 61, 0xFF8CC8FF);
+            }
+            case PACKER -> {
+                MarsUi.pipe(g, x + 54, y + 34, 10, true);
+                MarsUi.pipe(g, x + 54, y + 58, 10, true);
+                // стержень наполняется кристаллами, сверху ходит пресс
+                MarsUi.box(g, x + 64, y + 22, 20, 46);
+                boolean on = menu.data.get(3) > 0;
+                int h = (int) (26 * done), press = on ? (int) (4 * Math.abs(Math.sin(minecraft.level.getGameTime() * 0.25))) : 0;
+                g.fill(x + 69, y + 36, x + 79, y + 65, 0xFF3F5078);
+                g.fill(x + 70, y + 64 - h, x + 78, y + 64, 0xFFA83C9C);
+                g.fill(x + 70, y + 64 - h, x + 73, y + 64, 0xFFFFB4EC);
+                g.fill(x + 70, y + 25, x + 78, y + 31 + press, 0xFFAEADB5);
+                g.fill(x + 68, y + 30 + press, x + 80, y + 33 + press, 0xFFF4F4FA);
+                arrow(g, x + 86, y + 46, 15, done, accent);
             }
             case REFINERY -> {
                 MarsUi.pipe(g, x + 54, y + 34, 10, true);

@@ -1,4 +1,8 @@
 """3.1.0: Фобос, Деймос, пульт управления, уровни снаряжения."""
+import os
+# ранние генераторы обходят все биомы, а у спутников нет ни мобов, ни погоды
+for n in ("phobos", "deimos"):
+    if os.path.exists(f"src/main/resources/data/pocketsun/worldgen/biome/{n}_plains.json"): os.remove(f"src/main/resources/data/pocketsun/worldgen/biome/{n}_plains.json")
 exec(open("tools/gen_terra.py").read())
 GR = ["2e2d30", "424145", "57565a", "6c6a6d", "838083", "9c9897", "b6b1ad"]; TAN = ["3a2f28", "54463a", "6e5d4c", "8a7660", "a69078", "c2ae92", "dccbb0"]
 SL = ["17161c", "23222b", "31303b", "42414e", "565564"]; CH = ["2b2624", "3f3834", "564d47", "6f655c"]
@@ -46,7 +50,7 @@ for x, c in ((2, "ff5040"), (4, "ffa83c"), (6, "58ff8c"), (9, "7ce8ff"), (11, "7
 save("block", "flight_console_front", a); dump(A+"models/block/flight_console.json", {"parent": "minecraft:block/orientable_with_bottom", "textures": {"front": i("block/flight_console_front"), "side": i("block/machine_side"), "top": i("block/machine_top"), "bottom": i("block/machine_bottom")}})
 state("flight_console", {f"facing={f_}": {"model": i("block/flight_console"), **({"y": y} if y else {})} for f_, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}); item_block("flight_console"); pulse("flight_console_front", .8, t=7)
 # --- предметы
-PHI = ["343338", "5c5b64", "8a8992", "bcbbc4", "f4f4fa"]; tint("raw_titanium", "raw_phobosite", PHI); tint("titanium_ingot", "phobosite_ingot", PHI); tint("titanium_plate", "phobosite_plate", PHI)
+PHI = ["2b2a2f", "47464d", "66656e", "8b8a93", "bab9c2"]; tint("raw_titanium", "raw_phobosite", PHI); tint("titanium_ingot", "phobosite_ingot", PHI); tint("titanium_plate", "phobosite_plate", PHI)
 art("deimos_crystal", ["........w.......", ".......wLw......", ".......wLl......", "..w...wLLl......", ".wLw..wLlm......", ".wLl..wLlm..w...", ".wLlm.wLlm.wLw..", "..wLm.wLlm.wLl..", "..wLlmwLlmwLlm..", "...wLmwLlmwLm...", "...wLlLllmLlm...", "....wLllmmlm....", ".....mmmmmm....."], {"w": "ffe4fa", "L": "ff9ce0", "l": "e060c4", "m": "7c2c78"})
 def head(src, name):                                            # рукоять остаётся титановой, меняется только голова
     a = np.array(Image.open(A+f"textures/item/{src}.png").convert("RGBA")).astype(float)[:16]; al = a[..., 3] > 0; out = np.zeros((16, 16, 3))

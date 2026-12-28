@@ -51,7 +51,7 @@ public class Machine extends BaseEntityBlock {
     private static final VoxelShape PANEL = Block.box(0, 0, 0, 16, 6, 16);
 
     public enum Kind {
-        SOLAR(20000), COMBUSTION(20000), COMPRESSOR(12000), OXYGEN(12000), REFINERY(20000), BATTERY(400000), LAMP(8000), DRILL(40000), SABATIER(24000);
+        SOLAR(20000), COMBUSTION(20000), COMPRESSOR(12000), OXYGEN(12000), REFINERY(20000), BATTERY(400000), LAMP(8000), DRILL(40000), SABATIER(24000), PACKER(40000);
 
         public final int capacity;
 
@@ -183,6 +183,7 @@ public class Machine extends BaseEntityBlock {
                 level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, x, pos.getY() + 0.45 + random.nextDouble() * 0.2, z, 0, 0.004, 0);
                 if (random.nextInt(8) == 0) level.playLocalSound(pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.4f, 0.7f, false);
             }
+            case PACKER -> level.addParticle(ParticleTypes.END_ROD, x, pos.getY() + 1.05, z, 0, 0.03, 0);
             case REFINERY -> level.addParticle(ParticleTypes.WITCH, x, pos.getY() + 0.5, z, 0, 0.05, 0);
             default -> {
             }
@@ -316,6 +317,7 @@ public class Machine extends BaseEntityBlock {
                 case OXYGEN -> slot == 0 && ice(stack) > 0;
                 case REFINERY -> slot == 0 && stack.is(Mars.HELIUM_CRYSTAL.get()) || slot == 1 && stack.is(Mars.SULFUR_DUST.get());
                 case SABATIER -> slot == 0 && ice(stack) > 0 || slot == 1 && stack.is(Mars.NICKEL.get());
+                case PACKER -> slot == 0 && stack.is(Mars.DEIMOS_CRYSTAL.get()) || slot == 1 && stack.is(Mars.EMPTY_ROD.get());
                 case SOLAR, BATTERY, LAMP, DRILL -> false;
             };
         }
@@ -345,6 +347,7 @@ public class Machine extends BaseEntityBlock {
                 case COMBUSTION -> entity.combustion();
                 case COMPRESSOR -> entity.press();
                 case REFINERY -> entity.refine();
+                case PACKER -> entity.pack();
                 case OXYGEN -> entity.oxygen((ServerLevel) level, pos);
                 case BATTERY -> entity.store();
                 case SABATIER -> entity.react((ServerLevel) level, pos);
@@ -523,6 +526,15 @@ public class Machine extends BaseEntityBlock {
             return work(ready ? new ItemStack(Mars.FUEL_CELL.get()) : ItemStack.EMPTY, 160, 40, () -> {
                 items.extractItem(0, 1, false);
                 items.extractItem(1, 2, false);
+            });
+        }
+
+        /** Четыре кристалла прессуются в один пустой стержень. */
+        private boolean pack() {
+            boolean ready = items.getStackInSlot(0).getCount() >= 4 && !items.getStackInSlot(1).isEmpty();
+            return work(ready ? new ItemStack(Mars.CRYSTAL_ROD.get()) : ItemStack.EMPTY, 240, 120, () -> {
+                items.extractItem(0, 4, false);
+                items.extractItem(1, 1, false);
             });
         }
 

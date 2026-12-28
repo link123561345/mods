@@ -109,6 +109,13 @@ public class PocketSun {
                                 .executes(context -> dev.holyalt.pocketsun.mars.Weather.set(context.getSource().getServer(), com.mojang.brigadier.arguments.StringArgumentType.getString(context, "kind")) ? 1 : 0)))
                         .then(Commands.literal("quake").then(Commands.argument("power", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3))
                                 .executes(context -> dev.holyalt.pocketsun.mars.Quake.command(context.getSource().getServer(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "power")) ? 1 : 0)))
+                        .then(Commands.literal("radiation").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                                .executes(context -> {
+                                    var data = dev.holyalt.pocketsun.mars.MarsData.get(context.getSource().getServer());
+                                    data.radiation = com.mojang.brigadier.arguments.BoolArgumentType.getBool(context, "on");
+                                    data.setDirty();
+                                    return 1;
+                                })))
                         .then(Commands.literal("terra").then(Commands.argument("percent", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 100))
                                 .executes(context -> dev.holyalt.pocketsun.mars.Terra.set(context.getSource().getServer(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "percent")) ? 1 : 0)))));
     }

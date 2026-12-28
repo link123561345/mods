@@ -177,6 +177,7 @@
   "pocketsun:phobosite_block",
   "pocketsun:phobosite_plating",
   "pocketsun:deimos_crystal_block",
-  "pocketsun:flight_console"
+  "pocketsun:flight_console",
+  "pocketsun:crystal_packer"
  ]
 }

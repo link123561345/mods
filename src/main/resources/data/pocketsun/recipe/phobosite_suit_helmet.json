@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PCP",
+  "PHP",
+  " G "
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:phobosite_plate"
+  },
+  "C": {
+   "item": "pocketsun:deimos_crystal"
+  },
+  "H": {
+   "item": "pocketsun:spacesuit_helmet"
+  },
+  "G": {
+   "item": "pocketsun:oxygen_generator"
+  }
+ },
+ "result": {
+  "id": "pocketsun:phobosite_suit_helmet",
+  "count": 1
+ }
+}

@@ -250,7 +250,7 @@ public final class MarsScreens {
             }
             build.active = ready;
             build.setMessage(Component.translatable(project == 0 ? "pocketsun.rocket.load" : "pocketsun.table.build"));
-            Component about = project == 0 ? state.near() ? Component.translatable(needs.isEmpty() ? "pocketsun.rocket.ready.sub" : "pocketsun.table.rocket.tip") : Component.translatable("pocketsun.table.far")
+            Component about = project == 0 ? state.near() ? Component.translatable(needs.isEmpty() ? "pocketsun.rocket.ready.sub" : state.stage() >= Rocket.FIRST ? "pocketsun.table.rocket.second" : "pocketsun.table.rocket.tip") : Component.translatable("pocketsun.table.far")
                     : !state.near() ? Component.translatable("pocketsun.table.far") : Component.translatable("item.pocketsun." + dev.holyalt.pocketsun.mars.Rover.Kind.values()[project - 1].id + ".tip");
             int ty = by + bh + 5;
             for (FormattedCharSequence row : font.split(about, bw)) {
@@ -284,13 +284,15 @@ public final class MarsScreens {
             for (int h = 0; h < 78; h++) {
                 double half = h < 6 ? 4 + h * 0.6 : h < 56 ? 8 : 8 * Math.sqrt(Math.max(0, 1 - Math.pow((h - 56) / 22.0, 2)));
                 int part = h < 6 ? 3 : h < 30 ? 1 : h < 44 ? 2 : h < 56 ? 1 : 4, i = (int) half;
-                boolean built = stage >= part;
+                boolean built = stage >= part, second = stage >= part + Rocket.FIRST;
                 int c = !built ? 0xFF3C74A8 : h >= 56 || h > 28 && h < 32 ? 0xFFE8853A : h > 34 && h < 40 ? 0xFF9FE0FF : 0xFFC8CED5;
                 g.fill(cx - i, base - h - 1, cx + i, base - h, c);
+                // детали второго уровня серые, с розовыми кристаллами
+                if (second) g.fill(cx - i, base - h - 1, cx + i, base - h, h > 54 && h < 58 || h > 72 || h == 32 || h == 42 ? 0xFFFF9CE0 : h % 9 == 0 ? 0xFF63626A : 0xFF9C9BA4);
                 if (built) g.fill(cx + i - 3, base - h - 1, cx + i, base - h, 0x40000000);
                 if (h < 18) {
-                    g.fill(cx - 8 - (18 - h) / 3, base - h - 1, cx - 8, base - h, stage > 0 ? 0xFFC2562A : 0xFF3C74A8);
-                    g.fill(cx + 8, base - h - 1, cx + 8 + (18 - h) / 3, base - h, stage > 0 ? 0xFF8E3524 : 0xFF3C74A8);
+                    g.fill(cx - 8 - (18 - h) / 3, base - h - 1, cx - 8, base - h, stage > 6 ? 0xFF9C9BA4 : stage > 0 ? 0xFFC2562A : 0xFF3C74A8);
+                    g.fill(cx + 8, base - h - 1, cx + 8 + (18 - h) / 3, base - h, stage > 6 ? 0xFF63626A : stage > 0 ? 0xFF8E3524 : 0xFF3C74A8);
                 }
             }
         }
@@ -298,11 +300,11 @@ public final class MarsScreens {
 
     /** Справочник: разделы слева, текст справа. */
     static class GuideScreen extends Screen implements Held {
-        private static final int PAGES = 21, TAB = 8;
+        private static final int PAGES = 22, TAB = 8;
         private static int page;
         private long turned = System.currentTimeMillis();
         private final ItemStack[] icons = {new ItemStack(Mars.HELMET.get()), new ItemStack(Mars.GENERATOR.get()), new ItemStack(Mars.HYDROPONIC.get()), new ItemStack(Mars.TITANIUM.get()),
-                new ItemStack(Mars.SOLAR.get()), new ItemStack(Mars.FIN.get()), new ItemStack(Mars.SCANNER.get()), new ItemStack(Mars.CRUST.get()), new ItemStack(Mars.ROVER_ITEMS.get(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN).get()), new ItemStack(Mars.OXYFRUIT.get()), new ItemStack(Mars.CARVED_SUN_BRICK.get()), new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Mars.id("rust_hopper_spawn_egg"))), new ItemStack(Mars.DOME_KIT.get()), new ItemStack(Mars.SEISMOGRAPH.get()), new ItemStack(Mars.IRIDIUM_ORE.get()), new ItemStack(Mars.ROD.get()), new ItemStack(Mars.METHANE_CELL.get()), new ItemStack(Mars.MAGLEV_ENGINE.get()), new ItemStack(Mars.GREENHOUSE_CORE.get()), new ItemStack(Mars.ORBITAL_MIRROR.get()), new ItemStack(Mars.PHOBOSITE_ORE.get())};
+                new ItemStack(Mars.SOLAR.get()), new ItemStack(Mars.FIN.get()), new ItemStack(Mars.SCANNER.get()), new ItemStack(Mars.CRUST.get()), new ItemStack(Mars.ROVER_ITEMS.get(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN).get()), new ItemStack(Mars.OXYFRUIT.get()), new ItemStack(Mars.CARVED_SUN_BRICK.get()), new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Mars.id("rust_hopper_spawn_egg"))), new ItemStack(Mars.DOME_KIT.get()), new ItemStack(Mars.SEISMOGRAPH.get()), new ItemStack(Mars.IRIDIUM_ORE.get()), new ItemStack(Mars.ROD.get()), new ItemStack(Mars.METHANE_CELL.get()), new ItemStack(Mars.MAGLEV_ENGINE.get()), new ItemStack(Mars.GREENHOUSE_CORE.get()), new ItemStack(Mars.ORBITAL_MIRROR.get()), new ItemStack(Mars.PHOBOSITE_ORE.get()), new ItemStack(Mars.CRYSTAL_ROD.get())};
 
         GuideScreen() {
             super(Component.translatable("item.pocketsun.colonist_guide"));
@@ -425,7 +427,7 @@ public final class MarsScreens {
             cells[0][2] = 0;
             for (int i = 0; i < cells.length; i++) {
                 int px = cx - 8 + cells[i][0], py = y + cells[i][1];
-                boolean built = cells[i][2] < state.stage();
+                boolean built = cells[i][2] < state.stage() - (state.stage() >= Rocket.FIRST && !ready ? Rocket.FIRST : 0);
                 MarsUi.slot(g, px, py);
                 g.renderItem(new ItemStack(icons[i]), px, py);
                 if (!built) g.fill(net.minecraft.client.renderer.RenderType.guiOverlay(), px, py, px + 16, py + 16, 0xB0211E29);
@@ -433,7 +435,8 @@ public final class MarsScreens {
             }
             if (state.stage() > 2 && System.currentTimeMillis() / 150 % 2 == 0) g.fill(cx - 4, y + 164, cx + 4, y + 172, 0xFF3CC4E8);
             int tx = x + 76, ty = y + 27;
-            for (int s = 0; s < Rocket.STAGES.size(); s++) {
+            int first = state.stage() >= Rocket.FIRST ? Rocket.FIRST : 0;
+            for (int s = first; s < first + Rocket.FIRST; s++) {
                 boolean done = s < state.stage(), now = s == state.stage();
                 g.drawString(font, Component.literal(done ? "✔ " : now ? "▶ " : "· ").append(Component.translatable("pocketsun.rocket.stage" + (s + 1))), tx, ty, done ? 0xFF6FE08C : now ? 0xFFFFD27A : 0xFF6A7480);
                 ty += 13;

@@ -75,6 +75,10 @@ public final class Director {
             return;
         }
         if (cut.kind() == 1) launch(mc, cut);
+        if (cut.kind() == 9) {
+            Beyond.expect();
+            return;
+        }
         boolean flight = cut.kind() == 7 || cut.kind() == 8;
         if (flight) {
             fly(mc, cut);

@@ -1,3 +1,9 @@
 {
- "values": []
+ "values": [
+  "pocketsun:phobosite_suit_helmet",
+  "pocketsun:phobosite_suit_chestplate",
+  "pocketsun:phobosite_suit_leggings",
+  "pocketsun:phobosite_suit_boots",
+  "pocketsun:deimos_fuel_rod"
+ ]
 }

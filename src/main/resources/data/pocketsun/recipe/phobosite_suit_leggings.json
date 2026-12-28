@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PPP",
+  "CLC",
+  "P P"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:phobosite_plate"
+  },
+  "C": {
+   "item": "pocketsun:deimos_crystal"
+  },
+  "L": {
+   "item": "pocketsun:spacesuit_leggings"
+  }
+ },
+ "result": {
+  "id": "pocketsun:phobosite_suit_leggings",
+  "count": 1
+ }
+}

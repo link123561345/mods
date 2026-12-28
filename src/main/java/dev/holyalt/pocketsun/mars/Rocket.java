@@ -36,7 +36,14 @@ public final class Rocket {
             List.of(need(Mars.TITANIUM_PLATE, 48), need(Mars.FIN, 4), need(Mars.NOSE, 1)),
             List.of(need(Mars.CANISTER, 16), new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 64), need(Mars.HULL_GLASS, 16)),
             List.of(need(Mars.ENGINE, 2), need(Mars.TANK, 2), new Need("pocketsun.rocket.fuel", () -> new ItemStack(Mars.METHANE_CELL.get()), stack -> stack.is(Mars.METHANE_CELL.get()) || stack.is(Mars.FUEL_CELL.get()), 16)),
-            List.of(need(Mars.NAVIGATION_CORE, 1), need(Mars.STAR_SHARD, 6), need(Mars.COPPER_PLATE, 16)));
+            List.of(need(Mars.NAVIGATION_CORE, 1), need(Mars.STAR_SHARD, 6), need(Mars.COPPER_PLATE, 16)),
+            // второй уровень
+            List.of(need(Mars.PHOBOSITE_PLATE, 48), need(Mars.TITANIUM_PLATE, 32), need(Mars.FIN, 4)),
+            List.of(need(Mars.CANISTER, 24), need(Mars.DEIMOS_CRYSTAL, 12), need(Mars.HULL_GLASS, 24)),
+            List.of(need(Mars.ENGINE, 4), need(Mars.SUPERCONDUCTOR, 8), need(Mars.CRYSTAL_ROD, 8)),
+            List.of(need(Mars.DEIMOS_CRYSTAL, 24), need(Mars.PHOBOSITE_BLOCK, 8), need(Mars.IRIDIUM, 6)));
+    /** Сколько этапов занимает ракета первого уровня. */
+    public static final int FIRST = 4;
 
     // ракета стоит к востоку от пульта
     private static final int OFFSET = 11;
@@ -138,6 +145,8 @@ public final class Rocket {
         if (landed && z == 0 && (x == -4 && h < 2 || x == -5 && h == 0)) return Mars.HULL.get().defaultBlockState();
         double d = Math.sqrt(x * x + z * z);
         double r = h < 2 ? 1.6 + h * 0.5 : h < 17 ? 3.2 : 3.2 * Math.sqrt(Math.max(0, 1 - Math.pow((h - 17) / 7.0, 2)));
+        // второй уровень: стабилизаторы выше и из фобосита, на концах кристаллы
+        if (stage > 6 && h < 8 && (x > 0 && z == 0 || x == 0) && d > 3.5 && d <= 4.2 + (h < 5 ? 0.5 : 0)) return (h == 7 || h == 4 && d > 4.2 ? Mars.CRYSTAL_BLOCK : Mars.PHOBOSITE_BLOCK).get().defaultBlockState();
         if (h < 6 && (x > 0 && z == 0 || x == 0) && d > 3.5 && d <= 4.2 + (h < 4 ? 0.5 : 0)) return stage > 0 || !landed ? Mars.SHELL.get().defaultBlockState() : h < 3 ? Mars.CRUST.get().defaultBlockState() : null;
         if (d > r + 0.3) return null;
         boolean deck = h == 2 || h == 9 || h == 14;
@@ -147,12 +156,13 @@ public final class Rocket {
         if (z == 0 && x < -2 && (h == 3 || h == 4)) return landed ? air : Mars.HAZARD.get().defaultBlockState();
         // обгоревшие и сорванные листы обшивки
         if (landed && stage == 0 && !deck && h > 4 && roll < 26) return roll < 15 ? air : Mars.CRUST.get().defaultBlockState();
-        if (h >= 17) return Mars.SHELL.get().defaultBlockState();
+        if (h >= 17) return (stage < 8 ? Mars.SHELL : h == 17 || h > 21 ? Mars.CRYSTAL_BLOCK : Mars.PHOBOSITE_PLATING).get().defaultBlockState();
         if ((h == 11 || h == 12) && (x == 0 || z == 0)) return landed && stage < 2 ? air : Mars.HULL_GLASS.get().defaultBlockState();
+        if (stage > 5 && (h == 10 || h == 13) && (x == 0 || z == 0)) return Mars.CRYSTAL_BLOCK.get().defaultBlockState();
         if (deck) return Mars.HULL.get().defaultBlockState();
-        if (h == 7 || h == 15) return Mars.SHELL.get().defaultBlockState();
+        if (h == 7 || h == 15) return (stage > 4 ? Mars.PHOBOSITE_BLOCK : Mars.SHELL).get().defaultBlockState();
         if (h == 5) return Mars.HAZARD.get().defaultBlockState();
-        return Mars.PLATING.get().defaultBlockState();
+        return (stage > 4 ? Mars.PHOBOSITE_PLATING : Mars.PLATING).get().defaultBlockState();
     }
 
     /** Ставит ракету в состоянии текущего этапа. */
@@ -185,12 +195,17 @@ public final class Rocket {
     static void complete(ServerLevel level, MarsData data) {
         data.raising = 0;
         raise(level, data, false);
-        if (data.stage >= STAGES.size()) data.air = data.food = data.fuel = 1000;
+        boolean ready = data.stage == FIRST || data.stage >= STAGES.size();
+        if (ready) data.air = data.food = data.fuel = 1000;
         level.playSound(null, Flight.base(data), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 2, 0.8f);
         for (ServerPlayer other : level.players()) {
             MarsEvents.award(other, "hull");
-            if (data.stage >= STAGES.size()) MarsEvents.award(other, "ready");
-            MarsEvents.title(other, data.stage >= STAGES.size() ? "pocketsun.rocket.ready" : "pocketsun.rocket.stage" + data.stage + ".done", data.stage >= STAGES.size() ? "pocketsun.rocket.ready.sub" : "pocketsun.rocket.stage" + (data.stage + 1));
+            if (data.stage == FIRST) MarsEvents.award(other, "ready");
+            if (data.stage >= STAGES.size()) {
+                // вся ракета улучшена: финал главы
+                MarsEvents.award(other, "rocket2");
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(other, new MarsNetwork.Cut(9, Flight.base(data), 0, ""));
+            } else MarsEvents.title(other, ready ? "pocketsun.rocket.ready" : "pocketsun.rocket.stage" + data.stage + ".done", ready ? "pocketsun.rocket.ready.sub" : "pocketsun.rocket.stage" + (data.stage + 1));
         }
         data.setDirty();
     }

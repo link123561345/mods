@@ -1,0 +1,36 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:phobosite_suit_helmet"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.suit2"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.suit2.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:phobosite_suit_helmet"
+     },
+     {
+      "items": "pocketsun:phobosite_suit_chestplate"
+     },
+     {
+      "items": "pocketsun:phobosite_suit_leggings"
+     },
+     {
+      "items": "pocketsun:phobosite_suit_boots"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/phobosite"
+}

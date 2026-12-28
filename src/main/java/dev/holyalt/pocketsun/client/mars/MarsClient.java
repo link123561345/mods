@@ -377,6 +377,15 @@ public final class MarsClient {
         int color = blink ? 0xFFFF5040 : filling ? 0xFF7CE8FF : status.safe() ? 0xFF58FF8C : 0xFFC0FBFF;
         g.drawString(mc.font, text, x + (w - mc.font.width(text)) / 2, y + h + 2, color);
         if (status.storm()) g.fill(x + 8, y + h + 13, x + w - 8, y + h + 15, mc.level.getGameTime() / 8 % 2 == 0 ? 0xFFF0A830 : 0xFF6A4A18);
+        // радиация: знак и время, которое ещё держит защита
+        if (status.shield() >= 0) {
+            int left = status.shield() / 20, ry = y + h + (status.storm() ? 18 : 14);
+            boolean bad = left < 60, flash = bad && mc.level.getGameTime() / 6 % 2 == 0;
+            int tone = status.shield() == 0 ? 0xFFFF5040 : flash ? 0xFFFFFFFF : bad ? 0xFFFFA83C : 0xFFF8E04A;
+            g.fill(x + 4, ry, x + 13, ry + 9, 0xC014121A);
+            for (int[] b : new int[][]{{4, 4}, {2, 1}, {3, 2}, {6, 1}, {5, 2}, {1, 5}, {2, 5}, {6, 5}, {7, 5}, {4, 7}, {3, 7}, {5, 7}, {2, 2}, {6, 2}, {4, 6}}) g.fill(x + 4 + b[0], ry + b[1], x + 5 + b[0], ry + b[1] + 1, tone);
+            g.drawString(mc.font, String.format("%d:%02d", left / 60, left % 60), x + 17, ry + 1, tone);
+        }
         // заряд скафандра: молния и столбик справа от баллонов
         if (status.charge() > 60) {
             float k = MenuMotion.smooth("charge", status.charge() / 1000f, 0.9f);
