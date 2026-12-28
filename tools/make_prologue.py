@@ -39,7 +39,13 @@ s = s.rstrip()[:-1]+'''
 
         @Override
         protected void init() {
+            Minecraft.getInstance().options.hideGui = true;
             if (age >= 90) button();
+        }
+
+        @Override
+        public void removed() {
+            Minecraft.getInstance().options.hideGui = hidden;
         }
 
         private void button() {

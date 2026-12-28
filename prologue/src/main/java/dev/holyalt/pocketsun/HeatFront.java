@@ -28,7 +28,7 @@ final class HeatFront {
 
     private static final int[] cursors = new int[LEAD.length];
     private static BlockPos owner;
-    private static int steam, ash;
+    private static int steam, ash, sweep;
 
     /** Начинает отсчёт частиц заново: за тик их отправляется не больше нескольких десятков. */
     static void begin(BlockPos pos, int cursor) {
@@ -51,6 +51,15 @@ final class HeatFront {
                 if (state.isAir() || state.is(PocketSun.SUN.get())) continue;
                 if (k == 0 ? evaporate(level, center, at, state) : scorch(level, center, at, side, state, k - 1)) changes++;
             }
+        }
+        // вода затекает обратно в кратер, поэтому пройденное место всё время просматривается заново
+        int passed = cursors[0];
+        for (int i = 0; i < 12000 && passed > 0; i++) {
+            if (++sweep >= passed) sweep = 0;
+            Countdown.locate(at, center, offsets[sweep]);
+            if (level.isOutsideBuildHeight(at) || !level.isLoaded(at)) continue;
+            BlockState state = level.getBlockState(at);
+            if (!state.getFluidState().isEmpty()) evaporate(level, center, at, state);
         }
         boil(level, center, at, offsets, ends, front);
     }

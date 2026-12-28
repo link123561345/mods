@@ -92,6 +92,8 @@ final class HeatParticles {
             float k = age / (float) lifetime;
             quadSize = size * (0.35f + 1.3f * (1 - (1 - k) * (1 - k)));
             alpha = thick * Math.min(1, Math.min(k * 8, (1 - k) * 1.6f));
+            var eye = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            alpha *= Mth.clamp((float) (Math.sqrt(eye.distanceToSqr(x, y, z)) - 3) / 9, 0, 1);
             // снизу пар подсвечен звездой
             gCol = Math.min(gCol, rCol - 0.08f * (1 - k));
             bCol = Math.min(1, rCol - 0.20f * (1 - k) * (1 - k));

@@ -28,8 +28,8 @@ class DustMote extends TextureSheetParticle {
         fall = 0.010f + random.nextFloat() * 0.016f;
         // мелких много, крупные редки
         float k = random.nextFloat();
-        quadSize = 0.014f + 0.030f * k * k;
-        thick = 0.55f + random.nextFloat() * 0.40f;
+        quadSize = 0.022f + 0.036f * k * k;
+        thick = 0.70f + random.nextFloat() * 0.30f;
         float warm = random.nextFloat() * 0.16f;
         setColor(1, 0.95f - warm * 0.5f, 0.86f - warm);
         alpha = 0;
@@ -70,7 +70,7 @@ class DustMote extends TextureSheetParticle {
     static void around(Minecraft mc, float open, float storm) {
         if (!PocketSun.MOTES.get()) return;
         RandomSource random = mc.level.random;
-        int count = mc.options.graphicsMode().get() == GraphicsStatus.FAST ? 2 : 6;
+        int count = mc.options.graphicsMode().get() == GraphicsStatus.FAST ? 4 : 11;
         if (open < 0.3f) count = Math.max(1, count / 3);
         var eye = mc.gameRenderer.getMainCamera().getPosition();
         for (int i = 0; i < count * (1 - 0.6f * storm); i++) {

@@ -100,7 +100,12 @@ for k in range(3):
     else: a = crack(crack(a, 602, "fffbe8", "ffffff", 13), 603, "fff0b8", "ffffff", 12)
     save("block", f"scorched_rock_{k}", a); model(f"scorched_rock_{k}", "cube_all", {"all": f"scorched_rock_{k}"})
 state("scorched_rock", {f"heat={k}": {"model": i(f"block/scorched_rock_{k}")} for k in range(3)}); pulse("scorched_rock_1", .6, t=4); pulse("scorched_rock_2", .8, t=3); more(R+"data/minecraft/tags/block/mineable/pickaxe.json", ["scorched_rock"])
-for k in range(4): Image.open(A+f"textures/particle/dust_puff_{k}.png").save(A+f"textures/particle/steam_{k}.png")
+for k in range(4):
+    a = np.zeros((16, 16, 4)); nz = tnoise(4, 720+k)*.6+tnoise(8, 740+k)*.4
+    for y in range(16):
+        for x in range(16):
+            v = max(0, 1-((x-7.5)**2+(y-7.5)**2)**.5/7.6)*(.5+.9*nz[y, x]); a[y, x] = (*[225+30*nz[y, x]]*3, 255*min(.9, round(v*1.3*6)/6))
+    Image.fromarray(a.clip(0, 255).astype("uint8")).save(A+f"textures/particle/steam_{k}.png")
 for k, r_ in enumerate((["##..", "###.", ".##.", "...."], [".#..", "###.", ".###", "..#."], ["....", ".##.", "##..", "...."])):
     a = np.zeros((4, 4, 4), "uint8")
     for y, l in enumerate(r_):
