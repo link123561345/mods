@@ -29,5 +29,5 @@ adv("titan", "maglev", "greenhouse_core", code, "goal"); adv("blue_sky", "titan"
 # вода не должна замерзать, трава и листва получают свой цвет: у холодных и сухих биомов они были бы бурыми
 for fn in sorted(os.listdir(BIO)):
     o = json.load(open(BIO+fn)); cold = fn.startswith("polar"); o["temperature"] = max(.5, o["temperature"])
-    o["effects"].update({"grass_color": int("6fa860" if cold else "86b34c" if fn[:4] in ("rust", "vall", "thar") else "9cb450", 16), "foliage_color": int("5c9450" if cold else "6ea33c", 16), "water_color": int("3f7fc8", 16), "water_fog_color": int("0c2c50", 16)}); dump(BIO+fn, o)
+    o["effects"].update({"grass_color": int("86bc78" if cold else "98cc5a" if fn[:4] in ("rust", "vall", "thar") else "b0cc60", 16), "foliage_color": int("78b068" if cold else "88c04c", 16), "water_color": int("4f94dc", 16), "water_fog_color": int("0c2c50", 16)}); dump(BIO+fn, o)
 print("terra ok")

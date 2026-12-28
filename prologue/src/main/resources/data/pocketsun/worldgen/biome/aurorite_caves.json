@@ -5,10 +5,10 @@
  "effects": {
   "fog_color": 5914506,
   "sky_color": 12159590,
-  "water_color": 4161480,
+  "water_color": 5215452,
   "water_fog_color": 797776,
-  "grass_color": 10269776,
-  "foliage_color": 7250748
+  "grass_color": 11586656,
+  "foliage_color": 8962124
  },
  "spawners": {},
  "spawn_costs": {},

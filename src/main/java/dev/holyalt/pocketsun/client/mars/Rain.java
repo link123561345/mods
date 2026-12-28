@@ -65,15 +65,15 @@ final class Rain {
             int ground = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), low = Math.max(ground, cy - 10), high = Math.max(ground, cy + 10);
             if (low >= high) continue;
             int seed = x * x * 3121 + x * 45238971 ^ z * z * 418711 + z * 13761;
-            float fall = -((mc.level.getGameTime() + seed & 31) + t % 1) / 32f * (3 + (seed >> 5 & 7) / 7f), alpha = (float) (1 - far / reach) * 0.75f * power;
+            float fall = -((mc.level.getGameTime() + seed & 31) + t % 1) / 32f * (3 + (seed >> 5 & 7) / 7f), alpha = (float) (1 - far / reach) * 0.5f * power;
             // полотно повёрнуто к камере
             double sx = -dz / far * 0.5, sz = dx / far * 0.5;
             int light = LevelRenderer.getLightColor(mc.level, new BlockPos(x, high, z));
             float v0 = low * 0.25f + fall, v1 = high * 0.25f + fall;
-            b.addVertex((float) (dx - sx), (float) (high - cam.y), (float) (dz - sz)).setUv(0, -v1).setColor(0.75f, 0.85f, 1, alpha).setLight(light);
-            b.addVertex((float) (dx + sx), (float) (high - cam.y), (float) (dz + sz)).setUv(1, -v1).setColor(0.75f, 0.85f, 1, alpha).setLight(light);
-            b.addVertex((float) (dx + sx), (float) (low - cam.y), (float) (dz + sz)).setUv(1, -v0).setColor(0.75f, 0.85f, 1, alpha).setLight(light);
-            b.addVertex((float) (dx - sx), (float) (low - cam.y), (float) (dz - sz)).setUv(0, -v0).setColor(0.75f, 0.85f, 1, alpha).setLight(light);
+            b.addVertex((float) (dx - sx), (float) (high - cam.y), (float) (dz - sz)).setUv(0, -v1).setColor(0.88f, 0.94f, 1, alpha).setLight(light);
+            b.addVertex((float) (dx + sx), (float) (high - cam.y), (float) (dz + sz)).setUv(1, -v1).setColor(0.88f, 0.94f, 1, alpha).setLight(light);
+            b.addVertex((float) (dx + sx), (float) (low - cam.y), (float) (dz + sz)).setUv(1, -v0).setColor(0.88f, 0.94f, 1, alpha).setLight(light);
+            b.addVertex((float) (dx - sx), (float) (low - cam.y), (float) (dz - sz)).setUv(0, -v0).setColor(0.88f, 0.94f, 1, alpha).setLight(light);
         }
         MeshData mesh = b.build();
         if (mesh != null) BufferUploader.drawWithShader(mesh);

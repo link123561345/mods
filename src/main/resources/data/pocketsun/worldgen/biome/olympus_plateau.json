@@ -5,7 +5,7 @@
  "effects": {
   "fog_color": 7228482,
   "sky_color": 8019026,
-  "water_color": 4161480,
+  "water_color": 5215452,
   "water_fog_color": 797776,
   "music": {
    "sound": {
@@ -21,8 +21,8 @@
    },
    "probability": 0.004
   },
-  "grass_color": 10269776,
-  "foliage_color": 7250748
+  "grass_color": 11586656,
+  "foliage_color": 8962124
  },
  "spawners": {
   "monster": [

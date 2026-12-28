@@ -5,7 +5,7 @@
  "effects": {
   "fog_color": 13156548,
   "sky_color": 11580612,
-  "water_color": 4161480,
+  "water_color": 5215452,
   "water_fog_color": 797776,
   "music": {
    "sound": {
@@ -15,8 +15,8 @@
    "max_delay": 9000,
    "replace_current_music": true
   },
-  "grass_color": 7317600,
-  "foliage_color": 6067280
+  "grass_color": 8830072,
+  "foliage_color": 7909480
  },
  "spawners": {
   "monster": [
