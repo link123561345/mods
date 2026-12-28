@@ -69,6 +69,7 @@ final class RedSky extends DimensionSpecialEffects {
         float[] moons = Moons.places(level, partial);
         shader.safeGetUniform("Moons").set(moons[0], moons[1], moons[2], moons[3]);
         shader.safeGetUniform("Air").set(0f, 0f, 0f, 0f);
+        shader.safeGetUniform("Terra").set(blue(), step(0.40f, 0.95f), wet, status == null ? 0f : (float) status.mirrors());
         RenderSystem.setShader(() -> shader);
         RenderSystem.depthMask(false);
         RenderSystem.disableDepthTest();
@@ -95,7 +96,9 @@ final class RedSky extends DimensionSpecialEffects {
     public void adjustLightmapColors(ClientLevel level, float partial, float darken, float flicker, float sky, int x, int y, Vector3f colors) {
         // во время затмения открытая равнина темнеет
         float left = 1 - 0.55f * Moons.eclipse(level, partial) * y / 15f;
-        colors.set(Math.min(1, colors.x * 1.04f) * left, colors.y * 0.985f * left, colors.z * 0.93f * left);
+        float red = 1 - blue();
+        left *= 1 - 0.22f * wet * y / 15f;
+        colors.set(Math.min(1, colors.x * (1 + 0.04f * red)) * left, colors.y * (1 - 0.015f * red) * left, colors.z * (1 - 0.07f * red) * left);
     }
 }
 

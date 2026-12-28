@@ -1,6 +1,6 @@
-# Collapse planet 2.12.0 (NeoForge 1.21.1)
+# Collapse planet 3.0.0 (NeoForge 1.21.1)
 
-Готовий мод: `dist/collapse-planet-neoforge-1.21.1-2.12.0.jar`
+Готовий мод: `dist/collapse-planet-neoforge-1.21.1-3.0.0.jar`
 
 ## Глава 2: Марс
 

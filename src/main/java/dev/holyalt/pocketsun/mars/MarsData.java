@@ -32,6 +32,10 @@ public class MarsData extends SavedData {
     public int weather, weatherLeft;
     public int nextWeather = 9000;
 
+    /** Терраформирование: тепло и газ от 0 до 100, общий прогресс, зеркала на орбите, сколько тиков они ещё наведены, пройденная ступень. */
+    public float warmth, gas, terra;
+    public int mirrors, aim, green;
+
     public static MarsData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(MarsData::new, MarsData::load), "pocketsun_mars");
     }
@@ -60,6 +64,11 @@ public class MarsData extends SavedData {
         data.weather = tag.getInt("weather");
         data.weatherLeft = tag.getInt("weatherLeft");
         if (tag.contains("nextWeather")) data.nextWeather = tag.getInt("nextWeather");
+        data.warmth = tag.getFloat("warmth");
+        data.gas = tag.getFloat("gas");
+        data.terra = tag.getFloat("terra");
+        data.mirrors = tag.getInt("mirrors");
+        data.green = tag.getInt("green");
         return data;
     }
 
@@ -86,6 +95,11 @@ public class MarsData extends SavedData {
         tag.putInt("weather", weather);
         tag.putInt("weatherLeft", weatherLeft);
         tag.putInt("nextWeather", nextWeather);
+        tag.putFloat("warmth", warmth);
+        tag.putFloat("gas", gas);
+        tag.putFloat("terra", terra);
+        tag.putInt("mirrors", mirrors);
+        tag.putInt("green", green);
         return tag;
     }
 }

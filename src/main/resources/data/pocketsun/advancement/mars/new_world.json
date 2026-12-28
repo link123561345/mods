@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "minecraft:oak_sapling"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.new_world"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.new_world.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/blue_sky"
+}

@@ -1,12 +1,12 @@
 {
  "has_precipitation": false,
- "temperature": -0.6,
+ "temperature": 0.5,
  "downfall": 0.0,
  "effects": {
   "fog_color": 13156548,
   "sky_color": 11580612,
-  "water_color": 6262687,
-  "water_fog_color": 2767424,
+  "water_color": 4161480,
+  "water_fog_color": 797776,
   "music": {
    "sound": {
     "sound_id": "pocketsun:music_mars"
@@ -14,7 +14,9 @@
    "min_delay": 3000,
    "max_delay": 9000,
    "replace_current_music": true
-  }
+  },
+  "grass_color": 7317600,
+  "foliage_color": 6067280
  },
  "spawners": {
   "monster": [

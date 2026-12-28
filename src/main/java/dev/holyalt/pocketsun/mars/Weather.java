@@ -12,8 +12,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** Редкая погода, которая бывает на настоящем Марсе. Приходит раз в несколько игровых суток. */
 public final class Weather {
-    public static final List<String> NAMES = List.of("clear", "snow", "fog", "aurora", "meteors", "lightning", "storm");
-    public static final int SNOW = 1, FOG = 2, AURORA = 3, METEORS = 4, LIGHTNING = 5;
+    public static final List<String> NAMES = List.of("clear", "snow", "fog", "aurora", "meteors", "lightning", "storm", "rain");
+    public static final int SNOW = 1, FOG = 2, AURORA = 3, METEORS = 4, LIGHTNING = 5, RAIN = 7;
 
     static void tick(ServerLevel level, MarsData data) {
         if (data.weather == LIGHTNING) {
@@ -35,6 +35,8 @@ public final class Weather {
         long hour = level.getDayTime() % 24000;
         // туман ложится на рассвете, сияние и метеоры видны ночью, снег идёт в холодные часы
         int kind = hour > 22500 || hour < 500 ? FOG : hour > 13500 && hour < 20000 ? List.of(SNOW, AURORA, METEORS).get(level.random.nextInt(3)) : 0;
+        // над ожившей планетой вместо углекислого снега и ледяного тумана идёт дождь
+        if (data.terra >= Terra.RAIN && kind != AURORA && kind != METEORS) kind = RAIN;
         if (kind == 0) data.nextWeather = 200;
         else start(level, data, kind);
     }
@@ -47,7 +49,7 @@ public final class Weather {
 
     private static void end(ServerLevel level, MarsData data) {
         data.weather = 0;
-        data.nextWeather = 30000 + level.random.nextInt(42000);
+        data.nextWeather = data.terra >= Terra.RAIN ? 7000 + level.random.nextInt(9000) : 30000 + level.random.nextInt(42000);
     }
 
     /** Разряд в пыльной буре: сухая молния без пожара и урона. */

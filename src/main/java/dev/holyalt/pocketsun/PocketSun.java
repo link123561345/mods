@@ -51,7 +51,7 @@ public class PocketSun {
     public static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue CINEMA;
     public static final ModConfigSpec.BooleanValue STORMS, METEORS, VISOR, DUST_DEVILS, HAZE, MOTION, MOTES, SCENES, QUAKES, STATIC, SUIT_SOUND;
     public static final ModConfigSpec.IntValue HAZE_CHUNKS;
-    public static final ModConfigSpec.DoubleValue OXYGEN_USE, SHAKE;
+    public static final ModConfigSpec.DoubleValue OXYGEN_USE, SHAKE, TERRA;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -65,6 +65,7 @@ public class PocketSun {
         SUIT_SOUND = builder.comment("Глухой звук снаружи, дыхание и датчики в скафандре (только у себя).").define("suitSound", true);
         QUAKES = builder.comment("Марсотрясения и разломы. Базы, ракету и постройки предшественников они не трогают.").define("marsquakes", true);
         SHAKE = builder.comment("Как сильно дрожит камера при марсотрясении. 0 = не дрожит (только у себя).").defineInRange("quakeShake", 1.0, 0.0, 2.0);
+        TERRA = builder.comment("Скорость терраформирования. 1 = обычная, 5 = впятеро быстрее.").defineInRange("terraformSpeed", 1.0, 0.0, 100.0);
         METEORS = builder.comment("Падение обломков Земли.").define("earthFragments", true);
         VISOR = builder.comment("Рамка стекла шлема на экране (только у себя).").define("helmetVisor", true);
         DUST_DEVILS = builder.comment("Пылевые смерчи на горизонте (только у себя).").define("dustDevils", true);
@@ -107,6 +108,8 @@ public class PocketSun {
                                 .suggests((context, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(dev.holyalt.pocketsun.mars.Weather.NAMES, builder))
                                 .executes(context -> dev.holyalt.pocketsun.mars.Weather.set(context.getSource().getServer(), com.mojang.brigadier.arguments.StringArgumentType.getString(context, "kind")) ? 1 : 0)))
                         .then(Commands.literal("quake").then(Commands.argument("power", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3))
-                                .executes(context -> dev.holyalt.pocketsun.mars.Quake.command(context.getSource().getServer(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "power")) ? 1 : 0)))));
+                                .executes(context -> dev.holyalt.pocketsun.mars.Quake.command(context.getSource().getServer(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "power")) ? 1 : 0)))
+                        .then(Commands.literal("terra").then(Commands.argument("percent", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 100))
+                                .executes(context -> dev.holyalt.pocketsun.mars.Terra.set(context.getSource().getServer(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "percent")) ? 1 : 0)))));
     }
 }

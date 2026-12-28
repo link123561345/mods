@@ -40,6 +40,7 @@ public final class Oxygen {
         if (level.dimension() != Mars.LEVEL) return true;
         MarsData data = MarsData.get(level.getServer());
         if (data.built && data.crash.closerThan(pos, 7)) return true;
+        if (Terra.air(level, pos)) return true;
         long cell = pos.asLong(), now = level.getGameTime();
         for (Room room : ROOMS.values()) if (room.until >= now && room.cells.contains(cell)) return true;
         return false;

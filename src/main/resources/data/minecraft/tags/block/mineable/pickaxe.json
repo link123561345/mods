@@ -160,6 +160,8 @@
   "pocketsun:grounding_rod",
   "pocketsun:sabatier_reactor",
   "pocketsun:maglev_rail",
-  "pocketsun:maglev_station"
+  "pocketsun:maglev_station",
+  "pocketsun:greenhouse_core",
+  "pocketsun:mirror_station"
  ]
 }

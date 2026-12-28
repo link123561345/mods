@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import dev.holyalt.pocketsun.mars.Machine;
 import dev.holyalt.pocketsun.mars.Mars;
 import dev.holyalt.pocketsun.mars.Seismograph;
+import dev.holyalt.pocketsun.mars.Titan;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -35,6 +36,43 @@ final class BaseRenderers {
             Minecraft mc = Minecraft.getInstance();
             mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(RenderType.cutout()), null, mc.getModelManager().getModel(BIT), 1, 1, 1, light, OverlayTexture.NO_OVERLAY, net.neoforged.neoforge.client.model.data.ModelData.EMPTY, RenderType.cutout());
             pose.popPose();
+        }
+    }
+
+    /** Голограмма недостроенной машины: два нижних незаконченных яруса уменьшенными блоками на своих местах. */
+    static class Blueprint implements BlockEntityRenderer<Titan.Entity> {
+        @Override
+        public void render(Titan.Entity titan, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+            if (titan.formed || titan.getLevel() == null) return;
+            net.minecraft.core.Direction facing = titan.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
+            net.minecraft.core.BlockPos core = titan.getBlockPos();
+            float t = Math.floorMod(titan.getLevel().getGameTime(), 72000L) + partial;
+            int first = 99;
+            for (var entry : Titan.plan(titan.mirror).entrySet()) {
+                int y = entry.getKey().getY();
+                if (y > first + 1) break;
+                net.minecraft.core.BlockPos at = Titan.at(core, facing, entry.getKey());
+                BlockState there = titan.getLevel().getBlockState(at);
+                if (there.is(entry.getValue())) continue;
+                first = Math.min(first, y);
+                float size = 0.40f + 0.05f * Mth.sin(t * 0.12f + at.getX() + at.getZ());
+                pose.pushPose();
+                pose.translate(at.getX() - core.getX() + 0.5, at.getY() - core.getY() + 0.5, at.getZ() - core.getZ() + 0.5);
+                pose.scale(size, size, size);
+                pose.translate(-0.5, -0.5, -0.5);
+                Minecraft.getInstance().getBlockRenderer().renderSingleBlock(entry.getValue().defaultBlockState(), pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+                pose.popPose();
+            }
+        }
+
+        @Override
+        public boolean shouldRenderOffScreen(Titan.Entity titan) {
+            return !titan.formed;
+        }
+
+        @Override
+        public net.minecraft.world.phys.AABB getRenderBoundingBox(Titan.Entity titan) {
+            return new net.minecraft.world.phys.AABB(titan.getBlockPos()).inflate(8, 13, 8);
         }
     }
 

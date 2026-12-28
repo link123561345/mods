@@ -45,7 +45,7 @@ final class Haze {
             forced = 0;
             return;
         }
-        int want = PocketSun.HAZE_CHUNKS.get();
+        int want = PocketSun.HAZE_CHUNKS.get() + Math.round(4 * MarsClient.blue());
         if (forced == 0 || now != Math.min(own, forced)) original = now < own ? now : 0;
         int next = original > 0 ? Math.min(original, want) : want;
         if (forced != next || now != Math.min(own, next)) mc.options.setServerRenderDistance(next);
@@ -86,7 +86,7 @@ final class Haze {
         shader.safeGetUniform("Time").set((mc.level.getGameTime() % 72000 + partial) / 20);
         // дальность, буря, открытое небо над головой, число шагов по лучу
         shader.safeGetUniform("Haze").set(end(mc), storm, open, mc.options.graphicsMode().get() == GraphicsStatus.FAST ? 0f : 10f);
-        shader.safeGetUniform("Air").set(cold, 1 - cold, 0f, flash);
+        shader.safeGetUniform("Air").set(cold, 1 - cold, MarsClient.blue(), flash);
         int r = (int) (255 * Math.min(1, fog[0])), g = (int) (255 * Math.min(1, fog[1])), b = (int) (255 * Math.min(1, fog[2]));
         RenderSystem.setShader(() -> shader);
         // режим смешивания у шейдера запоминается игрой, поэтому включаем его сами

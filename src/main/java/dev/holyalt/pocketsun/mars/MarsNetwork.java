@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 @EventBusSubscriber(modid = "pocketsun", bus = EventBusSubscriber.Bus.MOD)
 public final class MarsNetwork {
     /** Кислород и погода для интерфейса. */
-    public record Status(int air, int max, boolean safe, boolean storm, int weather, int charge) implements CustomPacketPayload {
+    public record Status(int air, int max, boolean safe, boolean storm, int weather, int charge, int terra, int mirrors) implements CustomPacketPayload {
         public static final Type<Status> TYPE = new Type<>(Mars.id("mars_status"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Status> CODEC = StreamCodec.of((buf, p) -> {
             buf.writeVarInt(p.air);
@@ -23,7 +23,9 @@ public final class MarsNetwork {
             buf.writeBoolean(p.storm);
             buf.writeVarInt(p.weather);
             buf.writeVarInt(p.charge);
-        }, buf -> new Status(buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt()));
+            buf.writeVarInt(p.terra);
+            buf.writeVarInt(p.mirrors);
+        }, buf -> new Status(buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
 
         @Override
         public Type<Status> type() {
@@ -64,7 +66,7 @@ public final class MarsNetwork {
         }
     }
 
-    /** Короткая сцена: 1 - сборка этапа ракеты (a - этап), 2 - пробуждение стража (a - существо), 3 - облёт подземелья (a - размах), 4 - рассыпается печать, 5 - раскрывается разлом (a - направление в градусах * 100 + половина длины). */
+    /** Короткая сцена: 1 - сборка этапа ракеты (a - этап), 2 - пробуждение стража (a - существо), 3 - облёт подземелья (a - размах), 4 - рассыпается печать, 6 - новая ступень терраформирования (a - ступень), 5 - раскрывается разлом (a - направление в градусах * 100 + половина длины). */
     public record Cut(int kind, net.minecraft.core.BlockPos pos, int a, String text) implements CustomPacketPayload {
         public static final Type<Cut> TYPE = new Type<>(Mars.id("cut"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Cut> CODEC = StreamCodec.of((buf, p) -> {
@@ -111,6 +113,22 @@ public final class MarsNetwork {
         }
     }
 
+    /** Пульт терраформирования. values: сколько блоков не хватает, всего блоков, заряд в сотнях, запас, горение, зеркала, тепло, газ и прогресс в десятых процента, работает, зеркала наведены. */
+    public record TerraState(boolean open, boolean mirror, boolean formed, int[] values) implements CustomPacketPayload {
+        public static final Type<TerraState> TYPE = new Type<>(Mars.id("terra_state"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, TerraState> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeBoolean(p.open);
+            buf.writeBoolean(p.mirror);
+            buf.writeBoolean(p.formed);
+            buf.writeVarIntArray(p.values);
+        }, buf -> new TerraState(buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readVarIntArray()));
+
+        @Override
+        public Type<TerraState> type() {
+            return TYPE;
+        }
+    }
+
     /** Показывает сцену всем, кто рядом. */
     static void cut(net.minecraft.server.level.ServerLevel level, int kind, net.minecraft.core.BlockPos pos, int a, double near) {
         for (ServerPlayer player : level.players()) if (player.blockPosition().closerThan(pos, near)) PacketDistributor.sendToPlayer(player, new Cut(kind, pos, a, ""));
@@ -148,7 +166,7 @@ public final class MarsNetwork {
         }
     }
 
-    /** Команды с клиента: 0 - высадиться после катсцены, 2 - сцена посадки началась, 3 - закончилась, 4 - обновить пульт базы. */
+    /** Команды с клиента: 0 - высадиться после катсцены, 2 - сцена посадки началась, 3 - закончилась, 4 - обновить пульт базы, 5 - пульт терраформирования. */
     public record Action(int kind) implements CustomPacketPayload {
         public static final Type<Action> TYPE = new Type<>(Mars.id("mars_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = StreamCodec.of((buf, p) -> buf.writeVarInt(p.kind), buf -> new Action(buf.readVarInt()));
@@ -161,13 +179,14 @@ public final class MarsNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("7");
+        var registrar = event.registrar("8");
         registrar.playToClient(Status.TYPE, Status.CODEC, (payload, context) -> MarsClient.accept(payload));
         registrar.playToClient(RocketState.TYPE, RocketState.CODEC, (payload, context) -> MarsScreens.rocket(payload));
         registrar.playToClient(Scene.TYPE, Scene.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.LandingScene.expect(payload));
         registrar.playToClient(Cut.TYPE, Cut.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.Director.play(payload));
         registrar.playToClient(Shake.TYPE, Shake.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.Tremor.start(payload));
         registrar.playToClient(BaseState.TYPE, BaseState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.BaseScreen.accept(payload));
+        registrar.playToClient(TerraState.TYPE, TerraState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.TerraScreen.accept(payload));
         registrar.playToClient(Table.TYPE, Table.CODEC, (payload, context) -> MarsScreens.table(payload));
         registrar.playToServer(Assemble.TYPE, Assemble.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) AssemblyTable.assemble(player, payload.table, payload.project);
@@ -178,12 +197,15 @@ public final class MarsNetwork {
             else if (payload.kind == 2) Landing.begin(player);
             else if (payload.kind == 3) Landing.finish(player);
             else if (payload.kind == 4) Base.refresh(player);
+            else if (payload.kind == 5) Titan.refresh(player);
         });
     }
 
     @SubscribeEvent
     public static void capabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, Mars.MACHINE_ENTITY.get(), (machine, side) -> machine.energy);
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, Mars.TITAN_ENTITY.get(), (titan, side) -> titan.energy);
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, Mars.TITAN_ENTITY.get(), (titan, side) -> titan.items);
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, Mars.CABLE_ENTITY.get(), (cable, side) -> cable.energy);
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, Mars.MACHINE_ENTITY.get(), (machine, side) -> machine.outside);
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, Mars.MACHINE_ENTITY.get(), (machine, side) -> machine.kind == Machine.Kind.SABATIER ? machine.tank : null);

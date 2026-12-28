@@ -1,12 +1,14 @@
 {
  "has_precipitation": false,
- "temperature": 0.2,
+ "temperature": 0.5,
  "downfall": 0.0,
  "effects": {
   "fog_color": 12878938,
   "sky_color": 11830884,
-  "water_color": 6262687,
-  "water_fog_color": 2767424
+  "water_color": 4161480,
+  "water_fog_color": 797776,
+  "grass_color": 10269776,
+  "foliage_color": 7250748
  },
  "spawners": {},
  "spawn_costs": {},

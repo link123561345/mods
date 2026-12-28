@@ -77,6 +77,8 @@ public final class MarsClient {
             status = null;
             storm = 0;
             SuitSound.off();
+            terra = -1;
+            wet = 0;
             return;
         }
         if (mc.isPaused()) return;
@@ -99,12 +101,17 @@ public final class MarsClient {
                 else mc.level.addParticle(Mars.DUST.get(), x, y, z, Math.cos(angle) * gust, (random.nextDouble() - 0.4) * 0.05, Math.sin(angle) * gust);
             }
         }
+        if (status != null) terra = terra < 0 ? status.terra() / 1000f : terra + Mth.clamp((status.terra() / 1000f - terra) * 0.02f, -0.004f, 0.004f);
+        wet += Mth.clamp((status != null && status.weather() == dev.holyalt.pocketsun.mars.Weather.RAIN ? 1 : 0) - wet, -0.006f, 0.006f);
+        Rain.tick(mc, wet);
         weather(mc, open);
         SuitSound.tick(mc, status);
         eclipse(mc, open);
         if (status != null && status.charge() > 350 && mc.level.getGameTime() % 22 == 0 && random(mc) < status.charge() / 1000f) Sounds.play("static", SoundSource.PLAYERS, 0.12f + status.charge() / 4000f, 0.9f + random(mc) * 0.3f);
-        DustMote.around(mc, open, storm);
-        snakes(mc, open);
+        if (blue() < 0.5f) {
+            DustMote.around(mc, open, storm);
+            snakes(mc, open);
+        }
         ambience(mc);
         if (--wind <= 0 && status != null && status.storm()) {
             Sounds.play("storm", SoundSource.WEATHER, 0.25f + 0.75f * Math.max(storm, open * 0.6f));
@@ -119,7 +126,26 @@ public final class MarsClient {
     public static void level(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
         if (!onMars()) return;
         if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES) Tracks.render(event);
-        if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL) Haze.render(event, storm, air(2) * 0.9f + air(1) * 0.25f, flash);
+        if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL) Haze.render(event, storm, air(2) * 0.9f + air(1) * 0.25f + wet * 0.12f, flash);
+        if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL) Rain.render(event, wet);
+    }
+
+    /** Прогресс терраформирования для картинки, от 0 до 1; -1, пока сервер не сообщил. */
+    private static float terra = -1, wet;
+
+    private static float step(float from, float to) {
+        float k = Mth.clamp((terra - from) / (to - from), 0, 1);
+        return k * k * (3 - 2 * k);
+    }
+
+    /** Насколько небо уже голубое. */
+    static float blue() {
+        return step(0.28f, 0.82f);
+    }
+
+    /** Сцена новой ступени начинается со старого неба, и оно меняется на глазах. */
+    static void rewind(float to) {
+        terra = Math.min(terra, to);
     }
 
     /** Плавная сила погоды: снег, туман, сияние, метеоры; отдельно вспышка. */
@@ -136,7 +162,7 @@ public final class MarsClient {
             if (mc.level.getBrightness(LightLayer.SKY, BlockPos.containing(x, y, z)) >= 14) mc.level.addParticle(Mars.DRY_SNOW.get(), x, y, z, 0.02 + random.nextDouble() * 0.02, -0.05 - random.nextDouble() * 0.03, 0.01);
         }
         // лёгкие порывы поднимают пыль и в ясный день
-        if (storm < 0.05f && open > 0.9f && random.nextInt(3) == 0) {
+        if (storm < 0.05f && open > 0.9f && blue() < 0.4f && random.nextInt(3) == 0) {
             double x = mc.player.getX() + (random.nextDouble() - 0.5) * 36, z = mc.player.getZ() + (random.nextDouble() - 0.5) * 36;
             int y = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
             if (Math.abs(y - mc.player.getY()) < 9 && mc.level.getBlockState(BlockPos.containing(x, y - 0.5, z)).is(Mars.GROUND)) mc.level.addParticle(Mars.DUST.get(), x, y + 0.15, z, 0.10 + random.nextDouble() * 0.08, 0.012, 0.05);
@@ -219,7 +245,7 @@ public final class MarsClient {
         }
         if (!PocketSun.DUST_DEVILS.get()) return;
         if (devil <= 0) {
-            if (random.nextInt(900) != 0 || !mc.level.isDay() || storm > 0.1f) return;
+            if (random.nextInt(900) != 0 || !mc.level.isDay() || storm > 0.1f || blue() > 0.4f) return;
             double angle = random.nextDouble() * Math.PI * 2, far = 24 + random.nextDouble() * 30;
             devilX = mc.player.getX() + Math.cos(angle) * far;
             devilZ = mc.player.getZ() + Math.sin(angle) * far;
@@ -261,7 +287,17 @@ public final class MarsClient {
 
     @SubscribeEvent
     public static void fogColor(ViewportEvent.ComputeFogColor event) {
-        if (!onMars() || storm < 0.01f) return;
+        if (!onMars()) return;
+        float clear = blue();
+        if (clear > 0.01f) {
+            Minecraft mc = Minecraft.getInstance();
+            float up = Mth.cos(mc.level.getSunAngle((float) event.getPartialTick())), day = Mth.clamp(up * 2.6f + 0.42f, 0, 1), low = Mth.clamp(1 - Math.abs(up - 0.04f) * 3.2f, 0, 1) * 0.75f, gray = 1 - 0.45f * wet;
+            float r = Mth.lerp(day, 0.030f, Mth.lerp(low, 0.60f, 0.86f) * gray), g = Mth.lerp(day, 0.042f, Mth.lerp(low, 0.76f, 0.62f) * gray), b = Mth.lerp(day, 0.085f, Mth.lerp(low, 0.94f, 0.52f) * (1 - 0.52f * wet));
+            event.setRed(Mth.lerp(clear, event.getRed(), r));
+            event.setGreen(Mth.lerp(clear, event.getGreen(), g));
+            event.setBlue(Mth.lerp(clear, event.getBlue(), b));
+        }
+        if (storm < 0.01f) return;
         float light = 0.25f + 0.75f * Math.min(1, event.getRed() * 1.4f);
         event.setRed(event.getRed() + (0.62f * light - event.getRed()) * storm);
         event.setGreen(event.getGreen() + (0.36f * light - event.getGreen()) * storm);
@@ -372,6 +408,7 @@ public final class MarsClient {
             float[] moons = dev.holyalt.pocketsun.mars.Moons.places(level, partial);
             shader.safeGetUniform("Moons").set(moons[0], moons[1], moons[2], moons[3]);
             shader.safeGetUniform("Air").set(air(3), air(4), Math.max(air(1), air(2) * 0.5f), flash);
+            shader.safeGetUniform("Terra").set(blue(), step(0.40f, 0.95f), wet, status == null ? 0f : (float) status.mirrors());
             RenderSystem.setShader(() -> shader);
             RenderSystem.depthMask(false);
             RenderSystem.disableDepthTest();
@@ -398,7 +435,9 @@ public final class MarsClient {
         public void adjustLightmapColors(ClientLevel level, float partial, float darken, float flicker, float sky, int x, int y, Vector3f colors) {
             // во время затмения открытая равнина темнеет
             float left = 1 - 0.55f * dev.holyalt.pocketsun.mars.Moons.eclipse(level, partial) * y / 15f;
-            colors.set(Math.min(1, colors.x * 1.04f) * left, colors.y * 0.985f * left, colors.z * 0.93f * left);
+            float red = 1 - blue();
+            left *= 1 - 0.22f * wet * y / 15f;
+            colors.set(Math.min(1, colors.x * (1 + 0.04f * red)) * left, colors.y * (1 - 0.015f * red) * left, colors.z * (1 - 0.07f * red) * left);
         }
     }
 
@@ -497,6 +536,7 @@ public final class MarsClient {
             LifeRenderer.register(event);
             event.registerBlockEntityRenderer(Mars.TABLE_ENTITY.get(), context -> new Hologram());
             event.registerBlockEntityRenderer(Mars.MACHINE_ENTITY.get(), context -> new BaseRenderers.Drill());
+            event.registerBlockEntityRenderer(Mars.TITAN_ENTITY.get(), context -> new BaseRenderers.Blueprint());
             event.registerBlockEntityRenderer(Mars.SEISMOGRAPH_ENTITY.get(), context -> new BaseRenderers.Needle());
         }
 

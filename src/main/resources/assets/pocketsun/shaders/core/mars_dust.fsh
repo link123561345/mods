@@ -7,7 +7,7 @@ uniform vec3 Cam;
 uniform vec3 SunDir;
 uniform float Time;
 uniform vec4 Haze;
-// x - ледяной туман, y - сила ветра у земли, w - вспышка разряда
+// x - ледяной туман, y - сила ветра у земли, z - насколько воздух уже чистый и влажный, w - вспышка разряда
 uniform vec4 Air;
 
 in vec2 uv;
@@ -44,13 +44,15 @@ void main() {
 
     // общая дымка: рядом чисто, к краю непрозрачно
     float veil = 1.0 - exp(-pow(d * (1.75 + 2.8 * Air.x), 2.6 - 0.9 * Air.x));
+    // над ожившей планетой пыли нет, остаётся лёгкая синева вдали
+    veil = mix(veil, 1.0 - exp(-pow(d * (1.25 + 3.0 * Air.x), 3.4)), Air.z);
     veil = max(veil, smoothstep(0.80, 0.99, d));
 
     // клубы пыли: луч проходит через объём, каждый клуб освещён солнцем и затеняет то, что за ним
     float cover = 0.0, lit = 0.0;
     int steps = int(Haze.w);
     float fog = Air.x, gust = 0.55 + 0.45 * sin(Time * 0.11) * sin(Time * 0.047 + 2.0);
-    if (steps > 0 && open > 0.02) {
+    if (steps > 0 && open > 0.02 && Air.z < 0.98) {
         float reach = min(dist, 84.0);
         // шахматный сдвиг даёт гораздо меньше зерна, чем случайный
         float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
@@ -74,6 +76,7 @@ void main() {
             clear *= 1.0 - a;
         }
         lit = cover > 0.001 ? lit / cover : 0.8;
+        cover *= 1.0 - Air.z;
     }
 
     // струйки песка бегут по самой земле, вытянутые по ветру
@@ -84,7 +87,7 @@ void main() {
         float snake = noise(vec3(along.x * 0.16 - Time * 2.1, along.y * 1.5 + sin(along.x * 0.25 - Time * 0.9) * 0.9, 1.0)) * 0.65 + noise(vec3(along.x * 0.5 - Time * 4.0, along.y * 4.2, 4.0)) * 0.35;
         // только на горизонтальной поверхности
         vec3 flatn = normalize(cross(dFdx(pos), dFdy(pos)));
-        sand = smoothstep(0.60, 0.84, snake) * smoothstep(0.75, 0.95, abs(flatn.y)) * smoothstep(60.0, 25.0, dist) * smoothstep(2.0, 6.0, dist) * (0.20 * gust * Air.y + 0.45 * storm);
+        sand = smoothstep(0.60, 0.84, snake) * smoothstep(0.75, 0.95, abs(flatn.y)) * smoothstep(60.0, 25.0, dist) * smoothstep(2.0, 6.0, dist) * (0.20 * gust * Air.y + 0.45 * storm) * (1.0 - Air.z);
     }
 
     float amount = veil;
@@ -100,7 +103,7 @@ void main() {
     float toSun = max(dot(dir, SunDir), 0.0), day = clamp(SunDir.y * 3.0 + 0.35, 0.0, 1.0), dusk = exp(-SunDir.y * SunDir.y * 26.0);
     vec3 col = tint.rgb;
     col += vec3(0.20, 0.13, 0.07) * pow(toSun, 5.0) * day * open;
-    col += vec3(-0.02, 0.05, 0.12) * pow(toSun, 9.0) * dusk * open;
+    col += mix(vec3(-0.02, 0.05, 0.12), vec3(0.22, 0.10, -0.02), Air.z) * pow(toSun, 9.0) * dusk * open;
     // освещённые клубы и холодный туман
     float share = cover * open / max(0.02, amount);
     col *= mix(1.0, 0.72 + 0.42 * lit, clamp(share, 0.0, 1.0));

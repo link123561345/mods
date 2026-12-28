@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PIP",
+  "WSW",
+  "PIP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "I": {
+   "item": "pocketsun:iridium_ingot"
+  },
+  "W": {
+   "item": "pocketsun:solar_wing"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  }
+ },
+ "result": {
+  "id": "pocketsun:orbital_mirror",
+  "count": 1
+ }
+}

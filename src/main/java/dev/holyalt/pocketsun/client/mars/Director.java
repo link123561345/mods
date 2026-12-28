@@ -83,7 +83,7 @@ public final class Director {
         later = null;
         scene = cut;
         time = 0;
-        length = cut.kind() == 1 ? Rocket.BUILD + 34 : cut.kind() == 2 ? MarsMobs.Sentinel.WAKE + 16 : cut.kind() == 5 ? 150 : 120;
+        length = cut.kind() == 1 ? Rocket.BUILD + 34 : cut.kind() == 2 ? MarsMobs.Sentinel.WAKE + 16 : cut.kind() == 5 ? 150 : cut.kind() == 6 ? 190 : 120;
         center = Vec3.atBottomCenterOf(cut.pos());
         if (cut.kind() == 3) center = new Vec3(center.x, mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, cut.pos().getX(), cut.pos().getZ()), center.z);
         angle = Math.atan2(mc.player.getZ() - center.z, mc.player.getX() - center.x);
@@ -92,6 +92,11 @@ public final class Director {
             // сбоку от трещины, с той стороны, где вид свободнее
             double line = Math.toRadians(cut.a() / 100), far = cut.a() % 100 * 0.75 + 13;
             angle = Shots.pick(new double[]{line + 1.25, line - 1.9, line + 1.9, line - 1.25, line + 0.8, line - 2.35}, a -> new Vec3[]{Shots.around(center, a, far, 9), center.add(0, 2, 0), Shots.around(center, a + 0.15, far * 0.95, 10), center.add(0, 2, 0), Shots.around(center, a + 0.4, far * 0.8, 13), center.add(0, 1, 0)});
+        }
+        if (cut.kind() == 6) {
+            // спиной к светилу, туда, где дальше видно; небо меняется прямо в кадре
+            angle = Shots.pick(new double[]{0.6, 1.4, 2.2, 3.0, 3.8, 4.6, 5.4, 6.2}, a -> new Vec3[]{Shots.around(center, a, 9, 4), Shots.around(center, a + Math.PI, 30, 6), Shots.around(center, a + 0.5, 11, 12), Shots.around(center, a + 0.5 + Math.PI, 40, 8)});
+            MarsClient.rewind(new float[]{0, 0, 0.18f, 0.42f, 0.60f, 0.74f}[Mth.clamp(cut.a(), 0, 5)]);
         }
         camera = new Marker(EntityType.MARKER, mc.level);
         hidden = mc.options.hideGui;
@@ -251,6 +256,12 @@ public final class Director {
             Shots.place(camera, Shots.around(center, angle + 0.45 * k, far * (1 - 0.42 * k), 12 + 13 * k), center.add(0, -3 - 5 * k, 0), cut);
             Shots.lens(64 - 6 * k, (float) far, 0.25f, cut);
             Shots.body(0.35f, 0, 0, cut);
+        } else if (scene.kind() == 6) {
+            float k = Shots.glide(time / (float) length);
+            double turn = angle + 0.9 * k;
+            Shots.place(camera, Shots.around(center, turn, 8 + 5 * k, 2.6 + 13 * k), Shots.around(center, turn + Math.PI, 30, 5 + 9 * k), cut);
+            Shots.lens(72 - 8 * k, 40, 0.1f, cut);
+            Shots.body(0.35f, 0, 0, cut);
         } else {
             float k = Shots.glide(time / (float) length);
             double span = scene.a();
@@ -331,7 +342,7 @@ public final class Director {
             if (dark > 0.02f) g.fill(0, 0, width, height, (int) (255 * Math.min(1, dark)) << 24);
             if (scene.text().isEmpty()) return;
             String name = Component.translatable(scene.text()).getString(), under = scene.kind() != 2 ? Component.translatable(scene.text() + ".sub").getString() : "";
-            float from = scene.kind() == 2 ? 1.9f : scene.kind() == 5 ? 3.2f : 1;
+            float from = scene.kind() == 2 ? 1.9f : scene.kind() == 5 ? 3.2f : scene.kind() == 6 ? 2.2f : 1;
             Shots.name(g, font, width, height * 7 / 10, name, under, t / 20 - from, left / 20);
         }
     }

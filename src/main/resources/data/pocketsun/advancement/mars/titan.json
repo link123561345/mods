@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:greenhouse_core"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.titan"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.titan.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/maglev"
+}

@@ -1,0 +1,33 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "IGI",
+  "SFS",
+  "PCP"
+ ],
+ "key": {
+  "I": {
+   "item": "pocketsun:iridium_ingot"
+  },
+  "G": {
+   "item": "pocketsun:star_glass"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "P": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "C": {
+   "item": "pocketsun:camera_mast"
+  }
+ },
+ "result": {
+  "id": "pocketsun:mirror_station",
+  "count": 1
+ }
+}

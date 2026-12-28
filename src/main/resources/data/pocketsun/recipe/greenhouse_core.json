@@ -1,0 +1,33 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "IMI",
+  "SFS",
+  "PTP"
+ ],
+ "key": {
+  "I": {
+   "item": "pocketsun:iridium_ingot"
+  },
+  "M": {
+   "item": "pocketsun:methane_cell"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "P": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "T": {
+   "item": "pocketsun:fuel_tank"
+  }
+ },
+ "result": {
+  "id": "pocketsun:greenhouse_core",
+  "count": 1
+ }
+}

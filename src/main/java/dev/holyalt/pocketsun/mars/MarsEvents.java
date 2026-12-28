@@ -74,7 +74,7 @@ public final class MarsEvents {
         if (player.isAlive() && !player.isCreative() && !player.isSpectator()) {
             if (safe) air += 40;
             else {
-                double use = (Oxygen.hasHelmet(player) ? data.storm > 0 ? 1.5 : 1 : 40) * PocketSun.OXYGEN_USE.get();
+                double use = (Oxygen.hasHelmet(player) ? data.storm > 0 ? 1.5 : 1 : 40) * PocketSun.OXYGEN_USE.get() * Terra.thin(data.terra);
                 if (player.getInventory().hasAnyMatching(stack -> stack.is(Mars.BREATH_AMULET.get()))) use *= 0.5;
                 air -= (int) use + (player.getRandom().nextDouble() < use % 1 ? 1 : 0);
             }
@@ -83,7 +83,7 @@ public final class MarsEvents {
         } else air = max;
         player.setData(Mars.AIR.get(), air);
         Static.player(player, data.storm > 0, safe && !(player.getVehicle() instanceof Rover));
-        if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.storm > 0, data.weather, player.getData(Mars.CHARGE.get())));
+        if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.storm > 0, data.weather, player.getData(Mars.CHARGE.get()), Math.round(data.terra * 10), data.aim > 0 ? data.mirrors : 0));
     }
 
     /** Водитель чинит и заправляет марсоход, не выходя из него. */
@@ -120,9 +120,11 @@ public final class MarsEvents {
         data.setDirty();
         Base.tick(level);
         Quake.tick(level, data);
+        Terra.tick(level, data);
         if (data.raising > 0 && --data.raising == 0) Rocket.complete(level, data);
         if (data.touchdown > 0 && --data.touchdown == 0 && !data.touched) Rocket.touch(level, data);
-        if (!PocketSun.STORMS.get()) data.storm = 0;
+        // влажная почва больше не поднимается в воздух
+        if (!PocketSun.STORMS.get() || data.terra >= Terra.RAIN) data.storm = 0;
         else if (data.storm > 0) {
             data.storm--;
             if (level.getGameTime() % 10 == 0) storm(level);
@@ -139,7 +141,7 @@ public final class MarsEvents {
         } else if (data.nextStorm == 600) say(level, "pocketsun.storm.soon");
         Weather.tick(level, data);
         if (PocketSun.METEORS.get() && --data.nextMeteor <= 0) {
-            data.nextMeteor = 6000 + level.random.nextInt(9000);
+            data.nextMeteor = (6000 + level.random.nextInt(9000)) * (data.terra >= Terra.RAIN ? 4 : 1);
             meteor(level);
         }
     }
@@ -188,7 +190,13 @@ public final class MarsEvents {
     /** Растения растут только там, где есть воздух. */
     @SubscribeEvent
     public static void grow(CropGrowEvent.Pre event) {
-        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Mars.LEVEL && !Oxygen.breathable(level, event.getPos())) event.setResult(CropGrowEvent.Pre.Result.DO_NOT_GROW);
+        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Mars.LEVEL && !Oxygen.breathable(level, event.getPos()) && !Terra.fertile(level, event.getPos())) event.setResult(CropGrowEvent.Pre.Result.DO_NOT_GROW);
+    }
+
+    /** Саженцы ждут того же воздуха, что и посевы. */
+    @SubscribeEvent
+    public static void tree(net.neoforged.neoforge.event.level.BlockGrowFeatureEvent event) {
+        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Mars.LEVEL && !Oxygen.breathable(level, event.getPos()) && !Terra.fertile(level, event.getPos())) event.setCanceled(true);
     }
 
     /** Сон на Марсе переводит общие часы. */
@@ -229,5 +237,6 @@ public final class MarsEvents {
     public static void stopped(ServerStoppedEvent event) {
         Oxygen.clear();
         Static.clear();
+        Terra.clear();
     }
 }
