@@ -92,4 +92,20 @@ for n, step, sp_, se, salt, b_ in (("observatory", "surface_structures", 32, 14,
 tag("worldgen/structure", "ruins", ["sun_temple", "ark", "catacombs", "observatory", "frost_crypt", "mine", "citadel"])
 for n, ic in (("observatory", "star_map"), ("frost_crypt", "carved_ice_bricks"), ("mine", "mine_beam"), ("citadel", "ancient_seal")): adv(n, "not_first", ic, inside(n))
 q_ = np.full((8, 8, 4), 0, "uint8"); q_[2:6, 2:6] = 255; Image.fromarray(q_).save(A+"textures/particle/dust_mote.png"); dump(A+"particles/dust_mote.json", {"textures": [i("dust_mote")]})
+# --- обугленный блок и частицы жара
+CHAR = ["100c0e", "1c1618", "2a2224", "3a3032", "4c4042"]
+for k in range(3):
+    a = soft([CHAR, ["1c1214", "2e1c1c", "442624", "5a302a", "6e3c30"], ["b8481c", "e87a28", "ffb040", "ffd878", "fff4c8"]][k], 601, .25, .5)
+    if k < 2: a = crack(crack(a, 602, "0a0608" if k == 0 else "ff8a28", CHAR[4] if k == 0 else "ffd060", 13), 603, "0a0608" if k == 0 else "f4641c", CHAR[4] if k == 0 else "ffb040", 12)
+    else: a = crack(crack(a, 602, "fffbe8", "ffffff", 13), 603, "fff0b8", "ffffff", 12)
+    save("block", f"scorched_rock_{k}", a); model(f"scorched_rock_{k}", "cube_all", {"all": f"scorched_rock_{k}"})
+state("scorched_rock", {f"heat={k}": {"model": i(f"block/scorched_rock_{k}")} for k in range(3)}); pulse("scorched_rock_1", .6, t=4); pulse("scorched_rock_2", .8, t=3); more(R+"data/minecraft/tags/block/mineable/pickaxe.json", ["scorched_rock"])
+for k in range(4): Image.open(A+f"textures/particle/dust_puff_{k}.png").save(A+f"textures/particle/steam_{k}.png")
+for k, r_ in enumerate((["##..", "###.", ".##.", "...."], [".#..", "###.", ".###", "..#."], ["....", ".##.", "##..", "...."])):
+    a = np.zeros((4, 4, 4), "uint8")
+    for y, l in enumerate(r_):
+        for x, ch in enumerate(l):
+            if ch == "#": a[y, x] = 255
+    Image.fromarray(a).save(A+f"textures/particle/ember_ash_{k}.png")
+dump(A+"particles/steam.json", {"textures": [i(f"steam_{k}") for k in range(4)]}); dump(A+"particles/ember_ash.json", {"textures": [i(f"ember_ash_{k}") for k in range(3)]})
 print("vaults ok")

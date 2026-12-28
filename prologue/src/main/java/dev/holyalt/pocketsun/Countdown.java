@@ -90,7 +90,12 @@ public final class Countdown {
         }
     }
 
-    private static int hash(int x, int y, int z) {
+    /** Распаковывает смещение блока от центра. */
+    static void locate(BlockPos.MutableBlockPos at, BlockPos center, int packed) {
+        at.setWithOffset(center, (packed >>> 18) - 256, (packed >>> 9 & 511) - 256, (packed & 511) - 256);
+    }
+
+    static int hash(int x, int y, int z) {
         int h = x * 73428767 ^ y * 9122831 ^ z * 4384243;
         h ^= h >>> 13;
         h *= 1274126177;
@@ -128,11 +133,13 @@ public final class Countdown {
     private static void clear(ServerLevel level, SunData data, int elapsed) {
         int max = (Integer) PocketSun.RADIUS.get();
         if (max <= 0) return;
-        prepare(max);
+        // жар идёт чуть дальше самого разрушения
+        prepare(max + HeatFront.MARGIN);
         float front = Timeline.front(elapsed, max);
         // ends[k] - сколько смещений имеют ключ меньше k
-        int allowed = elapsed >= Timeline.DURATION ? offsets.length
-                : ends[Math.min(ends.length - 1, (int) (front * 4))];
+        int allowed = ends[Math.min(ends.length - 1, (int) (front * 4) + (elapsed >= Timeline.DURATION ? 6 : 0))];
+        HeatFront.begin(data.pos, data.cursor);
+        HeatFront.spread(level, data.pos, offsets, ends, front);
         int checks = 0;
         int removed = 0;
         BlockPos.MutableBlockPos target = new BlockPos.MutableBlockPos();
@@ -142,13 +149,17 @@ public final class Countdown {
             int x = (packed >>> 18) - 256, y = (packed >>> 9 & 511) - 256, z = (packed & 511) - 256;
             target.setWithOffset(data.pos, x, y, z);
             if (level.isOutsideBuildHeight(target) || !level.isLoaded(target) || protectedBlock(level.getBlockState(target))) continue;
-            level.setBlock(target, Blocks.AIR.defaultBlockState(), 18);
+            BlockState old = level.getBlockState(target);
+            if (!HeatFront.evaporate(level, data.pos, target, old)) {
+                if (old.is(PocketSun.SCORCHED.get())) HeatFront.crumble(level, data.pos, target, 0.4f);
+                level.setBlock(target, Blocks.AIR.defaultBlockState(), 18);
+            } else if (!level.getBlockState(target).isAir()) level.setBlock(target, Blocks.AIR.defaultBlockState(), 18);
             removed++;
             // оплавленная корка под снятым блоком
             if (hash(x, y, z) % 17 == 0) {
                 target.setWithOffset(data.pos, x, y - 1, z);
                 if (!level.isOutsideBuildHeight(target) && !protectedBlock(level.getBlockState(target))) {
-                    level.setBlock(target, Blocks.MAGMA_BLOCK.defaultBlockState(), 18);
+                    level.setBlock(target, (hash(x, y, z) % 2 == 0 ? Blocks.MAGMA_BLOCK.defaultBlockState() : PocketSun.SCORCHED.get().defaultBlockState().setValue(ScorchedBlock.HEAT, 1)), 18);
                 }
             }
         }

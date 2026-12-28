@@ -37,6 +37,13 @@ public class PocketSun {
                     .lightLevel(state -> 15)
                     .sound(SoundType.AMETHYST)
                     .noLootTable()));
+    /** Обугленный звездой блок. */
+    public static final DeferredBlock<ScorchedBlock> SCORCHED = BLOCKS.register("scorched_rock", () -> new ScorchedBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.8F).sound(SoundType.BASALT).randomTicks().noLootTable()
+                    .lightLevel(state -> new int[]{0, 5, 12}[state.getValue(ScorchedBlock.HEAT)]).emissiveRendering((state, level, pos) -> state.getValue(ScorchedBlock.HEAT) == 2)));
+    private static final DeferredRegister<net.minecraft.core.particles.ParticleType<?>> PARTICLES = DeferredRegister.create(net.minecraft.core.registries.Registries.PARTICLE_TYPE, ID);
+    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType> STEAM = PARTICLES.register("steam", () -> new net.minecraft.core.particles.SimpleParticleType(true));
+    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType> EMBER = PARTICLES.register("ember_ash", () -> new net.minecraft.core.particles.SimpleParticleType(true));
     public static final DeferredItem<BlockItem> SUN_ITEM = ITEMS.registerSimpleBlockItem(
             SUN, new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant());
     public static final ModConfigSpec CONFIG;
@@ -54,6 +61,7 @@ public class PocketSun {
     public PocketSun(IEventBus modBus, ModContainer container) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        PARTICLES.register(modBus);
         dev.holyalt.pocketsun.landing.RedLanding.register(modBus);
         container.registerConfig(ModConfig.Type.COMMON, CONFIG);
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {

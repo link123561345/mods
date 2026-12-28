@@ -8,7 +8,7 @@ def wr(p, s): os.makedirs(os.path.dirname(OUT+p), exist_ok=True); open(OUT+p, "w
 def cut(s, a, b, new=""): i = s.index(a); j = s.index(b, i); return s[:i]+new+s[j:]
 FIX = [("dev.holyalt.pocketsun.mars.MarsDamage.of(level, dev.holyalt.pocketsun.mars.MarsDamage.STAR, null)", "dev.holyalt.pocketsun.landing.RedLanding.starDamage(level)"), ("dev.holyalt.pocketsun.mars.Mars.LEVEL", "dev.holyalt.pocketsun.landing.RedLanding.LEVEL"), ("dev.holyalt.pocketsun.mars.Mars.LANDED", "dev.holyalt.pocketsun.landing.RedLanding.LANDED"), ("dev.holyalt.pocketsun.mars.Landing.prepare", "dev.holyalt.pocketsun.landing.RedLanding.prepare"), ("dev.holyalt.pocketsun.mars.Landing.land", "dev.holyalt.pocketsun.landing.RedLanding.land"),
        ("dev.holyalt.pocketsun.client.mars.LandingScene", "dev.holyalt.pocketsun.landing.LandingScene"), ("dev.holyalt.pocketsun.mars.MarsNetwork", "dev.holyalt.pocketsun.landing.RedNetwork"), ("dev.holyalt.pocketsun.mars.Mars.register", "dev.holyalt.pocketsun.landing.RedLanding.register")]
-for f in ["Countdown", "FinalePayload", "Network", "PocketSun", "SunBlock", "SunData", "SunSyncPayload", "Timeline"]+["client/"+x[:-5] for x in sorted(os.listdir(SRC+P+"client")) if x.endswith(".java")]:
+for f in ["Countdown", "HeatFront", "ScorchedBlock", "FinalePayload", "Network", "PocketSun", "SunBlock", "SunData", "SunSyncPayload", "Timeline"]+["client/"+x[:-5] for x in sorted(os.listdir(SRC+P+"client")) if x.endswith(".java")]:
     s = rd(P+f+".java")
     for a, b in FIX: s = s.replace(a, b)
     if f == "PocketSun":
@@ -375,6 +375,11 @@ for p in ("blockstates", "models/block", "models/item"): cp(A+p+"/pocket_sun.jso
 for t in re.findall(r'"pocketsun:([a-z_/]+)"', rd(A+"models/block/pocket_sun.json")+rd(A+"models/item/pocket_sun.json")):
     for e in (".png", ".png.mcmeta"):
         if os.path.exists(SRC+A+"textures/"+t+e): cp(A+"textures/"+t+e)
+cp(A+"blockstates/scorched_rock.json"); cp("resources/data/minecraft/tags/block/mineable/pickaxe.json")
+js("resources/data/minecraft/tags/block/mineable/pickaxe.json", {"values": ["pocketsun:scorched_rock"]})
+for k in range(3): cp(A+f"models/block/scorched_rock_{k}.json"); [cp(A+f"textures/block/scorched_rock_{k}.png"+e) for e in ("", ".mcmeta") if os.path.exists(SRC+A+f"textures/block/scorched_rock_{k}.png"+e)]
+for n in ("steam", "ember_ash"):
+    cp(A+f"particles/{n}.json"); [cp(A+"textures/particle/"+x) for x in os.listdir(SRC+A+"textures/particle") if x.startswith(n)]
 for f in os.listdir(SRC+A+"shaders/core"):
     if not f.startswith("mars_dust"): cp(A+"shaders/core/"+f)
 snd = {k: v for k, v in json.loads(rd(A+"sounds.json")).items() if k in ("music_0", "music_1", "music_2", "music_3", "last_seconds", "earth_crack", "earth_boom", "moon_boom", "finale", "shockwave", "rocket_land", "hatch")}
@@ -382,7 +387,7 @@ js(A+"sounds.json", snd); [cp(A+f"sounds/{k}.ogg") for k in snd]
 code = "".join(open(os.path.join(r, f)).read() for r, _, fs in os.walk(OUT+"java") for f in fs); lits = {x for x in re.findall(r'"((?:pocketsun|death|block|item)\.[a-z0-9_.]+)"', code)}
 EXTRA = {"ru_ru": "В главное меню", "en_us": "Main menu", "uk_ua": "До головного меню"}
 for l in EXTRA:
-    j = json.loads(rd(A+f"lang/{l}.json")); o = {k: v for k, v in j.items() if "pocket_sun" in k or "star" in k and k.startswith("death") or any(k == x or x.endswith(".") and k.startswith(x) for x in lits)}; o["pocketsun.prologue.menu"] = EXTRA[l]; js(A+f"lang/{l}.json", o)
+    j = json.loads(rd(A+f"lang/{l}.json")); o = {k: v for k, v in j.items() if "pocket_sun" in k or "scorched" in k or "star" in k and k.startswith("death") or any(k == x or x.endswith(".") and k.startswith(x) for x in lits)}; o["pocketsun.prologue.menu"] = EXTRA[l]; js(A+f"lang/{l}.json", o)
 cp(D+"damage_type/star.json"); cp(D+"dimension_type/mars.json")
 for f in os.listdir(SRC+"resources/data/minecraft/tags/damage_type"):
     o = json.loads(rd("resources/data/minecraft/tags/damage_type/"+f)); o["values"] = [v for v in o["values"] if v == "pocketsun:star"]

@@ -1,7 +1,8 @@
 """Тексты 2.8.0. Порядок: русский, английский, украинский."""
 import json
 L = "src/main/resources/assets/pocketsun/lang/"; T = {}
-for l in """block.pocketsun.ancient_bars|Древняя решётка|Ancient Bars|Давні ґрати
+for l in """block.pocketsun.scorched_rock|Испепелённый блок|Scorched Block|Спопелений блок
+block.pocketsun.ancient_bars|Древняя решётка|Ancient Bars|Давні ґрати
 block.pocketsun.ancient_lantern|Древний фонарь|Ancient Lantern|Давній ліхтар
 block.pocketsun.star_glass|Звёздное стекло|Star Glass|Зоряне скло
 block.pocketsun.star_map|Карта звёзд|Star Map|Мапа зірок

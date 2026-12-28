@@ -11,5 +11,6 @@
  "pocketsun.finale.skip": "Удерживайте ПРОБЕЛ, чтобы пропустить",
  "death.attack.pocketsun.star": "%1$s сгорел в карманном солнце",
  "death.attack.pocketsun.star.player": "%1$s сгорел в карманном солнце, спасаясь от %2$s",
+ "block.pocketsun.scorched_rock": "Испепелённый блок",
  "pocketsun.prologue.menu": "В главное меню"
 }

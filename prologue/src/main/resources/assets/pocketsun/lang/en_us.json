@@ -11,5 +11,6 @@
  "pocketsun.finale.skip": "Hold SPACE to skip",
  "death.attack.pocketsun.star": "%1$s burned up in the pocket sun",
  "death.attack.pocketsun.star.player": "%1$s burned up in the pocket sun while escaping %2$s",
+ "block.pocketsun.scorched_rock": "Scorched Block",
  "pocketsun.prologue.menu": "Main menu"
 }
