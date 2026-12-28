@@ -62,11 +62,25 @@ final class ShipRenderer extends EntityRenderer<Flight.Ship> {
 
     @Override
     public void render(Flight.Ship ship, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
-        pose.pushPose();
-        float t = ship.tickCount + partial;
-        if (ship.getEntityData().get(Flight.Ship.BURN)) pose.mulPose(Axis.ZP.rotationDegrees((float) Math.sin(t * 0.09f) * 0.8f));
-        draw(pose, buffers, ship.getEntityData().get(Flight.Ship.STAGE), LightTexture.FULL_BRIGHT);
-        pose.popPose();
+    }
+
+    /** Рисуем сами: в пустых секциях высоко над землёй игра существ пропускает. */
+    @SubscribeEvent
+    public static void body(RenderLevelStageEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || mc.level == null) return;
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        PoseStack pose = event.getPoseStack();
+        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        for (Entity entity : mc.level.entitiesForRendering()) if (entity instanceof Flight.Ship ship) {
+            Vec3 at = ship.getPosition(partial).subtract(event.getCamera().getPosition());
+            pose.pushPose();
+            pose.translate(at.x, at.y, at.z);
+            if (ship.getEntityData().get(Flight.Ship.BURN)) pose.mulPose(Axis.ZP.rotationDegrees((float) Math.sin((ship.tickCount + partial) * 0.09f) * 0.8f));
+            draw(pose, buffers, ship.getEntityData().get(Flight.Ship.STAGE), LightTexture.FULL_BRIGHT);
+            pose.popPose();
+            buffers.endBatch();
+        }
     }
 
     @Override

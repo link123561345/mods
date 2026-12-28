@@ -97,18 +97,20 @@ void main() {
 
     // Марс висит на одном месте: спутник всегда повёрнут к нему одной стороной
     bool phobos = Look.y < 0.5;
-    vec3 at = phobos ? normalize(vec3(0.34, 0.34, 0.86)) : normalize(vec3(-0.52, 0.40, 0.74));
+    vec3 at = phobos ? normalize(vec3(0.06, 0.36, 0.92)) : normalize(vec3(-0.16, 0.44, 0.86));
+    // Марс близко, и полушарие, которое он показывает, освещено больше чем наполовину
+    vec3 beam = normalize(sun - at * 0.75);
     float size = phobos ? 0.36 : 0.145, b = dot(d, at), q = b * b - 1.0 + size * size;
     if (b > 0.0 && q > 0.0) {
         vec3 n = (d * (b - sqrt(q)) - at) / size;
-        color = mars(n, sun, Look.z, Time * 0.004);
+        color = mars(n, beam, Look.z, Time * 0.004);
         float rim = 1.0 - max(0.0, -dot(n, d));
-        color += mix(vec3(0.75, 0.45, 0.28), vec3(0.32, 0.58, 1.0), smoothstep(0.25, 0.8, Look.z)) * pow(rim, 3.0) * 0.55 * smoothstep(-0.15, 0.5, dot(n, sun));
+        color += mix(vec3(0.75, 0.45, 0.28), vec3(0.32, 0.58, 1.0), smoothstep(0.25, 0.8, Look.z)) * pow(rim, 3.0) * 0.55 * smoothstep(-0.15, 0.5, dot(n, beam));
     } else {
         color += shine + disc;
         float away = acos(clamp(b, -1.0, 1.0)) - asin(size);
         vec3 edge = normalize(d - at * b);
-        color += mix(vec3(0.70, 0.40, 0.25), vec3(0.30, 0.55, 1.0), smoothstep(0.25, 0.8, Look.z)) * exp(-max(0.0, away) * 90.0) * 0.32 * smoothstep(-0.3, 0.7, dot(edge, sun)) * step(0.0, b);
+        color += mix(vec3(0.70, 0.40, 0.25), vec3(0.30, 0.55, 1.0), smoothstep(0.25, 0.8, Look.z)) * exp(-max(0.0, away) * 90.0) * 0.32 * smoothstep(-0.3, 0.7, dot(edge, beam)) * step(0.0, b);
     }
     // второй спутник: заметная неровная искра
     vec3 other = normalize(vec3(sin(Time * 0.006 + 1.0), 0.55 + 0.25 * cos(Time * 0.006), cos(Time * 0.006 + 1.0) * 0.8));
