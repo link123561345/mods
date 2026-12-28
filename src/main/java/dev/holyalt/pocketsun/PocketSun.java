@@ -41,6 +41,7 @@ public class PocketSun {
             SUN, new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant());
     public static final ModConfigSpec CONFIG;
     public static final ModConfigSpec.IntValue RADIUS;
+    public static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue CINEMA;
     public static final ModConfigSpec.BooleanValue STORMS, METEORS, VISOR, DUST_DEVILS, HAZE, MOTION;
     public static final ModConfigSpec.IntValue HAZE_CHUNKS;
     public static final ModConfigSpec.DoubleValue OXYGEN_USE;
@@ -49,6 +50,7 @@ public class PocketSun {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         RADIUS = builder.comment("Радиус разрушения вокруг Солнца в блоках. 0 = блоки не ломаются.")
                 .defineInRange("destructionRadius", 64, 0, 128);
+        CINEMA = builder.comment("Свой шейдер: тени, лучи, свечение и цвет на Марсе и во время взрыва Солнца (только у себя).").define("cinemaShader", true);
         builder.push("mars");
         OXYGEN_USE = builder.comment("Расход кислорода на Марсе. 1 = обычный, 0.5 = вдвое медленнее, 0 = воздух не тратится.").defineInRange("oxygenUse", 1.0, 0.0, 5.0);
         STORMS = builder.comment("Пылевые бури.").define("dustStorms", true);

@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.78'
 }
 
-version = '2.6.0'
+version = '2.7.0'
 group = 'dev.holyalt'
 base.archivesName = 'collapse-planet-prologue-neoforge-1.21.1'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)

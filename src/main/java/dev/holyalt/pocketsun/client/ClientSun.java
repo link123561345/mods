@@ -15,6 +15,12 @@ public final class ClientSun {
         receivedAt = mc.level.getGameTime();
     }
 
+    /** Солнце на Земле растёт или взрывается прямо сейчас. */
+    static boolean busy() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level != null && mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD && (elapsed(0, 1, 1) >= 0 || elapsed(0, 2, 1) >= 0 || state != null && (state.phase() == 1 || state.phase() == 2));
+    }
+
     /** Тики с начала текущей фазы или -1, если рисовать нечего. */
     static float elapsed(float partial, int phase, int total) {
         Minecraft mc = Minecraft.getInstance();
