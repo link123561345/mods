@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PLP",
+  "TFT",
+  "PCP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "L": {
+   "item": "pocketsun:hull_light"
+  },
+  "T": {
+   "item": "pocketsun:titanium_rod"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "C": {
+   "item": "pocketsun:copper_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:cargo_dock",
+  "count": 1
+ }
+}

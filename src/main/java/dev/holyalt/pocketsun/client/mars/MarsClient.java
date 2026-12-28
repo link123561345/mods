@@ -639,6 +639,7 @@ public final class MarsClient {
         @SubscribeEvent
         public static void screens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
             event.register(Mars.MACHINE_MENU.get(), MachineScreen::new);
+            event.register(Mars.CARGO_MENU.get(), CargoScreen::new);
         }
 
         @SubscribeEvent
@@ -666,6 +667,7 @@ public final class MarsClient {
             event.registerBlockEntityRenderer(Mars.TITAN_ENTITY.get(), context -> new BaseRenderers.Blueprint());
             event.registerBlockEntityRenderer(Mars.SEISMOGRAPH_ENTITY.get(), context -> new BaseRenderers.Needle());
             event.registerBlockEntityRenderer(Mars.STATION_ENTITY.get(), context -> new BaseRenderers.Station());
+            event.registerBlockEntityRenderer(Mars.CARGO_ENTITY.get(), context -> new BaseRenderers.Port());
         }
 
         @SubscribeEvent
@@ -674,6 +676,8 @@ public final class MarsClient {
             event.register(BaseRenderers.ROTOR);
             event.register(BaseRenderers.CUPS);
             event.register(BaseRenderers.VANE);
+            event.register(BaseRenderers.DRONE);
+            event.register(BaseRenderers.NOSE);
         }
     }
 }

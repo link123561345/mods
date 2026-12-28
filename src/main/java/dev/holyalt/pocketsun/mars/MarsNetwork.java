@@ -159,6 +159,56 @@ public final class MarsNetwork {
         }
     }
 
+    /** Окно грузовой площадки: всё, что о ней и об остальных площадках знает экспедиция. */
+    public record CargoState(net.minecraft.nbt.CompoundTag tag) implements CustomPacketPayload {
+        public static final Type<CargoState> TYPE = new Type<>(Mars.id("cargo_state"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, CargoState> CODEC = StreamCodec.of((buf, p) -> buf.writeNbt(p.tag), buf -> new CargoState(buf.readNbt()));
+
+        @Override
+        public Type<CargoState> type() {
+            return TYPE;
+        }
+    }
+
+    /** Кнопка грузовой площадки. */
+    public record CargoAct(int kind, int value) implements CustomPacketPayload {
+        public static final Type<CargoAct> TYPE = new Type<>(Mars.id("cargo_act"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, CargoAct> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeVarInt(p.kind);
+            buf.writeVarInt(p.value);
+        }, buf -> new CargoAct(buf.readVarInt(), buf.readVarInt()));
+
+        @Override
+        public Type<CargoAct> type() {
+            return TYPE;
+        }
+    }
+
+    /** Журнал экспедиции целиком. */
+    public record JournalState(net.minecraft.nbt.CompoundTag tag) implements CustomPacketPayload {
+        public static final Type<JournalState> TYPE = new Type<>(Mars.id("journal_state"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, JournalState> CODEC = StreamCodec.of((buf, p) -> buf.writeNbt(p.tag), buf -> new JournalState(buf.readNbt()));
+
+        @Override
+        public Type<JournalState> type() {
+            return TYPE;
+        }
+    }
+
+    /** В журнале появилась запись: клиент делает снимок. */
+    public record Snap(String expedition, String key) implements CustomPacketPayload {
+        public static final Type<Snap> TYPE = new Type<>(Mars.id("snap"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Snap> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeUtf(p.expedition);
+            buf.writeUtf(p.key);
+        }, buf -> new Snap(buf.readUtf(), buf.readUtf()));
+
+        @Override
+        public Type<Snap> type() {
+            return TYPE;
+        }
+    }
+
     /** Показывает сцену всем, кто рядом. */
     static void cut(net.minecraft.server.level.ServerLevel level, int kind, net.minecraft.core.BlockPos pos, int a, double near) {
         for (ServerPlayer player : level.players()) if (player.blockPosition().closerThan(pos, near)) {
@@ -217,7 +267,7 @@ public final class MarsNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("11");
+        var registrar = event.registrar("12");
         registrar.playToClient(Status.TYPE, Status.CODEC, (payload, context) -> MarsClient.accept(payload));
         registrar.playToClient(RocketState.TYPE, RocketState.CODEC, (payload, context) -> MarsScreens.rocket(payload));
         registrar.playToClient(Scene.TYPE, Scene.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.LandingScene.expect(payload));
@@ -228,6 +278,12 @@ public final class MarsNetwork {
         registrar.playToClient(ShipState.TYPE, ShipState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.StarMapScreen.accept(payload));
         registrar.playToClient(Forecast.TYPE, Forecast.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.StationScreen.accept(payload));
         registrar.playToClient(Table.TYPE, Table.CODEC, (payload, context) -> MarsScreens.table(payload));
+        registrar.playToClient(CargoState.TYPE, CargoState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.CargoScreen.accept(payload.tag));
+        registrar.playToClient(JournalState.TYPE, JournalState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.JournalScreen.accept(payload.tag));
+        registrar.playToClient(Snap.TYPE, Snap.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.Snapshots.ask(payload.expedition, payload.key));
+        registrar.playToServer(CargoAct.TYPE, CargoAct.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof Cargo.Menu menu) menu.act(player, payload.kind, payload.value);
+        });
         registrar.playToServer(Assemble.TYPE, Assemble.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) AssemblyTable.assemble(player, payload.table, payload.project);
         });
@@ -250,6 +306,7 @@ public final class MarsNetwork {
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, Mars.MACHINE_ENTITY.get(), (machine, side) -> machine.energy);
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, Mars.TITAN_ENTITY.get(), (titan, side) -> titan.energy);
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, Mars.TITAN_ENTITY.get(), (titan, side) -> titan.items);
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, Mars.CARGO_ENTITY.get(), (cargo, side) -> cargo.outside());
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, Mars.CABLE_ENTITY.get(), (cable, side) -> cable.energy);
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, Mars.MACHINE_ENTITY.get(), (machine, side) -> machine.outside);
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, Mars.MACHINE_ENTITY.get(), (machine, side) -> machine.kind == Machine.Kind.SABATIER ? machine.tank : null);

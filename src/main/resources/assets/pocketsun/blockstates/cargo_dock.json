@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "powered=false": {
+   "model": "pocketsun:block/cargo_dock"
+  },
+  "powered=true": {
+   "model": "pocketsun:block/cargo_dock"
+  }
+ }
+}

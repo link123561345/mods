@@ -358,6 +358,7 @@ public final class Flight {
     private static void land(MinecraftServer server, MarsData data, ServerLevel level, BlockPos pad) {
         int to = data.flightTo;
         List<ServerPlayer> crew = crew(server, data);
+        Journal.flight(crew, data.place, to);
         data.place = to;
         data.flight = 0;
         Rocket.raise(level, pad, data.stage, true);

@@ -279,5 +279,14 @@
    "pocketsun:implosion"
   ],
   "subtitle": "subtitles.pocketsun.implosion"
+ },
+ "cargo_engine": {
+  "sounds": [
+   {
+    "name": "pocketsun:cargo_engine",
+    "attenuation_distance": 48
+   }
+  ],
+  "subtitle": "subtitles.pocketsun.cargo_engine"
  }
 }

@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " T ",
+  "PCP",
+  "FEF"
+ ],
+ "key": {
+  "T": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "P": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "C": {
+   "item": "minecraft:chest"
+  },
+  "F": {
+   "item": "pocketsun:titanium_rod"
+  },
+  "E": {
+   "item": "pocketsun:rover_core"
+  }
+ },
+ "result": {
+  "id": "pocketsun:cargo_rocket",
+  "count": 1
+ }
+}
