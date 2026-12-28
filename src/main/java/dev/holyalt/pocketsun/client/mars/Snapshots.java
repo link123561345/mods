@@ -30,11 +30,14 @@ public final class Snapshots {
     }
 
     private static final ArrayDeque<Order> QUEUE = new ArrayDeque<>();
-    private static int wait;
+    private static int wait, late;
     private static final Map<String, ResourceLocation> LOADED = new HashMap<>();
 
     public static void ask(String expedition, String key) {
-        if (QUEUE.isEmpty()) wait = 34;
+        if (QUEUE.isEmpty()) {
+            wait = 34;
+            late = 0;
+        }
         QUEUE.add(new Order(expedition, key));
     }
 
@@ -51,7 +54,8 @@ public final class Snapshots {
     public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) QUEUE.clear();
-        else if (!QUEUE.isEmpty() && free(mc) && wait > 0) wait--;
+        // пока местность ещё дорисовывается, снимать рано, но и вечно ждать не будем
+        else if (!QUEUE.isEmpty() && free(mc) && wait > 0 && (mc.levelRenderer.hasRenderedAllSections() || ++late > 300)) wait--;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

@@ -23,6 +23,7 @@ pocketsun.cargo.fuel_slot|Топливо|Fuel|Паливо
 pocketsun.cargo.cost|на рейс: %s|per flight: %s|на рейс: %s
 pocketsun.cargo.wait|Связь с площадкой…|Contacting the dock…|Зв'язок із майданчиком…
 pocketsun.cargo.none|Поставьте сюда грузовую ракету|Place a cargo rocket here|Поставте сюди вантажну ракету
+pocketsun.cargo.none.call|Вызовите ракету или поставьте свою|Call a rocket or place one here|Викличте ракету або поставте свою
 pocketsun.cargo.coming|Ракета летит сюда|The rocket is on its way here|Ракета летить сюди
 pocketsun.cargo.gone|Ракета в пути|The rocket is in flight|Ракета в дорозі
 pocketsun.cargo.docks|Площадки|Docks|Майданчики

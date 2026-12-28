@@ -126,7 +126,7 @@ public final class CargoScreen extends AbstractContainerScreen<Cargo.Menu> {
         } else {
             // ракеты нет: на месте трюма видно, где она
             boolean trip = state.contains("left"), coming = state.getBoolean("here");
-            Component text = Component.translatable(state.isEmpty() ? "pocketsun.cargo.wait" : trip ? coming ? "pocketsun.cargo.coming" : "pocketsun.cargo.gone" : "pocketsun.cargo.none");
+            Component text = Component.translatable(state.isEmpty() ? "pocketsun.cargo.wait" : trip ? coming ? "pocketsun.cargo.coming" : "pocketsun.cargo.gone" : docks().stream().anyMatch(d -> ((CompoundTag) d).getBoolean("ship")) ? "pocketsun.cargo.none.call" : "pocketsun.cargo.none");
             Glass.panel(g, x + 14, y + 34, 154, 38, 7, trip ? 0.4f : 0, 0xE00B1420, trip ? Glass.CYAN : 0xFF2F5468);
             Glass.centre(g, Glass.small(text), x + 91, y + (trip ? 41 : 49), Glass.WHITE);
             if (trip) {
