@@ -230,7 +230,7 @@ public final class MarsScreens {
             if (project == 0) {
                 boolean done = state.stage() >= Rocket.STAGES.size();
                 needs = done ? List.of() : Rocket.STAGES.get(state.stage());
-                name = done ? Component.translatable("pocketsun.rocket.ready") : Component.translatable("pocketsun.table.rocket", state.stage() + 1, Component.translatable("pocketsun.rocket.stage" + (state.stage() + 1)));
+                name = done ? Component.translatable("pocketsun.rocket.ready") : state.stage() >= Rocket.FIRST ? Component.literal(state.stage() - Rocket.FIRST + 1 + "/4 ").append(Component.translatable("pocketsun.rocket.stage" + (state.stage() + 1))) : Component.translatable("pocketsun.table.rocket", state.stage() + 1, Component.translatable("pocketsun.rocket.stage" + (state.stage() + 1)));
                 ship(g, bx + bw / 2, by + bh - 6, state.stage());
                 ready = !done && state.near();
             } else {
