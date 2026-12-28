@@ -614,8 +614,7 @@ public final class Awake {
         }
         furnish(d, role);
         // дорожка от порога к площади
-        BlockPos door = home.relative(door(data, role), role < 2 ? 6 : 5);
-        lane(level, d.list, door, data.village, 6, 1);
+        lane(level, d.list, d.at.relative(door(data, role), role < 2 ? 6 : 5), data.village, 0, 7);
         return d.list;
     }
 
@@ -727,18 +726,17 @@ public final class Awake {
         return d.list;
     }
 
-    /** Мостовая от одной точки к другой, ступеньками по рельефу. Последние skip шагов не трогает. */
-    private static void lane(ServerLevel level, List<Put> list, BlockPos from, BlockPos to, int skip, int wide) {
-        double dx = to.getX() - from.getX(), dz = to.getZ() - from.getZ(), far = Math.hypot(dx, dz);
+    /** Мостовая с ровным уклоном от высоты низа до высоты верха: пригорки срезаны, ямы подсыпаны. Первые lead и последние skip шагов не трогает. */
+    private static void lane(ServerLevel level, List<Put> list, BlockPos from, BlockPos to, double lead, double skip) {
+        double dx = to.getX() - from.getX(), dz = to.getZ() - from.getZ(), far = Math.hypot(dx, dz), run = Math.max(1, far - lead - skip);
         java.util.Set<Long> done = new java.util.HashSet<>();
-        for (double t = 0; t <= far - skip; t += 0.5) for (int s = -wide; s <= wide; s++) {
+        for (double t = lead; t <= far - skip; t += 0.5) for (int s = -1; s <= 1; s++) {
             int x = Mth.floor(from.getX() + 0.5 + dx * t / far - dz * s * 0.7 / far), z = Mth.floor(from.getZ() + 0.5 + dz * t / far + dx * s * 0.7 / far);
-            if (!done.add(BlockPos.asLong(x, 0, z))) continue;
-            int y = surface(level, x, z);
-            BlockPos p = new BlockPos(x, y, z);
-            if (!level.getFluidState(p).isEmpty()) continue;
+            if (!done.add(BlockPos.asLong(x, 0, z)) || !level.getFluidState(new BlockPos(x, surface(level, x, z), z)).isEmpty()) continue;
+            BlockPos p = new BlockPos(x, (int) Math.round(Mth.lerp((t - lead) / run, from.getY(), to.getY())), z);
+            for (int k = 3; k > 0; k--) if (!level.getBlockState(p.above(k)).isAir()) list.add(new Put(p.above(k), Blocks.AIR.defaultBlockState(), false));
+            for (int k = 3; k > 0; k--) list.add(new Put(p.below(k), find("mars_bricks").defaultBlockState(), true));
             list.add(new Put(p, (Mth.murmurHash3Mixer(x * 31 + z) & 3) == 0 ? find("pale_bricks").defaultBlockState() : Mars.SUN_BRICK.get().defaultBlockState(), false));
-            for (int k = 1; k < 4; k++) if (!level.getBlockState(p.above(k)).isAir()) list.add(new Put(p.above(k), Blocks.AIR.defaultBlockState(), false));
         }
     }
 
@@ -748,7 +746,7 @@ public final class Awake {
         if (data.water == null) return list;
         double a = heading(data), far = Math.hypot(data.water.getX() - data.village.getX(), data.water.getZ() - data.village.getZ());
         BlockPos from = data.village.offset((int) Math.round(Math.cos(a) * 7), 0, (int) Math.round(Math.sin(a) * 7));
-        lane(level, list, from, data.water, 3, 1);
+        lane(level, list, from, data.water.above(), 1, 3);
         int y = data.water.getY() + 1;
         for (double t = -3; t <= 2; t += 0.5) for (int s = -1; s <= 1; s++) {
             int x = Mth.floor(data.water.getX() + 0.5 + Math.cos(a) * t - Math.sin(a) * s), z = Mth.floor(data.water.getZ() + 0.5 + Math.sin(a) * t + Math.cos(a) * s);
@@ -782,6 +780,11 @@ public final class Awake {
             d.put(x, 1, z, crop.defaultBlockState().setValue(CropBlock.AGE, Math.floorMod(x * 7 + z * 3, 8)));
         }
         for (int x : new int[]{-5, 5}) for (int z : new int[]{-4, 4}) d.put(x, 1, z, Mars.ANCIENT_LANTERN.get());
+        // тропа в обход дома: иначе с огорода в низине не выбраться
+        double a = heading(data) + 2 * Math.PI / 3, c = Math.cos(a), s = Math.sin(a);
+        BlockPos bend = data.village.offset((int) Math.round(c * 26 - s * 9), 0, (int) Math.round(s * 26 + c * 9)).atY(d.at.getY()), end = data.village.offset((int) Math.round(c * 3 - s * 6.5), 0, (int) Math.round(s * 3 + c * 6.5));
+        lane(level, d.list, d.at, bend, 6, 0);
+        lane(level, d.list, bend, end, 0, 0);
         return d.list;
     }
 }
