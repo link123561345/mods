@@ -242,7 +242,7 @@ public final class Director {
         } else {
             float k = Shots.glide(time / (float) length);
             double span = scene.a();
-            Shots.place(camera, Shots.around(center, angle - 0.6 + k * 1.7, span * (1.25 - 0.30 * k), span * (0.85 - 0.45 * k) + 4), center.add(0, span * 0.10, 0), cut);
+            Shots.place(camera, Shots.around(center, angle - 0.6 + k * 1.7, span * (1.25 - 0.30 * k), span * (0.85 - 0.45 * k) + 4), center.add(0, -span * 0.28, 0), cut);
             Shots.lens(66 - 8 * k, (float) span * 1.2f, 0.3f, cut);
             Shots.body(0.25f, 0, 0, cut);
         }
@@ -314,11 +314,12 @@ public final class Director {
             if (scene == null) return;
             float t = time + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), left = length - t;
             Shots.bars(g, width, height, Shots.ease(Math.min(t / 8, left / 8)));
-            float dark = Math.max(1 - t / 6, 1 - left / 5);
+            // перед облётом темнота держится дольше: дальние холмы успевают прорисоваться
+            float dark = Math.max(scene.kind() == 3 ? 1.8f - t / 11 : 1 - t / 6, 1 - left / 5);
             if (dark > 0.02f) g.fill(0, 0, width, height, (int) (255 * Math.min(1, dark)) << 24);
             if (scene.text().isEmpty()) return;
             String name = Component.translatable(scene.text()).getString(), under = scene.kind() == 3 ? Component.translatable(scene.text() + ".sub").getString() : "";
-            float from = scene.kind() == 2 ? 1.9f : 0.5f;
+            float from = scene.kind() == 2 ? 1.9f : 1;
             Shots.name(g, font, width, height * 7 / 10, name, under, t / 20 - from, left / 20);
         }
     }
