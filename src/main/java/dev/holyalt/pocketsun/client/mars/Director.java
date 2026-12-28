@@ -248,7 +248,7 @@ public final class Director {
             float k = Shots.glide(time / (float) length);
             double far = scene.a() % 100 * 0.75 + 13;
             // сначала низко над равниной, потом вверх, чтобы заглянуть в глубину
-            Shots.place(camera, Shots.around(center, angle + 0.45 * k, far * (1 - 0.42 * k), 9 + 9 * k), center.add(0, 1 - 7 * k, 0), cut);
+            Shots.place(camera, Shots.around(center, angle + 0.45 * k, far * (1 - 0.42 * k), 12 + 13 * k), center.add(0, -3 - 5 * k, 0), cut);
             Shots.lens(64 - 6 * k, (float) far, 0.25f, cut);
             Shots.body(0.35f, 0, 0, cut);
         } else {

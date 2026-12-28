@@ -125,6 +125,8 @@ public final class Base {
                 p.put(a, -1, b, Mars.HULL.get(), 12);
             }
         for (int a = R + 4; a <= R + 5; a++) for (int b = -1; b <= 1; b++) for (int y = 1; y <= 3; y++) p.put(a, y, b, Blocks.AIR, 2);
+        // порог: если грунт у двери ниже, под ногами всё равно ровно
+        for (int b = -1; b <= 1; b++) p.put(R + 4, 0, b, Mars.HULL_TILES.get(), 14);
         p.door(R, 0, 64);
         p.door(R + 3, 0, 68);
         // солнечное поле за куполом, аккумулятор вделан в стену
