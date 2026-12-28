@@ -307,9 +307,14 @@ public final class Maglev {
             return limit - Math.abs(first.track.walk(level(), dir * limit).left);
         }
 
-        /** Расстояние до следующей станции впереди головного вагона или -1. */
-        private double station(double limit) {
-            Track t = track;
+        /** Вагон, который идёт первым: при движении назад это последний. */
+        private Car lead(List<Car> all) {
+            return way > 0 ? this : all.get(all.size() - 1);
+        }
+
+        /** Расстояние до следующей станции впереди поезда или -1. */
+        private double station(List<Car> all, double limit) {
+            Track t = lead(all).track;
             for (double d = 0; d < limit; d += 0.5) {
                 if (level().getBlockState(t.at).getBlock() instanceof Station && !t.at.equals(visited)) return Math.max(0, d + (0.5 - (way > 0 ? t.t : 1 - t.t)));
                 t = t.walk(level(), way * 0.5);
@@ -344,16 +349,20 @@ public final class Maglev {
                     if (wait % 4 == 0) all.forEach(car -> car.trade(level, mode()));
                 } else want = TOP;
             }
-            if (visited != null && !track.at.closerThan(visited, 1.5)) visited = null;
+            // станция снова считается, когда от неё ушёл весь поезд
+            if (visited != null && wait == 0) {
+                BlockPos from = visited;
+                if (all.stream().noneMatch(car -> car.track.at.closerThan(from, 1.5))) visited = null;
+            }
             if (want > 0) {
                 // тормозим заранее, чтобы встать точно на станции или у конца пути
                 double brake = speed * speed / 0.05 + 3, free = room(all, way, brake);
-                double stop = auto ? station(brake) : -1;
+                double stop = auto ? station(all, brake) : -1;
                 double reach = stop >= 0 ? Math.min(stop, free) : free < brake - 0.01 ? free : brake;
                 speed = Math.min(speed + 0.02, Math.min(want, Math.sqrt(2 * 0.04 * reach) + 0.01));
                 if (reach < 0.06) {
                     speed = 0;
-                    if (auto) arrive(level, stop >= 0 && stop <= free + 0.01);
+                    if (auto) arrive(level, all, stop >= 0 && stop <= free + 0.01);
                 }
             } else speed = Math.max(0, speed - (driver == null && !auto ? 0.012 : 0.03));
             double step = Math.min(speed, room(all, way, Math.max(speed, 0.01)));
@@ -371,17 +380,20 @@ public final class Maglev {
         }
 
         private Mode mode() {
-            BlockState state = level().getBlockState(track.at);
+            BlockState state = visited == null ? level().getBlockState(track.at) : level().getBlockState(visited);
             return state.getBlock() instanceof Station ? state.getValue(Station.MODE) : Mode.STOP;
         }
 
-        private void arrive(ServerLevel level, boolean station) {
-            if (station) {
-                visited = track.at;
+        private void arrive(ServerLevel level, List<Car> all, boolean station) {
+            BlockPos stop = station ? lead(all).track.at : null;
+            // путь кончился, но какой-то вагон стоит на станции: это тоже прибытие
+            if (stop == null) for (Car car : all) if (level.getBlockState(car.track.at).getBlock() instanceof Station && !car.track.at.equals(visited)) stop = car.track.at;
+            if (stop != null) {
+                visited = stop;
                 wait = 100;
                 level.playSound(null, this, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.NEUTRAL, 1.2f, 1.2f);
                 // за станцией пути нет: обратно
-                if (room(train(level), way, 1.2) < 1) way = -way;
+                if (room(all, way, 1.2) < 1) way = -way;
             } else {
                 way = -way;
                 wait = 40;
@@ -428,7 +440,7 @@ public final class Maglev {
                 if (!level().isClientSide) {
                     auto = !auto;
                     wait = auto ? 20 : 0;
-                    visited = auto ? track.at : null;
+                    visited = null;
                     level().playSound(null, this, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.NEUTRAL, 1, auto ? 1.6f : 0.8f);
                     player.displayClientMessage(Component.translatable(auto ? "pocketsun.maglev.on" : "pocketsun.maglev.off"), true);
                 }
@@ -517,6 +529,31 @@ public final class Maglev {
             lyaw = yaw;
             lpitch = pitch;
             this.steps = 3;
+        }
+
+        @Override
+        public double lerpTargetX() {
+            return steps > 0 ? lx : getX();
+        }
+
+        @Override
+        public double lerpTargetY() {
+            return steps > 0 ? ly : getY();
+        }
+
+        @Override
+        public double lerpTargetZ() {
+            return steps > 0 ? lz : getZ();
+        }
+
+        @Override
+        public float lerpTargetXRot() {
+            return steps > 0 ? (float) lpitch : getXRot();
+        }
+
+        @Override
+        public float lerpTargetYRot() {
+            return steps > 0 ? (float) lyaw : getYRot();
         }
 
         @Override

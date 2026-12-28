@@ -609,7 +609,7 @@
  "item.pocketsun.maglev_cargo.tip2": "Восемь вагонов на поезд, в каждом сундук.",
  "entity.pocketsun.maglev_engine": "Маглев",
  "entity.pocketsun.maglev_cargo": "Грузовой вагон",
- "pocketsun.sabatier.intake": "Нужен марсианский воздух",
+ "pocketsun.sabatier.intake": "Нет забора воздуха",
  "pocketsun.sabatier.water": "Вода: %s из 8000 мВ. Забирайте ведром",
  "pocketsun.sabatier.dry": "Воды пока мало: %s из 1000 мВ",
  "pocketsun.rocket.fuel": "Топливо: метан или топливные элементы",

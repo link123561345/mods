@@ -10,7 +10,7 @@
    "burn_time": 24000
   },
   "pocketsun:methane_cell": {
-   "burn_time": 9600
+   "burn_time": 1600
   }
  }
 }

@@ -609,7 +609,7 @@
  "item.pocketsun.maglev_cargo.tip2": "Eight cars per train, a chest in each.",
  "entity.pocketsun.maglev_engine": "Maglev",
  "entity.pocketsun.maglev_cargo": "Cargo Car",
- "pocketsun.sabatier.intake": "Needs Martian air",
+ "pocketsun.sabatier.intake": "No air intake",
  "pocketsun.sabatier.water": "Water: %s of 8000 mB. Take it with a bucket",
  "pocketsun.sabatier.dry": "Not enough water yet: %s of 1000 mB",
  "pocketsun.rocket.fuel": "Fuel: methane or fuel cells",

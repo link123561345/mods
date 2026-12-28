@@ -377,7 +377,7 @@ public class Machine extends BaseEntityBlock {
                 intake = false;
                 if (level.dimension() == Mars.LEVEL) for (Direction side : Direction.values()) {
                     BlockPos next = pos.relative(side);
-                    if (level.getBlockState(next).isAir() && !Oxygen.breathable(level, next)) intake = true;
+                    if (level.getBlockState(next).isAir() && !Oxygen.sealed(level, next)) intake = true;
                 }
                 // вода сама уходит в кислородный распределитель рядом
                 for (Direction side : Direction.values()) if (tank.getFluidAmount() >= 250 && level.getBlockEntity(pos.relative(side)) instanceof Entity other && other.kind == Kind.OXYGEN && other.progress < 7200) {
@@ -386,7 +386,7 @@ public class Machine extends BaseEntityBlock {
                 }
             }
             boolean ready = intake && !items.getStackInSlot(0).isEmpty() && (!items.getStackInSlot(1).isEmpty() || wear > 0) && tank.getSpace() >= 500;
-            return work(ready ? new ItemStack(Mars.METHANE_CELL.get()) : ItemStack.EMPTY, 200, 50, () -> {
+            return work(ready ? new ItemStack(Mars.METHANE_CELL.get()) : ItemStack.EMPTY, 200, 90, () -> {
                 items.extractItem(0, 1, false);
                 // слитка никеля хватает на шестнадцать реакций
                 if (wear <= 0) {

@@ -45,6 +45,12 @@ public final class Oxygen {
         return false;
     }
 
+    /** Место внутри герметичной комнаты; утечка у распределителя не считается. */
+    static boolean sealed(Level level, BlockPos pos) {
+        for (Room room : ROOMS.values()) if (room.sealed && room.until >= level.getGameTime() && room.cells.contains(pos.asLong())) return true;
+        return false;
+    }
+
     /** Комнаты, чей распределитель недалеко от места. */
     static java.util.List<Room> near(BlockPos pos, int distance) {
         java.util.List<Room> found = new java.util.ArrayList<>();

@@ -67,6 +67,6 @@ shaped("maglev_rail", ["ICI", "PSP", "ICI"], {"I": "minecraft:iron_ingot", "C": 
 shaped("maglev_station", ["RLR"], {"R": "maglev_rail", "L": "hull_light"}, 2)
 shaped("maglev_engine", ["TG ", "SBS", "TCT"], {"T": "titanium_plate", "G": "hull_glass", "S": "superconductor", "B": "rover_battery", "C": "titanium_block"})
 shaped("maglev_cargo", ["PHP", "TTT", "S S"], {"P": "iron_plate", "H": "minecraft:chest", "T": "titanium_plate", "S": "superconductor"})
-ff_ = json.load(open(R+"data/neoforge/data_maps/item/furnace_fuels.json")); ff_["values"][i("methane_cell")] = {"burn_time": 9600}; dump(R+"data/neoforge/data_maps/item/furnace_fuels.json", ff_)
+ff_ = json.load(open(R+"data/neoforge/data_maps/item/furnace_fuels.json")); ff_["values"][i("methane_cell")] = {"burn_time": 1600}; dump(R+"data/neoforge/data_maps/item/furnace_fuels.json", ff_)
 adv("methane", "power", "methane_cell", has("methane_cell")); adv("maglev", "meteorite", "maglev_engine", has("maglev_engine"), "goal")
 print("rail ok")

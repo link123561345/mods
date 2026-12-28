@@ -53,7 +53,7 @@ public class JeiCompat implements IModPlugin {
         registration.addRecipes(PRESSING, List.of(new ItemStack(Mars.INGOT.get()), new ItemStack(Items.IRON_INGOT), new ItemStack(Items.COPPER_INGOT)).stream()
                 .map(in -> new Work(List.of(in), Machine.pressed(in), 80, 20)).toList());
         registration.addRecipes(REFINING, List.of(new Work(List.of(new ItemStack(Mars.HELIUM_CRYSTAL.get()), new ItemStack(Mars.SULFUR_DUST.get(), 2)), new ItemStack(Mars.FUEL_CELL.get()), 160, 40)));
-        registration.addRecipes(SABATIER, List.of(new Work(List.of(new ItemStack(Mars.ICE.get()), new ItemStack(Mars.NICKEL.get())), new ItemStack(Mars.METHANE_CELL.get()), 200, 50)));
+        registration.addRecipes(SABATIER, List.of(new Work(List.of(new ItemStack(Mars.ICE.get()), new ItemStack(Mars.NICKEL.get())), new ItemStack(Mars.METHANE_CELL.get()), 200, 90)));
         registration.addRecipes(ASSEMBLY, java.util.Arrays.stream(dev.holyalt.pocketsun.mars.Rover.Kind.values()).map(kind -> new Work(kind.parts().stream().map(part -> part.icon().get().copyWithCount(part.count())).toList(),
                 new ItemStack(Mars.ROVER_ITEMS.get(kind).get()), 0, 0)).toList());
         info(registration, Mars.GENERATOR.get(), "oxygen");

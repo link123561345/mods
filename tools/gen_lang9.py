@@ -14,7 +14,7 @@ item.pocketsun.maglev_cargo.tip1|Щёлкните по рельсу рядом �
 item.pocketsun.maglev_cargo.tip2|Восемь вагонов на поезд, в каждом сундук.|Eight cars per train, a chest in each.|Вісім вагонів на поїзд, у кожному скриня.
 entity.pocketsun.maglev_engine|Маглев|Maglev|Маглев
 entity.pocketsun.maglev_cargo|Грузовой вагон|Cargo Car|Вантажний вагон
-pocketsun.sabatier.intake|Нужен марсианский воздух|Needs Martian air|Потрібне марсіанське повітря
+pocketsun.sabatier.intake|Нет забора воздуха|No air intake|Немає забору повітря
 pocketsun.sabatier.water|Вода: %s из 8000 мВ. Забирайте ведром|Water: %s of 8000 mB. Take it with a bucket|Вода: %s із 8000 мВ. Забирайте відром
 pocketsun.sabatier.dry|Воды пока мало: %s из 1000 мВ|Not enough water yet: %s of 1000 mB|Води поки мало: %s із 1000 мВ
 pocketsun.rocket.fuel|Топливо: метан или топливные элементы|Fuel: methane or fuel cells|Паливо: метан або паливні елементи
