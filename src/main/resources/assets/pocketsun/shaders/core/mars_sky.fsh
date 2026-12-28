@@ -3,6 +3,8 @@
 // Look.x - время суток, Look.y - сила бури, tint - цвет тумана у горизонта
 uniform float Time;
 uniform vec2 Look;
+// редкая погода: x - сияние, y - метеорный дождь, z - холодные облака, w - вспышка разряда
+uniform vec4 Air;
 
 in vec3 dir;
 in vec2 uv;
@@ -121,6 +123,40 @@ vec4 satellite(vec3 d, vec3 at, float size, vec3 sun, bool big) {
     return vec4(tone * shade * (0.07 + 1.35 * lit), smoothstep(1.0, 0.955, r));
 }
 
+// Полярное сияние: складчатые занавеси. У Марса нет общего магнитного поля, поэтому они стоят пятнами
+vec3 aurora(vec3 d) {
+    vec3 sum = vec3(0.0);
+    for (int i = 0; i < 14; i++) {
+        float up = 0.55 + float(i) * 0.055;
+        vec2 p = d.xz / (d.y + 0.18) * up;
+        float fold = noise(vec3(p * 0.9, Time * 0.03)) * 2.6 + p.x * 0.7;
+        float curtain = pow(1.0 - abs(sin(fold * 2.2 + p.y * 1.3 + Time * 0.05)), 9.0);
+        float rays = 0.45 + 0.55 * noise(vec3(p * vec2(9.0, 7.0), Time * 0.35));
+        float patches = smoothstep(0.42, 0.68, noise(vec3(p * 0.45 + 7.0, Time * 0.012)));
+        float k = float(i) / 13.0;
+        sum += mix(vec3(0.18, 0.95, 0.62), mix(vec3(0.20, 0.42, 1.0), vec3(0.62, 0.20, 0.95), k), smoothstep(0.1, 0.8, k)) * curtain * rays * patches * (1.0 - k * 0.7);
+    }
+    return sum * 0.20 * smoothstep(0.03, 0.30, d.y);
+}
+
+// Метеоры: каждый живёт меньше секунды и летит из одной точки неба
+vec3 meteors(vec3 d) {
+    vec3 sum = vec3(0.0), from = normalize(vec3(0.35, 0.80, -0.48));
+    vec3 side = normalize(cross(from, vec3(0.0, 1.0, 0.1))), up = cross(side, from);
+    for (int i = 0; i < 7; i++) {
+        float t = Time * 0.62 + float(i) * 0.37, id = floor(t), f = fract(t);
+        vec3 r = hash3(vec3(id, float(i) * 7.0, 3.0));
+        float turn = r.x * 6.2831853, far = 0.25 + r.y * 0.7, run = f * 1.9;
+        if (run > 1.0) continue;
+        vec2 way = vec2(cos(turn), sin(turn)), p = vec2(dot(d, side), dot(d, up)) / max(0.15, dot(d, from) + 0.3);
+        float along = dot(p, way) - far * (0.5 + run * 0.9), off = abs(dot(p, vec2(-way.y, way.x)));
+        float tail = smoothstep(-0.16 - 0.1 * r.z, 0.0, along) * step(along, 0.0);
+        float glow = exp(-off * off / 0.0000045) * tail * tail + exp(-(along * along + off * off) / 0.000025) * 1.6;
+        sum += mix(vec3(1.0, 0.75, 0.45), vec3(0.75, 0.92, 1.0), r.z) * glow * sin(run * 3.14159) * step(0.0, dot(d, from) + 0.25);
+    }
+    return sum * smoothstep(0.0, 0.10, d.y);
+}
+
 void main() {
     vec3 d = normalize(dir);
     float a = Look.x * 6.2831853;
@@ -167,11 +203,24 @@ void main() {
     float limb = sqrt(max(0.0, 1.0 - pow(min(ang / 0.0345, 1.0), 2.0)));
     color = mix(color, mix(warm, vec3(1.0), 0.45 + 0.55 * limb), disc * risen);
 
+    if (Air.x > 0.01) color += aurora(d) * Air.x * (1.0 - day * 0.92);
+    if (Air.y > 0.01) color += meteors(d) * Air.y * (1.0 - day * 0.55);
+    if (Air.z > 0.01) {
+        // серебристые облака из ледяных кристаллов и углекислого снега
+        vec2 p = d.xz / (h + 0.16);
+        float sheet = smoothstep(0.30, 0.75, fbm(vec3(p * vec2(0.9, 1.7) + Time * 0.012, Time * 0.01), 5));
+        vec3 cold = mix(vec3(0.10, 0.12, 0.17), vec3(0.78, 0.78, 0.84), day) + vec3(0.10, 0.13, 0.18) * pow(toSun, 6.0);
+        color = mix(color, cold, sheet * 0.80 * Air.z * smoothstep(0.0, 0.2, d.y));
+    }
+
     // горизонт растворяется в тумане, буря закрывает всё
     float mist = exp(-max(0.0, d.y + 0.01) * 9.0);
     color = mix(color, tint.rgb, clamp(mist, 0.0, 1.0) * (1.0 - 0.45 * low * pow(toSun, 6.0)));
     float churn = fbm(vec3(d.xz * 3.0 / (abs(d.y) + 0.35), Time * 0.15), 4);
-    color = mix(color, tint.rgb * (0.72 + 0.55 * churn), Look.y);
+    // в буре видны клубы: свет сверху, тень в провалах
+    float deep = fbm(vec3(d.xz * 1.3 / (abs(d.y) + 0.30) + churn * 0.9, Time * 0.06 + 5.0), 4);
+    color = mix(color, tint.rgb * (0.52 + 0.50 * churn + 0.45 * deep), Look.y);
+    color += vec3(0.75, 0.80, 1.0) * Air.w * (0.25 + 0.75 * smoothstep(0.35, 0.8, churn));
     color += (hash(vec3(gl_FragCoord.xy, 1.0)) - 0.5) * 0.012;
     fragColor = vec4(color, 1.0);
 }

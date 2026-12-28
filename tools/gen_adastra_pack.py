@@ -1,7 +1,7 @@
 """Набор ресурсов для установленного Ad Astra. Файлов Ad Astra здесь нет:
 модели только ссылаются на текстуры ad_astra:..., которые загружает сам Ad Astra."""
 import json, os, shutil
-exec(open("tools/gen_deep.py").read())
+exec(open("tools/gen_life.py").read())
 PK = R + "resourcepacks/ad_astra_mars/"
 shutil.rmtree(PK, ignore_errors=True)
 PA = PK + "assets/pocketsun/"

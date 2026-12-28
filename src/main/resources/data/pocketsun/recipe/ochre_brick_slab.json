@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:ochre_bricks"
+  }
+ },
+ "result": {
+  "id": "pocketsun:ochre_brick_slab",
+  "count": 6
+ }
+}

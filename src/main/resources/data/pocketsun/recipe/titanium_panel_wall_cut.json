@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "pocketsun:titanium_panel"
+ },
+ "result": {
+  "id": "pocketsun:titanium_panel_wall",
+  "count": 1
+ }
+}

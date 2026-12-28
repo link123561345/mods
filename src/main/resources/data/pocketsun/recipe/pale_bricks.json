@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "##",
+  "##"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:pale_stone"
+  }
+ },
+ "result": {
+  "id": "pocketsun:pale_bricks",
+  "count": 4
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/wall_inventory",
+ "textures": {
+  "wall": "pocketsun:block/mossy_mars_bricks"
+ }
+}

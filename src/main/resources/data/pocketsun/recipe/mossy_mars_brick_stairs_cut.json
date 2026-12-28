@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "pocketsun:mossy_mars_bricks"
+ },
+ "result": {
+  "id": "pocketsun:mossy_mars_brick_stairs",
+  "count": 1
+ }
+}

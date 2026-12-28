@@ -1,6 +1,27 @@
 {
  "values": [
   "pocketsun:mars_brick_slab",
-  "pocketsun:hull_slab"
+  "pocketsun:hull_slab",
+  "pocketsun:mars_stone_slab",
+  "pocketsun:mars_cobblestone_slab",
+  "pocketsun:mars_basalt_slab",
+  "pocketsun:ochre_stone_slab",
+  "pocketsun:pale_stone_slab",
+  "pocketsun:polished_mars_stone_slab",
+  "pocketsun:ancient_metal_slab",
+  "pocketsun:ancient_tile_slab",
+  "pocketsun:rocket_plating_slab",
+  "pocketsun:titanium_panel_slab",
+  "pocketsun:cracked_sun_brick_slab",
+  "pocketsun:basalt_brick_slab",
+  "pocketsun:ochre_brick_slab",
+  "pocketsun:pale_brick_slab",
+  "pocketsun:salt_brick_slab",
+  "pocketsun:ice_brick_slab",
+  "pocketsun:polished_mars_basalt_slab",
+  "pocketsun:cracked_mars_brick_slab",
+  "pocketsun:mossy_mars_brick_slab",
+  "pocketsun:hull_tile_slab",
+  "pocketsun:sun_brick_slab"
  ]
 }

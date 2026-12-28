@@ -25,8 +25,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.SpiderRenderer;
-import net.minecraft.client.renderer.entity.ZombieRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
@@ -37,7 +35,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -114,6 +111,20 @@ public final class MarsClient {
         if (!onMars()) return;
         if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES) Tracks.render(event);
         if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL) Haze.render(event, storm);
+    }
+
+    private static long guardian;
+    private static final net.minecraft.sounds.Music BATTLE = new net.minecraft.sounds.Music(net.minecraft.core.Holder.direct(net.minecraft.sounds.SoundEvent.createVariableRangeEvent(Mars.id("music_guardian"))), 0, 0, true);
+
+    /** Пока на экране полоса Верховного стража, играет его тема. */
+    @SubscribeEvent
+    public static void bossBar(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress event) {
+        if (event.getBossEvent().getName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents name && name.getKey().equals("entity.pocketsun.high_sentinel")) guardian = System.currentTimeMillis();
+    }
+
+    @SubscribeEvent
+    public static void music(net.neoforged.neoforge.client.event.SelectMusicEvent event) {
+        if (System.currentTimeMillis() - guardian < 3000) event.setMusic(BATTLE);
     }
 
     // пылевой смерч: положение, направление, остаток жизни
@@ -336,8 +347,6 @@ public final class MarsClient {
 
     @EventBusSubscriber(modid = "pocketsun", bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static final class Setup {
-        private static final ResourceLocation CRAWLER = Mars.id("textures/entity/dust_crawler.png");
-        private static final ResourceLocation SENTINEL = Mars.id("textures/entity/sentinel.png");
 
         @SubscribeEvent
         public static void effects(RegisterDimensionSpecialEffectsEvent event) {
@@ -369,6 +378,7 @@ public final class MarsClient {
 
         @SubscribeEvent
         public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+            LifeRenderer.layers(event);
             event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.SPARK), RoverShapes::spark);
             event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN), RoverShapes::twin);
             event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.ATLAS), RoverShapes::atlas);
@@ -379,18 +389,8 @@ public final class MarsClient {
         public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
             Mars.ROVERS.forEach((kind, type) -> event.registerEntityRenderer(type.get(), context -> new RoverRenderer(context, kind)));
             event.registerEntityRenderer(Mars.METEOR.get(), MeteorRenderer::new);
-            event.registerEntityRenderer(Mars.CRAWLER.get(), context -> new SpiderRenderer<>(context) {
-                @Override
-                public ResourceLocation getTextureLocation(dev.holyalt.pocketsun.mars.MarsMobs.Crawler crawler) {
-                    return CRAWLER;
-                }
-            });
-            event.<Zombie>registerEntityRenderer(Mars.SENTINEL.get(), context -> new ZombieRenderer(context) {
-                @Override
-                public ResourceLocation getTextureLocation(Zombie sentinel) {
-                    return SENTINEL;
-                }
-            });
+            LifeRenderer.register(event);
+            event.registerBlockEntityRenderer(Mars.TABLE_ENTITY.get(), context -> new Hologram());
         }
     }
 }

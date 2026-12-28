@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "pocketsun:hull_tiles"
+ },
+ "result": {
+  "id": "pocketsun:hull_tile_wall",
+  "count": 1
+ }
+}

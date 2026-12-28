@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:mossy_mars_bricks"
+  }
+ },
+ "result": {
+  "id": "pocketsun:mossy_mars_brick_slab",
+  "count": 6
+ }
+}

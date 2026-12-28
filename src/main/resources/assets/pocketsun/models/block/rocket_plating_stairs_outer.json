@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/outer_stairs",
+ "textures": {
+  "bottom": "pocketsun:block/rocket_plating",
+  "top": "pocketsun:block/rocket_plating",
+  "side": "pocketsun:block/rocket_plating"
+ }
+}

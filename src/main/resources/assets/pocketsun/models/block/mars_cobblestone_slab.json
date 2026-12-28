@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab",
+ "textures": {
+  "bottom": "pocketsun:block/mars_cobblestone",
+  "top": "pocketsun:block/mars_cobblestone",
+  "side": "pocketsun:block/mars_cobblestone"
+ }
+}

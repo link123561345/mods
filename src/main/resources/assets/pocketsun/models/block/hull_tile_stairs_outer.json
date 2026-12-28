@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/outer_stairs",
+ "textures": {
+  "bottom": "pocketsun:block/hull_tiles",
+  "top": "pocketsun:block/hull_tiles",
+  "side": "pocketsun:block/hull_tiles"
+ }
+}

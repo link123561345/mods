@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "pocketsun:polished_mars_stone"
+ },
+ "result": {
+  "id": "pocketsun:polished_mars_stone_stairs",
+  "count": 1
+ }
+}

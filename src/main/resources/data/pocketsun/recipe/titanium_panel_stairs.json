@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "#  ",
+  "## ",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:titanium_panel"
+  }
+ },
+ "result": {
+  "id": "pocketsun:titanium_panel_stairs",
+  "count": 4
+ }
+}

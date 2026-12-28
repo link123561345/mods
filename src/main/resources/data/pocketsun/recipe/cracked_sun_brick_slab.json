@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:cracked_sun_brick"
+  }
+ },
+ "result": {
+  "id": "pocketsun:cracked_sun_brick_slab",
+  "count": 6
+ }
+}

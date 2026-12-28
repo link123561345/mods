@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "pocketsun:basalt_bricks"
+ },
+ "result": {
+  "id": "pocketsun:basalt_brick_slab",
+  "count": 2
+ }
+}

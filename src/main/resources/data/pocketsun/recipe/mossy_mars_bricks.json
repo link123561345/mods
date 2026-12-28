@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "pocketsun:mars_bricks"
+  },
+  {
+   "item": "pocketsun:mars_lichen"
+  }
+ ],
+ "result": {
+  "id": "pocketsun:mossy_mars_bricks",
+  "count": 1
+ }
+}

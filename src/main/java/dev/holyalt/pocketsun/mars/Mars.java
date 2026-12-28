@@ -202,7 +202,43 @@ public final class Mars {
         BLOCK_ENTITIES.addAlias(id("oxygen_generator"), id("machine"));
     }
 
+    // ---------------------------------------------------------------- семейства: ступени, плиты, стены
+    public static final DeferredBlock<Block> BASALT_BRICKS = plain("basalt_bricks", () -> stone(MapColor.TERRACOTTA_BLACK, 2.4f).sound(SoundType.BASALT));
+    public static final DeferredBlock<Block> POLISHED_BASALT = plain("polished_mars_basalt", () -> stone(MapColor.TERRACOTTA_BLACK, 2.4f).sound(SoundType.BASALT));
+    public static final DeferredBlock<Block> OCHRE_BRICKS = plain("ochre_bricks", () -> stone(MapColor.TERRACOTTA_YELLOW, 2));
+    public static final DeferredBlock<Block> PALE_BRICKS = plain("pale_bricks", () -> stone(MapColor.TERRACOTTA_WHITE, 2));
+    public static final DeferredBlock<Block> SALT_BRICKS = plain("salt_bricks", () -> stone(MapColor.QUARTZ, 1.5f).sound(SoundType.CALCITE));
+    public static final DeferredBlock<Block> ICE_BRICKS = plain("ice_bricks", () -> stone(MapColor.ICE, 1.2f).sound(SoundType.GLASS).friction(0.96f));
+    public static final DeferredBlock<Block> CRACKED_BRICKS = plain("cracked_mars_bricks", () -> stone(MapColor.TERRACOTTA_RED, 2));
+    public static final DeferredBlock<Block> MOSSY_BRICKS = plain("mossy_mars_bricks", () -> stone(MapColor.WARPED_NYLIUM, 2));
+    public static final DeferredBlock<Block> HULL_TILES = plain("hull_tiles", () -> metal(3));
+
+    /** Регистрирует недостающие формы блока. Имя без окончания множественного числа: mars_bricks - mars_brick_wall. */
+    private static void family(String stem, DeferredBlock<Block> base, boolean stairs, boolean slab, boolean wall) {
+        if (stairs) block(stem + "_stairs", () -> new StairBlock(base.get().defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(base.get())));
+        if (slab) block(stem + "_slab", () -> new SlabBlock(BlockBehaviour.Properties.ofFullCopy(base.get())));
+        if (wall) block(stem + "_wall", () -> new net.minecraft.world.level.block.WallBlock(BlockBehaviour.Properties.ofFullCopy(base.get()).forceSolidOn()));
+    }
+
+    static {
+        for (DeferredBlock<Block> base : List.of(STONE, COBBLE, BASALT, OCHRE, PALE, POLISHED, ANCIENT_METAL, ANCIENT_TILE, PLATING, PANEL, CRACKED_SUN_BRICK, BASALT_BRICKS, POLISHED_BASALT, OCHRE_BRICKS, PALE_BRICKS, SALT_BRICKS, ICE_BRICKS, CRACKED_BRICKS, MOSSY_BRICKS, HULL_TILES)) {
+            String name = base.getId().getPath();
+            family(name.endsWith("bricks") || name.endsWith("tiles") ? name.substring(0, name.length() - 1) : name, base, true, true, true);
+        }
+        family("mars_brick", BRICKS, false, false, true);
+        family("hull", HULL, false, false, true);
+        family("sun_brick", SUN_BRICK, false, true, true);
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AssemblyTable.Entity>> TABLE_ENTITY =
+            BLOCK_ENTITIES.register("assembly_table", () -> BlockEntityType.Builder.of(AssemblyTable.Entity::new, ASSEMBLY_TABLE.get()).build(null));
+
     // ---------------------------------------------------------------- существа
+    public static final DeferredHolder<EntityType<?>, EntityType<MarsLife.Hopper>> HOPPER = ENTITIES.register("rust_hopper", () -> EntityType.Builder.<MarsLife.Hopper>of(MarsLife.Hopper::new, MobCategory.CREATURE).sized(0.6f, 0.75f).clientTrackingRange(8).build("rust_hopper"));
+    public static final DeferredHolder<EntityType<?>, EntityType<MarsLife.Ray>> RAY = ENTITIES.register("dust_ray", () -> EntityType.Builder.<MarsLife.Ray>of(MarsLife.Ray::new, MobCategory.CREATURE).sized(1.4f, 0.6f).clientTrackingRange(10).build("dust_ray"));
+    public static final DeferredHolder<EntityType<?>, EntityType<MarsLife.Crab>> CRAB = ENTITIES.register("rock_crab", () -> EntityType.Builder.<MarsLife.Crab>of(MarsLife.Crab::new, MobCategory.MONSTER).sized(1.1f, 0.9f).clientTrackingRange(8).build("rock_crab"));
+    public static final DeferredHolder<EntityType<?>, EntityType<MarsLife.Worm>> WORM = ENTITIES.register("sand_worm", () -> EntityType.Builder.<MarsLife.Worm>of(MarsLife.Worm::new, MobCategory.MONSTER).sized(1.1f, 2.3f).clientTrackingRange(10).updateInterval(2).build("sand_worm"));
+    public static final DeferredHolder<EntityType<?>, EntityType<MarsLife.Wisp>> WISP = ENTITIES.register("shard_wisp", () -> EntityType.Builder.<MarsLife.Wisp>of(MarsLife.Wisp::new, MobCategory.MONSTER).sized(0.6f, 0.8f).fireImmune().clientTrackingRange(8).build("shard_wisp"));
     public static final DeferredHolder<EntityType<?>, EntityType<MarsMobs.Crawler>> CRAWLER = ENTITIES.register("dust_crawler", () -> EntityType.Builder.<MarsMobs.Crawler>of(MarsMobs.Crawler::new, MobCategory.MONSTER).sized(1.4f, 0.9f).eyeHeight(0.65f).clientTrackingRange(8).build("dust_crawler"));
     public static final DeferredHolder<EntityType<?>, EntityType<MarsMobs.Sentinel>> SENTINEL = ENTITIES.register("sentinel", () -> EntityType.Builder.<MarsMobs.Sentinel>of(MarsMobs.Sentinel::new, MobCategory.MONSTER).sized(0.6f, 1.95f).eyeHeight(1.74f).clientTrackingRange(8).build("sentinel"));
     public static final EnumMap<Rover.Kind, DeferredHolder<EntityType<?>, EntityType<Rover>>> ROVERS = new EnumMap<>(Rover.Kind.class);
@@ -282,6 +318,8 @@ public final class Mars {
         ITEMS.register("titanium_shovel", () -> new ShovelItem(TIER, new Item.Properties().attributes(ShovelItem.createAttributes(TIER, 1.5f, -3))));
         ITEMS.register("titanium_sword", () -> new SwordItem(TIER, new Item.Properties().attributes(SwordItem.createAttributes(TIER, 3, -2.4f))));
         ITEMS.register("dust_crawler_spawn_egg", () -> new DeferredSpawnEggItem(CRAWLER, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
+        for (var entry : List.<java.util.Map.Entry<String, java.util.function.Supplier<? extends EntityType<? extends net.minecraft.world.entity.Mob>>>>of(java.util.Map.entry("dust_ray", RAY), java.util.Map.entry("rust_hopper", HOPPER), java.util.Map.entry("rock_crab", CRAB), java.util.Map.entry("sand_worm", WORM), java.util.Map.entry("shard_wisp", WISP)))
+            ITEMS.register(entry.getKey() + "_spawn_egg", () -> new DeferredSpawnEggItem(entry.getValue(), 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
         ITEMS.register("sentinel_spawn_egg", () -> new DeferredSpawnEggItem(SENTINEL, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
 
         TABS.register("mars", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.pocketsun.mars"))

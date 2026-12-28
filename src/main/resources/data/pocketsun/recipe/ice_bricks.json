@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "##",
+  "##"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:mars_ice"
+  }
+ },
+ "result": {
+  "id": "pocketsun:ice_bricks",
+  "count": 4
+ }
+}

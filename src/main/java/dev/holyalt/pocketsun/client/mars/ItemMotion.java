@@ -87,6 +87,18 @@ final class ItemMotion {
                 pose.mulPose(Axis.YP.rotationDegrees(Mth.sin(t * 0.045f) * 28));
             }
         }, Mars.STAR_SHARD.get(), Mars.HELIUM_CRYSTAL.get(), Mars.DATA_CRYSTAL.get(), Mars.NAVIGATION_CORE.get(), Mars.SUN_IDOL.get(), Mars.BREATH_AMULET.get());
+        event.registerItem(new Base() {
+            @Override
+            void move(PoseStack pose, LocalPlayer player, int side, ItemStack stack, float partial) {
+                // тяжёлый замах: короткий отвод назад, быстрый удар, мягкий возврат
+                float hit = player.getAttackAnim(partial), wind = hit < 0.25f ? ease(hit / 0.25f) : ease((1 - hit) / 0.75f), strike = Mth.sin(Mth.sqrt(hit) * Mth.PI);
+                pose.translate(side * 0.05f * wind, 0.07f * wind - 0.05f * strike, -0.16f * strike);
+                pose.mulPose(Axis.ZP.rotationDegrees(side * -14 * strike));
+                pose.mulPose(Axis.XP.rotationDegrees(16 * wind * (1 - strike)));
+                float walk = Mth.sin((player.tickCount + partial) * 0.07f);
+                pose.mulPose(Axis.ZP.rotationDegrees(walk * 1.2f));
+            }
+        }, java.util.stream.Stream.of("pickaxe", "axe", "shovel", "sword").map(tool -> net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Mars.id("titanium_" + tool))).toArray(net.minecraft.world.item.Item[]::new));
     }
 
     /** Обычное положение предмета в руке плюс своё движение. */

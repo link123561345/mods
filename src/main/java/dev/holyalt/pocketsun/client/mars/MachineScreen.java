@@ -32,7 +32,9 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         MarsUi.panel(g, x, y, imageWidth, imageHeight);
         MarsUi.inset(g, x + 6, y + 18, 164, 64);
         int energy = menu.data.get(0), progress = menu.data.get(1), total = Math.max(1, menu.data.get(2));
-        float done = Math.min(1, progress / (float) total);
+        float real = Math.min(1, progress / (float) total);
+        // новый цикл начинается с нуля сразу, остальное перетекает
+        float done = real < 0.06f ? real : MenuMotion.smooth("done", real, 0.75f);
         int accent = switch (kind) {
             case COMBUSTION -> 0xFFE8853A;
             case REFINERY -> 0xFFB090FF;
@@ -41,7 +43,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         };
         // трубы к батарее
         MarsUi.pipe(g, x + 122, y + 46, BAT_X - 124, false);
-        MarsUi.battery(g, x + BAT_X, y + BAT_Y, BAT_W, BAT_H, energy / (float) kind.capacity);
+        MarsUi.battery(g, x + BAT_X, y + BAT_Y, BAT_W, BAT_H, MenuMotion.smooth("energy", energy / (float) kind.capacity, 0.7f));
         switch (kind) {
             case SOLAR -> {
                 MarsUi.box(g, x + 24, y + 28, 92, 36);
@@ -80,7 +82,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             case OXYGEN -> {
                 MarsUi.pipe(g, x + 70, y + 54, 12, true);
                 MarsUi.box(g, x + 82, y + 26, 36, 40);
-                int h = Math.min(34, progress * 34 / 3600);
+                int h = Math.round(34 * MenuMotion.smooth("air", Math.min(1, progress / 3600f), 0.8f));
                 g.fill(x + 85, y + 63 - h, x + 115, y + 63, 0xFF2A8CC0);
                 g.fill(x + 85, y + 63 - h, x + 95, y + 63, 0xFF7CE8FF);
             }

@@ -64,6 +64,11 @@ class RoverRenderer extends MobRenderer<Rover, RoverRenderer.Model> {
                 if (root.hasChild("mast")) root.getChild("mast").xRot += 0.35f;
                 return;
             }
+            // подвеска: корпус подпрыгивает и покачивается на ходу, а стоя тихо дрожит от моторов
+            float bump = (float) (Math.sin(swing * 1.9f) + 0.6 * Math.sin(swing * 3.1f + 1)) * Math.min(1, amount), hum = rover.working() ? (float) Math.sin(age * 1.3f) * 0.06f : 0;
+            for (String part : new String[]{"body", "mast", "wing_l", "wing_r", "tail", "dish", "rtg", "arm", "drill", "cage"}) if (root.hasChild(part)) root.getChild(part).y += bump * 0.45f + hum;
+            for (String wing : new String[]{"wing_l", "wing_r"}) if (root.hasChild(wing)) root.getChild(wing).zRot += (wing.endsWith("l") ? 1 : -1) * bump * 0.05f;
+            if (root.hasChild("dish")) root.getChild("dish").yRot += (float) Math.sin(age * 0.02f) * 0.6f;
             if (root.hasChild("mast") && rover.kind != Rover.Kind.NOMAD) root.getChild("mast").yRot += rover.working() ? (float) Math.sin(age * 0.05f) * 0.8f : 0;
             if (rover.working() && root.hasChild("drill")) {
                 root.getChild("drill").zRot += age * 0.9f;

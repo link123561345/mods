@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "pocketsun:block/mars_cobblestone_slab"
+  },
+  "type=top": {
+   "model": "pocketsun:block/mars_cobblestone_slab_top"
+  },
+  "type=double": {
+   "model": "pocketsun:block/mars_cobblestone"
+  }
+ }
+}

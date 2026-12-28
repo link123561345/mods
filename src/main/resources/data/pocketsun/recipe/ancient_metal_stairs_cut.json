@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "pocketsun:ancient_metal"
+ },
+ "result": {
+  "id": "pocketsun:ancient_metal_stairs",
+  "count": 1
+ }
+}

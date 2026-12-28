@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:rocket_plating"
+  }
+ },
+ "result": {
+  "id": "pocketsun:rocket_plating_wall",
+  "count": 6
+ }
+}

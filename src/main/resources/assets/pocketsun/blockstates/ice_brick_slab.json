@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "pocketsun:block/ice_brick_slab"
+  },
+  "type=top": {
+   "model": "pocketsun:block/ice_brick_slab_top"
+  },
+  "type=double": {
+   "model": "pocketsun:block/ice_bricks"
+  }
+ }
+}

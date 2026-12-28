@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "pocketsun:mars_cobblestone"
+ },
+ "result": {
+  "id": "pocketsun:mars_cobblestone_slab",
+  "count": 2
+ }
+}

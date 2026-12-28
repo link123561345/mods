@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "pocketsun:sun_brick"
+ },
+ "result": {
+  "id": "pocketsun:sun_brick_wall",
+  "count": 1
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "values": [
+  "pocketsun:mars_stone_wall",
+  "pocketsun:mars_cobblestone_wall",
+  "pocketsun:mars_basalt_wall",
+  "pocketsun:ochre_stone_wall",
+  "pocketsun:pale_stone_wall",
+  "pocketsun:polished_mars_stone_wall",
+  "pocketsun:ancient_metal_wall",
+  "pocketsun:ancient_tile_wall",
+  "pocketsun:rocket_plating_wall",
+  "pocketsun:titanium_panel_wall",
+  "pocketsun:cracked_sun_brick_wall",
+  "pocketsun:basalt_brick_wall",
+  "pocketsun:ochre_brick_wall",
+  "pocketsun:pale_brick_wall",
+  "pocketsun:salt_brick_wall",
+  "pocketsun:ice_brick_wall",
+  "pocketsun:polished_mars_basalt_wall",
+  "pocketsun:cracked_mars_brick_wall",
+  "pocketsun:mossy_mars_brick_wall",
+  "pocketsun:hull_tile_wall",
+  "pocketsun:mars_brick_wall",
+  "pocketsun:hull_wall",
+  "pocketsun:sun_brick_wall"
+ ]
+}

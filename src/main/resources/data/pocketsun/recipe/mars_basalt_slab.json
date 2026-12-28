@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:mars_basalt"
+  }
+ },
+ "result": {
+  "id": "pocketsun:mars_basalt_slab",
+  "count": 6
+ }
+}

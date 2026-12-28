@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "pocketsun:mars_basalt"
+ },
+ "result": {
+  "id": "pocketsun:mars_basalt_wall",
+  "count": 1
+ }
+}

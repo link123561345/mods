@@ -102,6 +102,18 @@
     "stream": true,
     "weight": 2,
     "volume": 0.8
+   },
+   {
+    "name": "pocketsun:mars_song_4",
+    "stream": true,
+    "weight": 2,
+    "volume": 0.8
+   },
+   {
+    "name": "pocketsun:mars_song_5",
+    "stream": true,
+    "weight": 2,
+    "volume": 0.8
    }
   ]
  },
@@ -131,6 +143,30 @@
  "hatch": {
   "sounds": [
    "pocketsun:hatch"
+  ]
+ },
+ "music_caves": {
+  "sounds": [
+   {
+    "name": "pocketsun:music_caves",
+    "stream": true,
+    "weight": 2,
+    "volume": 0.8
+   },
+   {
+    "name": "pocketsun:mars_song_3",
+    "stream": true,
+    "volume": 0.8
+   }
+  ]
+ },
+ "music_guardian": {
+  "sounds": [
+   {
+    "name": "pocketsun:music_guardian",
+    "stream": true,
+    "volume": 0.9
+   }
   ]
  }
 }

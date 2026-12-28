@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "#  ",
+  "## ",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:ancient_tile"
+  }
+ },
+ "result": {
+  "id": "pocketsun:ancient_tile_stairs",
+  "count": 4
+ }
+}

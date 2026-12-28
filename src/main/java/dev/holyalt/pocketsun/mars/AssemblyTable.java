@@ -21,7 +21,19 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** Сборочный стол: этапы ракеты и четыре марсохода. */
-public class AssemblyTable extends HorizontalDirectionalBlock {
+public class AssemblyTable extends HorizontalDirectionalBlock implements net.minecraft.world.level.block.EntityBlock {
+    /** Пустой: нужен только голограмме над столом. */
+    public static class Entity extends net.minecraft.world.level.block.entity.BlockEntity {
+        public Entity(BlockPos pos, BlockState state) {
+            super(Mars.TABLE_ENTITY.get(), pos, state);
+        }
+    }
+
+    @Override
+    public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new Entity(pos, state);
+    }
+
     public static final MapCodec<AssemblyTable> CODEC = simpleCodec(AssemblyTable::new);
     /** Как далеко от ракеты может стоять стол. */
     public static final int RANGE = 48;

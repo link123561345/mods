@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab_top",
+ "textures": {
+  "bottom": "pocketsun:block/ochre_bricks",
+  "top": "pocketsun:block/ochre_bricks",
+  "side": "pocketsun:block/ochre_bricks"
+ }
+}

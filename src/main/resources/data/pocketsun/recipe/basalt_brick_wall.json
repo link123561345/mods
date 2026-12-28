@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:basalt_bricks"
+  }
+ },
+ "result": {
+  "id": "pocketsun:basalt_brick_wall",
+  "count": 6
+ }
+}

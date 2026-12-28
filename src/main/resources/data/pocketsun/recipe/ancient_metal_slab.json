@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:ancient_metal"
+  }
+ },
+ "result": {
+  "id": "pocketsun:ancient_metal_slab",
+  "count": 6
+ }
+}

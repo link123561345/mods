@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/stairs",
+ "textures": {
+  "bottom": "pocketsun:block/titanium_panel",
+  "top": "pocketsun:block/titanium_panel",
+  "side": "pocketsun:block/titanium_panel"
+ }
+}

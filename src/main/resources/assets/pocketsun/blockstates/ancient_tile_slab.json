@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "pocketsun:block/ancient_tile_slab"
+  },
+  "type=top": {
+   "model": "pocketsun:block/ancient_tile_slab_top"
+  },
+  "type=double": {
+   "model": "pocketsun:block/ancient_tile"
+  }
+ }
+}

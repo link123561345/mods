@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "##",
+  "##"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:salt_crust"
+  }
+ },
+ "result": {
+  "id": "pocketsun:salt_bricks",
+  "count": 4
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:hull_tiles"
+  }
+ },
+ "result": {
+  "id": "pocketsun:hull_tile_wall",
+  "count": 6
+ }
+}

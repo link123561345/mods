@@ -1,0 +1,146 @@
+"""2.6.0: существа, семейства блоков (ступени, плиты, стены), мерцание светящихся блоков."""
+exec(open("tools/gen_deep.py").read())
+# ====================================================================== новые блоки
+BAS = ["241c2a", "302634", "40323e", "523f48", "655054", "7a6266"]; OCH = ["7a4228", "9a5a34", "b87840", "cf954c", "e0ae5e", "eec478"]; PAL_ = ["82584e", "a07868", "bd9680", "d2b096", "e4c8aa", "f2dcc0"]; SAL = ["a88c8c", "bfa8a8", "d6c2ba", "e8d8cc", "f6ebdf", "fffaf0"]; ICE = ["5080b8", "6c9ed0", "8ec0e6", "b0dcf4", "d2f2fc", "f4ffff"]
+fresh = {"basalt_bricks": grain(brick(BAS, "150f1a"), 401, .04), "ochre_bricks": grain(brick(OCH, "6a3a24"), 402, .03), "pale_bricks": grain(brick(PAL_, "704a42"), 403, .03), "salt_bricks": grain(brick(SAL, "947878"), 404, .02), "ice_bricks": grain(brick(ICE, "4070a8"), 405, .02)}
+a = canvas(BAS, 2); bevel(a, 0, 0, 15, 15, BAS, 3); fresh["polished_mars_basalt"] = grain(a, 406, .05)
+fresh["cracked_mars_bricks"] = crack(crack(new["mars_bricks"].copy(), 407, "4a1c24", "f6bd78", 12), 408, "4a1c24", "f6bd78", 11)
+a = new["mars_bricks"].copy(); q_ = tnoise(8, 409)*.6+tnoise(16, 410)*.4; blend(a, q_ > .52, "3f9470", .85); blend(a, q_ > .62, "5fc090", .8); blend(a, q_ > .74, "a8f0c0", .7); fresh["mossy_mars_bricks"] = a
+a = canvas(STEEL, 1)
+for x0 in (0, 8):
+    for y0 in (0, 8): bevel(a, x0, y0, x0+7, y0+7, STEEL, 3 if (x0+y0) % 16 else 2); a[y0+2, x0+2] = a[y0+5, x0+5] = c_(STEEL, 1)
+fresh["hull_tiles"] = a
+for n, a in fresh.items(): save("block", n, a); new[n] = a; model(n, "cube_all", {"all": n}); both(n); lt(n, {"type": "minecraft:item", "name": i(n)})
+ALL3 = ("stairs", "slab", "wall")
+FAM = {n: ALL3 for n in ["mars_stone", "mars_cobblestone", "mars_basalt", "ochre_stone", "pale_stone", "polished_mars_stone", "ancient_metal", "ancient_tile", "rocket_plating", "titanium_panel", "cracked_sun_brick"]+list(fresh)}
+FAM.update({"mars_bricks": ("wall",), "hull_plating": ("wall",), "sun_brick": ("slab", "wall")})
+stem = lambda n: "hull" if n == "hull_plating" else n[:-1] if n.endswith(("bricks", "tiles")) else n
+STAIRS_ = json.load(open(A+"blockstates/mars_brick_stairs.json")); made = {k: [] for k in ALL3}
+for b_, kinds in FAM.items():
+    s_ = stem(b_); T = {"bottom": b_, "top": b_, "side": b_}
+    for k in kinds:
+        n = f"{s_}_{k}"; made[k].append(n); shaped(n, {"stairs": ["#  ", "## ", "###"], "slab": ["###"], "wall": ["###", "###"]}[k], {"#": b_}, {"stairs": 4, "slab": 6, "wall": 6}[k])
+        rec(n+"_cut", {"type": "minecraft:stonecutting", "ingredient": ing(b_), "result": {"id": i(n), "count": 2 if k == "slab" else 1}})
+        if k == "stairs":
+            for suf, par in (("", "stairs"), ("_inner", "inner_stairs"), ("_outer", "outer_stairs")): model(n+suf, par, T)
+            state(n, json.loads(json.dumps(STAIRS_["variants"]).replace("mars_brick_stairs", n))); item_block(n); lt(n, {"type": "minecraft:item", "name": i(n)})
+        if k == "slab":
+            model(n, "slab", T); model(n+"_top", "slab_top", T); state(n, {"type=bottom": {"model": i("block/"+n)}, "type=top": {"model": i(f"block/{n}_top")}, "type=double": {"model": i("block/"+b_)}}); item_block(n)
+            lt(n, {"type": "minecraft:item", "name": i(n), "functions": [{"function": "minecraft:set_count", "count": 2, "add": False, "conditions": [{"condition": "minecraft:block_state_property", "block": i(n), "properties": {"type": "double"}}]}]})
+        if k == "wall":
+            for suf, par in (("_post", "template_wall_post"), ("_side", "template_wall_side"), ("_side_tall", "template_wall_side_tall"), ("_inventory", "wall_inventory")): model(n+suf, par, {"wall": b_})
+            mp = [{"when": {"up": "true"}, "apply": {"model": i(f"block/{n}_post")}}]
+            for d, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+                for h_, suf in (("low", "_side"), ("tall", "_side_tall")): mp.append({"when": {d: h_}, "apply": {"model": i(f"block/{n}{suf}"), "uvlock": True, **({"y": y} if y else {})}})
+            dump(A+f"blockstates/{n}.json", {"multipart": mp}); item_block(n, n+"_inventory"); lt(n, {"type": "minecraft:item", "name": i(n)})
+every = [n for l in made.values() for n in l]; more(R+"data/minecraft/tags/block/mineable/pickaxe.json", every+list(fresh))
+for k in ("block", "item"):
+    more(R+f"data/minecraft/tags/{k}/stairs.json", made["stairs"]); more(R+f"data/minecraft/tags/{k}/slabs.json", made["slab"]); tag(k, "walls", made["wall"], "minecraft")
+for n, s_ in (("basalt_bricks", "polished_mars_basalt"), ("polished_mars_basalt", "mars_basalt"), ("ochre_bricks", "sun_brick"), ("salt_bricks", "salt_crust"), ("ice_bricks", "mars_ice"), ("pale_bricks", "pale_stone")):
+    if n != "ochre_bricks": shaped(n, ["##", "##"], {"#": s_}, 4)
+rec("ochre_bricks", {"type": "minecraft:stonecutting", "ingredient": ing("ochre_stone"), "result": {"id": i("ochre_bricks"), "count": 1}}); smelt("cracked_mars_bricks", "mars_bricks", "cracked_mars_bricks", .1, False)
+shapeless("mossy_mars_bricks", ["mars_bricks", "mars_lichen"], "mossy_mars_bricks"); shaped("hull_tiles", ["##", "##"], {"#": "hull_plating"}, 4)
+# мерцание: плавное дыхание света
+def pulse(n, lo=.72, frames=6, t=5):
+    p_ = A+f"textures/block/{n}.png"; a = np.array(Image.open(p_).convert("RGBA")).astype(float)[:16]; lum = a[..., :3].max(2) > 175; fr = []
+    for k in range(frames):
+        g = lo+(1.08-lo)*(.5+.5*math.cos(2*math.pi*k/frames)); b_ = a.copy(); b_[lum, :3] = np.clip(a[lum, :3]*g, 0, 255); fr.append(b_)
+    Image.fromarray(np.vstack(fr).astype("uint8")).save(p_); dump(p_+".mcmeta", {"animation": {"frametime": t, "interpolate": True}})
+for n, lo, t in (("sun_lamp", .8, 7), ("ancient_lamp", .7, 9), ("rune_block", .5, 11), ("hull_light", .85, 8), ("aurorite_crystal", .75, 8), ("night_bell", .7, 10), ("glowing_pillar", .75, 6)):
+    if os.path.exists(A+f"textures/block/{n}.png"): pulse(n, lo, t=t)
+# ====================================================================== существа: +y вверх, морда к -z. Имя "родитель/часть" вкладывает деталь
+def two(f): return f(1)+f(-1)
+def mir(s, x, w): return x if s > 0 else -x-w
+sd = lambda s: "l" if s > 0 else "r"
+MOBS = {
+"dust_crawler": [("body", (0, 6, 2), (0, 0, 0), [("shell", -6, 4, -5, 12, 5, 13), ("plate", -5, 9, -4, 10, 2, 5), ("plate", -5, 9, 2, 10, 2, 5), ("flesh", -5, 3, -4, 10, 1, 11)]),
+  ("head", (0, 7, -5), (0, 0, 0), [("shell", -4, 4, -10, 8, 5, 5), ("plate", -3, 9, -9, 6, 1, 4), ("eye", -3.2, 6.5, -10.3, 2, 1, 1), ("eye", 1.2, 6.5, -10.3, 2, 1, 1), ("eye", -1.8, 8, -10.2, 1, 1, 1), ("eye", .8, 8, -10.2, 1, 1, 1), ("bone", -3, 3, -12, 1, 2, 3), ("bone", 2, 3, -12, 1, 2, 3)]),
+  ("tail", (0, 7, 7), (0, 0, 0), [("shell", -3, 5, 7, 6, 4, 6)]), ("tail/tail2", (0, 8, 12), (0, 0, 0), [("shell", -2, 7, 11, 4, 8, 4)]), ("tail/tail2/sting", (0, 14, 13), (0, 0, 0), [("shell", -1.5, 13, 7, 3, 3, 7), ("bone", -.5, 11, 5, 1, 3, 3)])]
+ + two(lambda s: [(f"claw_{sd(s)}", (s*5, 6, -5), (0, 0, 0), [("shell", mir(s, 5, 3), 4, -9, 3, 3, 5), ("plate", mir(s, 4, 5), 3.5, -15, 5, 4, 6), ("bone", mir(s, 4, 1), 4.5, -18, 1, 2, 3), ("bone", mir(s, 8, 1), 4.5, -18, 1, 2, 3)])]
+   + [(f"leg{k*2+(s < 0)}", (s*5, 6, z), (0, 0, 0), [("leg", mir(s, 5, 7), 5.5, z-1, 7, 2, 2), ("leg", mir(s, 11, 2), 0, z-1, 2, 6, 2)]) for k, z in enumerate((-2, 2, 6))]),
+"sentinel": [("body", (0, 12, 0), (0, 0, 0), [("anc", -5, 13, -3, 10, 11, 6), ("anc", -4, 11, -2, 8, 2, 4), ("glow", -2, 17, -3.5, 4, 4, 1), ("ancg", -5.3, 21, -3.3, 10.6, 2, 6.6), ("cloth", -3, 4, -2.6, 6, 8, 1), ("cloth", -4, 5, 2, 8, 17, 1), ("ancg", -3, 14, 3, 6, 7, 2)]),
+  ("body/head", (0, 24, 0), (0, 0, 0), [("anc", -4, 24, -4, 8, 7, 8), ("glow", -3, 27, -4.3, 6, 1, 1), ("glow", -.5, 25, -4.3, 1, 3, 1), ("ancg", -1, 31, -4.5, 2, 2, 8), ("ancg", -5, 27, -1, 1, 5, 3), ("ancg", 4, 27, -1, 1, 5, 3)])]
+ + two(lambda s: [(f"body/arm_{sd(s)}", (s*6.5, 22, 0), (0, 0, 0), [("anc", mir(s, 5, 4), 11, -2, 4, 11, 4), ("ancg", mir(s, 4.6, 5), 19, -2.5, 5, 5, 5), ("glow", mir(s, 8.6, 1), 15, -.5, 1, 3, 1)]+([("blade", -8, 0, -1.5, 1, 11, 3)] if s < 0 else [("anc", 5, 8, -2.5, 4, 3, 5)])), (f"leg_{sd(s)}", (s*2.5, 12, 0), (0, 0, 0), [("anc", mir(s, .6, 4), 0, -2, 4, 12, 4), ("ancg", mir(s, .4, 4.4), 5, -2.4, 4.4, 3, 2)])]),
+"dust_ray": [("body", (0, 5, 0), (0, 0, 0), [("hide", -4, 3, -8, 8, 3, 15), ("hide", -3, 6, -6, 6, 1, 10), ("belly", -3, 2, -6, 6, 1, 11), ("eye", -4.3, 4, -7, 1, 1, 2), ("eye", 3.3, 4, -7, 1, 1, 2), ("hide", -4, 3, -11, 2, 2, 3), ("hide", 2, 3, -11, 2, 2, 3)]),
+  ("body/tail", (0, 5, 7), (0, 0, 0), [("hide", -1, 4, 7, 2, 2, 9)]), ("body/tail/tail2", (0, 5, 16), (0, 0, 0), [("hide", -.5, 4.5, 16, 1, 1, 9), ("glow", -1, 4, 25, 2, 2, 2)])]
+ + two(lambda s: [(f"body/wing_{sd(s)}", (s*4, 5, 0), (0, 0, 0), [("hide", mir(s, 4, 8), 4, -7, 8, 1, 12), ("glow", mir(s, 6, 1), 4.6, -4, 1, 1, 6)]), (f"body/wing_{sd(s)}/tip_{sd(s)}", (s*12, 5, 0), (0, 0, 0), [("hide", mir(s, 12, 8), 4, -5, 8, 1, 8), ("belly", mir(s, 20, 3), 4, -2, 3, 1, 4)])]),
+"rust_hopper": [("body", (0, 6, 2), (0, 0, 0), [("fur", -3, 3, -2, 6, 6, 8), ("furw", -2, 2.6, -2.4, 4, 4, 5)]), ("head", (0, 8, -2), (0, 0, 0), [("fur", -2.5, 7, -7, 5, 5, 5), ("furw", -1.5, 7, -8, 3, 2, 1), ("nose", -.5, 8.6, -8.2, 1, 1, 1), ("eyeb", -2.8, 9, -6, 1, 2, 2), ("eyeb", 1.8, 9, -6, 1, 2, 2)]),
+  ("tail", (0, 6, 6), (0, 0, 0), [("fur", -.5, 5, 6, 1, 1, 8)]), ("tail/tuft", (0, 5.5, 14), (0, 0, 0), [("furw", -1.5, 4, 13, 3, 3, 4)])]
+ + two(lambda s: [(f"head/ear_{sd(s)}", (s*1.8, 12, -4), (0, 0, s*-.2), [("fur", mir(s, .6, 3), 12, -5, 3, 8, 1), ("ear", mir(s, 1.1, 2), 13, -5.2, 2, 6, 1)]), (f"hind_{sd(s)}", (s*2.5, 5, 4), (0, 0, 0), [("fur", mir(s, 2, 2), 2, 1, 2, 5, 5), ("furw", mir(s, 2, 2), 0, -2, 2, 1, 8), ("fur", mir(s, 2.4, 1.2), 0, 5, 1.2, 3, 1.2)]), (f"fore_{sd(s)}", (s*2, 4, -1), (0, 0, 0), [("furw", mir(s, 1.2, 1.4), 0, -2, 1.4, 4, 1.4)])]),
+"rock_crab": [("body", (0, 5, 0), (0, 0, 0), [("rock", -8, 4, -7, 16, 7, 14), ("rock", -6, 11, -5, 12, 3, 10), ("rock2", 1, 13, -3, 5, 3, 5), ("rock2", -7, 9, 2, 4, 5, 4), ("ore", -4, 13.4, -4, 3, 1, 2), ("flesh", -6, 3, -6, 12, 1, 12)])]
+ + two(lambda s: [(f"stalk_{sd(s)}", (s*2.5, 7, -7), (0, 0, 0), [("flesh", mir(s, 2, 1), 7, -8, 1, 4, 1), ("eye", mir(s, 1.5, 2), 11, -8.5, 2, 2, 2)]), (f"claw_{sd(s)}", (s*8, 6, -5), (0, 0, 0), [("flesh", mir(s, 7, 2), 4, -9, 2, 2, 5), ("rock", mir(s, 6, 6), 3, -15, 6, 5, 6), ("bone", mir(s, 7, 1.5), 4, -18, 1.5, 3, 3)])]
+   + [(f"leg{k*2+(s < 0)}", (s*7, 5, z), (0, 0, 0), [("flesh", mir(s, 7, 5), 4, z-1, 5, 2, 2), ("flesh", mir(s, 11, 2), 0, z-1, 2, 5, 2)]) for k, z in enumerate((-2, 2, 6))]),
+"sand_worm": [("base", (0, 0, 0), (0, 0, 0), [("worm", -7, -6, -7, 14, 14, 14), ("wormb", -7.5, 5, -7.5, 15, 3, 15)]), ("base/mid", (0, 8, 0), (0, 0, 0), [("worm", -6, 8, -6, 12, 12, 12), ("wormb", -6.5, 17, -6.5, 13, 3, 13)]), ("base/mid/top", (0, 20, 0), (0, 0, 0), [("worm", -5, 20, -5, 10, 11, 10), ("wormb", -5.5, 27, -5.5, 11, 3, 11), ("maw", -4, 30.6, -4, 8, 1, 8)])]
+ + [(f"base/mid/top/jaw{k}", (x*5, 31, z*5), (0, 0, 0), [("wormb", x*5-3 if z else x*5-(1 if x > 0 else 1), 31, z*5-3 if x else z*5-1, 6 if z else 2, 8, 6 if x else 2), ("bone", x*3.4-.5, 35, z*3.4-.5, 1, 3, 1)]) for k, (x, z) in enumerate(((0, -1), (1, 0), (0, 1), (-1, 0)))],
+"shard_wisp": [("core", (0, 8, 0), (0, 0, 0), [("gem", -2.5, 5, -2.5, 5, 6, 5), ("gem", -1.5, 11, -1.5, 3, 3, 3), ("gem", -1.5, 2, -1.5, 3, 3, 3), ("glow", -1.8, 8, -3, 1, 2, 1), ("glow", .8, 8, -3, 1, 2, 1)])]
+ + [(f"orbit{k}", (0, 8, 0), (0, 0, 0), [("gem", 6 if k % 2 == 0 else -8, 6-(k > 1)*2, -1, 2, 5+(k > 1)*2, 2)]) for k in range(4)],
+}
+MP = {"shell": ["4a1c24", "742c2c", "a04830", "c46a3c", "e09450"], "plate": ["5a2626", "8e3e30", "c2622f", "e08c44", "f8c070"], "flesh": ["3a1c26", "5a2c34", "7c4244", "a06058", "c48470"], "leg": ["2e1620", "4a2028", "6c3030", "8e4838", "b06a48"], "bone": ["8a7060", "b09880", "d4c0a4", "ece0c8", "fffaf0"],
+ "anc": ["0d1418", "1c2c30", "2c4446", "3f625e", "5c8a7e"], "ancg": ["5a3a1c", "8a5c28", "b8843a", "deb058", "f8dc90"], "cloth": ["3a1420", "5c1e28", "842c30", "a84438", "c86a4c"], "blade": ["3f5078", "6382a8", "93b6d0", "c6e2ec", "ffffff"], "hide": ["8a4a34", "b06840", "d08a50", "e8ac6c", "f8d094"], "belly": ["a88870", "ccb094", "e8d4b8", "f8ecd8", "ffffff"],
+ "fur": ["6a2c20", "98442a", "c4683a", "e08c50", "f4b47c"], "furw": ["b08c78", "d4b89c", "f0dcc4", "fcf0e0", "ffffff"], "ear": ["a04848", "c46a60", "e09080", "f4b4a0", "ffd0c0"], "nose": ["3a1c26"]*5, "rock": RUST[:5], "rock2": RUST[1:6], "ore": ["1f9ca8", "3cc4c8", "6cecea", "b0ffff", "ffffff"], "worm": ["5a2430", "843840", "b05850", "d08068", "eca888"], "wormb": ["6a3a2c", "9a5a34", "c8863c", "e2ac50", "f4d484"], "maw": ["1a0810", "3a1018", "601820", "8a2830", "b04040"], "gem": ["3a2288", "5a34b8", "7c58e0", "a88cff", "dcd0ff"]}
+GLOW = {"eye": "ffd84a", "glow": "8ff5ff", "eyeb": None}
+_face = face
+def mface(mat, w, h, side, rr):
+    w, h = max(1, w), max(1, h)
+    if mat in ("eye", "glow"):
+        f = np.zeros((h, w, 3)); f[:] = rgb(GLOW[mat]); f[0, 0] = 255; return f
+    if mat == "eyeb": f = np.zeros((h, w, 3)); f[:] = rgb("1a1018"); f[0, 0] = 255; return f
+    p = MP[mat]; sh = {"up": 1, "down": -1}.get(side, 0); f = np.zeros((h, w, 3)); hard = mat in ("anc", "ancg", "blade", "bone")
+    for y in range(h):
+        for x in range(w):
+            k = 2+sh; e_ = (y == 0 or x == 0)-(y == h-1 or x == w-1)
+            if w > 2 and h > 2: k += e_ if hard else (y == 0)-(y == h-1)
+            if not hard and rr.random() < .24: k += rr.choice((-1, 1))
+            f[y, x] = c_(p, max(0, min(4, k)))
+    if mat == "anc" and w > 5 and h > 5: f[2, 2] = f[2, -3] = f[-3, 2] = f[-3, -3] = c_(p, 0); f[h//2, 2:-2] = c_(p, 1)
+    if mat in ("shell", "worm") and h > 3 and side != "down": f[::4] *= .8
+    if mat == "cloth" and h > 6 and side in ("front", "back"): f[-1, ::2] *= .5; f[h//2, 1:-1] = rgb("deb058")
+    if mat == "hide" and side == "up" and w > 5:
+        for y in range(1, h-1, 3): f[y, 1+(y//3) % 2::3] = rgb("6e3a2a")
+    if mat == "rock" and side != "down":
+        for _ in range(w*h//30): x, y = rr.randrange(w), rr.randrange(h); f[y, x] = rgb(DARK); f[y, min(w-1, x+1)] = rgb(DARK)
+    if mat == "gem":
+        for y in range(h):
+            for x in range(w): f[y, x] = c_(p, min(4, 1+((x+y)//2+(side == "up")) % 3+(x == 0)))
+    if mat == "wormb" and side not in ("up", "down"): f[:, ::3] *= .75
+    return f
+java = [l.replace("RoverShapes", "MobShapes").replace("gen_more.py: модели и текстуры марсоходов", "gen_life.py: модели и текстуры существ") for l in java[:10]]; MGEOM = {}
+for name, parts_ in MOBS.items():
+    rr = _r.Random(name); tex_ = np.zeros((128, 128, 4), "uint8"); glow_ = tex_.copy(); keys = {}
+    for _, _, _, cs in parts_:
+        for c in cs: keys.setdefault((c[0],)+dims(c), None)
+    x = y = row = 0
+    for k in sorted(keys, key=lambda k: -(k[2]+k[3])):
+        _, w, h, d = k; nw, nh = 2*(w+d), h+d
+        if x+nw > 128: x = 0; y += row; row = 0
+        assert y+nh <= 128, (name, k, y+nh); keys[k] = (x, y); row = max(row, nh)
+        for nm, u, v_, fw, fh in (("up", x+d, y, w, d), ("down", x+d+w, y, w, d), ("right", x, y+d, d, h), ("front", x+d, y+d, w, h), ("left", x+d+w, y+d, d, h), ("back", x+2*d+w, y+d, w, h)):
+            tex_[v_:v_+fh, u:u+fw, :3] = np.clip(mface(k[0], fw, fh, nm, rr), 0, 255); tex_[v_:v_+fh, u:u+fw, 3] = 255
+            if k[0] in ("eye", "glow", "ore"): glow_[v_:v_+fh, u:u+fw] = tex_[v_:v_+fh, u:u+fw]
+        x += nw
+    Image.fromarray(tex_).save(A+f"textures/entity/{name}.png"); Image.fromarray(glow_).save(A+f"textures/entity/{name}_glow.png")
+    var_ = {"": "root"}; piv = {"": (0, 24, 0)}; MGEOM[name] = []; low = "".join(q.capitalize() if n_ else q for n_, q in enumerate(name.split("_")))
+    java += ['', f'    static LayerDefinition {low}() {{', '        MeshDefinition mesh = new MeshDefinition();', '        PartDefinition root = mesh.getRoot();']
+    for pn, pv, rot_, cs in parts_:
+        par, _, nm = pn.rpartition("/"); vn = "p_"+pn.replace("/", "_"); var_[pn] = vn; piv[pn] = pv; s_ = 'CubeListBuilder.create()'; o_ = (pv[0], 24-pv[1], pv[2]) if not par else (pv[0]-piv[par][0], piv[par][1]-pv[1], pv[2]-piv[par][2])
+        for c in cs:
+            u, v_ = keys[(c[0],)+dims(c)]; w, h, d = dims(c); gx, gy, gz = (c[4]-w)/2, (c[5]-h)/2, (c[6]-d)/2; bx, by, bz = c[1]+gx-pv[0], -(c[2]+gy+h-pv[1]), c[3]+gz-pv[2]
+            s_ += f'\n                .texOffs({u}, {v_}).addBox({F_(bx)}, {F_(by)}, {F_(bz)}, {w}, {h}, {d}, new net.minecraft.client.model.geom.builders.CubeDeformation({F_(gx)}, {F_(gy)}, {F_(gz)}))'; MGEOM[name].append((pv, rot_, c, (u, v_, w, h, d)))
+        java.append(f'        PartDefinition {vn} = {var_[par]}.addOrReplaceChild("{nm}", {s_},\n                PartPose.offsetAndRotation({F_(o_[0])}, {F_(o_[1])}, {F_(o_[2])}, {F_(rot_[0])}, {F_(rot_[1])}, {F_(rot_[2])}));')
+    java += ['        return LayerDefinition.create(mesh, 128, 128);', '    }']
+open("src/main/java/dev/holyalt/pocketsun/client/mars/MobShapes.java", "w").write("\n".join(java)+"\n}\n")
+for n, a_, b_ in (("dust_ray", "d08a50", "8ff5ff"), ("rust_hopper", "c4683a", "fcf0e0"), ("rock_crab", "a04830", "6cecea"), ("sand_worm", "843840", "e2ac50"), ("shard_wisp", "5a34b8", "dcd0ff")): egg(n+"_spawn_egg", a_, b_)
+crawl_model = json.load(open(A+"models/item/dust_crawler_spawn_egg.json"))
+for n in ("dust_ray", "rust_hopper", "rock_crab", "sand_worm", "shard_wisp"): dump(A+f"models/item/{n}_spawn_egg.json", json.loads(json.dumps(crawl_model).replace("dust_crawler", n)))
+def mobloot(n, *pools): dump(D+f"loot_table/entities/{n}.json", {"type": "minecraft:entity", "pools": [{"rolls": 1, "entries": [e(k, 1, 1, hi)], "conditions": ([{"condition": "minecraft:random_chance", "chance": ch}] if ch < 1 else [])} for k, hi, ch in pools]})
+mobloot("dust_ray", ("minecraft:phantom_membrane", 1, .7), ("minecraft:leather", 2, .8)); mobloot("rust_hopper", ("minecraft:rabbit", 1, 1), ("minecraft:leather", 1, .8), ("minecraft:rabbit_foot", 1, .1)); mobloot("rock_crab", ("mars_cobblestone", 3, 1), ("minecraft:raw_iron", 2, .5), ("minecraft:diamond", 1, .04)); mobloot("sand_worm", ("ancient_coin", 4, .8), ("minecraft:bone", 3, 1), ("helium_crystal", 2, .4), ("star_shard", 1, .15)); mobloot("shard_wisp", ("aurorite_crystal", 2, .9), ("data_crystal", 1, .06))
+for f_ in _g.glob(D+"worldgen/biome/*.json"):
+    o = json.load(open(f_)); n = os.path.basename(f_)[:-5]; sp = o["spawners"]; cave = n.endswith("caves")
+    if cave: sp["monster"] += spawn(("shard_wisp", 40, 1, 3)); o["effects"]["music"]["sound"]["sound_id"] = i("music_caves"); o["effects"]["music"]["min_delay"] = 2000
+    else:
+        sp["creature"] = spawn(("rust_hopper", 12, 2, 4), ("dust_ray", 7, 1, 3)); sp["monster"] += spawn(("rock_crab", 28, 1, 2)); o["creature_spawn_probability"] = .09
+        if n in ("dune_sea", "rust_plains", "salt_flats"): sp["monster"] += spawn(("sand_worm", 26 if n == "dune_sea" else 9, 1, 1))
+    dump(f_, o)
+kill = lambda n: {"done": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": [{"condition": "minecraft:entity_properties", "entity": "this", "predicate": {"type": i(n)}}]}}}
+adv("worm", "not_first", "sand_worm_spawn_egg", kill("sand_worm"), "challenge")
+print("life ok", len(every), "shapes")

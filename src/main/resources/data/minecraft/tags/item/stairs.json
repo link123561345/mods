@@ -2,6 +2,26 @@
  "values": [
   "pocketsun:mars_brick_stairs",
   "pocketsun:hull_stairs",
-  "pocketsun:sun_brick_stairs"
+  "pocketsun:sun_brick_stairs",
+  "pocketsun:mars_stone_stairs",
+  "pocketsun:mars_cobblestone_stairs",
+  "pocketsun:mars_basalt_stairs",
+  "pocketsun:ochre_stone_stairs",
+  "pocketsun:pale_stone_stairs",
+  "pocketsun:polished_mars_stone_stairs",
+  "pocketsun:ancient_metal_stairs",
+  "pocketsun:ancient_tile_stairs",
+  "pocketsun:rocket_plating_stairs",
+  "pocketsun:titanium_panel_stairs",
+  "pocketsun:cracked_sun_brick_stairs",
+  "pocketsun:basalt_brick_stairs",
+  "pocketsun:ochre_brick_stairs",
+  "pocketsun:pale_brick_stairs",
+  "pocketsun:salt_brick_stairs",
+  "pocketsun:ice_brick_stairs",
+  "pocketsun:polished_mars_basalt_stairs",
+  "pocketsun:cracked_mars_brick_stairs",
+  "pocketsun:mossy_mars_brick_stairs",
+  "pocketsun:hull_tile_stairs"
  ]
 }

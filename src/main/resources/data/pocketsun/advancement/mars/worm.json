@@ -1,0 +1,31 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:sand_worm_spawn_egg"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.worm"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.worm.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:player_killed_entity",
+   "conditions": {
+    "entity": [
+     {
+      "condition": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+       "type": "pocketsun:sand_worm"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/not_first"
+}
