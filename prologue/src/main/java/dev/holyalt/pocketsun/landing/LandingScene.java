@@ -54,6 +54,9 @@ public final class LandingScene {
     private static int waited;
     private static Marker camera;
     private static boolean hidden, entered;
+    /** Поворот точки съёмки, при котором вид не закрыт скалой. */
+    private static double turn;
+    private static final double[] TURNS = {0, -0.35, -0.7, -1.1, -1.5, 0.3, -1.9, -2.3};
     private static final List<Piece> pieces = new ArrayList<>();
 
     public static void expect(RedNetwork.Scene scene) {
@@ -182,7 +185,7 @@ public final class LandingScene {
             else mc.level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.RED_SAND.defaultBlockState()), true, x + Math.cos(a) * r, y + 0.4, z + Math.sin(a) * r, Math.cos(a) * 12 * push, 2, Math.sin(a) * 12 * push);
         }
         // пар из открывшегося люка
-        if (time > DOWN + 34 && time < DOWN + 60) for (int i = 0; i < 5; i++) mc.level.addParticle(ParticleTypes.CLOUD, x - 3.4, y + 3.2 + random.nextDouble() * 1.6, z + random.nextGaussian() * 0.3, -0.14 - random.nextDouble() * 0.1, -0.02, random.nextGaussian() * 0.04);
+        if (time > DOWN + 34 && time < DOWN + 60) for (int i = 0; i < (time < DOWN + 42 ? 3 : 1); i++) mc.level.addParticle(ParticleTypes.CLOUD, x - 3.4, y + 3.2 + random.nextDouble() * 1.6, z + random.nextGaussian() * 0.3, -0.14 - random.nextDouble() * 0.1, -0.02, random.nextGaussian() * 0.04);
     }
 
     private static void move(LocalPlayer player) {
@@ -217,13 +220,15 @@ public final class LandingScene {
         } else if (time < LEGS) {
             // с земли в длинный объектив, понемногу раскрываясь
             float k = Shots.ease((time - LOW) / (float) (LEGS - LOW));
-            Shots.place(camera, Shots.around(o, 2.05 + k * 0.22, 47 - 5 * k, 1.8), o.add(0, up + 10, 0), cut);
+            if (time == LOW) turn = Shots.pick(TURNS, a -> new Vec3[]{Shots.around(o, 2.05 + a, 47, 1.8), o.add(0, altitude(LOW) + 10, 0), Shots.around(o, 2.16 + a, 44, 1.8), o.add(0, altitude(LOW + 45) + 10, 0), Shots.around(o, 2.27 + a, 42, 1.8), o.add(0, altitude(LEGS) + 8, 0)});
+            Shots.place(camera, Shots.around(o, 2.05 + turn + k * 0.22, 47 - 5 * k, 1.8), o.add(0, up + 10, 0), cut);
             Shots.lens(30 + 14 * k, 48, 0.55f, cut);
             Shots.body(0.45f, 0.10f + 0.16f * k, 0, cut);
         } else if (time < DOWN + 24) {
             // у самой площадки: раскрываются опоры, камеру накрывает пылью
             float k = Shots.ease((time - LEGS) / (float) (DOWN - LEGS)), hit = time < DOWN ? 0 : 1 - (time - DOWN) / 24f;
-            Shots.place(camera, Shots.around(o, 2.5 - k * 0.45, 17 - 2.5 * k, 1.1 + 0.5 * k), o.add(0, up * 0.85 + 4.5, 0), cut);
+            if (time == LEGS) turn = Shots.pick(TURNS, a -> new Vec3[]{Shots.around(o, 2.5 + a, 17, 1.1), o.add(0, 14, 0), Shots.around(o, 2.27 + a, 15.7, 1.3), o.add(0, 8, 0), Shots.around(o, 2.05 + a, 14.5, 1.6), o.add(0, 4, 0)});
+            Shots.place(camera, Shots.around(o, 2.5 + turn - k * 0.45, 17 - 2.5 * k, 1.1 + 0.5 * k), o.add(0, up * 0.85 + 4.5, 0), cut);
             Shots.lens(74 - 8 * k, 14, 0.4f, cut);
             Shots.body(0.35f, time < DOWN ? 0.15f + 0.75f * k : 2.1f * hit * hit, -3 * (1 - k), cut);
         } else if (time < EXIT + 7) {
@@ -235,7 +240,7 @@ public final class LandingScene {
         } else if (time < EXIT + 58) {
             // низко у трапа, камера отступает перед игроком
             float k = Shots.ease((time - EXIT - 7) / 51f);
-            Vec3 eye = new Vec3(at.x - 3.6 - 0.7 * k, o.y + 0.75 + 0.35 * k, o.z + 2.0 - 0.5 * k);
+            Vec3 eye = new Vec3(Math.min(at.x - 3.6, o.x - 9.6 + 0.4 * k) - 0.7 * k, o.y + 0.8 + 0.35 * k, o.z + 2.6 - 1.0 * k);
             Shots.place(camera, eye, at.add(0, 1.35, 0), cut);
             Shots.lens(54, (float) eye.distanceTo(at), 0.9f, cut);
             Shots.body(0.6f, 0, 0, cut);
@@ -243,7 +248,8 @@ public final class LandingScene {
             // облёт игрока с подъёмом: за ним открывается ракета и равнина
             float k = Shots.glide((time - EXIT - 58) / 96f);
             Vec3 middle = at.lerp(o, 0.55 * k);
-            Shots.place(camera, Shots.around(at, 2.95 - k * 1.5, 3.4 + 15 * k, 1.5 + 6.5 * k), middle.add(0, 1.5 + 5.5 * k, 0), cut);
+            if (time == EXIT + 58) turn = Shots.pick(TURNS, a -> new Vec3[]{Shots.around(at, 1.45 + a * 0.6, 18.4, 8), at.add(0, 1, 0), Shots.around(at, 1.45 + a * 0.6, 18.4, 8), o.add(0, 9, 0), Shots.around(at, 1.9 + a * 0.4, 13, 5.5), at.add(0, 1, 0)});
+            Shots.place(camera, Shots.around(at, 2.95 + k * (turn * 0.6 - 1.5), 3.4 + 15 * k, 1.5 + 6.5 * k), middle.add(0, 1.5 + 5.5 * k, 0), cut);
             Shots.lens(52 + 18 * k, 3.6f + 15 * k, 0.8f * (1 - k), cut);
             Shots.body(0.4f * (1 - 0.6f * k), 0, 0, cut);
         }
@@ -278,6 +284,14 @@ public final class LandingScene {
         }
         pose.popPose();
         buffers.endBatch();
+    }
+
+    /** Огонь рисуется после дымки: он прозрачный, и без этого дымка закрывает его цветом далёкого неба. */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOW)
+    public static void fire(RenderLevelStageEvent event) {
+        if (!running() || base == null || event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || time >= DOWN) return;
+        float t = time + event.getPartialTick().getGameTimeDeltaPartialTick(false), up = altitude(t);
+        Vec3 cam = event.getCamera().getPosition();
         float px = (float) (base.getX() + 0.5 - cam.x), py = (float) (base.getY() + up - cam.y), pz = (float) (base.getZ() + 0.5 - cam.z);
         // горящий воздух обтекает корпус снизу вверх и гаснет, когда включается двигатель
         float heat = Math.max(0, 1 - Math.max(0, t - BURN + 12) / 26);

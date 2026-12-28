@@ -52,6 +52,9 @@ public final class Director {
     private static boolean hidden;
     private static int time, length;
     private static double angle;
+    /** Облёт ждёт, пока вокруг прогрузятся чанки. */
+    private static MarsNetwork.Cut later;
+    private static int patience;
     private static Vec3 center = Vec3.ZERO;
 
     // детали и печати живут отдельно от камеры: их видят и те, кто пропустил сцену
@@ -72,18 +75,30 @@ public final class Director {
         }
         if (cut.kind() == 1) launch(mc, cut);
         if (!PocketSun.SCENES.get() || running() || LandingScene.running() || mc.player.isSpectator() || cut.kind() == 1 && !mc.player.blockPosition().closerThan(cut.pos(), 40)) return;
+        if (cut.kind() == 3 && !loaded(mc, cut)) {
+            if (later != cut) patience = 200;
+            later = cut;
+            return;
+        }
+        later = null;
         scene = cut;
         time = 0;
         length = cut.kind() == 1 ? Rocket.BUILD + 34 : cut.kind() == 2 ? MarsMobs.Sentinel.WAKE + 16 : 120;
         center = Vec3.atBottomCenterOf(cut.pos());
         if (cut.kind() == 3) center = new Vec3(center.x, mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, cut.pos().getX(), cut.pos().getZ()), center.z);
         angle = Math.atan2(mc.player.getZ() - center.z, mc.player.getX() - center.x);
+        if (cut.kind() == 1) angle = 0.75 + Shots.pick(new double[]{0, 0.5, -0.5, 1, -1, 3.2, 3.8, -1.6}, a -> new Vec3[]{Shots.around(center, 0.75 + a, 18, 2.5), center.add(0, 5, 0), Shots.around(center, 1.5 + a, 16.5, 7.5), center.add(0, 8, 0), Shots.around(center, 2.25 + a, 15, 12.5), center.add(0, 13, 0)});
         camera = new Marker(EntityType.MARKER, mc.level);
         hidden = mc.options.hideGui;
         mc.options.hideGui = true;
         mc.setScreen(new Frame());
         aim(mc, true);
         mc.setCameraEntity(camera);
+    }
+
+    private static boolean loaded(Minecraft mc, MarsNetwork.Cut cut) {
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (!mc.level.hasChunkAt(cut.pos().offset(x * cut.a(), 0, z * cut.a()))) return false;
+        return true;
     }
 
     private static void stop() {
@@ -169,10 +184,13 @@ public final class Director {
             parts.clear();
             flying = 0;
             seals.clear();
+            later = null;
             return;
         }
         if (mc.isPaused()) return;
         assembly(mc);
+        if (later != null && --patience <= 0) later = null;
+        if (later != null && patience % 5 == 0 && mc.screen == null) play(later);
         seals.replaceAll((pos, age) -> age + 1);
         for (var seal : seals.entrySet()) {
             BlockPos at = seal.getKey();
@@ -194,7 +212,7 @@ public final class Director {
         if (scene.kind() == 1) {
             float k = Shots.glide(time / (float) length), boom = Math.max(0, 1 - Math.abs(time - Rocket.BUILD) / 14f);
             Vec3 look = center.add(0, 4 + 9 * k, 0);
-            Shots.place(camera, Shots.around(center, 0.75 + k * 1.5, 18 - 3 * k, 2.5 + 10 * k), look, cut);
+            Shots.place(camera, Shots.around(center, angle + k * 1.5, 18 - 3 * k, 2.5 + 10 * k), look, cut);
             Shots.lens(62 - 6 * k, 18, 0.35f, cut);
             Shots.body(0.35f, boom * 0.8f + (parts.size() < 12 && time > 18 && time < Rocket.BUILD ? 0.35f : 0), 0, cut);
         } else if (scene.kind() == 2) {
@@ -208,14 +226,15 @@ public final class Director {
             if (time < 38) {
                 // снизу в лицо: загораются глаза
                 float k = Shots.glide(time / 38f);
-                Vec3 look = at.add(0, 1.15 + 0.35 * k, 0);
-                Shots.point(camera, clear(mc, look, Shots.around(at, front + 0.55 - 0.3 * k, 2.7 - 0.3 * k, 0.75)), look, cut);
+                float up = guard instanceof MarsMobs.Sentinel s ? s.rise : 1;
+                Vec3 look = at.add(0, 1.78 - 0.55 * (1 - Shots.ease(up * 1.5f)), 0);
+                Shots.point(camera, clear(mc, look, Shots.around(at, front + 0.55 - 0.3 * k, 3.1 - 0.4 * k, 0.95)), look, cut);
                 Shots.lens(48 - 6 * k, 2.5f, 1, cut);
                 Shots.body(0.25f, 0.12f, 3 - 3 * k, cut);
             } else {
                 boolean first = time == 38;
                 float k = Shots.ease((time - 38) / (float) (length - 38)), roar = Math.max(0, 1 - Math.abs(time - MarsMobs.Sentinel.WAKE + 4) / 12f);
-                Vec3 look = at.add(0, 1.4 + 0.3 * k, 0);
+                Vec3 look = at.add(0, 1.45 + 0.2 * k, 0);
                 Shots.point(camera, clear(mc, look, Shots.around(at, front - 0.5 + 0.25 * k, 5.2 - 1.5 * k, 0.8 + 0.4 * k)), look, first);
                 Shots.lens(58, 4.5f, 0.6f, first);
                 Shots.body(0.3f, roar * 0.9f, 0, first);

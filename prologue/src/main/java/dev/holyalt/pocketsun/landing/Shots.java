@@ -40,12 +40,40 @@ final class Shots {
         return center.add(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
     }
 
+    /** Выбирает из вариантов съёмки тот, где скалы меньше закрывают вид. path даёт пары: откуда, куда. */
+    static double pick(double[] options, java.util.function.DoubleFunction<Vec3[]> path) {
+        Minecraft mc = Minecraft.getInstance();
+        double best = options[0];
+        int most = -1;
+        for (double option : options) {
+            Vec3[] p = path.apply(option);
+            int free = 0;
+            for (int i = 0; i + 1 < p.length; i += 2) {
+                Vec3 eye = above(p[i]), way = p[i + 1].subtract(eye).normalize(), side = new Vec3(-way.z, 0, way.x).normalize();
+                for (int s = -2; s <= 2; s++) {
+                    Vec3 from = eye.add(side.scale(s * 0.9)), to = p[i + 1].add(side.scale(s * 1.5));
+                    // последние блоки у цели не считаем: там сама ракета
+                    to = to.subtract(way.scale(5));
+                    if (mc.level.clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty())).getType() == net.minecraft.world.phys.HitResult.Type.MISS) free += s == 0 ? 2 : 1;
+                }
+            }
+            if (free > most) {
+                most = free;
+                best = option;
+            }
+        }
+        return best;
+    }
+
+    /** Не под землёй. */
+    private static Vec3 above(Vec3 eye) {
+        int ground = Minecraft.getInstance().level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(eye.x), Mth.floor(eye.z));
+        return new Vec3(eye.x, Math.max(eye.y, ground + 0.7), eye.z);
+    }
+
     /** Ставит камеру; cut - склейка, без плавного перехода от прошлого места. */
     static void place(Marker camera, Vec3 eye, Vec3 look, boolean cut) {
-        Minecraft mc = Minecraft.getInstance();
-        // не под землёй
-        int ground = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(eye.x), Mth.floor(eye.z));
-        point(camera, new Vec3(eye.x, Math.max(eye.y, ground + 0.7), eye.z), look, cut);
+        point(camera, above(eye), look, cut);
     }
 
     static void point(Marker camera, Vec3 eye, Vec3 look, boolean cut) {

@@ -80,6 +80,7 @@ public final class MarsMobs {
             super.aiStep();
             riseOld = rise;
             if (level().isClientSide) {
+                if (tickCount < 3 && dormant()) rise = riseOld = 0;
                 rise = dormant() ? Math.max(0, rise - 0.1f) : Math.min(1, rise + 1f / WAKE);
                 return;
             }
