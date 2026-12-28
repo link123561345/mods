@@ -97,8 +97,8 @@ public final class Tubes {
             BlockState state = level.getBlockState(p.set(x, y, z));
             if (!state.is(Mars.VENUS_BASALT.get()) || !touches(level, p, random)) continue;
             boolean wet = y <= VenusShape.FLOOR;
-            int roll = random.nextInt(100);
-            level.setBlock(p, (wet && roll < 14 ? Mars.GLOWING_BASALT : roll < 62 ? Mars.GLAZED_BASALT : roll < 65 ? Mars.VENUS_CRYSTAL_ORE : roll < 69 ? Mars.RHENIUM_ORE : Mars.VENUS_BASALT).get().defaultBlockState(), 2);
+            int roll = random.nextInt(1000);
+            level.setBlock(p, (wet && roll < 140 ? Mars.GLOWING_BASALT : roll < 620 ? Mars.GLAZED_BASALT : roll < 631 ? Mars.VENUS_CRYSTAL_ORE : roll < 647 ? Mars.RHENIUM_ORE : Mars.VENUS_BASALT).get().defaultBlockState(), 2);
         }
         // друзы жар-кристаллов гроздьями
         for (int n = 0; n < 3; n++) {

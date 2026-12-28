@@ -27,7 +27,7 @@ entity.pocketsun.rover_salamander|Вездеход «Саламандра»|"Sal
 item.pocketsun.rover_salamander|Вездеход «Саламандра»|"Salamander" Rover|Всюдихід «Саламандра»
 item.pocketsun.rover_salamander.tip|Закрытая кабина на двоих с воздухом и прохладой. Ездит по лаве и заряжается от её жара.|A sealed cabin for two with air and cooling. Drives on lava and charges from its heat.|Закрита кабіна на двох із повітрям і прохолодою. Їздить по лаві та заряджається від її жару.
 pocketsun.rover.melts|%s плавится: эта машина рассчитана на холод|%s is melting: this machine is made for the cold|%s плавиться: ця машина розрахована на холод
-pocketsun.ember.hot|Кристалл был горячим и взорвался. Сначала остудите его ячейкой хладагента.|The crystal was hot and exploded. Cool it with a coolant cell first.|Кристал був гарячим і вибухнув. Спершу остудіть його коміркою холодоагенту.
+pocketsun.ember.hot|Кристалл взорвался: сначала остудите его ячейкой хладагента|The crystal exploded: cool it with a coolant cell first|Кристал вибухнув: спершу остудіть його коміркою холодоагенту
 pocketsun.tube.cavein|Свод трещит. Отойдите!|The roof is cracking. Move away!|Склепіння тріщить. Відійдіть!
 pocketsun.scanner.tube|Вход в лавовую трубку: %s блоков на %s|Lava tube entrance: %s blocks %s|Вхід у лавову трубку: %s блоків на %s
 pocketsun.pressure.creak|Стены трещат под давлением. Укрепите их вольфрамовыми пластинами: %s %s %s|The walls creak under pressure. Reinforce them with tungsten plates: %s %s %s|Стіни тріщать під тиском. Укріпіть їх вольфрамовими пластинами: %s %s %s

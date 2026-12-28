@@ -984,7 +984,7 @@
  "item.pocketsun.rover_salamander": "\"Salamander\" Rover",
  "item.pocketsun.rover_salamander.tip": "A sealed cabin for two with air and cooling. Drives on lava and charges from its heat.",
  "pocketsun.rover.melts": "%s is melting: this machine is made for the cold",
- "pocketsun.ember.hot": "The crystal was hot and exploded. Cool it with a coolant cell first.",
+ "pocketsun.ember.hot": "The crystal exploded: cool it with a coolant cell first",
  "pocketsun.tube.cavein": "The roof is cracking. Move away!",
  "pocketsun.scanner.tube": "Lava tube entrance: %s blocks %s",
  "pocketsun.pressure.creak": "The walls creak under pressure. Reinforce them with tungsten plates: %s %s %s",
