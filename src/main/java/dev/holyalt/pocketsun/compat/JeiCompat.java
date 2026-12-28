@@ -71,7 +71,7 @@ public class JeiCompat implements IModPlugin {
         info(registration, Mars.NAVIGATION_CORE.get(), "core");
         info(registration, Mars.STAR_SHARD.get(), "shard");
         for (var hot : List.of(Mars.VENUS_CRYSTAL_ORE.get(), Mars.EMBER_CLUSTER.get())) info(registration, hot, "ember");
-        info(registration, Mars.THERMO_PLATE.get(), "thermo");
+        info(registration, Mars.THERMO.get(), "thermo");
     }
 
     private static void info(IRecipeRegistration registration, net.minecraft.world.level.ItemLike item, String key) {
