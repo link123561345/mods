@@ -130,7 +130,14 @@ final class Handbook extends Screen implements MarsScreens.Held {
         list += (listAim - list) * 0.3f;
         text += (textAim - text) * 0.3f;
         Glass.panel(g, x, y, w, h, 10, 0.3f);
-        Glass.write(g, Glass.title(title), x + 14, y + 12, 0xFFFFE9CC);
+        // название не шире списка, иначе наезжает на картинку раздела
+        Component head = Glass.text(title);
+        float size = Math.min(1.15f, (LIST - 14f) / font.width(head));
+        g.pose().pushPose();
+        g.pose().translate(x + 12, y + 14, 0);
+        g.pose().scale(size, size, 1);
+        Glass.write(g, head, 0, 0, 0xFFFFE9CC);
+        g.pose().popPose();
         int hover = under(mouseX, mouseY);
         g.enableScissor(x + 6, y + 28, x + LIST + 4, y + h - 9);
         int at = 0;
@@ -166,6 +173,10 @@ final class Handbook extends Screen implements MarsScreens.Held {
         article(g);
     }
 
+    private static String capital(String text) {
+        return text.isEmpty() ? text : text.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + text.substring(1);
+    }
+
     /** Раздел: картинка, название и пункты. Начало пункта до двоеточия выделено. */
     private void article(GuiGraphics g) {
         int left = x + LIST + 14, wide = w - LIST - 28, top = y + 14, bottom = y + h - 12;
@@ -192,7 +203,7 @@ final class Handbook extends Screen implements MarsScreens.Held {
             float show = Mth.clamp(in * (points.length + 2) - i, 0, 1);
             int cut = points[i].indexOf(": ");
             boolean lead = cut > 0 && cut < 34;
-            List<FormattedCharSequence> rows = font.split(Glass.text(lead ? points[i].substring(cut + 2) : points[i]), wide - 16);
+            List<FormattedCharSequence> rows = font.split(Glass.text(lead ? capital(points[i].substring(cut + 2)) : points[i]), wide - 16);
             int tall = rows.size() * 11 + (lead ? 11 : 0) + 7;
             float py = top + full - text + (1 - show) * 5;
             full += tall + 4;
