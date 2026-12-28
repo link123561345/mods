@@ -58,7 +58,7 @@ public class Rover extends PathfinderMob {
         /** Бурильщик: достаёт руду с большой глубины. */
         ATLAS("rover_atlas", 1.6f, 1.7f, 0.14, 8, 56, 0.08f, 2),
         /** Вездеход: возит игрока и снабжает его воздухом. */
-        NOMAD("rover_nomad", 2.1f, 2.0f, 0.36, 0, 0, 0, 3);
+        NOMAD("rover_nomad", 2.1f, 2.35f, 0.36, 0, 0, 0, 3);
 
         public final String id;
         public final float width, height, luck;

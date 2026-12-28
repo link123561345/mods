@@ -200,7 +200,7 @@ public final class LandingScene {
         } else {
             // игрок на фоне ракеты, камера уходит вверх
             float k = ease((time - EXIT - 48) / 57f);
-            eye = o.add(-13.5 - k * 3.5, 1.5 + k * 5, -5.5 - k * 3);
+            eye = o.add(-13.5 - k * 3.5, 1.5 + k * 5, 5.5 + k * 3);
             look = o.add(-7 + k * 3, 1.6 + k * 7, 0);
             cut |= time == EXIT + 48;
         }

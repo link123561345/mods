@@ -197,7 +197,7 @@ public final class Mars {
     static {
         for (Rover.Kind kind : Rover.Kind.values()) {
             ROVERS.put(kind, ENTITIES.register(kind.id, () -> EntityType.Builder.<Rover>of((type, level) -> new Rover(type, level, kind), MobCategory.MISC)
-                    .sized(kind.width, kind.height).passengerAttachments(0.85f).clientTrackingRange(10).fireImmune().build(kind.id)));
+                    .sized(kind.width, kind.height).passengerAttachments(0.95f).clientTrackingRange(10).fireImmune().build(kind.id)));
             ROVER_ITEMS.put(kind, ITEMS.register(kind.id, () -> new Rover.Packed(kind, new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant())));
         }
     }
