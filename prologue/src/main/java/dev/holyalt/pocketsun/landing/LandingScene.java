@@ -54,6 +54,8 @@ public final class LandingScene {
     private static int waited;
     private static Marker camera;
     private static boolean hidden, entered;
+    /** Сколько тиков настоящая ракета уже стоит. */
+    private static int stood;
     /** Поворот точки съёмки, при котором вид не закрыт скалой. */
     private static double turn;
     private static final double[] TURNS = {0, -0.35, -0.7, -1.1, -1.5, 0.3, -1.9, -2.3};
@@ -99,6 +101,7 @@ public final class LandingScene {
             return;
         }
         time++;
+        stood = mc.level.getBlockState(base.offset(0, 2, 0)).is(Blocks.POLISHED_DEEPSLATE) ? stood + 1 : 0;
         sounds();
         particles(mc);
         move(mc.player);
@@ -111,6 +114,7 @@ public final class LandingScene {
         time = pending.full() ? 0 : DOWN + 25;
         pending = null;
         pieces.clear();
+        stood = 0;
         for (int h = 0; h < RocketShape.HEIGHT; h++)
             for (int x = -5; x <= 5; x++)
                 for (int z = -5; z <= 5; z++) {
@@ -260,11 +264,11 @@ public final class LandingScene {
         if (!running() || base == null || event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || time > DOWN + 60) return;
         Minecraft mc = Minecraft.getInstance();
         // настоящая ракета уже на месте, рисуем только дверь люка
-        if (time >= DOWN && mc.level.getBlockState(base.offset(0, 2, 0)).is(Blocks.POLISHED_DEEPSLATE)) {
+        if (time >= DOWN && stood > 8) {
             door(event, mc);
             return;
         }
-        if (time > DOWN + 2) return;
+        if (time > DOWN + 24) return;
         float t = time + event.getPartialTick().getGameTimeDeltaPartialTick(false), up = altitude(t);
         Vec3 cam = event.getCamera().getPosition();
         PoseStack pose = event.getPoseStack();
@@ -279,6 +283,11 @@ public final class LandingScene {
             // опоры прижаты к корпусу и раскрываются перед землёй
             float shut = fin ? 1 - Shots.ease((t - LEGS - 8) / 26) : 0;
             pose.translate(p.x - Integer.signum(p.x) * 1.3f * shut, p.h + 2.6f * shut, p.z - Integer.signum(p.z) * 1.3f * shut);
+            // блоки уже стоят, но игра ещё перестраивает их рисунок: нарисованная ракета чуть меньше и прячется внутри
+            if (stood > 0) {
+                pose.translate(0.004, 0.004, 0.004);
+                pose.scale(0.992f, 0.992f, 0.992f);
+            }
             mc.getBlockRenderer().renderSingleBlock(p.state, pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
             pose.popPose();
         }

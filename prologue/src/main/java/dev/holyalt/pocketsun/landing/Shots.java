@@ -134,6 +134,12 @@ final class Shots {
         event.setRoll(event.getRoll() + Mth.lerp((float) event.getPartialTick(), rollOld, roll) + soft * 0.4f * (float) Math.sin(n * 0.61) + hard * 0.5f * (float) Math.sin(n * 41));
     }
 
+    /** Огонь, вода и блок у глаз игрока в кадр катсцены не попадают. */
+    @SubscribeEvent
+    public static void overlay(net.neoforged.neoforge.client.event.RenderBlockScreenEffectEvent event) {
+        if (on) event.setCanceled(true);
+    }
+
     static void bars(GuiGraphics g, int width, int height, float amount) {
         int h = (int) (height * 0.11f * amount);
         g.fill(0, 0, width, h, 0xFF000000);
