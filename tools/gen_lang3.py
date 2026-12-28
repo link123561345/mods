@@ -30,6 +30,7 @@ advancement.pocketsun.catacombs.desc|Спуститесь в катакомбы|
 advancement.pocketsun.guardian|Последний приказ|The Last Order|Останній наказ
 advancement.pocketsun.guardian.desc|Победите Верховного стража и заберите его амулет|Defeat a High Sentinel and take its amulet|Переможіть Верховного стража і заберіть його амулет""")
 P = {
+"chapter2.sub": ("Мы долетели.", "We made it.", "Ми долетіли."),
 "info.amulet": ("Его носят Верховные стражи. Один охраняет сокровищницу храма Солнца, другой лежит в катакомбах.", "Worn by High Sentinels. One guards the treasury of a sun temple, another waits in the catacombs.", "Його носять Верховні стражі. Один охороняє скарбницю храму Сонця, інший чекає в катакомбах."),
 "info.urn": ("Стоит в храмах, ковчегах и катакомбах. Внутри бывают монеты и находки. Шёлковое касание сохранит её целой.", "Found in temples, arks and catacombs. May hold coins and finds. Silk Touch keeps it whole.", "Стоїть у храмах, ковчегах і катакомбах. Усередині бувають монети та знахідки. Шовковий дотик збереже її цілою."),
 "guide.11.title": ("Подземелья", "Dungeons", "Підземелля"),

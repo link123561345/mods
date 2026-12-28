@@ -88,6 +88,9 @@ final class Haze {
         shader.safeGetUniform("Haze").set(end(mc), storm, open, mc.options.graphicsMode().get() == GraphicsStatus.FAST ? 0f : 6f);
         int r = (int) (255 * Math.min(1, fog[0])), g = (int) (255 * Math.min(1, fog[1])), b = (int) (255 * Math.min(1, fog[2]));
         RenderSystem.setShader(() -> shader);
+        // режим смешивания у шейдера запоминается игрой, поэтому включаем его сами
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();

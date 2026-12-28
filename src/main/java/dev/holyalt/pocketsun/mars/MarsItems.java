@@ -109,10 +109,10 @@ public final class MarsItems {
         public void onUseTick(Level level, net.minecraft.world.entity.LivingEntity entity, ItemStack stack, int left) {
             int t = BREATH - left;
             if (level.isClientSide) {
-                if (t < 9) return;
+                if (t < 9 || t % 3 != 0) return;
                 // струйка от вентиля к шлему
                 var look = entity.getViewVector(1);
-                level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, entity.getX() + look.x * 0.7, entity.getEyeY() - 0.32, entity.getZ() + look.z * 0.7, -look.x * 0.03, 0.03, -look.z * 0.03);
+                level.addParticle(net.minecraft.core.particles.ParticleTypes.WHITE_SMOKE, entity.getX() + look.x * 0.8, entity.getEyeY() - 0.45, entity.getZ() + look.z * 0.8, -look.x * 0.03, 0.03, -look.z * 0.03);
                 return;
             }
             if (t == 7) level.playSound(null, entity.blockPosition(), SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.PLAYERS, 0.6f, 1.9f);
