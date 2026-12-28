@@ -21,6 +21,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -177,8 +178,15 @@ public final class Awake {
                 martian.moveTo(at.x, at.y, at.z, turn, 0);
                 martian.yBodyRot = martian.yHeadRot = turn;
                 martian.freeze();
+                martian.setInvulnerable(true);
                 level.addFreshEntity(martian);
                 risen.add(martian);
+            }
+            // стражи и прочие обитатели склепа расступаются
+            for (Monster mob : level.getEntitiesOfClass(Monster.class, new AABB(lantern).inflate(26, 10, 26))) {
+                if (mob instanceof MarsMobs.Sentinel sentinel && sentinel.crowned()) continue;
+                level.sendParticles(ParticleTypes.POOF, mob.getX(), mob.getY() + 1, mob.getZ(), 16, 0.3, 0.6, 0.3, 0.02);
+                mob.discard();
             }
             BlockPos middle = risen.get(2).blockPosition();
             level.playSound(null, middle, CHOIR, SoundSource.RECORDS, 2, 1);
@@ -221,6 +229,7 @@ public final class Awake {
             ItemStack seal = new ItemStack(Mars.FRIEND.get());
             if (!friend(player) && !player.addItem(seal)) player.drop(seal, false);
         }
+        if (t > 20 && t <= SCENE + 238) warm(level, lantern, t - 21);
         if (t == SCENE + 240) data.village = settle(level, lantern);
         if (t < SCENE + 340) return;
         for (Martian martian : risen) {
@@ -248,6 +257,14 @@ public final class Awake {
 
     // ------------------------------------------------------------------ место для посёлка
 
+    private static final int RANGE = 15;
+
+    /** Высоты вокруг считаются понемногу, пока идёт сцена, чтобы выбор места не остановил игру. */
+    private static void warm(ServerLevel level, BlockPos from, int t) {
+        int side = RANGE * 2 + 3;
+        for (int k = t * 3; k < t * 3 + 3 && k < side * side; k++) Terra.plain(level, Math.floorDiv(from.getX(), 16) - RANGE - 1 + k % side, Math.floorDiv(from.getZ(), 16) - RANGE - 1 + k / side);
+    }
+
     /** Ровное место рядом со склепом, где до русла два десятка шагов. Чанки не загружаются. */
     private static BlockPos settle(ServerLevel level, BlockPos from) {
         MarsData data = MarsData.get(level.getServer());
@@ -255,10 +272,10 @@ public final class Awake {
         }
         List<Spot> spots = new ArrayList<>();
         int cx = Math.floorDiv(from.getX(), 16), cz = Math.floorDiv(from.getZ(), 16);
-        for (int gx = cx - 11; gx <= cx + 11; gx++) for (int gz = cz - 11; gz <= cz + 11; gz++) {
+        for (int gx = cx - RANGE; gx <= cx + RANGE; gx++) for (int gz = cz - RANGE; gz <= cz + RANGE; gz++) {
             int x = gx * 16, z = gz * 16;
             double far = Math.hypot(x - from.getX(), z - from.getZ());
-            if (far < 60 || far > 176 || data.built && Math.hypot(x - data.crash.getX(), z - data.crash.getZ()) < 90) continue;
+            if (far < 60 || far > 236 || data.built && Math.hypot(x - data.crash.getX(), z - data.crash.getZ()) < 90) continue;
             int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
             for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
                 int y = Terra.plain(level, gx + a, gz + b);
@@ -266,7 +283,9 @@ public final class Awake {
                 high = Math.max(high, y);
             }
             if (low < Terra.sea(100) + 3) continue;
-            spots.add(new Spot(x, z, (low + high) / 2, (high - low) * 3 + Math.abs(Terra.river(x, z) - 27) * 0.5 + far * 0.04 + Math.max(0, high - 95)));
+            // у полюса после таяния сплошные озёра
+            boolean polar = level.getBiome(new BlockPos(x, high, z)).is(Mars.id("polar_cap"));
+            spots.add(new Spot(x, z, (low + high) / 2, (polar ? 60 : 0) + (high - low) * 3 + Math.abs(Terra.river(x, z) - 27) * 0.5 + far * 0.04 + Math.max(0, high - 95)));
         }
         spots.sort(Comparator.comparingDouble(Spot::cost));
         data.water = null;
@@ -432,13 +451,16 @@ public final class Awake {
     @SubscribeEvent
     public static void spawns(MobSpawnEvent.PositionCheck event) {
         if (!(event.getEntity() instanceof Enemy) || !(event.getLevel() instanceof ServerLevel level) || level.dimension() != Mars.LEVEL) return;
+        MarsData now = MarsData.get(level.getServer());
+        if (now.wake == WAKING && now.lantern != null && now.lantern.closerToCenterThan(new Vec3(event.getX(), event.getY(), event.getZ()), 30)) event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
         if (event.getSpawnType() == net.minecraft.world.entity.MobSpawnType.NATURAL && near(MarsData.get(level.getServer()), BlockPos.containing(event.getX(), event.getY(), event.getZ()), 52)) event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
     }
 
     /** Печать возвращает стражам забытое слово. Верховный страж стёр его окончательно. */
     @SubscribeEvent
     public static void target(LivingChangeTargetEvent event) {
-        if (event.getEntity() instanceof MarsMobs.Sentinel sentinel && !sentinel.crowned() && event.getNewAboutToBeSetTarget() instanceof Player player && sentinel.getLastHurtByMob() != player && friend(player)) event.setCanceled(true);
+        if (event.getEntity() instanceof MarsMobs.Sentinel && event.getNewAboutToBeSetTarget() instanceof Martian) event.setCanceled(true);
+        else if (event.getEntity() instanceof MarsMobs.Sentinel sentinel && !sentinel.crowned() && event.getNewAboutToBeSetTarget() instanceof Player player && sentinel.getLastHurtByMob() != player && friend(player)) event.setCanceled(true);
     }
 
     // ------------------------------------------------------------------ где что стоит
@@ -663,10 +685,24 @@ public final class Awake {
         d.put(head.getX(), head.getY(), head.getZ(), state.setValue(BedBlock.PART, BedPart.HEAD));
     }
 
+    /** Талую воду вокруг площади засыпают, русло реки остаётся. */
+    private static void dry(ServerLevel level, MarsData data) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int dx = -32; dx <= 32; dx++) for (int dz = -32; dz <= 32; dz++) {
+            int x = data.village.getX() + dx, z = data.village.getZ() + dz;
+            if (dx * dx + dz * dz > 1024 || data.water != null && Terra.river(x, z) < 6.5f) continue;
+            int y = surface(level, x, z);
+            BlockState top = level.getBlockState(p.set(x, y, z));
+            if (top.is(Mars.ICE.get())) level.setBlock(p, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            for (int k = 0; k < 9 && !level.getFluidState(p.set(x, y - k, z)).isEmpty(); k++) level.setBlock(p, (k == 0 ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState(), 2);
+        }
+    }
+
     private static List<Put> plaza(ServerLevel level, MarsData data) {
         if (data.grounds[0] == 0) data.grounds[0] = ground(level, data.village, 5);
         int y = data.grounds[0];
         data.village = data.village.atY(y);
+        dry(level, data);
         Draft d = new Draft(data.village, Rotation.NONE);
         d.clear(level, 7, 12, find("mars_bricks"));
         for (int x = -7; x <= 7; x++) for (int z = -7; z <= 7; z++) {

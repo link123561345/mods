@@ -14,9 +14,11 @@ for r_, pal in enumerate(ROLES):
         for nm, a_, b_, fw, fh in (("up", u+d, v_, w, d), ("down", u+d+w, v_, w, d), ("right", u, v_+d, d, h), ("front", u+d, v_+d, w, h), ("left", u+d+w, v_+d, d, h), ("back", u+2*d+w, v_+d, w, h)):
             f_ = mface(c[0], fw, fh, nm, rr)
             if c[0] == "mskin" and nm == "front" and (w, h, d) == (7, 7, 7): f_[5, 2:5] = rgb("5a323c"); f_[4, 0] = f_[4, 6] = rgb("d8a840"); f_[6, 3] = c_(MP["mskin"], 1)   # рот и роспись на скулах
+            if c[0] == "glow": f_[:] = rgb("2f8ea0"); f_[0, 0] = rgb("bff4fa")
             if c[0] == "robe" and nm in ("front", "back") and h > 6: f_[:, w//2] = f_[:, w//2]*.82; f_[-3, :] = f_[-3, :]*.85
             tex_[b_:b_+fh, a_:a_+fw, :3] = np.clip(f_, 0, 255)
     Image.fromarray(tex_).save(A+f"textures/entity/martian_{r_}.png")
+gl = np.array(Image.open(A+"textures/entity/martian_glow.png")).copy(); gl[..., :3] = gl[..., :3]*np.array([.18, .52, .56]); Image.fromarray(gl.astype("uint8")).save(A+"textures/entity/martian_glow.png")
 egg("martian_spawn_egg", "b27a7c", "48aeb8"); dump(A+"models/item/martian_spawn_egg.json", json.loads(json.dumps(crawl_model).replace("dust_crawler", "martian")))
 # --- печать друга: слово, которое забыли стражи
 art("friend_seal", ["......yy........", "....yyGGyy......", "...yGGggGGy.....", "..yGgccccgGy....", "..yGcCWWCcGy....", ".yGgcWWWWcgGy...", ".yGgcWccWcgGy...", ".yGgcWWWWcgGy...", "..yGcCWWCcGy....", "..yGgccccgGy....", "...yGGggGGy.....", "....yyGGyy......", "....rRyyRr......", "....rR..Rr......", "....r....r......"], {"y": "5a3a1c", "G": "deb058", "g": "b8843a", "c": "1c5a68", "C": "48aeb8", "W": "c4f4f4", "r": "842c30", "R": "c86a4c"})

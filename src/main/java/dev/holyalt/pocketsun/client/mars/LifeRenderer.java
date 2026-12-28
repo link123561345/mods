@@ -487,6 +487,8 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
         int role = mob.role();
         float part = time - mob.tickCount, up = rising(mob, part), sit = Mth.lerp(part, mob.sitOld, mob.sit), work = Mth.lerp(part, mob.workOld, mob.work), beat = time + mob.getId() * 31;
         boolean kid = role >= Awake.FOLK, asleep = mob.isSleeping();
+        // под закрытой крышкой его не видно
+        m.root().visible = up > 0.004f;
         for (String prop : new String[]{"p0", "p1", "p2", "p2b", "p2c", "p3", "p3b", "p4"}) m.get(prop).visible = prop.charAt(1) - '0' == role;
         m.get("orb").visible = role == 4;
         ModelPart body = m.get("body"), head = m.get("head"), left = m.get("arm_l"), right = m.get("arm_r"), eyes = m.get("eyes");
