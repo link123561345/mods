@@ -126,24 +126,28 @@ vec4 satellite(vec3 d, vec3 at, float size, vec3 sun, bool big) {
 // Полярное сияние: складчатые занавеси. У Марса нет общего магнитного поля, поэтому они стоят пятнами
 vec3 aurora(vec3 d) {
     vec3 sum = vec3(0.0);
-    for (int i = 0; i < 14; i++) {
-        float up = 0.55 + float(i) * 0.055;
-        vec2 p = d.xz / (d.y + 0.18) * up;
-        float fold = noise(vec3(p * 0.9, Time * 0.03)) * 2.6 + p.x * 0.7;
-        float curtain = pow(1.0 - abs(sin(fold * 2.2 + p.y * 1.3 + Time * 0.05)), 9.0);
-        float rays = 0.45 + 0.55 * noise(vec3(p * vec2(9.0, 7.0), Time * 0.35));
-        float patches = smoothstep(0.42, 0.68, noise(vec3(p * 0.45 + 7.0, Time * 0.012)));
-        float k = float(i) / 13.0;
-        sum += mix(vec3(0.18, 0.95, 0.62), mix(vec3(0.20, 0.42, 1.0), vec3(0.62, 0.20, 0.95), k), smoothstep(0.1, 0.8, k)) * curtain * rays * patches * (1.0 - k * 0.7);
+    float shift = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    for (int i = 0; i < 22; i++) {
+        float k = (float(i) + shift) / 22.0, up = 0.62 + k * 0.62;
+        vec2 p = d.xz / (d.y + 0.22) * up * 1.25;
+        vec2 q = p + 0.55 * vec2(noise(vec3(p * 0.8, Time * 0.02)), noise(vec3(p * 0.8 + 9.0, Time * 0.02)));
+        // лента там, где плавное поле проходит через середину
+        float field = noise(vec3(q * 0.75 + 3.0, Time * 0.015)) - 0.5;
+        float ribbon = exp(-field * field * 620.0);
+        float along = q.x * 1.7 - q.y * 1.1;
+        float rays = 0.35 + 0.65 * noise(vec3(along * 5.0, field * 6.0, Time * 0.30));
+        float bottom = smoothstep(0.0, 0.06, k) * exp(-k * 2.6);
+        vec3 tone = mix(vec3(0.16, 1.0, 0.58), mix(vec3(0.16, 0.50, 1.0), vec3(0.70, 0.22, 0.95), smoothstep(0.35, 0.9, k)), smoothstep(0.08, 0.45, k));
+        sum += tone * ribbon * rays * bottom;
     }
-    return sum * 0.20 * smoothstep(0.03, 0.30, d.y);
+    return sum * 0.13 * smoothstep(0.02, 0.22, d.y);
 }
 
 // Метеоры: каждый живёт меньше секунды и летит из одной точки неба
 vec3 meteors(vec3 d) {
     vec3 sum = vec3(0.0), from = normalize(vec3(0.35, 0.80, -0.48));
     vec3 side = normalize(cross(from, vec3(0.0, 1.0, 0.1))), up = cross(side, from);
-    for (int i = 0; i < 7; i++) {
+    for (int i = 0; i < 9; i++) {
         float t = Time * 0.62 + float(i) * 0.37, id = floor(t), f = fract(t);
         vec3 r = hash3(vec3(id, float(i) * 7.0, 3.0));
         float turn = r.x * 6.2831853, far = 0.25 + r.y * 0.7, run = f * 1.9;
@@ -151,7 +155,7 @@ vec3 meteors(vec3 d) {
         vec2 way = vec2(cos(turn), sin(turn)), p = vec2(dot(d, side), dot(d, up)) / max(0.15, dot(d, from) + 0.3);
         float along = dot(p, way) - far * (0.5 + run * 0.9), off = abs(dot(p, vec2(-way.y, way.x)));
         float tail = smoothstep(-0.16 - 0.1 * r.z, 0.0, along) * step(along, 0.0);
-        float glow = exp(-off * off / 0.0000045) * tail * tail + exp(-(along * along + off * off) / 0.000025) * 1.6;
+        float glow = exp(-off * off / 0.000016) * tail * tail * 1.5 + exp(-(along * along + off * off) / 0.00007) * 2.4;
         sum += mix(vec3(1.0, 0.75, 0.45), vec3(0.75, 0.92, 1.0), r.z) * glow * sin(run * 3.14159) * step(0.0, dot(d, from) + 0.25);
     }
     return sum * smoothstep(0.0, 0.10, d.y);

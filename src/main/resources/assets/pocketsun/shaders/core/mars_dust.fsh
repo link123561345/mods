@@ -43,7 +43,7 @@ void main() {
     float d = dist / far;
 
     // общая дымка: рядом чисто, к краю непрозрачно
-    float veil = 1.0 - exp(-pow(d * (1.75 + 1.6 * Air.x), 2.6 - 0.9 * Air.x));
+    float veil = 1.0 - exp(-pow(d * (1.75 + 2.8 * Air.x), 2.6 - 0.9 * Air.x));
     veil = max(veil, smoothstep(0.80, 0.99, d));
 
     // клубы пыли: луч проходит через объём, каждый клуб освещён солнцем и затеняет то, что за ним
@@ -106,7 +106,7 @@ void main() {
     col *= mix(1.0, 0.72 + 0.42 * lit, clamp(share, 0.0, 1.0));
     col = mix(col, col * vec3(1.18, 1.10, 0.98), sand / max(0.02, amount) * 0.8);
     float bright = dot(col, vec3(0.35, 0.45, 0.20));
-    col = mix(col, vec3(0.86, 0.93, 1.02) * (bright * 1.15 + 0.03), Air.x * 0.75);
+    col = mix(col, vec3(0.88, 0.95, 1.04) * (bright * 1.32 + 0.03), Air.x * 0.95);
     col += vec3(0.55, 0.60, 0.80) * Air.w * open;
     col *= 1.0 + 0.06 * (noise(vec3(dir.xz * 7.0, Time * 0.05)) - 0.5) * open;
     // зерно против полос на градиенте

@@ -35,11 +35,11 @@ final class MenuMotion {
         }
         float t = Math.min(1, (System.nanoTime() - opened) / 1.0e6f / OPEN);
         if (t >= 1) return;
-        // лёгкий перелёт в конце, как у окон в трейлерах
-        float u = t - 1, k = 1 + 2.1f * u * u * u + 1.1f * u * u, scale = 0.90f + 0.10f * k;
+        // окно садится на место из чуть большего размера: так фон всегда закрывает края экрана
+        float u = 1 - t, scale = 1 + 0.14f * u * u * u;
         PoseStack pose = event.getGuiGraphics().pose();
         pose.pushPose();
-        pose.translate(screen.width / 2f, screen.height / 2f + (1 - k) * 14, 0);
+        pose.translate(screen.width / 2f, screen.height / 2f, 0);
         pose.scale(scale, scale, 1);
         pose.translate(-screen.width / 2f, -screen.height / 2f, 0);
         pushed = true;

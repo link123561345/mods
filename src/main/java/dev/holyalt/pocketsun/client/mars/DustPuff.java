@@ -23,8 +23,8 @@ class DustPuff extends TextureSheetParticle {
         friction = snow ? 0.99f : 0.95f;
         gravity = snow ? 0.004f : -0.002f;
         hasPhysics = snow;
-        size = snow ? 0.045f + random.nextFloat() * 0.05f : 0.35f + random.nextFloat() * 0.75f;
-        thick = snow ? 0.9f : 0.20f + random.nextFloat() * 0.22f;
+        size = snow ? 0.045f + random.nextFloat() * 0.05f : 0.18f + random.nextFloat() * 0.45f;
+        thick = snow ? 0.9f : 0.16f + random.nextFloat() * 0.20f;
         spin = (random.nextFloat() - 0.5f) * (snow ? 0.10f : 0.035f);
         roll = oRoll = random.nextFloat() * Mth.TWO_PI;
         float tone = 0.86f + random.nextFloat() * 0.20f;
@@ -43,6 +43,9 @@ class DustPuff extends TextureSheetParticle {
         float k = age / (float) lifetime;
         quadSize = snow ? size : size * (0.45f + 0.95f * (1 - (1 - k) * (1 - k)));
         alpha = thick * Math.min(1, Math.min(k * 7, (1 - k) * 2.2f));
+        // вплотную к глазам клуб прозрачен, иначе он закрывает весь экран
+        var eye = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        if (!snow) alpha *= Mth.clamp((float) (Math.sqrt(eye.distanceToSqr(x, y, z)) - 1.6f) / 3.5f, 0, 1);
         if (snow) {
             xd += Math.sin(age * 0.11 + spin * 90) * 0.0009;
             if (onGround) spinless();
