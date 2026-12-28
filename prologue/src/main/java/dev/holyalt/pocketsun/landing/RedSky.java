@@ -23,7 +23,7 @@ import org.joml.Vector3f;
 
 /** Небо Марса: пыльный день, голубой закат и две луны. */
 final class RedSky extends DimensionSpecialEffects {
-    Sky() {
+    RedSky() {
         super(Float.NaN, true, SkyType.NORMAL, false, false);
     }
 

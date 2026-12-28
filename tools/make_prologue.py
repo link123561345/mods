@@ -332,7 +332,7 @@ public final class RedLanding {
     }
 }
 ''')
-m = rd(P+"client/mars/MarsClient.java"); sky = m[m.index("    static class Sky extends"):m.index("    static class MeteorRenderer")].replace("static class Sky", "final class RedSky", 1).replace(", storm)", ", 0f)")
+m = rd(P+"client/mars/MarsClient.java"); sky = m[m.index("    static class Sky extends"):m.index("    static class MeteorRenderer")].replace("static class Sky", "final class RedSky", 1).replace("        Sky() {", "        RedSky() {", 1).replace(", storm)", ", 0f)")
 sky = re.sub(r'.*"Air".*\n', '            shader.safeGetUniform("Air").set(0f, 0f, 0f, 0f);\n', sky)
 sky = "\n".join(l[4:] if l.startswith("    ") else l for l in sky.rstrip().split("\n"))
 wr(P+"landing/RedSky.java", "package dev.holyalt.pocketsun.landing;\n\n"+"".join(f"import {x};\n" for x in ("com.mojang.blaze3d.systems.RenderSystem", "com.mojang.blaze3d.vertex.BufferBuilder", "com.mojang.blaze3d.vertex.BufferUploader", "com.mojang.blaze3d.vertex.DefaultVertexFormat", "com.mojang.blaze3d.vertex.PoseStack", "com.mojang.blaze3d.vertex.Tesselator", "com.mojang.blaze3d.vertex.VertexFormat", "dev.holyalt.pocketsun.client.SunShaders", "net.minecraft.client.Camera", "net.minecraft.client.multiplayer.ClientLevel", "net.minecraft.client.renderer.DimensionSpecialEffects", "net.minecraft.client.renderer.LightTexture", "net.minecraft.client.renderer.ShaderInstance", "net.minecraft.world.phys.Vec3", "net.neoforged.api.distmarker.Dist", "net.neoforged.bus.api.SubscribeEvent", "net.neoforged.fml.common.EventBusSubscriber", "net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent", "org.joml.Matrix4f", "org.joml.Vector3f"))+"\n/** Небо Марса: пыльный день, голубой закат и две луны. */\n"+sky+'''
