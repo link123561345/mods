@@ -1,0 +1,15 @@
+{
+ "block.pocketsun.pocket_sun": "Кишенькове Сонце",
+ "pocketsun.started": "Сонце запалено. Скасувати це вже не можна.",
+ "pocketsun.restored": "Гравців повернено у виживання.",
+ "pocketsun.nothing_to_restore": "Вибуху ще не було.",
+ "pocketsun.finale.title": "Наднова",
+ "pocketsun.finale.earth_gone": "Землі більше немає.",
+ "pocketsun.finale.universe_lives": "А всесвіт живе далі.",
+ "pocketsun.finale.to_be_continued": "ДАЛІ БУДЕ...",
+ "pocketsun.finale.continue": "Висадитися на Марс",
+ "pocketsun.finale.skip": "Утримуйте ПРОБІЛ, щоб пропустити",
+ "death.attack.pocketsun.star": "%1$s згорів у кишеньковому сонці",
+ "death.attack.pocketsun.star.player": "%1$s згорів у кишеньковому сонці, рятуючись від %2$s",
+ "pocketsun.prologue.stay": "Роззирнутися"
+}

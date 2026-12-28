@@ -1,0 +1,15 @@
+{
+ "block.pocketsun.pocket_sun": "Pocket Sun",
+ "pocketsun.started": "The Sun is lit. There is no way back.",
+ "pocketsun.restored": "Players returned to survival.",
+ "pocketsun.nothing_to_restore": "No explosion has happened yet.",
+ "pocketsun.finale.title": "Supernova",
+ "pocketsun.finale.earth_gone": "Earth is gone.",
+ "pocketsun.finale.universe_lives": "The universe lives on.",
+ "pocketsun.finale.to_be_continued": "TO BE CONTINUED...",
+ "pocketsun.finale.continue": "Land on Mars",
+ "pocketsun.finale.skip": "Hold SPACE to skip",
+ "death.attack.pocketsun.star": "%1$s burned up in the pocket sun",
+ "death.attack.pocketsun.star.player": "%1$s burned up in the pocket sun while escaping %2$s",
+ "pocketsun.prologue.stay": "Look around"
+}
