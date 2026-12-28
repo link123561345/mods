@@ -221,7 +221,7 @@ final class Depths {
         vault(p, 0, floor, -18, brick, carved, "frost_vault");
         for (int x = -1; x <= 1; x++) for (int y = 1; y <= 3; y++) p.put(x, floor + y, -14, Blocks.AIR);
         for (int x = -2; x <= 2; x++) for (int z = -10; z <= -6; z++) p.put(x, floor, z, carved);
-        for (int k = 0; k < 8; k++) lantern(p, (int) Math.round(Math.cos(k * Math.PI / 4) * 6), floor + 8, (int) Math.round(Math.sin(k * Math.PI / 4) * 6));
+        for (int k = 0; k < 8; k++) lantern(p, (int) Math.round(Math.cos(k * Math.PI / 4) * 6), floor + 9, (int) Math.round(Math.sin(k * Math.PI / 4) * 6));
         p.guardian(0, floor + 1, -8);
     }
 
