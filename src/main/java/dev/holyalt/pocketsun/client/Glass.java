@@ -14,7 +14,7 @@ import net.minecraft.util.FormattedCharSequence;
 
 /** Интерфейс ракеты: стеклянные панели, кольцевые приборы и гладкий шрифт. Всё рисует шейдер, поэтому лесенок нет при любом масштабе. */
 public final class Glass {
-    private static final ResourceLocation TEXT = id("cockpit"), SMALL = id("cockpit_small"), TITLE = id("cockpit_title");
+    private static final ResourceLocation TEXT = id("cockpit"), SMALL = id("cockpit_small"), TITLE = id("cockpit_title"), BIG = id("cockpit_big");
     public static final int CYAN = 0xFF6CDCFF, WHITE = 0xFFE8F2FA, DIM = 0xFF8FA6BA, AMBER = 0xFFFFC070, RED = 0xFFFF6A50, GREEN = 0xFF7CF0A8;
 
     private static ResourceLocation id(String name) {
@@ -54,6 +54,40 @@ public final class Glass {
             y += step;
         }
         return y;
+    }
+
+    /** Название в космосе: буквы проявляются по одной, под ними вырастает черта. */
+    public static void name(GuiGraphics g, int width, float y, String title, String under, float since, float left) {
+        float fade = ease(left / 0.7f), total = -3;
+        if (since < 0 || fade < 0.03f) return;
+        Font font = Minecraft.getInstance().font;
+        for (int i = 0; i < title.length(); i++) total += font.width(big(title, i)) + 3;
+        float x = width / 2f - total / 2;
+        for (int i = 0; i < title.length(); i++) {
+            float in = ease((since - i * 0.045f) / 0.6f);
+            int alpha = (int) (255 * in * fade);
+            if (alpha > 8) {
+                write(g, big(title, i), x + 1, y + (1 - in) * 6 + 1, alpha / 2 << 24);
+                write(g, big(title, i), x, y + (1 - in) * 6, alpha << 24 | 0xFFE9CC);
+            }
+            x += font.width(big(title, i)) + 3;
+        }
+        int half = (int) (total * 0.5f * ease((since - 0.3f) / 1.1f)), line = (int) y + 33;
+        g.fill(width / 2 - half, line, width / 2 + half, line + 1, (int) (190 * fade) << 24 | 0xE0A060);
+        int alpha = (int) (235 * fade * ease((since - 0.9f) / 0.6f));
+        if (alpha > 8 && !under.isEmpty()) {
+            centre(g, text(under), width / 2f + 0.6f, line + 7.6f, alpha / 2 << 24);
+            centre(g, text(under), width / 2f, line + 7, alpha << 24 | 0xF0D8BC);
+        }
+    }
+
+    private static Component big(String title, int i) {
+        return Component.literal(title.substring(i, i + 1)).withStyle(s -> s.withFont(BIG));
+    }
+
+    private static float ease(float k) {
+        k = Math.max(0, Math.min(1, k));
+        return k * k * (3 - 2 * k);
     }
 
     // ------------------------------------------------------------------ детали

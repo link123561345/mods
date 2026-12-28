@@ -6,18 +6,13 @@ for n in V_ZONES:
     if os.path.exists(f"src/main/resources/data/pocketsun/worldgen/biome/{n}.json"): os.remove(f"src/main/resources/data/pocketsun/worldgen/biome/{n}.json")
 exec(open("tools/gen_awake.py").read())
 VB = ["1a1412", "281d19", "382a24", "4c3a31", "645044"]; VR = ["5c3318", "7c4a24", "9c6432", "b87e44", "d09a5c", "e6b87c"]; VG = ["6c4426", "8a5a32", "a67442", "c08e56", "d8aa72"]; TE = ["4c403a", "685850", "85746a", "a29086", "beaea2", "d8cabe"]
-MF = ["6c7682", "909ca8", "b6c2cc", "d6e0e8", "f0f6fa", "ffffff"]; SU = ["7c6418", "a8882c", "d0b038", "ecd45c", "fff2a4"]; WO = ["2c3038", "434a55", "5e6874", "808c99", "a8b4c0", "d2dce4"]
-def plates(p, seed):                                            # плоские каменные плиты, как на снимках «Венер»
-    a = soft(p, seed, .15, .7); r = _r.Random(seed)
-    for y in (0, 5, 10):
-        for x in range(16):
-            a[(y+(1 if (x*5+seed) % 7 < 3 else 0)) % 16, x] = rgb(p[0]); a[(y+1+(1 if (x*5+seed) % 7 < 3 else 0)) % 16, x] = rgb(p[-1])*.96
-    for y0, y1 in ((1, 4), (6, 9), (11, 15)):
-        x = r.randrange(16)
-        for y in range(y0, y1+1): a[y, (x+(y % 2)) % 16] = rgb(p[0])*1.05
-    return a
+MF = ["6c7682", "909ca8", "b6c2cc", "d6e0e8", "f0f6fa", "ffffff"]; SU = ["8a7238", "a48a46", "bba05a", "d0b974", "e4d298"]; WO = ["2c3038", "434a55", "5e6874", "808c99", "a8b4c0", "d2dce4"]
+def plates(p, seed):                                            # плоские каменные плиты, как на снимках «Венер»: трещины без направления, чтобы на равнине не было полос
+    a = soft(p[1:5], seed, 0, .55)
+    for k in range(2): a = np.rot90(crack(a, seed+7*k, p[0], p[4], 6), 1+k).copy()
+    return pits(a, seed+3, 2, .93, 1.04)
 vb = {"venus_basalt": pits(soft(VB, 1001, .1, .9), 1002, 7, .72, 1.12), "venus_rock": plates(VR, 1005), "venus_regolith": pits(soft(VG, 1011, 0, .8), 1012, 6, .82, 1.10), "tessera_rock": crack(soft(TE[:5], 1015, .75, 1.0), 1016, "4c403a", "d8cabe", 6),
-      "sulfur_crust": pits(soft(SU, 1021, 0, .9), 1022, 6, .80, 1.08)}
+      "sulfur_crust": pits(soft(SU, 1021, 0, .7), 1022, 5, .86, 1.06)}
 a = soft(MF[1:5], 1025, 0, .8); r = _r.Random(1026)
 for _ in range(16): x, y = r.randrange(16), r.randrange(16); a[y, x] = rgb("ffffff"); a[(y+1) % 16, x] = rgb(r.choice(("c8d4ff", "ffe0c4", "d0ffe8")))
 vb["metal_frost"] = a
@@ -49,7 +44,7 @@ for y in range(16):
 save("block", "bismuth_block", a)
 VALL = [*vb, *OV, "venus_bricks", "tessera_bricks", "polished_venus_basalt", "tungsten_block", "tungsten_plating", "heat_tiles", "bismuth_block"]
 for n in VALL: model(n, "cube_all", {"all": n}); both(n)
-for n in ("venus_basalt", "venus_regolith", "sulfur_crust", "metal_frost", "glowing_basalt"): dump(A+f"blockstates/{n}.json", {"variants": {"": [{"model": i("block/"+n), "y": y} for y in (0, 90, 180, 270)]}})
+for n in ("venus_basalt", "venus_rock", "venus_regolith", "sulfur_crust", "metal_frost", "glowing_basalt"): dump(A+f"blockstates/{n}.json", {"variants": {"": [{"model": i("block/"+n), "y": y} for y in (0, 90, 180, 270)]}})
 pulse("glowing_basalt", .6, t=8); pulse("venus_crystal_ore", .7, t=9)
 def families(bases):                                            # ступени, плиты и стены по образцу gen_life
     mk = {k: [] for k in ALL3}

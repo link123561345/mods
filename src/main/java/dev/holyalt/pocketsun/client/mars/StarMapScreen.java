@@ -6,8 +6,10 @@ import dev.holyalt.pocketsun.client.SunShaders;
 import dev.holyalt.pocketsun.mars.Flight;
 import dev.holyalt.pocketsun.mars.MarsNetwork;
 import dev.holyalt.pocketsun.mars.Space;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -23,10 +25,10 @@ public class StarMapScreen extends Screen {
     private record Body(String name, int kind, float orbit, float size, float speed, int tier, int place) {
     }
 
-    private static final Body[] MARS = {new Body("mars", 4, 0, 0.40f, 0, 1, 0), new Body("phobos", 9, 0.60f, 0.078f, 0.9f, 1, 1), new Body("deimos", 10, 0.97f, 0.056f, 0.35f, 1, 2)};
-    private static final Body[] VENUS = {new Body("venus", 2, 0, 0.44f, 0, 2, Flight.VENUS)};
-    private static final Body[] SYSTEM = {new Body("sun", 0, 0, 0.100f, 0, 0, -1), new Body("mercury", 1, 0.165f, 0.026f, 2.0f, 3, -1), new Body("venus", 2, 0.255f, 0.044f, 1.4f, 2, Flight.VENUS), new Body("earth", 3, 0.350f, 0.044f, 1.1f, 0, -1),
-            new Body("mars", 4, 0.445f, 0.037f, 0.85f, 1, 0), new Body("jupiter", 5, 0.605f, 0.090f, 0.45f, 4, -1), new Body("saturn", 6, 0.755f, 0.064f, 0.32f, 4, -1), new Body("uranus", 7, 0.890f, 0.046f, 0.22f, 4, -1), new Body("neptune", 8, 1.0f, 0.044f, 0.17f, 4, -1)};
+    private static final Body[] MARS = {new Body("mars", 4, 0, 0.38f, 0, 1, 0), new Body("phobos", 9, 0.60f, 0.078f, 0.9f, 1, 1), new Body("deimos", 10, 0.97f, 0.056f, 0.35f, 1, 2)};
+    private static final Body[] VENUS = {new Body("venus", 2, 0, 0.39f, 0, 2, Flight.VENUS)};
+    private static final Body[] SYSTEM = {new Body("sun", 0, 0, 0.078f, 0, 0, -1), new Body("mercury", 1, 0.180f, 0.020f, 2.0f, 3, -1), new Body("venus", 2, 0.270f, 0.034f, 1.4f, 2, Flight.VENUS), new Body("earth", 3, 0.362f, 0.034f, 1.1f, 0, -1),
+            new Body("mars", 4, 0.455f, 0.030f, 0.85f, 1, 0), new Body("jupiter", 5, 0.610f, 0.072f, 0.45f, 4, -1), new Body("saturn", 6, 0.760f, 0.052f, 0.32f, 4, -1), new Body("uranus", 7, 0.892f, 0.037f, 0.22f, 4, -1), new Body("neptune", 8, 1.0f, 0.036f, 0.17f, 4, -1)};
     private static final int SIDE = 130, CARD = 64;
     private static final int[] TONES = {0xFF58C8FF, 0xFFFFC45C, 0xFFFF7A48};
     private static final String[] SUPPLY = {"air", "food", "fuel"};
@@ -82,7 +84,7 @@ public class StarMapScreen extends Screen {
             int kind = i;
             fill[i] = addRenderableWidget(new Glass.Button(SIDE - 28, gauge(i) + step() / 2 - 12, 20, 16, Component.literal("+"), TONES[i], () -> PacketDistributor.sendToServer(new MarsNetwork.Action(10 + kind))));
         }
-        fly = addRenderableWidget(new Glass.Button(width - 104, height - CARD + 14, 88, 26, Component.translatable("pocketsun.flight.go"), 0xFFFF9A48, () -> {
+        fly = addRenderableWidget(new Glass.Button(width - 100, height - CARD + 3, 84, 19, Component.translatable("pocketsun.flight.go"), 0xFFFF9A48, () -> {
             int place = chosen < 0 ? -1 : bodies()[chosen].place;
             if (place < 0) return;
             onClose();
@@ -132,11 +134,11 @@ public class StarMapScreen extends Screen {
     }
 
     private float midY() {
-        return 14 + (height - CARD - 26) / 2f;
+        return 18 + (height - CARD - 26) / 2f;
     }
 
     private float flat() {
-        return wide ? 0.42f : 0.36f;
+        return wide ? 0.46f : 0.36f;
     }
 
     /** Большая полуось самой дальней орбиты в точках интерфейса. */
@@ -149,7 +151,7 @@ public class StarMapScreen extends Screen {
     }
 
     private float radius(Body body) {
-        return body.size * (height - CARD - 10) * (0.55f + 0.45f * open()) * (wide ? 1.12f : 0.92f);
+        return body.size * (wide ? reach() * 1.12f : (height - CARD - 10) * 0.92f) * (0.55f + 0.45f * open());
     }
 
     /** Где тело сейчас на экране. */
@@ -220,17 +222,31 @@ public class StarMapScreen extends Screen {
         Body[] all = bodies();
         int hot = under(mouseX, mouseY);
         float t = time();
-        for (int i = 0; i < all.length; i++) {
+        List<float[]> taken = new ArrayList<>();
+        // подписи: сначала важные, остальные только там, где для них есть место
+        for (int pass = 0; pass < 2; pass++) for (int i = 0; i < all.length; i++) {
             float[] p = at(all[i]);
             float r = radius(all[i]);
-            boolean stands = all[i].place == here() || wide && all[i].name.equals("mars") && here() < 3;
-            if (stands) {
+            boolean stands = all[i].place == here() || wide && all[i].name.equals("mars") && here() < 3, first = i == chosen || i == hot || !wide;
+            if (pass == 0 && stands) {
                 // метка ракеты
-                Glass.glow(g, p[0], p[1] - r - 9, 7 + 2 * Mth.sin(t * 0.15f), 0xE07CF0A8);
-                Glass.glow(g, p[0], p[1] - r - 9, 2.6f, 0xFFFFFFFF);
+                Glass.glow(g, p[0], p[1] - r - 7, 7 + 2 * Mth.sin(t * 0.15f), 0xE07CF0A8);
+                Glass.glow(g, p[0], p[1] - r - 7, 2.6f, 0xFFFFFFFF);
             }
-            if (i == chosen || i == hot || !wide || stands || zoom >= 1 && all[i].kind > 0)
-                Glass.centre(g, Glass.small(Component.translatable("pocketsun.body." + all[i].name)), p[0], p[1] + r + 6, i == chosen ? 0xFFBFF0FF : i == hot ? 0xFFFFFFFF : wide ? 0x9099B4C8 : 0xD0B8CCDC);
+            if (first == (pass == 1) || zoom < 1 && !first || all[i].kind == 0 && !first) continue;
+            Component name = Glass.small(Component.translatable("pocketsun.body." + all[i].name));
+            float half = font.width(name) / 2f + 2, top = p[1] + r + 4;
+            boolean busy = false;
+            if (!first) {
+                for (float[] o : taken) busy |= Math.abs(o[0] - p[0]) < o[1] + half && Math.abs(o[2] - top) < 9;
+                for (int k = 0; k < all.length && !busy; k++) {
+                    float[] q = at(all[k]);
+                    busy = k != i && Math.abs(q[0] - p[0]) < half + radius(all[k]) && Math.abs(q[1] - top - 4) < radius(all[k]) + 4;
+                }
+            }
+            if (busy) continue;
+            taken.add(new float[]{p[0], half, top});
+            Glass.centre(g, name, p[0], top, i == chosen ? 0xFFBFF0FF : i == hot ? 0xFFFFFFFF : stands ? 0xFFA8E8C0 : 0xC0B8CCDC);
         }
         side(g, t);
         card(g);
@@ -315,7 +331,7 @@ public class StarMapScreen extends Screen {
             return;
         }
         Body body = bodies()[chosen];
-        Glass.write(g, Glass.title(Component.translatable("pocketsun.body." + body.name)), x + 14, y + 7, Glass.AMBER);
+        Glass.write(g, Glass.title(Component.translatable("pocketsun.body." + body.name)), x + 14, y + 11, Glass.AMBER);
         String key;
         int tone = Glass.RED, number = 0, low = Math.min(v[2], Math.min(v[3], v[4]));
         if (body.place == v[1]) {
@@ -334,7 +350,8 @@ public class StarMapScreen extends Screen {
             tone = low < need ? Glass.RED : 0xFFFFDCA0;
             fly.active = low >= need;
         }
-        Glass.block(g, Glass.small(Component.translatable("pocketsun.body." + body.name + ".about")), x + 14, y + 26, w - 128, 9, y + 36, 0xFFB4C4D2);
-        Glass.block(g, Glass.text(Component.translatable(key, number)), x + 14, y + 46, w - 128, 10, y + 47, tone);
+        Glass.block(g, Glass.small(Component.translatable("pocketsun.body." + body.name + ".about")), x + 14, y + 29, w - 28, 9, y + 38, 0xFFB4C4D2);
+        Component line = Component.translatable(key, number), big = Glass.text(line);
+        Glass.write(g, font.width(big) > w - 24 ? Glass.small(line) : big, x + 14, y + 48, tone);
     }
 }

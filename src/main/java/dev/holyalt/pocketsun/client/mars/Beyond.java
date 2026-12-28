@@ -93,22 +93,22 @@ final class Beyond extends Screen {
         g.fill(0, 0, width, height, 0xFF000000);
         g.flush();
         if (SunShaders.beyond != null) {
-            // последний титр идёт на том же кадре, что и Юпитер
+            // последний титр: снова Венера, к ней и лететь
             boolean title = part == 4;
-            SunShaders.beyond.safeGetUniform("Path").set(title ? 3f : (float) part, title ? 1 + k * 0.6f : k, 0f, 0f);
+            SunShaders.beyond.safeGetUniform("Path").set(title ? 1f : (float) part, title ? 0.05f + k * 0.4f : k, 0f, 0f);
             view.draw(SunShaders.beyond, width, height, t / 20, lookX, lookY);
         }
-        ship(g, part, k, t);
+        ship(g, part == 4 ? 1 : part, part == 4 ? k * 0.6f : k, t);
         Shots.bars(g, width, height, 1);
         // склейки через темноту
         float dark = 0;
-        for (int i = 0; i < 6; i++) if (i != 4) dark = Math.max(dark, 1 - Math.abs(t - PARTS[i]) / (i == 0 || i == 5 ? 26 : 12));
+        for (int i = 0; i < 6; i++) dark = Math.max(dark, 1 - Math.abs(t - PARTS[i]) / (i == 0 || i == 5 ? 26 : 12));
         var pose = g.pose();
         pose.pushPose();
         pose.translate(0, 0, 900);
         if (dark > 0.02f) g.fill(0, 0, width, height, (int) (255 * Math.min(1, dark)) << 24);
         if (part < 4) caption(g, "pocketsun.beyond." + (part + 1), t - PARTS[part] - 18, PARTS[part + 1] - 10 - t);
-        else Shots.name(g, font, width, height / 2 - 14, Component.translatable("pocketsun.beyond.title").getString(), Component.translatable("pocketsun.beyond.end").getString(), (t - PARTS[4]) / 20, (PARTS[5] - t) / 20);
+        else dev.holyalt.pocketsun.client.Glass.name(g, width, height * 6 / 10, Component.translatable("pocketsun.beyond.title").getString(), Component.translatable("pocketsun.beyond.end").getString(), (t - PARTS[4]) / 20, (PARTS[5] - t) / 20);
         pose.popPose();
     }
 
@@ -117,9 +117,9 @@ final class Beyond extends Screen {
         int alpha = (int) (255 * show);
         if (alpha < 8) return;
         int y = height - (int) (height * 0.11f) - 34;
-        for (FormattedCharSequence row : font.split(Component.translatable(key), Math.min(width - 40, 380))) {
+        for (FormattedCharSequence row : font.split(dev.holyalt.pocketsun.client.Glass.text(Component.translatable(key)), Math.min(width - 40, 380))) {
             g.drawCenteredString(font, row, width / 2, y, alpha << 24 | 0xFFEFD8);
-            y += 11;
+            y += 12;
         }
     }
 

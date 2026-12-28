@@ -181,55 +181,35 @@ vec3 giant(vec3 n, vec3 sun, float kind) {
     return c * (0.02 + 1.2 * smoothstep(-0.1, 0.9, dot(n, sun)));
 }
 
-void body(inout vec3 color, vec2 p, vec4 b, float px) {
-    if (b.z <= 0.0) return;
-    float kind = b.w, r = b.z;
-    vec2 o = p - b.xy;
-    if (kind < 0.5) {
-        // Солнце
-        float d = length(o) / r, a = atan(o.y, o.x);
-        float ray = fbm(vec3(cos(a) * 2.2, sin(a) * 2.2, Time * 0.10), 4);
-        color += vec3(1.0, 0.56, 0.20) * exp(-max(0.0, d - 1.0) * (1.5 - 0.7 * ray)) * 0.55 + vec3(1.0, 0.80, 0.50) * exp(-max(0.0, d - 1.0) * 5.0) * 0.7;
-        if (d < 1.0) {
-            vec3 n = vec3(o / r, sqrt(1.0 - d * d));
-            float g = fbm(n * 6.0 + Time * 0.05, 5);
-            color = mix(vec3(1.0, 0.56, 0.16), vec3(1.0, 0.95, 0.74), smoothstep(0.25, 0.68, g)) * (0.85 + 0.45 * n.z);
-        }
-        return;
-    }
-    vec3 s = Star.z > 0.5 ? normalize(vec3(Star.xy - b.xy, 0.42 * length(Star.xy - b.xy) + 0.04)) : normalize(vec3(-0.62, 0.45, 0.55));
-    float shape = r, d = length(o);
-    if (kind > 8.5) {
-        float a = atan(o.y, o.x);
-        shape = r * (0.86 + 0.20 * fbm(vec3(cos(a) * 1.3 + kind, sin(a) * 1.3, 2.0), 3)) * (1.0 - 0.10 * abs(sin(a)));
-    }
-    // кольца Сатурна: дальняя половина за шаром, ближняя перед ним
-    float ring = 0.0;
-    vec3 tone = vec3(0.86, 0.75, 0.55);
-    if (kind > 5.5 && kind < 6.5) {
-        vec2 q = mat2(0.95, -0.31, 0.31, 0.95) * o;
-        float rr = length(q / vec2(1.0, 0.36)) / r;
-        ring = smoothstep(1.28, 1.40, rr) * smoothstep(2.30, 2.20, rr) * (0.45 + 0.55 * noise(vec3(rr * 26.0, 1.0, 1.0))) * (1.0 - 0.8 * smoothstep(0.06, 0.0, abs(rr - 1.95)));
-        if (q.y > 0.0) color = mix(color, tone * 0.8, ring * 0.85);
-        ring *= step(q.y, 0.0);
-    }
-    vec3 air = kind < 2.5 && kind > 1.5 ? vec3(1.0, 0.80, 0.50) : kind > 3.5 && kind < 4.5 ? mix(vec3(0.85, 0.48, 0.28), vec3(0.35, 0.60, 1.0), smoothstep(0.25, 0.8, Star.w)) : kind > 6.5 && kind < 8.5 ? vec3(0.45, 0.68, 1.0) : kind > 4.5 && kind < 6.5 ? vec3(0.95, 0.78, 0.55) : vec3(0.0);
-    float side = 0.25 + 0.75 * smoothstep(-0.5, 0.9, dot(normalize(vec3(o, 0.0001)), s));
-    color += air * exp(-max(0.0, d - shape) / shape * 13.0) * 0.42 * side * smoothstep(shape - px, shape, d);
-    if (d < shape + px) {
-        vec2 k = o / shape;
-        vec3 n = vec3(k, sqrt(max(0.0, 1.0 - dot(k, k)))), c;
-        if (kind < 1.5) c = mercury(n, s);
-        else if (kind < 2.5) c = venus(n, s) * 1.05;
-        else if (kind < 3.5) c = earth(n, s);
-        else if (kind < 4.5) c = mars(n, s, Star.w, Time * 0.03 + 1.2);
-        else if (kind < 5.5) c = jupiter(n, s);
-        else if (kind < 8.5) c = giant(n, s, kind);
-        else c = rocky(n, s, kind);
-        c += air * pow(1.0 - n.z, 2.6) * 0.65 * smoothstep(-0.2, 0.6, dot(n, s));
-        color = mix(color, c, smoothstep(shape + px, shape - px, d));
-    }
-    color = mix(color, tone, ring * 0.9);
+vec3 light(vec4 b) {
+    return Star.z > 0.5 ? normalize(vec3(Star.xy - b.xy, 0.42 * length(Star.xy - b.xy) + 0.04)) : normalize(vec3(-0.62, 0.45, 0.55));
+}
+
+// край тела: планеты круглые, спутники Марса угловатые
+float edge(vec2 o, vec4 b) {
+    if (b.w < 8.5) return b.z;
+    float a = atan(o.y, o.x);
+    return b.z * (0.86 + 0.20 * fbm(vec3(cos(a) * 1.3 + b.w, sin(a) * 1.3, 2.0), 3)) * (1.0 - 0.10 * abs(sin(a)));
+}
+
+vec3 breath(float kind) {
+    return kind < 2.5 && kind > 1.5 ? vec3(1.0, 0.80, 0.50) : kind > 3.5 && kind < 4.5 ? mix(vec3(0.85, 0.48, 0.28), vec3(0.35, 0.60, 1.0), smoothstep(0.25, 0.8, Star.w)) : kind > 6.5 && kind < 8.5 ? vec3(0.45, 0.68, 1.0) : kind > 4.5 && kind < 6.5 ? vec3(0.95, 0.78, 0.55) : vec3(0.0);
+}
+
+// поверхность одного тела. Вызывается один раз на точку: для того, кто ближе всех
+vec3 surface(vec2 o, vec4 b, float shape) {
+    float kind = b.w;
+    vec2 k = o / shape;
+    vec3 n = vec3(k, sqrt(max(0.0, 1.0 - dot(k, k)))), s = light(b), c;
+    if (kind < 0.5) return mix(vec3(1.0, 0.56, 0.16), vec3(1.0, 0.95, 0.74), smoothstep(0.25, 0.68, fbm(n * 6.0 + Time * 0.05, 5))) * (0.85 + 0.45 * n.z);
+    if (kind < 1.5) c = mercury(n, s);
+    else if (kind < 2.5) c = venus(n, s) * 1.05;
+    else if (kind < 3.5) c = earth(n, s);
+    else if (kind < 4.5) c = mars(n, s, Star.w, Time * 0.03 + 1.2);
+    else if (kind < 5.5) c = jupiter(n, s);
+    else if (kind < 8.5) c = giant(n, s, kind);
+    else c = rocky(n, s, kind);
+    return c + breath(kind) * pow(1.0 - n.z, 2.6) * 0.65 * smoothstep(-0.2, 0.6, dot(n, s));
 }
 
 float line(float d, float w) {
@@ -270,7 +250,39 @@ void main() {
         color += vec3(1.0, 0.72, 0.34) * (line(best, px * 1.3) * (0.35 + 0.9 * run) + line(best, px * 6.0) * 0.14);
     }
     vec4 all[9] = vec4[9](Body0, Body1, Body2, Body3, Body4, Body5, Body6, Body7, Body8);
-    for (int i = 0; i < 9; i++) body(color, p, all[i], px);
+    // кто в этой точке ближе всех: тела идут от дальних к ближним
+    int hit = -1;
+    vec4 near = vec4(0.0);
+    float rim = 1.0;
+    for (int i = 0; i < 9; i++) {
+        vec4 q = all[i];
+        vec2 o = p - q.xy;
+        if (q.z <= 0.0 || length(o) > q.z * 1.1 + px) continue;
+        float shape = edge(o, q);
+        if (length(o) < shape + px) { hit = i; near = q; rim = shape; }
+    }
+    vec3 skin = hit < 0 ? vec3(0.0) : surface(p - near.xy, near, rim);
+    for (int i = 0; i < 9; i++) {
+        vec4 q = all[i];
+        if (q.z <= 0.0) continue;
+        vec2 o = p - q.xy;
+        float d = length(o) / q.z;
+        if (q.w < 0.5) {
+            float t = atan(o.y, o.x), ray = fbm(vec3(cos(t) * 2.2, sin(t) * 2.2, Time * 0.10), 4);
+            color += vec3(1.0, 0.56, 0.20) * exp(-max(0.0, d - 1.0) * (1.5 - 0.7 * ray)) * 0.55 + vec3(1.0, 0.80, 0.50) * exp(-max(0.0, d - 1.0) * 5.0) * 0.7;
+        } else color += breath(q.w) * exp(-max(0.0, d - 1.0) * 13.0) * 0.42 * (0.25 + 0.75 * smoothstep(-0.5, 0.9, dot(normalize(vec3(o, 0.0001)), light(q)))) * smoothstep(q.z - px, q.z, length(o));
+        // кольца Сатурна: дальняя половина за шаром, ближняя перед ним
+        float ring = 0.0;
+        if (q.w > 5.5 && q.w < 6.5) {
+            vec2 m = mat2(0.95, -0.31, 0.31, 0.95) * o;
+            float rr = length(m / vec2(1.0, 0.36)) / q.z;
+            ring = smoothstep(1.28, 1.40, rr) * smoothstep(2.30, 2.20, rr) * (0.45 + 0.55 * noise(vec3(rr * 26.0, 1.0, 1.0))) * (1.0 - 0.8 * smoothstep(0.06, 0.0, abs(rr - 1.95)));
+            if (m.y > 0.0) color = mix(color, vec3(0.69, 0.60, 0.44), ring * 0.85);
+            ring *= step(m.y, 0.0);
+        }
+        if (i == hit) color = mix(color, skin, smoothstep(rim + px, rim - px, length(o)));
+        color = mix(color, vec3(0.86, 0.75, 0.55), ring * 0.9);
+    }
     // прицел: дуги медленно ходят вокруг выбранного тела
     if (Pick.w > 0.001) {
         vec2 o = p - Pick.xy;
