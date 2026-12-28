@@ -71,6 +71,8 @@ public final class MarsMobs {
 
         private void sleep(boolean value) {
             entityData.set(DORMANT, value);
+            // спящего не выдаёт ни полоса здоровья, ни музыка боя
+            if (value) bar.setVisible(false);
             if (crowned()) setNoAi(value);
         }
 
