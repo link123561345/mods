@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "LLL",
+  "LCL",
+  " C "
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:leather"
+  },
+  "C": {
+   "item": "pocketsun:copper_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:grounding_strap",
+  "count": 1
+ }
+}

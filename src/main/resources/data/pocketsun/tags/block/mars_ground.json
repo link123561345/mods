@@ -26,6 +26,10 @@
   "pocketsun:mars_lapis_ore",
   "pocketsun:mars_emerald_ore",
   "pocketsun:mars_quartz_ore",
-  "pocketsun:depth_crystal_ore"
+  "pocketsun:depth_crystal_ore",
+  "pocketsun:nickel_ore",
+  "pocketsun:meteorite_iron",
+  "pocketsun:iridium_ore",
+  "pocketsun:lava_rope"
  ]
 }

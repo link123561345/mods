@@ -214,6 +214,35 @@ public final class MarsFeatures {
         return true;
     }
 
+    /** Поляна споровиков: только на дне каньонов и в провалах. */
+    static boolean spores(WorldGenLevel level, RandomSource random, BlockPos pos) {
+        if (pos.getY() > 46) return false;
+        boolean any = false;
+        for (int i = 0; i < 34; i++) {
+            int x = pos.getX() + random.nextInt(13) - 6, z = pos.getZ() + random.nextInt(13) - 6, y = top(level, x, z);
+            BlockPos at = new BlockPos(x, y, z);
+            if (Math.abs(y - pos.getY()) > 4 || !level.isEmptyBlock(at) || !ground(level.getBlockState(at.below()))) continue;
+            set(level, at, (random.nextInt(4) == 0 ? Mars.LICHEN : Mars.SPORE_POD).get().defaultBlockState());
+            any = true;
+        }
+        return any;
+    }
+
+    /** Поле фумарол на склоне: сера, столбы канатной лавы и дымящие жерла. */
+    static boolean fumaroles(WorldGenLevel level, RandomSource random, BlockPos pos) {
+        if (!ground(level.getBlockState(pos.below()))) return false;
+        for (int i = 0; i < 60; i++) {
+            double a = random.nextDouble() * Math.PI * 2, r = Math.sqrt(random.nextDouble()) * 8;
+            int x = pos.getX() + (int) (Math.cos(a) * r), z = pos.getZ() + (int) (Math.sin(a) * r), y = top(level, x, z);
+            BlockPos at = new BlockPos(x, y - 1, z);
+            if (Math.abs(y - pos.getY()) > 6 || !ground(level.getBlockState(at))) continue;
+            int roll = random.nextInt(20);
+            set(level, at, (roll < 6 ? Mars.SULFUR : roll < 9 ? Mars.CRUST : roll < 11 ? Mars.VENT : Mars.ROPE).get().defaultBlockState());
+            if (roll == 19) for (int h = 0; h < 1 + random.nextInt(4); h++) set(level, at.above(h + 1), Mars.ROPE.get().defaultBlockState());
+        }
+        return true;
+    }
+
     /** Опускает точку на пол пещеры или поднимает к своду; null - не пещера. */
     private static BlockPos cave(WorldGenLevel level, BlockPos pos, Direction way) {
         // только под землёй: над точкой должна быть порода

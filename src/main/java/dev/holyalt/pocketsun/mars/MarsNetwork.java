@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 @EventBusSubscriber(modid = "pocketsun", bus = EventBusSubscriber.Bus.MOD)
 public final class MarsNetwork {
     /** Кислород и погода для интерфейса. */
-    public record Status(int air, int max, boolean safe, boolean storm, int weather) implements CustomPacketPayload {
+    public record Status(int air, int max, boolean safe, boolean storm, int weather, int charge) implements CustomPacketPayload {
         public static final Type<Status> TYPE = new Type<>(Mars.id("mars_status"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Status> CODEC = StreamCodec.of((buf, p) -> {
             buf.writeVarInt(p.air);
@@ -22,7 +22,8 @@ public final class MarsNetwork {
             buf.writeBoolean(p.safe);
             buf.writeBoolean(p.storm);
             buf.writeVarInt(p.weather);
-        }, buf -> new Status(buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarInt()));
+            buf.writeVarInt(p.charge);
+        }, buf -> new Status(buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt()));
 
         @Override
         public Type<Status> type() {
@@ -160,7 +161,7 @@ public final class MarsNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("5");
+        var registrar = event.registrar("6");
         registrar.playToClient(Status.TYPE, Status.CODEC, (payload, context) -> MarsClient.accept(payload));
         registrar.playToClient(RocketState.TYPE, RocketState.CODEC, (payload, context) -> MarsScreens.rocket(payload));
         registrar.playToClient(Scene.TYPE, Scene.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.LandingScene.expect(payload));

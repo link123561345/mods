@@ -300,7 +300,26 @@ public class Machine extends BaseEntityBlock {
             };
         }
 
+        /** Сколько тиков станок закорочен разрядом. */
+        private int jam;
+
+        void jam(int ticks) {
+            jam = Math.max(jam, ticks);
+        }
+
         static void tick(Level level, BlockPos pos, BlockState state, Entity entity) {
+            if (entity.kind != Kind.BATTERY && (level.getGameTime() + pos.asLong()) % 40 == 0 && Static.strikes((ServerLevel) level, pos)) {
+                entity.jam(500);
+                entity.energy.set(entity.energy.getEnergyStored() * 3 / 5);
+                Static.sparks((ServerLevel) level, pos);
+                for (Player player : level.players()) if (player.blockPosition().closerThan(pos, 48)) player.displayClientMessage(Component.translatable("pocketsun.static.machine", state.getBlock().getName()), true);
+            }
+            if (entity.jam > 0) {
+                entity.rate = 0;
+                if (--entity.jam % 25 == 0) ((ServerLevel) level).sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 5, 0.35, 0.35, 0.35, 0.1);
+                if (state.getValue(LIT)) level.setBlock(pos, state.setValue(LIT, false), 3);
+                return;
+            }
             boolean lit = switch (entity.kind) {
                 case SOLAR -> entity.solar((ServerLevel) level, pos);
                 case COMBUSTION -> entity.combustion();
@@ -375,7 +394,8 @@ public class Machine extends BaseEntityBlock {
             if (roll < 800) return new ItemStack(Mars.RAW_TITANIUM.get());
             if (roll < 860) return new ItemStack(Items.COAL, 1 + random.nextInt(2));
             if (roll < 910) return new ItemStack(Items.REDSTONE, 1 + random.nextInt(3));
-            if (roll < 940) return new ItemStack(Mars.SULFUR_DUST.get(), 2);
+            if (roll < 928) return new ItemStack(Mars.SULFUR_DUST.get(), 2);
+            if (roll < 940) return new ItemStack(Mars.RAW_NICKEL.get());
             if (roll < 965) return new ItemStack(Items.RAW_GOLD);
             if (roll < 985) return new ItemStack(Mars.HELIUM_CRYSTAL.get());
             return new ItemStack(roll < 995 ? Items.DIAMOND : Mars.DEPTH_CRYSTAL.get());
@@ -505,6 +525,7 @@ public class Machine extends BaseEntityBlock {
             energy.set(tag.getInt("energy"));
             progress = tag.contains("fuel") ? tag.getInt("fuel") : tag.getInt("progress");
             total = tag.getInt("total");
+            jam = tag.getInt("jam");
             if (tag.contains("items")) items.deserializeNBT(registries, tag.getCompound("items"));
         }
 
@@ -514,6 +535,7 @@ public class Machine extends BaseEntityBlock {
             tag.putInt("energy", energy.getEnergyStored());
             tag.putInt("progress", progress);
             tag.putInt("total", total);
+            tag.putInt("jam", jam);
             tag.put("items", items.serializeNBT(registries));
         }
 

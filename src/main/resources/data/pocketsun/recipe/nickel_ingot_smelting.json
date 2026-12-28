@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:smelting",
+ "category": "misc",
+ "ingredient": {
+  "item": "pocketsun:raw_nickel"
+ },
+ "result": {
+  "id": "pocketsun:nickel_ingot"
+ },
+ "experience": 0.8,
+ "cookingtime": 200
+}

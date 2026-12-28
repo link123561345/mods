@@ -298,11 +298,11 @@ public final class MarsScreens {
 
     /** Справочник: разделы слева, текст справа. */
     static class GuideScreen extends Screen implements Held {
-        private static final int PAGES = 14;
+        private static final int PAGES = 16;
         private static int page;
         private long turned = System.currentTimeMillis();
         private final ItemStack[] icons = {new ItemStack(Mars.HELMET.get()), new ItemStack(Mars.GENERATOR.get()), new ItemStack(Mars.HYDROPONIC.get()), new ItemStack(Mars.TITANIUM.get()),
-                new ItemStack(Mars.SOLAR.get()), new ItemStack(Mars.FIN.get()), new ItemStack(Mars.SCANNER.get()), new ItemStack(Mars.CRUST.get()), new ItemStack(Mars.ROVER_ITEMS.get(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN).get()), new ItemStack(Mars.OXYFRUIT.get()), new ItemStack(Mars.CARVED_SUN_BRICK.get()), new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Mars.id("rust_hopper_spawn_egg"))), new ItemStack(Mars.DOME_KIT.get()), new ItemStack(Mars.SEISMOGRAPH.get())};
+                new ItemStack(Mars.SOLAR.get()), new ItemStack(Mars.FIN.get()), new ItemStack(Mars.SCANNER.get()), new ItemStack(Mars.CRUST.get()), new ItemStack(Mars.ROVER_ITEMS.get(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN).get()), new ItemStack(Mars.OXYFRUIT.get()), new ItemStack(Mars.CARVED_SUN_BRICK.get()), new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Mars.id("rust_hopper_spawn_egg"))), new ItemStack(Mars.DOME_KIT.get()), new ItemStack(Mars.SEISMOGRAPH.get()), new ItemStack(Mars.IRIDIUM_ORE.get()), new ItemStack(Mars.ROD.get())};
 
         GuideScreen() {
             super(Component.translatable("item.pocketsun.colonist_guide"));

@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " C ",
+  " R ",
+  "PPP"
+ ],
+ "key": {
+  "C": {
+   "item": "minecraft:copper_ingot"
+  },
+  "R": {
+   "item": "pocketsun:titanium_rod"
+  },
+  "P": {
+   "item": "pocketsun:copper_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:grounding_rod",
+  "count": 2
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:blasting",
+ "category": "misc",
+ "ingredient": {
+  "item": "minecraft:quartz"
+ },
+ "result": {
+  "id": "pocketsun:silicon"
+ },
+ "experience": 0.2,
+ "cookingtime": 100
+}

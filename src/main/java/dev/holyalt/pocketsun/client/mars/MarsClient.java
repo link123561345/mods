@@ -76,6 +76,7 @@ public final class MarsClient {
             shown = -1;
             status = null;
             storm = 0;
+            SuitSound.off();
             return;
         }
         if (mc.isPaused()) return;
@@ -99,6 +100,9 @@ public final class MarsClient {
             }
         }
         weather(mc, open);
+        SuitSound.tick(mc, status);
+        eclipse(mc, open);
+        if (status != null && status.charge() > 350 && mc.level.getGameTime() % 22 == 0 && random(mc) < status.charge() / 1000f) Sounds.play("static", SoundSource.PLAYERS, 0.12f + status.charge() / 4000f, 0.9f + random(mc) * 0.3f);
         DustMote.around(mc, open, storm);
         snakes(mc, open);
         ambience(mc);
@@ -137,6 +141,19 @@ public final class MarsClient {
             int y = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
             if (Math.abs(y - mc.player.getY()) < 9 && mc.level.getBlockState(BlockPos.containing(x, y - 0.5, z)).is(Mars.GROUND)) mc.level.addParticle(Mars.DUST.get(), x, y + 0.15, z, 0.10 + random.nextDouble() * 0.08, 0.012, 0.05);
         }
+    }
+
+    private static boolean dark;
+
+    private static float random(Minecraft mc) {
+        return mc.level.random.nextFloat();
+    }
+
+    /** Затмение случается раз в несколько суток и длится секунды: предупреждаем, чтобы успели поднять голову. */
+    private static void eclipse(Minecraft mc, float open) {
+        float now = dev.holyalt.pocketsun.mars.Moons.eclipse(mc.level, 0);
+        if (now > 0.02f && !dark && open > 0.5f) mc.player.displayClientMessage(Component.translatable("pocketsun.eclipse"), true);
+        dark = now > 0.02f;
     }
 
     /** Поземка: струйки пыли змеятся по равнине по ветру. Для каждой - место и остаток жизни. */
@@ -198,7 +215,7 @@ public final class MarsClient {
         if (status != null && !status.safe() && !mc.player.isCreative() && !mc.player.isSpectator()) {
             long time = mc.level.getGameTime();
             if (status.air() < 1200 && time % (status.air() < 400 ? 12 : 30) == 0) Sounds.play("air_alarm", SoundSource.PLAYERS, 0.35f);
-            if (status.air() < 2400 && time % 70 == 0 && dev.holyalt.pocketsun.mars.Oxygen.hasHelmet(mc.player)) Sounds.play("breath", SoundSource.PLAYERS, 0.6f);
+            if (!PocketSun.SUIT_SOUND.get() && status.air() < 2400 && time % 70 == 0 && dev.holyalt.pocketsun.mars.Oxygen.hasHelmet(mc.player)) Sounds.play("breath", SoundSource.PLAYERS, 0.6f);
         }
         if (!PocketSun.DUST_DEVILS.get()) return;
         if (devil <= 0) {
@@ -292,6 +309,15 @@ public final class MarsClient {
         int color = blink ? 0xFFFF5040 : filling ? 0xFF7CE8FF : status.safe() ? 0xFF58FF8C : 0xFFC0FBFF;
         g.drawString(mc.font, text, x + (w - mc.font.width(text)) / 2, y + h + 2, color);
         if (status.storm()) g.fill(x + 8, y + h + 13, x + w - 8, y + h + 15, mc.level.getGameTime() / 8 % 2 == 0 ? 0xFFF0A830 : 0xFF6A4A18);
+        // заряд скафандра: молния и столбик справа от баллонов
+        if (status.charge() > 60) {
+            float k = MenuMotion.smooth("charge", status.charge() / 1000f, 0.9f);
+            boolean hot = k > 0.7f && mc.level.getGameTime() / 4 % 2 == 0;
+            int cx = x + w + 4, tone = hot ? 0xFFFFFFFF : k > 0.35f ? 0xFFFFE04A : 0xFF8FB4FF;
+            g.fill(cx, y, cx + 7, y + h, 0xC014121A);
+            g.fill(cx + 1, y + h - 1 - (int) ((h - 2) * k), cx + 6, y + h - 1, tone);
+            for (int[] b : new int[][]{{4, 0}, {3, 1}, {2, 2}, {3, 2}, {4, 2}, {3, 3}, {2, 4}}) g.fill(cx + b[0], y + h + 3 + b[1], cx + b[0] + 1, y + h + 4 + b[1], tone);
+        }
         if (alarm && status.air() > 0 || status.air() == 0) {
             Component warn = Component.translatable("pocketsun.air.low");
             g.drawString(mc.font, warn, (g.guiWidth() - mc.font.width(warn)) / 2, g.guiHeight() / 2 + 24, blink ? 0xFFFF5040 : 0xFFFFD0C0);
@@ -343,6 +369,8 @@ public final class MarsClient {
             shader.safeGetUniform("ViewMat").set(view);
             shader.safeGetUniform("Time").set((level.getGameTime() % 240000 + partial) / 20);
             shader.safeGetUniform("Look").set(level.getTimeOfDay(partial), storm);
+            float[] moons = dev.holyalt.pocketsun.mars.Moons.places(level, partial);
+            shader.safeGetUniform("Moons").set(moons[0], moons[1], moons[2], moons[3]);
             shader.safeGetUniform("Air").set(air(3), air(4), Math.max(air(1), air(2) * 0.5f), flash);
             RenderSystem.setShader(() -> shader);
             RenderSystem.depthMask(false);
@@ -368,7 +396,9 @@ public final class MarsClient {
 
         @Override
         public void adjustLightmapColors(ClientLevel level, float partial, float darken, float flicker, float sky, int x, int y, Vector3f colors) {
-            colors.set(Math.min(1, colors.x * 1.04f), colors.y * 0.985f, colors.z * 0.93f);
+            // во время затмения открытая равнина темнеет
+            float left = 1 - 0.55f * dev.holyalt.pocketsun.mars.Moons.eclipse(level, partial) * y / 15f;
+            colors.set(Math.min(1, colors.x * 1.04f) * left, colors.y * 0.985f * left, colors.z * 0.93f * left);
         }
     }
 
@@ -394,7 +424,7 @@ public final class MarsClient {
                         part++;
                         pose.pushPose();
                         pose.translate(x - 0.5, y - 0.5, z - 0.5);
-                        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(part % 3 == 0 ? Mars.CRUST.get().defaultBlockState() : EarthFragment.face(meteor.variant(), part * 7 / 3),
+                        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(meteor.variant() == Meteor.IRON ? (part % 4 == 0 ? Mars.IRIDIUM_ORE : part % 4 == 1 ? Mars.CRUST : Mars.METEORITE).get().defaultBlockState() : part % 3 == 0 ? Mars.CRUST.get().defaultBlockState() : EarthFragment.face(meteor.variant(), part * 7 / 3),
                                 pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
                         pose.popPose();
                     }

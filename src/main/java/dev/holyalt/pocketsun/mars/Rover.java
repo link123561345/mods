@@ -100,6 +100,7 @@ public class Rover extends PathfinderMob {
     public final Kind kind;
     private boolean looted;
     private int pause = 100;
+    private int charge, stall;
     private Vec3 spot = Vec3.ZERO;
     private final SimpleContainer cargo = new SimpleContainer(27) {
         @Override
@@ -166,6 +167,12 @@ public class Rover extends PathfinderMob {
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide || derelict()) return;
+        if (stall > 0) {
+            stall--;
+            setDeltaMovement(getDeltaMovement().multiply(0.3, 1, 0.3));
+            if (stall % 15 == 0) Static.sparks((ServerLevel) level(), blockPosition().above());
+            getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(stall > 0 ? 0 : kind.speed);
+        }
         boolean ridden = getControllingPassenger() != null;
         if (tickCount % 20 == 0) {
             int gain = level().isDay() && level().canSeeSky(blockPosition().above(2)) ? kind.solar * 8 : 0;
@@ -173,6 +180,16 @@ public class Rover extends PathfinderMob {
             boolean moving = position().subtract(spot).horizontalDistanceSqr() > 0.5;
             spot = position();
             // стоящая машина почти не тратит заряд, езда опустошает батарею примерно за десять минут
+            // в бурю корпус копит заряд; без заземления рядом электроника отключается на несколько секунд
+            if (stormy && dev.holyalt.pocketsun.PocketSun.STATIC.get() && level().canSeeSky(blockPosition().above(2)) && Static.rod(level(), blockPosition(), Static.RADIUS) == null) {
+                if (++charge >= 55 && random.nextInt(4) == 0) {
+                    charge = 0;
+                    stall = 90;
+                    energy(energy() - 1500);
+                    Static.sparks((ServerLevel) level(), blockPosition().above());
+                    if (getFirstPassenger() instanceof Player rider) rider.displayClientMessage(net.minecraft.network.chat.Component.translatable("pocketsun.static.rover"), true);
+                }
+            } else charge = 0;
             int cost = ridden ? moving ? 40 : 6 : working() ? 14 : 0;
             energy(energy() + (stormy ? gain / 6 : gain) - cost);
         }

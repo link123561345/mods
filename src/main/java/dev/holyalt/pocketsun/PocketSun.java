@@ -49,7 +49,7 @@ public class PocketSun {
     public static final ModConfigSpec CONFIG;
     public static final ModConfigSpec.IntValue RADIUS;
     public static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue CINEMA;
-    public static final ModConfigSpec.BooleanValue STORMS, METEORS, VISOR, DUST_DEVILS, HAZE, MOTION, MOTES, SCENES, QUAKES;
+    public static final ModConfigSpec.BooleanValue STORMS, METEORS, VISOR, DUST_DEVILS, HAZE, MOTION, MOTES, SCENES, QUAKES, STATIC, SUIT_SOUND;
     public static final ModConfigSpec.IntValue HAZE_CHUNKS;
     public static final ModConfigSpec.DoubleValue OXYGEN_USE, SHAKE;
 
@@ -61,6 +61,8 @@ public class PocketSun {
         builder.push("mars");
         OXYGEN_USE = builder.comment("Расход кислорода на Марсе. 1 = обычный, 0.5 = вдвое медленнее, 0 = воздух не тратится.").defineInRange("oxygenUse", 1.0, 0.0, 5.0);
         STORMS = builder.comment("Пылевые бури.").define("dustStorms", true);
+        STATIC = builder.comment("Статическое электричество в пыльную бурю: заряд на скафандре и замыкание незаземлённой техники.").define("staticCharge", true);
+        SUIT_SOUND = builder.comment("Глухой звук снаружи, дыхание и датчики в скафандре (только у себя).").define("suitSound", true);
         QUAKES = builder.comment("Марсотрясения и разломы. Базы, ракету и постройки предшественников они не трогают.").define("marsquakes", true);
         SHAKE = builder.comment("Как сильно дрожит камера при марсотрясении. 0 = не дрожит (только у себя).").defineInRange("quakeShake", 1.0, 0.0, 2.0);
         METEORS = builder.comment("Падение обломков Земли.").define("earthFragments", true);

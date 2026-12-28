@@ -5,6 +5,8 @@ uniform float Time;
 uniform vec2 Look;
 // редкая погода: x - сияние, y - метеорный дождь, z - холодные облака, w - вспышка разряда
 uniform vec4 Air;
+// угол и наклон Фобоса, угол и наклон Деймоса
+uniform vec4 Moons;
 
 in vec3 dir;
 in vec2 uv;
@@ -191,13 +193,6 @@ void main() {
 
     vec3 color = mix(night, light, day);
     float up = smoothstep(-0.02, 0.04, d.y);
-    // Фобос обгоняет вращение планеты, Деймос почти висит на месте. Днём сквозь пыль видны бледно
-    float p1 = a + Time * 0.0035 + 1.4, p2 = a + 2.9;
-    vec4 m = satellite(d, normalize(vec3(sin(p1), cos(p1), 0.34)), 0.040, sun, true);
-    color = mix(color, m.rgb * mix(1.45, 0.75, day) + light * day * 0.62, m.a * up);
-    m = satellite(d, normalize(vec3(-sin(p2), cos(p2), -0.42)), 0.019, sun, false);
-    color = mix(color, m.rgb * mix(1.45, 0.75, day) + light * day * 0.62, m.a * up);
-
     // Солнце: круглое, в полтора раза меньше земного, с потемнением к краю
     float ang = acos(clamp(dot(d, sun), -1.0, 1.0));
     vec3 warm = mix(vec3(1.0, 0.95, 0.86), vec3(0.72, 0.86, 1.0), low * 0.75);
@@ -206,6 +201,19 @@ void main() {
     float disc = smoothstep(0.0345, 0.0315, ang) * smoothstep(-0.05, 0.0, d.y);
     float limb = sqrt(max(0.0, 1.0 - pow(min(ang / 0.0345, 1.0), 2.0)));
     color = mix(color, mix(warm, vec3(1.0), 0.45 + 0.55 * limb), disc * risen);
+
+    // Фобос летит навстречу солнцу, Деймос ползёт в другую сторону. Днём сквозь пыль видны бледно, на фоне солнца черны
+    vec3 ph = normalize(vec3(sin(Moons.x), cos(Moons.x), Moons.y)), de = normalize(vec3(-sin(Moons.z), cos(Moons.z), Moons.w));
+    float cover = smoothstep(0.074, 0.022, acos(clamp(dot(ph, sun), -1.0, 1.0))) * step(0.02, sun.y);
+    // затмение: небо гаснет, вокруг Фобоса остаётся тонкая корона
+    color *= 1.0 - 0.62 * cover * (1.0 - 0.55 * exp(-ang * 9.0));
+    color += warm * cover * exp(-pow((ang - 0.044) * 60.0, 2.0)) * 0.55;
+    vec4 m = satellite(d, ph, 0.040, sun, true);
+    float black = smoothstep(0.10, 0.03, acos(clamp(dot(ph, sun), -1.0, 1.0)));
+    color = mix(color, m.rgb * mix(1.45, 0.75, day) + light * day * 0.62 * (1.0 - black), m.a * up);
+    m = satellite(d, de, 0.019, sun, false);
+    black = smoothstep(0.06, 0.02, acos(clamp(dot(de, sun), -1.0, 1.0)));
+    color = mix(color, m.rgb * mix(1.45, 0.75, day) + light * day * 0.62 * (1.0 - black), m.a * up);
 
     if (Air.x > 0.01) color += aurora(d) * Air.x * (1.0 - day * 0.92);
     if (Air.y > 0.01) color += meteors(d) * Air.y * (1.0 - day * 0.55);

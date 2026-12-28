@@ -113,6 +113,42 @@ public final class MarsPlants {
         }
     }
 
+    /** Споровик: светится в глубине каньонов. Кто заденет, поднимет облако спор; без шлема им лучше не дышать. */
+    public static class SporePod extends BushBlock {
+        public static final MapCodec<SporePod> CODEC = simpleCodec(SporePod::new);
+
+        public SporePod(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        protected MapCodec<? extends BushBlock> codec() {
+            return CODEC;
+        }
+
+        @Override
+        protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+            return state.is(Mars.GROUND) || soil(state);
+        }
+
+        @Override
+        protected void entityInside(BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.Entity entity) {
+            if (!(entity instanceof net.minecraft.world.entity.LivingEntity living) || living.getDeltaMovement().horizontalDistanceSqr() < 0.001 && !(living instanceof Player)) return;
+            if (level instanceof ServerLevel server) {
+                if (server.getGameTime() % 10 == 0) {
+                    server.sendParticles(Mars.FIREFLY.get(), pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 14, 0.5, 0.4, 0.5, 0);
+                    server.playSound(null, pos, SoundEvents.SPORE_BLOSSOM_HIT, SoundSource.BLOCKS, 0.7f, 0.7f);
+                }
+                if (living instanceof Player player && !Oxygen.hasHelmet(player)) player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 60, 0));
+            }
+        }
+
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+            if (random.nextInt(2) == 0) level.addParticle(Mars.FIREFLY.get(), pos.getX() + random.nextDouble() * 3 - 1, pos.getY() + 0.3 + random.nextDouble() * 2, pos.getZ() + random.nextDouble() * 3 - 1, 0, 0, 0);
+        }
+    }
+
     public static class Reed extends DoublePlantBlock {
         public Reed(Properties properties) {
             super(properties);

@@ -1,0 +1,33 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:lava_rope"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.volcano"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.volcano.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:location",
+   "conditions": {
+    "player": [
+     {
+      "condition": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+       "location": {
+        "biomes": "pocketsun:olympus_plateau"
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/landing"
+}

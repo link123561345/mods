@@ -33,13 +33,16 @@ public class Meteor extends Entity {
         noPhysics = true;
     }
 
-    public static void launch(ServerLevel level, BlockPos target) {
+    /** Железный метеорит вместо обломка Земли. */
+    public static final int IRON = 100;
+
+    public static void launch(ServerLevel level, BlockPos target, boolean iron) {
         Meteor meteor = Mars.METEOR.get().create(level);
         if (meteor == null) return;
         double angle = level.random.nextDouble() * Math.PI * 2;
         Vec3 aim = Vec3.atCenterOf(target);
         Vec3 from = aim.add(Math.cos(angle) * 90, 150, Math.sin(angle) * 90);
-        meteor.entityData.set(VARIANT, level.random.nextInt(EarthFragment.VARIANTS));
+        meteor.entityData.set(VARIANT, iron ? IRON : level.random.nextInt(EarthFragment.VARIANTS));
         meteor.moveTo(from);
         meteor.setDeltaMovement(aim.subtract(from).normalize().scale(1.6));
         level.addFreshEntity(meteor);
@@ -93,6 +96,28 @@ public class Meteor extends Entity {
         if (getY() < level().getMinBuildHeight() || tickCount > 600) discard();
     }
 
+    /** Ядро метеорита: никелистое железо с жилами иридия, вокруг раскалённый камень. */
+    private static void core(ServerLevel level, BlockPos pos) {
+        var random = level.random;
+        BlockPos mid = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, pos);
+        double r = 1.9 + random.nextDouble();
+        for (BlockPos p : BlockPos.betweenClosed(mid.offset(-5, -4, -5), mid.offset(5, 3, 5))) {
+            double d = Math.sqrt(p.distSqr(mid)) + random.nextDouble() * 0.6;
+            if (d < r) level.setBlock(p, (random.nextInt(100) < 24 ? Mars.IRIDIUM_ORE : Mars.METEORITE).get().defaultBlockState(), 2);
+            else if (d < r + 2.4 && MarsFeatures.ground(level.getBlockState(p))) level.setBlock(p, (random.nextInt(3) == 0 ? Blocks.MAGMA_BLOCK : Mars.CRUST.get()).defaultBlockState(), 2);
+        }
+        level.setBlock(mid, Mars.IRIDIUM_ORE.get().defaultBlockState(), 2);
+        // осколки разлетаются по кратеру
+        for (int i = 0; i < 16; i++) {
+            BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, mid.offset(random.nextInt(21) - 10, 0, random.nextInt(21) - 10));
+            if (MarsFeatures.ground(level.getBlockState(at.below()))) level.setBlock(i < 6 ? at.below() : at, i < 6 ? Mars.METEORITE.get().defaultBlockState() : i < 11 ? Blocks.FIRE.defaultBlockState() : Mars.COBBLE.get().defaultBlockState(), 3);
+        }
+        for (ServerPlayer player : level.players()) if (player.blockPosition().closerThan(mid, 300)) {
+            player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("pocketsun.meteorite.down", mid.getX(), mid.getZ()));
+            if (player.blockPosition().closerThan(mid, 160)) MarsEvents.award(player, "meteorite");
+        }
+    }
+
     private void land(ServerLevel level, BlockPos hit) {
         BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, hit);
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(14))) {
@@ -106,7 +131,12 @@ public class Meteor extends Entity {
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, pos.getX(), pos.getY() + 1, pos.getZ(), 6, 3, 1, 3, 0);
         level.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, pos.getX(), pos.getY() + 2, pos.getZ(), 80, 4, 2, 4, 0.03);
         // чужие постройки не трогаем: обломок ложится только на природный грунт
-        if (!MarsFeatures.ground(level.getBlockState(pos.below())) || !MarsFeatures.crater(level, level.random, pos, 6)) return;
+        boolean iron = variant() == IRON;
+        if (!MarsFeatures.ground(level.getBlockState(pos.below())) || !MarsFeatures.crater(level, level.random, pos, iron ? 7 + level.random.nextInt(4) : 6)) return;
+        if (iron) {
+            core(level, pos);
+            return;
+        }
         BlockPos bed = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, pos).above();
         int variant = variant();
         EarthFragment.fill(level, level.random, bed, variant, false);

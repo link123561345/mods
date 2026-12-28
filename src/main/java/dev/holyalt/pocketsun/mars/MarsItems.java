@@ -79,6 +79,23 @@ public final class MarsItems {
         }
     }
 
+    /** Гель тихоходки: клетки засыпают и почти не тратят воздух. */
+    public static class CryoGel extends Find {
+        public CryoGel(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public ItemStack finishUsingItem(ItemStack stack, Level level, net.minecraft.world.entity.LivingEntity entity) {
+            if (!level.isClientSide && entity instanceof Player player) {
+                player.setData(Mars.AIR.get(), Math.min(Oxygen.capacity(player), player.getData(Mars.AIR.get()) + 2400));
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 1200, 1));
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 1200, 0));
+            }
+            return super.finishUsingItem(stack, level, entity);
+        }
+    }
+
     public static class Canister extends Item {
         public Canister(Properties properties) {
             super(properties);
@@ -158,6 +175,12 @@ public final class MarsItems {
                     int side = Mth.floor(Mth.positiveModulo(Math.toDegrees(Math.atan2(-dx, dz)) + 22.5, 360) / 45) % 8;
                     player.displayClientMessage(distance < 24 ? Component.translatable("pocketsun.scanner.here")
                             : Component.translatable("pocketsun.scanner.found", distance, Component.translatable("pocketsun.side." + SIDES[side])), true);
+                }
+                // второй строкой - направление на вулкан
+                BlockPos fire = level.dimension() == Mars.LEVEL ? Volcano.nearest(server, player.blockPosition()) : null;
+                if (fire != null) {
+                    double vx = fire.getX() - player.getX(), vz = fire.getZ() - player.getZ();
+                    player.sendSystemMessage(Component.translatable("pocketsun.scanner.volcano", (int) Math.sqrt(vx * vx + vz * vz), Component.translatable("pocketsun.side." + SIDES[Mth.floor(Mth.positiveModulo(Math.toDegrees(Math.atan2(-vx, vz)) + 22.5, 360) / 45) % 8])));
                 }
                 level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 1, found == null ? 0.6f : 1.6f);
             }

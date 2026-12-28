@@ -62,7 +62,7 @@ public final class Landing {
         player.setRespawnPosition(Mars.LEVEL, spot, 90, true, false);
         helmet(player);
         MarsEvents.gravity(player);
-        PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(player.getData(Mars.AIR.get()), Oxygen.capacity(player), true, MarsData.get(player.server).storm > 0, MarsData.get(player.server).weather));
+        PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(player.getData(Mars.AIR.get()), Oxygen.capacity(player), true, MarsData.get(player.server).storm > 0, MarsData.get(player.server).weather, 0));
     }
 
     static void helmet(ServerPlayer player) {

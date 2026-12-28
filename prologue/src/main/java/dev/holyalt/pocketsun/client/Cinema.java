@@ -115,7 +115,7 @@ public final class Cinema {
         }
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vector3f sun = sun(mc, partial);
-        float day = Mth.clamp(sun.y * 5, 0, 1) * open;
+        float day = Mth.clamp(sun.y * 5, 0, 1) * open * (mars(mc) ? 1 - 0.8f * dev.holyalt.pocketsun.landing.Moons.eclipse(mc.level, partial) : 1);
         shade(event, main, sun, day);
     }
 

@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:blasting",
+ "category": "misc",
+ "ingredient": {
+  "item": "pocketsun:raw_iridium"
+ },
+ "result": {
+  "id": "pocketsun:iridium_ingot"
+ },
+ "experience": 2,
+ "cookingtime": 100
+}

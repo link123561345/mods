@@ -66,6 +66,8 @@ final class RedSky extends DimensionSpecialEffects {
         shader.safeGetUniform("ViewMat").set(view);
         shader.safeGetUniform("Time").set((level.getGameTime() % 240000 + partial) / 20);
         shader.safeGetUniform("Look").set(level.getTimeOfDay(partial), 0f);
+        float[] moons = Moons.places(level, partial);
+        shader.safeGetUniform("Moons").set(moons[0], moons[1], moons[2], moons[3]);
         shader.safeGetUniform("Air").set(0f, 0f, 0f, 0f);
         RenderSystem.setShader(() -> shader);
         RenderSystem.depthMask(false);
@@ -91,7 +93,9 @@ final class RedSky extends DimensionSpecialEffects {
 
     @Override
     public void adjustLightmapColors(ClientLevel level, float partial, float darken, float flicker, float sky, int x, int y, Vector3f colors) {
-        colors.set(Math.min(1, colors.x * 1.04f), colors.y * 0.985f, colors.z * 0.93f);
+        // во время затмения открытая равнина темнеет
+        float left = 1 - 0.55f * Moons.eclipse(level, partial) * y / 15f;
+        colors.set(Math.min(1, colors.x * 1.04f) * left, colors.y * 0.985f * left, colors.z * 0.93f * left);
     }
 }
 

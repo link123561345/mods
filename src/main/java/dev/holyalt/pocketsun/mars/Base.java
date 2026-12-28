@@ -139,6 +139,10 @@ public final class Base {
             p.put(-R - 1, 1, b, Mars.CABLE.get(), 58 + Math.abs(b));
             p.put(-R - 2, 1, b, Mars.SOLAR.get(), 62 + Math.abs(b) * 2);
         }
+        // заземление солнечного поля
+        p.put(-R - 2, 0, 4, Mars.HULL.get(), 52);
+        p.put(-R - 2, -1, 4, Mars.HULL.get(), 50);
+        p.put(-R - 2, 1, 4, Mars.ROD.get(), 70);
         p.put(-R, 1, 0, Mars.BATTERY.get().defaultBlockState().setValue(Machine.FACING, back), 60);
         p.put(-R + 1, 1, 0, Mars.GENERATOR.get().defaultBlockState().setValue(Machine.FACING, back), 70);
         p.put(-R + 1, 1, 1, Mars.MONITOR.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, back), 72);

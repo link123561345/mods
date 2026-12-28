@@ -183,5 +183,15 @@
   "sounds": [
    "pocketsun:quake_far"
   ]
+ },
+ "suit_beep": {
+  "sounds": [
+   "pocketsun:suit_beep"
+  ]
+ },
+ "static": {
+  "sounds": [
+   "pocketsun:static"
+  ]
  }
 }

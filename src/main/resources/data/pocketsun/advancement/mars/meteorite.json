@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:iridium_ore"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.meteorite"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.meteorite.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/landing"
+}

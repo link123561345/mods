@@ -74,10 +74,17 @@ MOBS = {
  + [(f"base/mid/top/jaw{k}", (x*5, 31, z*5), (0, 0, 0), [("wormb", x*5-3 if z else x*5-(1 if x > 0 else 1), 31, z*5-3 if x else z*5-1, 6 if z else 2, 8, 6 if x else 2), ("bone", x*3.4-.5, 35, z*3.4-.5, 1, 3, 1)]) for k, (x, z) in enumerate(((0, -1), (1, 0), (0, 1), (-1, 0)))],
 "shard_wisp": [("core", (0, 8, 0), (0, 0, 0), [("gem", -2.5, 5, -2.5, 5, 6, 5), ("gem", -1.5, 11, -1.5, 3, 3, 3), ("gem", -1.5, 2, -1.5, 3, 3, 3), ("glow", -1.8, 8, -3, 1, 2, 1), ("glow", .8, 8, -3, 1, 2, 1)])]
  + [(f"orbit{k}", (0, 8, 0), (0, 0, 0), [("gem", 6 if k % 2 == 0 else -8, 6-(k > 1)*2, -1, 2, 5+(k > 1)*2, 2)]) for k in range(4)],
+"tardigrade": [("body", (0, 9, 0), (0, 0, 0), [("tardi", -7, 4, -9, 14, 12, 6), ("tband", -6.5, 4.5, -3, 13, 11, 1), ("tardi", -8, 3.5, -2, 16, 13, 6), ("tband", -6.5, 4.5, 4, 13, 11, 1), ("tardi", -7.5, 4, 5, 15, 12, 5)]),
+  ("head", (0, 10, -9), (0, 0, 0), [("tardi", -5, 5, -15, 10, 9, 6), ("tmaw", -2.5, 6.5, -18, 5, 5, 3), ("tband", -1.5, 7.5, -18.6, 3, 3, 1), ("eyeb", -5.3, 10, -13.5, 1, 2, 2), ("eyeb", 4.3, 10, -13.5, 1, 2, 2)]),
+  ("rump", (0, 9, 10), (0, 0, 0), [("tardi", -5.5, 4.5, 10, 11, 9, 4)])]
+ + two(lambda s: [(f"leg{k*2+(s < 0)}", (s*(6 if k < 3 else 4), 6, z), (0, 0, 0), [("tardi", mir(s, 5 if k < 3 else 2.5, 5), 1, z-2.5, 5, 6, 5), ("bone", mir(s, 5.5 if k < 3 else 3, 1), 0, z-3.5, 1, 2, 2), ("bone", mir(s, 7.2 if k < 3 else 4.7, 1), 0, z-3.8, 1, 2, 2), ("bone", mir(s, 8.8 if k < 3 else 6.3, 1), 0, z-3.5, 1, 2, 2)]) for k, z in enumerate((-6, 1, 7.5, 12))]),
+"silicon_worm": [("seg0", (0, 4, -14), (0, 0, 0), [("silw", -4.5, 0, -23, 9, 8, 9), ("gem2", -1.5, 7.6, -20, 3, 3, 3), ("gem2", -3.8, 5, -23.5, 1, 1, 1), ("gem2", 2.8, 5, -23.5, 1, 1, 1), ("gem2", -2, 6, -23.5, 1, 1, 1), ("gem2", 1, 6, -23.5, 1, 1, 1)]),
+  ("seg0/jaw_l", (-3, 2, -23), (0, 0, 0), [("bone", -4, 1, -28, 2, 2, 5)]), ("seg0/jaw_r", (3, 2, -23), (0, 0, 0), [("bone", 2, 1, -28, 2, 2, 5)])]
+ + [("/".join(f"seg{q}" for q in range(1, k+1)), (0, 4, -14+(k-1)*8), (0, 0, 0), [("silw", -4.5+k*.35, 0, -14+(k-1)*8, 9-k*.7, 7.6-k*.7, 7), ("silb", -4+k*.35, .4, -7+(k-1)*8, 8-k*.7, 6.6-k*.7, 1)]+([("gem2", -1+(k % 2)*.6-.5, 7-k*.7, -12+(k-1)*8, 2, 3 if k % 2 else 2, 2), ("gem2", -2.6, 6.6-k*.7, -9.5+(k-1)*8, 1, 2, 1)] if k < 6 else [])) for k in range(1, 7)],
 }
 MP = {"shell": ["4a1c24", "742c2c", "a04830", "c46a3c", "e09450"], "plate": ["5a2626", "8e3e30", "c2622f", "e08c44", "f8c070"], "flesh": ["3a1c26", "5a2c34", "7c4244", "a06058", "c48470"], "leg": ["2e1620", "4a2028", "6c3030", "8e4838", "b06a48"], "bone": ["8a7060", "b09880", "d4c0a4", "ece0c8", "fffaf0"],
  "anc": ["0d1418", "1c2c30", "2c4446", "3f625e", "5c8a7e"], "ancg": ["5a3a1c", "8a5c28", "b8843a", "deb058", "f8dc90"], "cloth": ["3a1420", "5c1e28", "842c30", "a84438", "c86a4c"], "blade": ["3f5078", "6382a8", "93b6d0", "c6e2ec", "ffffff"], "hide": ["8a4a34", "b06840", "d08a50", "e8ac6c", "f8d094"], "belly": ["a88870", "ccb094", "e8d4b8", "f8ecd8", "ffffff"],
- "fur": ["6a2c20", "98442a", "c4683a", "e08c50", "f4b47c"], "furw": ["b08c78", "d4b89c", "f0dcc4", "fcf0e0", "ffffff"], "ear": ["a04848", "c46a60", "e09080", "f4b4a0", "ffd0c0"], "nose": ["3a1c26"]*5, "rock": RUST[:5], "rock2": RUST[1:6], "ore": ["1f9ca8", "3cc4c8", "6cecea", "b0ffff", "ffffff"], "worm": ["5a2430", "843840", "b05850", "d08068", "eca888"], "wormb": ["6a3a2c", "9a5a34", "c8863c", "e2ac50", "f4d484"], "maw": ["1a0810", "3a1018", "601820", "8a2830", "b04040"], "gem": ["3a2288", "5a34b8", "7c58e0", "a88cff", "dcd0ff"]}
+ "fur": ["6a2c20", "98442a", "c4683a", "e08c50", "f4b47c"], "furw": ["b08c78", "d4b89c", "f0dcc4", "fcf0e0", "ffffff"], "ear": ["a04848", "c46a60", "e09080", "f4b4a0", "ffd0c0"], "nose": ["3a1c26"]*5, "rock": RUST[:5], "rock2": RUST[1:6], "ore": ["1f9ca8", "3cc4c8", "6cecea", "b0ffff", "ffffff"], "worm": ["5a2430", "843840", "b05850", "d08068", "eca888"], "wormb": ["6a3a2c", "9a5a34", "c8863c", "e2ac50", "f4d484"], "maw": ["1a0810", "3a1018", "601820", "8a2830", "b04040"], "tardi": ["6e5a60", "9a8086", "c0a6a4", "dcc6bc", "f2e4d8"], "tband": ["4e3e48", "6e5860", "8c7478", "a89090", "c4b0aa"], "tmaw": ["5a3a40", "844e50", "a86a64", "c88c80", "e4b4a4"], "silw": ["28303c", "445060", "687888", "94a4ae", "d0dee4"], "silb": ["1c222c", "303a48", "465464", "5e6e7e", "7e909c"], "gem2": ["0c5a6a", "1c90a0", "3cc8d0", "90f0f0", "e8ffff"], "gem": ["3a2288", "5a34b8", "7c58e0", "a88cff", "dcd0ff"]}
 GLOW = {"eye": "ffd84a", "glow": "8ff5ff", "eyeb": None}
 _face = face
 def mface(mat, w, h, side, rr):
@@ -85,7 +92,7 @@ def mface(mat, w, h, side, rr):
     if mat in ("eye", "glow"):
         f = np.zeros((h, w, 3)); f[:] = rgb(GLOW[mat]); f[0, 0] = 255; return f
     if mat == "eyeb": f = np.zeros((h, w, 3)); f[:] = rgb("1a1018"); f[0, 0] = 255; return f
-    p = MP[mat]; sh = {"up": 1, "down": -1}.get(side, 0); f = np.zeros((h, w, 3)); hard = mat in ("anc", "ancg", "blade", "bone")
+    p = MP[mat]; sh = {"up": 1, "down": -1}.get(side, 0); f = np.zeros((h, w, 3)); hard = mat in ("anc", "ancg", "blade", "bone", "silw")
     for y in range(h):
         for x in range(w):
             k = 2+sh; e_ = (y == 0 or x == 0)-(y == h-1 or x == w-1)
@@ -99,7 +106,7 @@ def mface(mat, w, h, side, rr):
         for y in range(1, h-1, 3): f[y, 1+(y//3) % 2::3] = rgb("6e3a2a")
     if mat == "rock" and side != "down":
         for _ in range(w*h//30): x, y = rr.randrange(w), rr.randrange(h); f[y, x] = rgb(DARK); f[y, min(w-1, x+1)] = rgb(DARK)
-    if mat == "gem":
+    if mat in ("gem", "gem2"):
         for y in range(h):
             for x in range(w): f[y, x] = c_(p, min(4, 1+((x+y)//2+(side == "up")) % 3+(x == 0)))
     if mat == "wormb" and side not in ("up", "down"): f[:, ::3] *= .75
@@ -116,7 +123,7 @@ for name, parts_ in MOBS.items():
         assert y+nh <= 128, (name, k, y+nh); keys[k] = (x, y); row = max(row, nh)
         for nm, u, v_, fw, fh in (("up", x+d, y, w, d), ("down", x+d+w, y, w, d), ("right", x, y+d, d, h), ("front", x+d, y+d, w, h), ("left", x+d+w, y+d, d, h), ("back", x+2*d+w, y+d, w, h)):
             tex_[v_:v_+fh, u:u+fw, :3] = np.clip(mface(k[0], fw, fh, nm, rr), 0, 255); tex_[v_:v_+fh, u:u+fw, 3] = 255
-            if k[0] in ("eye", "glow", "ore"): glow_[v_:v_+fh, u:u+fw] = tex_[v_:v_+fh, u:u+fw]
+            if k[0] in ("eye", "glow", "ore", "gem2"): glow_[v_:v_+fh, u:u+fw] = tex_[v_:v_+fh, u:u+fw]
         x += nw
     Image.fromarray(tex_).save(A+f"textures/entity/{name}.png"); Image.fromarray(glow_).save(A+f"textures/entity/{name}_glow.png")
     var_ = {"": "root"}; piv = {"": (0, 24, 0)}; MGEOM[name] = []; low = "".join(q.capitalize() if n_ else q for n_, q in enumerate(name.split("_")))
@@ -129,9 +136,9 @@ for name, parts_ in MOBS.items():
         java.append(f'        PartDefinition {vn} = {var_[par]}.addOrReplaceChild("{nm}", {s_},\n                PartPose.offsetAndRotation({F_(o_[0])}, {F_(o_[1])}, {F_(o_[2])}, {F_(rot_[0])}, {F_(rot_[1])}, {F_(rot_[2])}));')
     java += ['        return LayerDefinition.create(mesh, 128, 128);', '    }']
 open("src/main/java/dev/holyalt/pocketsun/client/mars/MobShapes.java", "w").write("\n".join(java)+"\n}\n")
-for n, a_, b_ in (("dust_ray", "d08a50", "8ff5ff"), ("rust_hopper", "c4683a", "fcf0e0"), ("rock_crab", "a04830", "6cecea"), ("sand_worm", "843840", "e2ac50"), ("shard_wisp", "5a34b8", "dcd0ff")): egg(n+"_spawn_egg", a_, b_)
+for n, a_, b_ in (("dust_ray", "d08a50", "8ff5ff"), ("rust_hopper", "c4683a", "fcf0e0"), ("rock_crab", "a04830", "6cecea"), ("sand_worm", "843840", "e2ac50"), ("shard_wisp", "5a34b8", "dcd0ff"), ("tardigrade", "c0a6a4", "6e5a60"), ("silicon_worm", "687888", "3cc8d0")): egg(n+"_spawn_egg", a_, b_)
 crawl_model = json.load(open(A+"models/item/dust_crawler_spawn_egg.json"))
-for n in ("dust_ray", "rust_hopper", "rock_crab", "sand_worm", "shard_wisp"): dump(A+f"models/item/{n}_spawn_egg.json", json.loads(json.dumps(crawl_model).replace("dust_crawler", n)))
+for n in ("dust_ray", "rust_hopper", "rock_crab", "sand_worm", "shard_wisp", "tardigrade", "silicon_worm"): dump(A+f"models/item/{n}_spawn_egg.json", json.loads(json.dumps(crawl_model).replace("dust_crawler", n)))
 def mobloot(n, *pools): dump(D+f"loot_table/entities/{n}.json", {"type": "minecraft:entity", "pools": [{"rolls": 1, "entries": [e(k, 1, 1, hi)], "conditions": ([{"condition": "minecraft:random_chance", "chance": ch}] if ch < 1 else [])} for k, hi, ch in pools]})
 mobloot("dust_ray", ("minecraft:phantom_membrane", 1, .7), ("minecraft:leather", 2, .8)); mobloot("rust_hopper", ("minecraft:rabbit", 1, 1), ("minecraft:leather", 1, .8), ("minecraft:rabbit_foot", 1, .1)); mobloot("rock_crab", ("mars_cobblestone", 3, 1), ("minecraft:raw_iron", 2, .5), ("minecraft:diamond", 1, .04)); mobloot("sand_worm", ("ancient_coin", 4, .8), ("minecraft:bone", 3, 1), ("helium_crystal", 2, .4), ("star_shard", 1, .15)); mobloot("shard_wisp", ("aurorite_crystal", 2, .9), ("data_crystal", 1, .06))
 for f_ in _g.glob(D+"worldgen/biome/*.json"):

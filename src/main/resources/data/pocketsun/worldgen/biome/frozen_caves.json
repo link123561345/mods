@@ -29,6 +29,20 @@
     "weight": 40,
     "minCount": 1,
     "maxCount": 3
+   },
+   {
+    "type": "pocketsun:silicon_worm",
+    "weight": 22,
+    "minCount": 1,
+    "maxCount": 2
+   }
+  ],
+  "ambient": [
+   {
+    "type": "pocketsun:tardigrade",
+    "weight": 10,
+    "minCount": 1,
+    "maxCount": 2
    }
   ]
  },

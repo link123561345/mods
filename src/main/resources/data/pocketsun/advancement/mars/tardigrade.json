@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:cryo_gel"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.tardigrade"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.tardigrade.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:cryo_gel"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/not_first"
+}

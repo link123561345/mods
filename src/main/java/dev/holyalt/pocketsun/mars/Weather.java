@@ -56,6 +56,12 @@ public final class Weather {
         if (player == null) return;
         double angle = level.random.nextDouble() * Math.PI * 2, far = 26 + level.random.nextInt(50);
         BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, BlockPos.containing(player.getX() + Math.cos(angle) * far, 0, player.getZ() + Math.sin(angle) * far));
+        // заземляющий стержень притягивает разряд и отдаёт ток аккумулятору
+        BlockPos rod = Static.rod(level, player.blockPosition(), 70);
+        if (rod != null && level.random.nextInt(3) > 0) {
+            at = rod.above();
+            Static.feed(level, rod);
+        }
         LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
         if (bolt == null) return;
         bolt.moveTo(Vec3.atBottomCenterOf(at));

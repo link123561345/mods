@@ -6,7 +6,7 @@ shutil.rmtree("prologue", ignore_errors=True); os.makedirs(OUT+P+"client", exist
 rd = lambda p: open(SRC+p).read()
 def wr(p, s): os.makedirs(os.path.dirname(OUT+p), exist_ok=True); open(OUT+p, "w").write(s)
 def cut(s, a, b, new=""): i = s.index(a); j = s.index(b, i); return s[:i]+new+s[j:]
-FIX = [("dev.holyalt.pocketsun.mars.MarsDamage.of(level, dev.holyalt.pocketsun.mars.MarsDamage.STAR, null)", "dev.holyalt.pocketsun.landing.RedLanding.starDamage(level)"), ("dev.holyalt.pocketsun.mars.Mars.LEVEL", "dev.holyalt.pocketsun.landing.RedLanding.LEVEL"), ("dev.holyalt.pocketsun.mars.Mars.LANDED", "dev.holyalt.pocketsun.landing.RedLanding.LANDED"), ("dev.holyalt.pocketsun.mars.Landing.prepare", "dev.holyalt.pocketsun.landing.RedLanding.prepare"), ("dev.holyalt.pocketsun.mars.Landing.land", "dev.holyalt.pocketsun.landing.RedLanding.land"),
+FIX = [("dev.holyalt.pocketsun.mars.Moons", "dev.holyalt.pocketsun.landing.Moons"), ("dev.holyalt.pocketsun.mars.MarsDamage.of(level, dev.holyalt.pocketsun.mars.MarsDamage.STAR, null)", "dev.holyalt.pocketsun.landing.RedLanding.starDamage(level)"), ("dev.holyalt.pocketsun.mars.Mars.LEVEL", "dev.holyalt.pocketsun.landing.RedLanding.LEVEL"), ("dev.holyalt.pocketsun.mars.Mars.LANDED", "dev.holyalt.pocketsun.landing.RedLanding.LANDED"), ("dev.holyalt.pocketsun.mars.Landing.prepare", "dev.holyalt.pocketsun.landing.RedLanding.prepare"), ("dev.holyalt.pocketsun.mars.Landing.land", "dev.holyalt.pocketsun.landing.RedLanding.land"),
        ("dev.holyalt.pocketsun.client.mars.LandingScene", "dev.holyalt.pocketsun.landing.LandingScene"), ("dev.holyalt.pocketsun.mars.MarsNetwork", "dev.holyalt.pocketsun.landing.RedNetwork"), ("dev.holyalt.pocketsun.mars.Mars.register", "dev.holyalt.pocketsun.landing.RedLanding.register")]
 for f in ["Countdown", "HeatFront", "ScorchedBlock", "FinalePayload", "Network", "PocketSun", "SunBlock", "SunData", "SunSyncPayload", "Timeline"]+["client/"+x[:-5] for x in sorted(os.listdir(SRC+P+"client")) if x.endswith(".java")]:
     s = rd(P+f+".java")
@@ -363,6 +363,7 @@ public final class RedLanding {
 }
 ''')
 m = rd(P+"client/mars/MarsClient.java"); sky = m[m.index("    static class Sky extends"):m.index("    static class MeteorRenderer")].replace("static class Sky", "final class RedSky", 1).replace("        Sky() {", "        RedSky() {", 1).replace(", storm)", ", 0f)")
+sky = sky.replace("dev.holyalt.pocketsun.mars.Moons", "Moons"); wr(P+"landing/Moons.java", rd(P+"mars/Moons.java").replace("package dev.holyalt.pocketsun.mars;", "package dev.holyalt.pocketsun.landing;"))
 sky = re.sub(r'.*"Air".*\n', '            shader.safeGetUniform("Air").set(0f, 0f, 0f, 0f);\n', sky)
 sky = "\n".join(l[4:] if l.startswith("    ") else l for l in sky.rstrip().split("\n"))
 wr(P+"landing/RedSky.java", "package dev.holyalt.pocketsun.landing;\n\n"+"".join(f"import {x};\n" for x in ("com.mojang.blaze3d.systems.RenderSystem", "com.mojang.blaze3d.vertex.BufferBuilder", "com.mojang.blaze3d.vertex.BufferUploader", "com.mojang.blaze3d.vertex.DefaultVertexFormat", "com.mojang.blaze3d.vertex.PoseStack", "com.mojang.blaze3d.vertex.Tesselator", "com.mojang.blaze3d.vertex.VertexFormat", "dev.holyalt.pocketsun.client.SunShaders", "net.minecraft.client.Camera", "net.minecraft.client.multiplayer.ClientLevel", "net.minecraft.client.renderer.DimensionSpecialEffects", "net.minecraft.client.renderer.LightTexture", "net.minecraft.client.renderer.ShaderInstance", "net.minecraft.world.phys.Vec3", "net.neoforged.api.distmarker.Dist", "net.neoforged.bus.api.SubscribeEvent", "net.neoforged.fml.common.EventBusSubscriber", "net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent", "org.joml.Matrix4f", "org.joml.Vector3f"))+"\n/** Небо Марса: пыльный день, голубой закат и две луны. */\n"+sky+'''
@@ -401,11 +402,18 @@ for f in os.listdir(SRC+"resources/data/minecraft/tags/damage_type"):
     o = json.loads(rd("resources/data/minecraft/tags/damage_type/"+f)); o["values"] = [v for v in o["values"] if v == "pocketsun:star"]
     if o["values"]: js("resources/data/minecraft/tags/damage_type/"+f, o)
 BLK = {"mars_ice": "minecraft:packed_ice", "mars_stone": "minecraft:terracotta", "mars_basalt": "minecraft:smooth_basalt", "mars_regolith": "minecraft:red_sand", "ochre_stone": "minecraft:orange_terracotta", "mars_sand": "minecraft:red_sand", "pale_stone": "minecraft:white_terracotta", "salt_crust": "minecraft:calcite"}
-t = rd(D+"worldgen/noise_settings/mars.json")
+# вулканы есть только в полном моде: их генератор написан в его коде
+n_ = json.loads(rd(D+"worldgen/noise_settings/mars.json")); r_ = n_["noise_router"]; r_["continents"] = r_["continents"]["when_out_of_range"]; b_ = r_["final_density"]["argument"]["argument2"]["argument"]; b_["argument"] = b_["argument"]["argument1"]
+def calm(o):
+    if isinstance(o, list): return [calm(x) for x in o if "olympus_plateau" not in json.dumps(x.get("if_true", "") if isinstance(x, dict) else "")]
+    return {k: calm(v) for k, v in o.items()} if isinstance(o, dict) else o
+n_["surface_rule"] = calm(n_["surface_rule"]); t = json.dumps(n_, indent=1)
 for a, b in BLK.items(): t = t.replace(f'"Name": "pocketsun:{a}"', f'"Name": "{b}"')
-assert '"Name": "pocketsun' not in t; wr(D+"worldgen/noise_settings/mars.json", t); cp(D+"dimension/mars.json")
-for k in ("density_function/mars", "noise"): [cp(D+f"worldgen/{k}/{f}") for f in os.listdir(SRC+D+f"worldgen/{k}")]
+assert '"Name": "pocketsun' not in t; wr(D+"worldgen/noise_settings/mars.json", t); d_ = json.loads(rd(D+"dimension/mars.json")); s_ = d_["generator"]["biome_source"]; s_["biomes"] = [x for x in s_["biomes"] if "olympus" not in x["biome"]]; js(D+"dimension/mars.json", d_)
+for k in ("density_function/mars", "noise"): [cp(D+f"worldgen/{k}/{f}") for f in os.listdir(SRC+D+f"worldgen/{k}") if "volcano" not in f]
+o_ = json.loads(rd(D+"worldgen/density_function/mars/offset.json")); o_["argument"]["argument"] = o_["argument"]["argument"]["argument1"]; js(D+"worldgen/density_function/mars/offset.json", o_)
 for f in os.listdir(SRC+D+"worldgen/biome"):
+    if "olympus" in f: continue
     o = json.loads(rd(D+"worldgen/biome/"+f)); o["features"] = []; o["spawners"] = {}; o["effects"].pop("music", None); o.pop("creature_spawn_probability", None); js(D+"worldgen/biome/"+f, o)
 js("resources/pack.mcmeta", {"pack": {"description": "Collapse planet: Prologue", "pack_format": 34}}); cp("resources/pocketsun_logo.png")
 t = rd("resources/META-INF/neoforge.mods.toml"); t = t.replace('displayName = "Collapse planet"', 'displayName = "Collapse planet: Prologue"'); t = re.sub(r'\[\[mixins\]\]\nconfig = .*\n\n', "", t); t = re.sub(r'description = ".*"', 'description = "Поставьте Солнце, попрощайтесь с Землёй и высадитесь на Марс. Продолжение следует."', t); t = re.sub(r'\n\[\[dependencies\.pocketsun\]\]\nmodId = "ad_astra"[\s\S]*', "\n", t); wr("resources/META-INF/neoforge.mods.toml", t)

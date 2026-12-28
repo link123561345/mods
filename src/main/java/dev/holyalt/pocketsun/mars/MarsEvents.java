@@ -82,7 +82,8 @@ public final class MarsEvents {
             if (air == 0 && player.tickCount % 20 == 0) player.hurt(MarsDamage.of(player.level(), MarsDamage.NO_AIR, null), 3);
         } else air = max;
         player.setData(Mars.AIR.get(), air);
-        if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.storm > 0, data.weather));
+        Static.player(player, data.storm > 0, safe && !(player.getVehicle() instanceof Rover));
+        if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.storm > 0, data.weather, player.getData(Mars.CHARGE.get())));
     }
 
     /** Водитель чинит и заправляет марсоход, не выходя из него. */
@@ -176,8 +177,10 @@ public final class MarsEvents {
             BlockPos target = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
             boolean crowded = level.players().stream().anyMatch(p -> p.blockPosition().closerThan(target, 28));
             if (crowded || Oxygen.nearRoom(target, 44) || data.built && data.crash.closerThan(target, 48) || !MarsFeatures.ground(level.getBlockState(target.below()))) continue;
-            Meteor.launch(level, target);
-            say(level, "pocketsun.meteor");
+            // чаще падает настоящий метеорит, реже кусок Земли
+            boolean iron = level.random.nextInt(100) < 58;
+            Meteor.launch(level, target, iron);
+            say(level, iron ? "pocketsun.meteorite" : "pocketsun.meteor");
             return;
         }
     }
@@ -207,6 +210,17 @@ public final class MarsEvents {
     }
 
     @SubscribeEvent
+    public static void touch(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.level().dimension() == Mars.LEVEL) Static.touch(player, event.getPos());
+    }
+
+    /** Кремниевые черви чуют, где копают. */
+    @SubscribeEvent
+    public static void dig(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent event) {
+        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Mars.LEVEL) Wild.dig(level, Vec3.atCenterOf(event.getPos()));
+    }
+
+    @SubscribeEvent
     public static void stopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
         Base.flush();
     }
@@ -214,5 +228,6 @@ public final class MarsEvents {
     @SubscribeEvent
     public static void stopped(ServerStoppedEvent event) {
         Oxygen.clear();
+        Static.clear();
     }
 }

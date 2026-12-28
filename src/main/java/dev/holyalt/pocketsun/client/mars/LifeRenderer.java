@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.holyalt.pocketsun.mars.Mars;
 import dev.holyalt.pocketsun.mars.MarsLife;
 import dev.holyalt.pocketsun.mars.MarsMobs;
+import dev.holyalt.pocketsun.mars.Wild;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -66,7 +67,7 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
     @Override
     protected float getFlipDegrees(T mob) {
         // эти умирают по-своему и на бок не падают
-        return name.equals("sand_worm") || name.equals("sentinel") || name.equals("shard_wisp") || name.equals("dust_ray") ? 0 : name.equals("dust_crawler") || name.equals("rock_crab") ? 180 : 90;
+        return name.equals("sand_worm") || name.equals("sentinel") || name.equals("shard_wisp") || name.equals("dust_ray") || name.equals("tardigrade") || name.equals("silicon_worm") ? 0 : name.equals("dust_crawler") || name.equals("rock_crab") ? 180 : 90;
     }
 
     static class Model<T extends Mob> extends HierarchicalModel<T> {
@@ -409,8 +410,65 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
         }
     };
 
+    private static final Motion<Wild.Tardigrade> TARDIGRADE = (m, mob, walk, power, time, yaw, pitch) -> {
+        float curl = Mth.lerp(time - mob.tickCount, mob.curlOld, mob.curl), dead = dying(mob, time), out = 1 - curl;
+        ModelPart body = m.get("body"), head = m.get("head"), rump = m.get("rump");
+        // переваливается с боку на бок, тело дышит волной
+        body.zRot += sin(walk * 0.7f) * 0.09f * power;
+        body.y += sin(time * 0.06f) * 0.25f + 4.5f * curl + 3 * dead;
+        body.xScale = body.zScale = 1 + 0.02f * sin(time * 0.06f);
+        head.yRot += yaw * 0.5f * out;
+        head.xRot += (pitch * 0.4f + sin(time * 0.09f) * 0.08f) * out + 0.7f * curl;
+        head.zRot += sin(walk * 0.7f + 0.8f) * 0.08f * power;
+        // в бочонке голова и хвост втянуты
+        head.z += 8 * curl;
+        head.y += 4.5f * curl + 3 * dead;
+        rump.z -= 6 * curl;
+        rump.y += 4.5f * curl + 3 * dead;
+        // обнюхивает пол
+        float sniff = hold(habit(mob, time, 300, 80, power < 0.05f && curl < 0.02f));
+        head.xRot += (0.35f + sin(time * 0.8f) * 0.10f) * sniff;
+        head.yRot += sin(time * 0.11f) * 0.5f * sniff;
+        for (int k = 0; k < 8; k++) {
+            ModelPart leg = m.get("leg" + k);
+            int side = k % 2 == 0 ? 1 : -1;
+            float phase = walk * 0.9f + k / 2 * 1.5f + (side > 0 ? 0 : Mth.PI);
+            leg.xRot += sin(phase) * 0.55f * power;
+            leg.y += -Math.max(0, Mth.cos(phase)) * 1.6f * power + 3 * curl;
+            leg.zRot += side * (-0.12f + 0.9f * curl + 1.0f * dead);
+            leg.x -= side * 4 * curl;
+            leg.xScale = leg.yScale = leg.zScale = 1 - 0.75f * curl;
+        }
+    };
+
+    private static final Motion<Wild.SiliconWorm> SILICON = (m, mob, walk, power, time, yaw, pitch) -> {
+        float hit = sin(mob.getAttackAnim(time - mob.tickCount) * Mth.PI), dead = dying(mob, time);
+        ModelPart head = m.get("seg0");
+        // тело повторяет путь головы: волна бежит назад
+        for (int k = 1; k < 7; k++) {
+            ModelPart seg = m.get("seg" + k);
+            float wave = time * 0.10f + walk * 0.9f - k * 0.85f;
+            seg.yRot += sin(wave) * (0.10f + 0.20f * power) + 0.55f * dead;
+            seg.xRot += Mth.cos(wave * 1.3f) * 0.03f;
+        }
+        head.yRot += yaw * 0.35f + sin(time * 0.10f + walk * 0.9f) * 0.12f;
+        head.xRot += -0.35f * hit;
+        // поднимает голову и слушает камень
+        float listen = hold(habit(mob, time, 240, 70, power < 0.05f));
+        head.xRot -= 0.45f * listen;
+        head.yRot += sin(time * 0.16f) * 0.45f * listen;
+        float jaw = 0.18f + 0.10f * sin(time * 0.2f) + 0.7f * hit + 0.25f * listen;
+        m.get("jaw_l").yRot -= jaw;
+        m.get("jaw_r").yRot += jaw;
+        root(m).y += 2 * dead;
+    };
+
+    private static ModelPart root(Model<?> m) {
+        return m.root();
+    }
+
     private static final Map<String, Supplier<LayerDefinition>> SHAPES = Map.of("dust_crawler", MobShapes::dustCrawler, "sentinel", MobShapes::sentinel, "dust_ray", MobShapes::dustRay, "rust_hopper", MobShapes::rustHopper,
-            "rock_crab", MobShapes::rockCrab, "sand_worm", MobShapes::sandWorm, "shard_wisp", MobShapes::shardWisp);
+            "rock_crab", MobShapes::rockCrab, "sand_worm", MobShapes::sandWorm, "shard_wisp", MobShapes::shardWisp, "tardigrade", MobShapes::tardigrade, "silicon_worm", MobShapes::siliconWorm);
 
     static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         SHAPES.forEach((name, shape) -> event.registerLayerDefinition(layer(name), shape));
@@ -427,6 +485,8 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
         LifeRenderer.<MarsLife.Hopper>add(event, Mars.HOPPER.get(), "rust_hopper", 0.3f, HOPPER);
         LifeRenderer.<MarsLife.Crab>add(event, Mars.CRAB.get(), "rock_crab", 0.6f, CRAB);
         LifeRenderer.<MarsLife.Worm>add(event, Mars.WORM.get(), "sand_worm", 0, WORM);
+        LifeRenderer.<Wild.Tardigrade>add(event, Mars.TARDIGRADE.get(), "tardigrade", 0.8f, TARDIGRADE);
+        LifeRenderer.<Wild.SiliconWorm>add(event, Mars.SILICON_WORM.get(), "silicon_worm", 0.6f, SILICON);
         LifeRenderer.<MarsLife.Wisp>add(event, Mars.WISP.get(), "shard_wisp", 0.2f, WISP);
     }
 }

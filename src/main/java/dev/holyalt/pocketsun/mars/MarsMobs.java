@@ -220,6 +220,8 @@ public final class MarsMobs {
         event.put(Mars.RAY.get(), MarsLife.Ray.attributes().build());
         event.put(Mars.CRAB.get(), MarsLife.Crab.attributes().build());
         event.put(Mars.WORM.get(), MarsLife.Worm.attributes().build());
+        event.put(Mars.TARDIGRADE.get(), Wild.Tardigrade.attributes().build());
+        event.put(Mars.SILICON_WORM.get(), Wild.SiliconWorm.attributes().build());
         event.put(Mars.WISP.get(), net.minecraft.world.entity.monster.Vex.createAttributes().build());
         Mars.ROVERS.values().forEach(type -> event.put(type.get(), Rover.attributes().build()));
     }
@@ -231,6 +233,8 @@ public final class MarsMobs {
         event.register(Mars.RAY.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MarsLife::onGround, free);
         event.register(Mars.CRAB.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MarsLife::hostile, free);
         event.register(Mars.WORM.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MarsLife::hostile, free);
+        event.register(Mars.TARDIGRADE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Wild::deep, free);
+        event.register(Mars.SILICON_WORM.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, free);
         event.register(Mars.WISP.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, free);
         event.register(Mars.CRAWLER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(Mars.SENTINEL.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);

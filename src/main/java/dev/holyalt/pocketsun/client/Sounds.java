@@ -14,8 +14,12 @@ public final class Sounds {
     }
 
     public static SoundInstance play(String name, SoundSource source, float volume) {
+        return play(name, source, volume, 1);
+    }
+
+    public static SoundInstance play(String name, SoundSource source, float volume, float pitch) {
         SoundInstance sound = new SimpleSoundInstance(ResourceLocation.fromNamespaceAndPath("pocketsun", name), source,
-                volume, 1.0F, RandomSource.create(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
+                volume, pitch, RandomSource.create(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
         Minecraft.getInstance().getSoundManager().play(sound);
         return sound;
     }

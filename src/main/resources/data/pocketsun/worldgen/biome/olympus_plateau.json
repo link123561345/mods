@@ -1,0 +1,96 @@
+{
+ "has_precipitation": false,
+ "temperature": 0.2,
+ "downfall": 0.0,
+ "effects": {
+  "fog_color": 7228482,
+  "sky_color": 8019026,
+  "water_color": 6262687,
+  "water_fog_color": 2767424,
+  "music": {
+   "sound": {
+    "sound_id": "pocketsun:music_mars"
+   },
+   "min_delay": 3000,
+   "max_delay": 9000,
+   "replace_current_music": true
+  },
+  "particle": {
+   "options": {
+    "type": "minecraft:white_ash"
+   },
+   "probability": 0.004
+  }
+ },
+ "spawners": {
+  "monster": [
+   {
+    "type": "pocketsun:dust_crawler",
+    "weight": 40,
+    "minCount": 1,
+    "maxCount": 3
+   },
+   {
+    "type": "pocketsun:rock_crab",
+    "weight": 40,
+    "minCount": 1,
+    "maxCount": 3
+   },
+   {
+    "type": "pocketsun:silicon_worm",
+    "weight": 25,
+    "minCount": 1,
+    "maxCount": 2
+   }
+  ],
+  "creature": [],
+  "ambient": [
+   {
+    "type": "pocketsun:tardigrade",
+    "weight": 10,
+    "minCount": 1,
+    "maxCount": 2
+   }
+  ]
+ },
+ "spawn_costs": {},
+ "carvers": {},
+ "features": [
+  [],
+  [],
+  [
+   "pocketsun:boulder",
+   "pocketsun:sulfur_vents",
+   "pocketsun:fumaroles"
+  ],
+  [],
+  [],
+  [],
+  [
+   "pocketsun:ore_ice",
+   "pocketsun:ore_hematite",
+   "pocketsun:ore_copper",
+   "pocketsun:ore_titanium",
+   "pocketsun:ore_sulfur",
+   "pocketsun:ore_cinnabar",
+   "pocketsun:ore_diamond",
+   "pocketsun:ore_helium",
+   "pocketsun:ore_hematite_high",
+   "pocketsun:ore_titanium_canyon",
+   "pocketsun:ore_sulfur_rich",
+   "pocketsun:ore_coal",
+   "pocketsun:ore_gold",
+   "pocketsun:ore_lapis",
+   "pocketsun:ore_emerald",
+   "pocketsun:ore_quartz",
+   "pocketsun:ore_nickel"
+  ],
+  [],
+  [],
+  [
+   "pocketsun:crystal_cluster_sparse"
+  ],
+  []
+ ],
+ "creature_spawn_probability": 0.09
+}

@@ -1,6 +1,7 @@
 package dev.holyalt.pocketsun.mars;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import dev.holyalt.pocketsun.PocketSun;
 import java.util.EnumMap;
 import java.util.List;
@@ -122,6 +123,10 @@ public final class Mars {
 
     /** Кристаллы недр встречаются только в разломах, которые открывает марсотрясение. */
     public static final DeferredBlock<Block> DEPTH_ORE = ore("depth_crystal_ore", SoundType.BASALT, 7, 4, 9);
+    public static final DeferredBlock<Block> NICKEL_ORE = ore("nickel_ore", SoundType.BASALT, 0, 1, 3);
+    public static final DeferredBlock<Block> METEORITE = plain("meteorite_iron", () -> metal(4).mapColor(MapColor.TERRACOTTA_BLACK).sound(SoundType.NETHERITE_BLOCK));
+    public static final DeferredBlock<Block> IRIDIUM_ORE = block("iridium_ore", () -> new DropExperienceBlock(UniformInt.of(5, 10), metal(5).mapColor(MapColor.TERRACOTTA_BLACK).sound(SoundType.NETHERITE_BLOCK).lightLevel(s -> 3)));
+    public static final DeferredBlock<Block> ROPE = plain("lava_rope", () -> stone(MapColor.COLOR_BLACK, 1.8f).sound(SoundType.BASALT));
     public static final DeferredBlock<Block> COAL_ORE = ore("mars_coal_ore", SoundType.STONE, 0, 0, 2);
     public static final DeferredBlock<Block> GOLD_ORE = ore("mars_gold_ore", SoundType.STONE, 0, 0, 1);
     public static final DeferredBlock<Block> LAPIS_ORE = ore("mars_lapis_ore", SoundType.STONE, 0, 2, 5);
@@ -137,6 +142,7 @@ public final class Mars {
     public static final DeferredBlock<MarsPlants.Flower> NIGHT_BELL = block("night_bell", () -> new MarsPlants.Flower(plant(10)));
     public static final DeferredBlock<MarsPlants.Flower> RUST_FERN = block("rust_fern", () -> new MarsPlants.Flower(plant(0)));
     public static final DeferredBlock<MarsPlants.OxyBush> OXY_BUSH = block("oxy_bush", () -> new MarsPlants.OxyBush(plant(0)));
+    public static final DeferredBlock<MarsPlants.SporePod> SPORE_POD = block("spore_pod", () -> new MarsPlants.SporePod(plant(9)));
     public static final DeferredBlock<MarsPlants.Reed> GLASS_REED = BLOCKS.register("glass_reed", () -> new MarsPlants.Reed(plant(6)));
     public static final DeferredItem<Item> GLASS_REED_ITEM = ITEMS.register("glass_reed", () -> new DoubleHighBlockItem(GLASS_REED.get(), new Item.Properties()));
     public static final DeferredBlock<AssemblyTable> ASSEMBLY_TABLE = block("assembly_table", () -> new AssemblyTable(metal(3).noOcclusion()));
@@ -192,6 +198,7 @@ public final class Mars {
     public static final DeferredBlock<Machine> DRILL = machine("mining_drill", Machine.Kind.DRILL);
     public static final DeferredBlock<Base.Monitor> MONITOR = block("base_monitor", () -> new Base.Monitor(metal(3).lightLevel(s -> 7)));
     public static final DeferredBlock<Seismograph> SEISMOGRAPH = block("seismograph", () -> new Seismograph(metal(2).noOcclusion().lightLevel(s -> s.getValue(Seismograph.POWERED) ? 9 : 2)));
+    public static final DeferredBlock<Static.Rod> ROD = block("grounding_rod", () -> new Static.Rod(metal(2).noOcclusion()));
     public static final DeferredBlock<Base.PressureDoor> PRESSURE_DOOR = BLOCKS.register("pressure_door", () -> new Base.PressureDoor(metal(3).noOcclusion().pushReaction(PushReaction.DESTROY)));
     public static final DeferredItem<Item> PRESSURE_DOOR_ITEM = ITEMS.register("pressure_door", () -> new DoubleHighBlockItem(PRESSURE_DOOR.get(), new Item.Properties()));
     public static final DeferredItem<Item> DOME_KIT = ITEMS.register("dome_kit", () -> new Base.Packed(Base.Kit.HABITAT, new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON)));
@@ -219,6 +226,9 @@ public final class Mars {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Cable.Entity>> CABLE_ENTITY =
             BLOCK_ENTITIES.register("cable", () -> BlockEntityType.Builder.of(Cable.Entity::new, CABLE.get()).build(null));
     public static final DeferredHolder<MenuType<?>, MenuType<MachineMenu>> MACHINE_MENU = MENUS.register("machine", () -> IMenuTypeExtension.create(MachineMenu::new));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Static.Entity>> ROD_ENTITY =
+            BLOCK_ENTITIES.register("grounding_rod", () -> BlockEntityType.Builder.of(Static.Entity::new, ROD.get()).build(null));
 
     static {
         // кислородные генераторы из версии 2.0.0
@@ -262,6 +272,8 @@ public final class Mars {
     public static final DeferredHolder<EntityType<?>, EntityType<MarsLife.Crab>> CRAB = ENTITIES.register("rock_crab", () -> EntityType.Builder.<MarsLife.Crab>of(MarsLife.Crab::new, MobCategory.MONSTER).sized(1.1f, 0.9f).clientTrackingRange(8).build("rock_crab"));
     public static final DeferredHolder<EntityType<?>, EntityType<MarsLife.Worm>> WORM = ENTITIES.register("sand_worm", () -> EntityType.Builder.<MarsLife.Worm>of(MarsLife.Worm::new, MobCategory.MONSTER).sized(1.1f, 2.3f).clientTrackingRange(10).updateInterval(2).build("sand_worm"));
     public static final DeferredHolder<EntityType<?>, EntityType<MarsLife.Wisp>> WISP = ENTITIES.register("shard_wisp", () -> EntityType.Builder.<MarsLife.Wisp>of(MarsLife.Wisp::new, MobCategory.MONSTER).sized(0.6f, 0.8f).fireImmune().clientTrackingRange(8).build("shard_wisp"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Wild.Tardigrade>> TARDIGRADE = ENTITIES.register("tardigrade", () -> EntityType.Builder.<Wild.Tardigrade>of(Wild.Tardigrade::new, MobCategory.AMBIENT).sized(1.4f, 1.1f).fireImmune().clientTrackingRange(8).build("tardigrade"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Wild.SiliconWorm>> SILICON_WORM = ENTITIES.register("silicon_worm", () -> EntityType.Builder.<Wild.SiliconWorm>of(Wild.SiliconWorm::new, MobCategory.MONSTER).sized(1.1f, 0.8f).fireImmune().clientTrackingRange(8).build("silicon_worm"));
     public static final DeferredHolder<EntityType<?>, EntityType<MarsMobs.Crawler>> CRAWLER = ENTITIES.register("dust_crawler", () -> EntityType.Builder.<MarsMobs.Crawler>of(MarsMobs.Crawler::new, MobCategory.MONSTER).sized(1.4f, 0.9f).eyeHeight(0.65f).clientTrackingRange(8).build("dust_crawler"));
     public static final DeferredHolder<EntityType<?>, EntityType<MarsMobs.Sentinel>> SENTINEL = ENTITIES.register("sentinel", () -> EntityType.Builder.<MarsMobs.Sentinel>of(MarsMobs.Sentinel::new, MobCategory.MONSTER).sized(0.6f, 1.95f).eyeHeight(1.74f).clientTrackingRange(8).build("sentinel"));
     public static final EnumMap<Rover.Kind, DeferredHolder<EntityType<?>, EntityType<Rover>>> ROVERS = new EnumMap<>(Rover.Kind.class);
@@ -299,6 +311,13 @@ public final class Mars {
     public static final DeferredItem<Item> INGOT = ITEMS.registerSimpleItem("titanium_ingot");
     public static final DeferredItem<Item> SULFUR_DUST = ITEMS.registerSimpleItem("sulfur");
     public static final DeferredItem<Item> HELIUM_CRYSTAL = ITEMS.registerSimpleItem("helium_crystal");
+    public static final DeferredItem<Item> RAW_NICKEL = ITEMS.registerSimpleItem("raw_nickel");
+    public static final DeferredItem<Item> NICKEL = ITEMS.registerSimpleItem("nickel_ingot");
+    public static final DeferredItem<Item> RAW_IRIDIUM = ITEMS.register("raw_iridium", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
+    public static final DeferredItem<Item> IRIDIUM = ITEMS.register("iridium_ingot", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
+    public static final DeferredItem<Item> SILICON = ITEMS.registerSimpleItem("silicon");
+    public static final DeferredItem<Item> CRYO_GEL = ITEMS.register("cryo_gel", () -> new MarsItems.CryoGel(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(1).saturationModifier(0.1f).alwaysEdible().build())));
+    public static final DeferredItem<Item> STRAP = ITEMS.register("grounding_strap", () -> new MarsItems.Find(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> TITANIUM_PLATE = ITEMS.registerSimpleItem("titanium_plate");
     public static final DeferredItem<Item> IRON_PLATE = ITEMS.registerSimpleItem("iron_plate");
     public static final DeferredItem<Item> COPPER_PLATE = ITEMS.registerSimpleItem("copper_plate");
@@ -342,7 +361,7 @@ public final class Mars {
         ITEMS.register("titanium_shovel", () -> new ShovelItem(TIER, new Item.Properties().attributes(ShovelItem.createAttributes(TIER, 1.5f, -3))));
         ITEMS.register("titanium_sword", () -> new SwordItem(TIER, new Item.Properties().attributes(SwordItem.createAttributes(TIER, 3, -2.4f))));
         ITEMS.register("dust_crawler_spawn_egg", () -> new DeferredSpawnEggItem(CRAWLER, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
-        for (var entry : List.<java.util.Map.Entry<String, java.util.function.Supplier<? extends EntityType<? extends net.minecraft.world.entity.Mob>>>>of(java.util.Map.entry("dust_ray", RAY), java.util.Map.entry("rust_hopper", HOPPER), java.util.Map.entry("rock_crab", CRAB), java.util.Map.entry("sand_worm", WORM), java.util.Map.entry("shard_wisp", WISP)))
+        for (var entry : List.<java.util.Map.Entry<String, java.util.function.Supplier<? extends EntityType<? extends net.minecraft.world.entity.Mob>>>>of(java.util.Map.entry("dust_ray", RAY), java.util.Map.entry("tardigrade", TARDIGRADE), java.util.Map.entry("silicon_worm", SILICON_WORM), java.util.Map.entry("rust_hopper", HOPPER), java.util.Map.entry("rock_crab", CRAB), java.util.Map.entry("sand_worm", WORM), java.util.Map.entry("shard_wisp", WISP)))
             ITEMS.register(entry.getKey() + "_spawn_egg", () -> new DeferredSpawnEggItem(entry.getValue(), 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
         ITEMS.register("sentinel_spawn_egg", () -> new DeferredSpawnEggItem(SENTINEL, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
 
@@ -357,6 +376,8 @@ public final class Mars {
     // ---------------------------------------------------------------- данные игрока
     /** Запас кислорода в тиках. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> AIR = ATTACHMENTS.register("air", () -> AttachmentType.<Integer>builder(() -> Oxygen.BASE).serialize(Codec.INT).build());
+    /** Статический заряд скафандра, от 0 до 1000. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> CHARGE = ATTACHMENTS.register("charge", () -> AttachmentType.<Integer>builder(() -> 0).serialize(Codec.INT).build());
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> LANDED = ATTACHMENTS.register("landed", () -> AttachmentType.<Boolean>builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
 
     // ---------------------------------------------------------------- генерация
@@ -381,8 +402,16 @@ public final class Mars {
         feature("ancient_garden", MarsFeatures::garden);
         feature("derelict_rover", MarsFeatures::rover);
         feature("lichen_patch", MarsFeatures::lichen);
+        feature("spore_field", MarsFeatures::spores);
+        feature("fumaroles", MarsFeatures::fumaroles);
         feature("crystal_cluster", MarsFeatures::crystals);
         feature("frost_cluster", MarsFeatures::frost);
+    }
+
+    private static final DeferredRegister<MapCodec<? extends net.minecraft.world.level.levelgen.DensityFunction>> DENSITY = DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, PocketSun.ID);
+
+    static {
+        DENSITY.register("volcano", () -> Volcano.CODEC);
     }
 
     private static final DeferredRegister<net.minecraft.core.particles.ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, "pocketsun");
@@ -397,6 +426,6 @@ public final class Mars {
     public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType> FIREFLY = PARTICLES.register("firefly", () -> new net.minecraft.core.particles.SimpleParticleType(false));
 
     public static void register(IEventBus bus) {
-        for (DeferredRegister<?> r : List.of(PARTICLES, BLOCKS, ITEMS, BLOCK_ENTITIES, MENUS, ENTITIES, ARMOR, TABS, COMPONENTS, ATTACHMENTS, FEATURES, STRUCTURES, PIECES)) r.register(bus);
+        for (DeferredRegister<?> r : List.of(PARTICLES, DENSITY, BLOCKS, ITEMS, BLOCK_ENTITIES, MENUS, ENTITIES, ARMOR, TABS, COMPONENTS, ATTACHMENTS, FEATURES, STRUCTURES, PIECES)) r.register(bus);
     }
 }

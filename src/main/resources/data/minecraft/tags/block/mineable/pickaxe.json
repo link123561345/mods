@@ -152,6 +152,11 @@
   "pocketsun:base_monitor",
   "pocketsun:seismograph",
   "pocketsun:pressure_door",
-  "pocketsun:depth_crystal_ore"
+  "pocketsun:depth_crystal_ore",
+  "pocketsun:nickel_ore",
+  "pocketsun:meteorite_iron",
+  "pocketsun:iridium_ore",
+  "pocketsun:lava_rope",
+  "pocketsun:grounding_rod"
  ]
 }
