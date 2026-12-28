@@ -88,7 +88,8 @@ final class ShipRenderer extends EntityRenderer<Flight.Ship> {
             double near = Math.max(0, 1 - (y - ground) / 26);
             for (int i = 0; i < 40 * near; i++) {
                 double a = random.nextDouble() * Math.PI * 2, r = 2 + random.nextDouble() * 3, push = 0.3 + random.nextDouble() * 0.5;
-                mc.level.addAlwaysVisibleParticle(Mars.DUST.get(), true, x + Math.cos(a) * r, ground + 0.3, z + Math.sin(a) * r, Math.cos(a) * push, 0.03, Math.sin(a) * push);
+                // на спутниках пыль серая
+                mc.level.addAlwaysVisibleParticle(dev.holyalt.pocketsun.mars.Space.moon(mc.level) ? ParticleTypes.POOF : Mars.DUST.get(), true, x + Math.cos(a) * r, ground + 0.3, z + Math.sin(a) * r, Math.cos(a) * push, 0.03, Math.sin(a) * push);
             }
         }
     }

@@ -78,7 +78,7 @@ vec3 mars(vec3 n, vec3 sun, float green, float turn) {
     float over = smoothstep(0.55, 0.75, fbm(p * vec3(3.0, 5.0, 3.0) + vec3(Time * 0.006, 0.0, 0.0), 5));
     c = mix(c, vec3(0.95), over * (0.10 + 0.75 * smoothstep(0.35, 0.9, green)));
     float day = dot(n, sun);
-    c *= 0.012 + 1.25 * smoothstep(-0.08, 0.9, day) + 0.10 * smoothstep(-0.12, 0.1, day);
+    c *= 0.030 + 1.25 * smoothstep(-0.08, 0.9, day) + 0.10 * smoothstep(-0.12, 0.1, day);
     c += vec3(0.9, 0.95, 1.0) * wet * (1.0 - over) * pow(max(0.0, day), 24.0) * 0.4;
     return c;
 }
@@ -97,7 +97,7 @@ void main() {
 
     // Марс висит на одном месте: спутник всегда повёрнут к нему одной стороной
     bool phobos = Look.y < 0.5;
-    vec3 at = phobos ? normalize(vec3(0.42, 0.52, 0.74)) : normalize(vec3(-0.50, 0.66, 0.56));
+    vec3 at = phobos ? normalize(vec3(0.34, 0.34, 0.86)) : normalize(vec3(-0.52, 0.40, 0.74));
     float size = phobos ? 0.36 : 0.145, b = dot(d, at), q = b * b - 1.0 + size * size;
     if (b > 0.0 && q > 0.0) {
         vec3 n = (d * (b - sqrt(q)) - at) / size;

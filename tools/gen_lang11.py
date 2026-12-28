@@ -47,11 +47,11 @@ pocketsun.flight.near|Марс и спутники|Mars and moons|Марс і с
 pocketsun.flight.system|Солнечная система|Solar System|Сонячна система
 pocketsun.flight.way|полёт|in flight|політ
 pocketsun.flight.already|Ракета стоит здесь|The rocket is here|Ракета стоїть тут
-pocketsun.flight.cost|Полёт заберёт %s%% воздуха, пищи и топлива|The flight takes %s%% of air, food and fuel|Політ забере %s%% повітря, їжі та палива
-pocketsun.flight.need|Нужно по %s%% каждого запаса: с дорогой домой|You need %s%% of each supply, including the way home|Потрібно по %s%% кожного запасу: з дорогою додому
+pocketsun.flight.cost|Цена: %s%% каждого запаса|Cost: %s%% of each supply|Ціна: %s%% кожного запасу
+pocketsun.flight.need|Нужно %s%%: туда и обратно|Needs %s%%: there and back|Потрібно %s%%: туди й назад
 pocketsun.flight.short|Запасов не хватит на дорогу туда и обратно|Not enough supplies to get there and back|Запасів не вистачить на дорогу туди й назад
 pocketsun.flight.locked|Нужна ракета %s уровня|Needs a tier %s rocket|Потрібна ракета %s рівня
-pocketsun.flight.later|Курс рассчитан, посадка появится позже|Course plotted, landing comes later|Курс розраховано, посадка з'явиться пізніше
+pocketsun.flight.later|Посадка появится позже|Landing comes later|Посадка з'явиться пізніше
 pocketsun.flight.never.sun|Слишком горячо|Far too hot|Надто гаряче
 pocketsun.flight.never.earth|Садиться больше некуда|There is nowhere left to land|Сідати більше нікуди
 pocketsun.flight.outside|Панель работает только в готовой ракете|The console only works in a finished rocket|Панель працює лише в готовій ракеті

@@ -62,12 +62,22 @@ final class Voyage extends Screen {
         if (now != null && (event.getNewScreen() instanceof ReceivingLevelScreen || event.getNewScreen() == null)) event.setNewScreen(now);
     }
 
+    /** Сервер или игра могли закрыть экран: возвращаем его. */
+    @SubscribeEvent
+    public static void keep(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (now == null) return;
+        if (mc.level == null || mc.player == null || !mc.player.isAlive()) end();
+        else if (mc.screen != now) mc.setScreen(now);
+    }
+
     @Override
     public void tick() {
         age++;
         // если посадка так и не началась, возвращаем управление
         if (age > Flight.VOYAGE + 240) {
             end();
+            minecraft.options.hideGui = false;
             minecraft.setScreen(null);
         }
     }

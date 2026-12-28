@@ -216,7 +216,8 @@ public final class Flight {
     }
 
     private static void board(ServerPlayer player, Ship to) {
-        player.closeContainer();
+        // закрытие окна гасит и экран перелёта, поэтому только если открыт сундук или станок
+        if (player.containerMenu != player.inventoryMenu) player.closeContainer();
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, TOTAL + 60, 4, false, false));
         player.startRiding(to, true);
     }
