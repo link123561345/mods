@@ -125,7 +125,9 @@ public final class RuinBlocks {
         @Override
         protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
             level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.3, 0.3, 0.3, 0.04);
-            level.destroyBlock(pos, false);
+            level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            level.playSound(null, pos, SoundEvents.NETHERITE_BLOCK_BREAK, SoundSource.BLOCKS, 0.8f, 0.7f + random.nextFloat() * 0.4f);
+            MarsNetwork.cut(level, 4, pos, 0, 48);
         }
     }
 

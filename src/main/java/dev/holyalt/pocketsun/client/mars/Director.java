@@ -1,0 +1,306 @@
+package dev.holyalt.pocketsun.client.mars;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import dev.holyalt.pocketsun.PocketSun;
+import dev.holyalt.pocketsun.mars.Mars;
+import dev.holyalt.pocketsun.mars.MarsMobs;
+import dev.holyalt.pocketsun.mars.MarsNetwork;
+import dev.holyalt.pocketsun.mars.Rocket;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Marker;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+
+/** Короткие сцены на Марсе: сборка ракеты, пробуждение стража, облёт подземелья. Esc или пробел пропускают. */
+@EventBusSubscriber(modid = "pocketsun", bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+public final class Director {
+    /** Деталь ракеты в полёте: откуда, когда вылетает и как повёрнута в начале. */
+    private record Part(BlockPos to, Vec3 from, int start, float spin, float tilt, BlockState state) {
+    }
+
+    private static final int FLY = 24;
+    private static MarsNetwork.Cut scene;
+    private static Marker camera;
+    private static boolean hidden;
+    private static int time, length;
+    private static double angle;
+    private static Vec3 center = Vec3.ZERO;
+
+    // детали и печати живут отдельно от камеры: их видят и те, кто пропустил сцену
+    private static final List<Part> parts = new ArrayList<>();
+    private static int flying;
+    private static final Map<BlockPos, Integer> seals = new HashMap<>();
+
+    public static boolean running() {
+        return scene != null;
+    }
+
+    public static void play(MarsNetwork.Cut cut) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        if (cut.kind() == 4) {
+            seals.put(cut.pos().immutable(), 0);
+            return;
+        }
+        if (cut.kind() == 1) launch(mc, cut);
+        if (!PocketSun.SCENES.get() || running() || LandingScene.running() || mc.player.isSpectator() || cut.kind() == 1 && !mc.player.blockPosition().closerThan(cut.pos(), 40)) return;
+        scene = cut;
+        time = 0;
+        length = cut.kind() == 1 ? Rocket.BUILD + 34 : cut.kind() == 2 ? MarsMobs.Sentinel.WAKE + 16 : 120;
+        center = Vec3.atBottomCenterOf(cut.pos());
+        if (cut.kind() == 3) center = new Vec3(center.x, mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, cut.pos().getX(), cut.pos().getZ()), center.z);
+        angle = Math.atan2(mc.player.getZ() - center.z, mc.player.getX() - center.x);
+        camera = new Marker(EntityType.MARKER, mc.level);
+        hidden = mc.options.hideGui;
+        mc.options.hideGui = true;
+        mc.setScreen(new Frame());
+        aim(mc, true);
+        mc.setCameraEntity(camera);
+    }
+
+    private static void stop() {
+        Minecraft mc = Minecraft.getInstance();
+        scene = null;
+        camera = null;
+        Shots.clear();
+        mc.options.hideGui = hidden;
+        if (mc.screen instanceof Frame) mc.setScreen(null);
+        if (mc.player != null) mc.setCameraEntity(mc.player);
+    }
+
+    // ------------------------------------------------------------------ сборка ракеты
+
+    private static void launch(Minecraft mc, MarsNetwork.Cut cut) {
+        parts.clear();
+        flying = 0;
+        RandomSource random = RandomSource.create(cut.pos().asLong() + cut.a());
+        for (int h = 0; h < Rocket.HEIGHT; h++)
+            for (int x = -6; x <= 5; x++)
+                for (int z = -5; z <= 5; z++) {
+                    BlockState state = Rocket.part(cut.a(), x, h, z, true), old = Rocket.part(cut.a() - 1, x, h, z, true);
+                    if (state == null || state.isAir() || state.equals(old)) continue;
+                    double a = Math.atan2(z, x) + random.nextGaussian() * 0.5, far = 13 + random.nextDouble() * 9;
+                    BlockPos to = cut.pos().offset(x, h, z);
+                    double fx = cut.pos().getX() + Math.cos(a) * far, fz = cut.pos().getZ() + Math.sin(a) * far;
+                    int ground = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(fx), Mth.floor(fz));
+                    // снизу вверх, последние встают к концу сцены
+                    int start = (int) ((Rocket.BUILD - FLY - 14) * (h / (float) Rocket.HEIGHT * 0.75f + random.nextFloat() * 0.25f));
+                    parts.add(new Part(to, new Vec3(fx, ground - 0.8, fz), start, random.nextFloat() * 720 - 360, random.nextFloat() * 360 - 180, state));
+                }
+    }
+
+    /** Путь детали: дугой вверх, затем плавно на место. */
+    private static Vec3 fly(Part p, float k) {
+        float in = Shots.ease(k), arc = Mth.sin(k * Mth.PI) * (3.5f + p.start % 5);
+        return p.from.lerp(Vec3.atLowerCornerOf(p.to), in).add(0, arc, 0);
+    }
+
+    private static void assembly(Minecraft mc) {
+        if (parts.isEmpty() && flying == 0) return;
+        flying++;
+        RandomSource random = mc.level.random;
+        int clicks = 0;
+        for (Part p : parts) {
+            int t = flying - p.start;
+            if (t == 0) mc.level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Mars.SAND.get().defaultBlockState()), p.from.x + 0.5, p.from.y + 1, p.from.z + 0.5, 0, 0.3, 0);
+            if (t > 0 && t < FLY && (t + p.start) % 4 == 0) {
+                Vec3 at = fly(p, t / (float) FLY);
+                mc.level.addAlwaysVisibleParticle(Mars.DUST.get(), true, at.x + 0.5, at.y + 0.3, at.z + 0.5, 0, -0.01, 0);
+            }
+            if (t != FLY) continue;
+            for (int i = 0; i < 4; i++) mc.level.addAlwaysVisibleParticle(ParticleTypes.ELECTRIC_SPARK, true, p.to.getX() + random.nextDouble(), p.to.getY() + random.nextDouble(), p.to.getZ() + random.nextDouble(), random.nextGaussian() * 0.12, random.nextDouble() * 0.12, random.nextGaussian() * 0.12);
+            if (clicks++ < 2) mc.level.playLocalSound(p.to, clicks == 1 ? SoundEvents.NETHERITE_BLOCK_PLACE : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.7f, 0.75f + p.to.getY() % 24 * 0.03f, false);
+        }
+        // последний этап почти не меняет корпус, зато впервые пробует двигатель
+        if (parts.size() < 12 && flying > 18 && flying < Rocket.BUILD - 6 && scene != null) {
+            double x = scene.pos().getX() + 0.5, y = scene.pos().getY() + 0.4, z = scene.pos().getZ() + 0.5;
+            for (int i = 0; i < 9; i++) {
+                double a = random.nextDouble() * Math.PI * 2, v = 0.10 + random.nextDouble() * 0.22;
+                mc.level.addAlwaysVisibleParticle(i < 4 ? ParticleTypes.FLAME : i < 6 ? ParticleTypes.CAMPFIRE_COSY_SMOKE : Mars.DUST.get(), true, x + Math.cos(a) * 1.8, y, z + Math.sin(a) * 1.8, Math.cos(a) * v, 0.02, Math.sin(a) * v);
+            }
+            if (flying % 5 == 0) mc.level.playLocalSound(scene.pos(), SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.8f, 0.5f, false);
+        }
+        // настоящие блоки уже должны стоять; небольшой запас на задержку сети
+        if (flying > Rocket.BUILD + 40 || flying > Rocket.BUILD && built(mc)) {
+            parts.clear();
+            flying = 0;
+        }
+    }
+
+    private static boolean built(Minecraft mc) {
+        return parts.isEmpty() || mc.level.getBlockState(parts.get(parts.size() - 1).to).is(parts.get(parts.size() - 1).state.getBlock());
+    }
+
+    // ------------------------------------------------------------------ время и камера
+
+    @SubscribeEvent
+    public static void tick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) {
+            if (running()) stop();
+            parts.clear();
+            flying = 0;
+            seals.clear();
+            return;
+        }
+        if (mc.isPaused()) return;
+        assembly(mc);
+        seals.replaceAll((pos, age) -> age + 1);
+        for (var seal : seals.entrySet()) {
+            BlockPos at = seal.getKey();
+            for (int i = 0; i < 2; i++) mc.level.addParticle(i == 0 ? ParticleTypes.END_ROD : new BlockParticleOption(ParticleTypes.BLOCK, Mars.SEAL.get().defaultBlockState()), at.getX() + mc.level.random.nextDouble(), at.getY() + mc.level.random.nextDouble(), at.getZ() + mc.level.random.nextDouble(), 0, 0.05, 0);
+        }
+        seals.values().removeIf(age -> age > 16);
+        if (!running()) return;
+        if (!(mc.screen instanceof Frame) || !mc.player.isAlive() || ++time >= length) stop();
+        else aim(mc, false);
+    }
+
+    /** Не даёт камере уйти за стену: придвигает её к тому, на что она смотрит. */
+    private static Vec3 clear(Minecraft mc, Vec3 look, Vec3 eye) {
+        var hit = mc.level.clip(new ClipContext(look, eye, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, CollisionContext.empty()));
+        return hit.getType() == HitResult.Type.MISS ? eye : hit.getLocation().add(look.subtract(eye).normalize().scale(0.4));
+    }
+
+    private static void aim(Minecraft mc, boolean cut) {
+        if (scene.kind() == 1) {
+            float k = Shots.glide(time / (float) length), boom = Math.max(0, 1 - Math.abs(time - Rocket.BUILD) / 14f);
+            Vec3 look = center.add(0, 4 + 9 * k, 0);
+            Shots.place(camera, Shots.around(center, 0.75 + k * 1.5, 18 - 3 * k, 2.5 + 10 * k), look, cut);
+            Shots.lens(62 - 6 * k, 18, 0.35f, cut);
+            Shots.body(0.35f, boom * 0.8f + (parts.size() < 12 && time > 18 && time < Rocket.BUILD ? 0.35f : 0), 0, cut);
+        } else if (scene.kind() == 2) {
+            var guard = mc.level.getEntity(scene.a());
+            if (guard == null) {
+                stop();
+                return;
+            }
+            Vec3 at = guard.position();
+            double front = Math.toRadians(guard.getYRot() + 90);
+            if (time < 38) {
+                // снизу в лицо: загораются глаза
+                float k = Shots.glide(time / 38f);
+                Vec3 look = at.add(0, 1.15 + 0.35 * k, 0);
+                Shots.point(camera, clear(mc, look, Shots.around(at, front + 0.55 - 0.3 * k, 2.7 - 0.3 * k, 0.75)), look, cut);
+                Shots.lens(48 - 6 * k, 2.5f, 1, cut);
+                Shots.body(0.25f, 0.12f, 3 - 3 * k, cut);
+            } else {
+                boolean first = time == 38;
+                float k = Shots.ease((time - 38) / (float) (length - 38)), roar = Math.max(0, 1 - Math.abs(time - MarsMobs.Sentinel.WAKE + 4) / 12f);
+                Vec3 look = at.add(0, 1.4 + 0.3 * k, 0);
+                Shots.point(camera, clear(mc, look, Shots.around(at, front - 0.5 + 0.25 * k, 5.2 - 1.5 * k, 0.8 + 0.4 * k)), look, first);
+                Shots.lens(58, 4.5f, 0.6f, first);
+                Shots.body(0.3f, roar * 0.9f, 0, first);
+            }
+        } else {
+            float k = Shots.glide(time / (float) length);
+            double span = scene.a();
+            Shots.place(camera, Shots.around(center, angle - 0.6 + k * 1.7, span * (1.25 - 0.30 * k), span * (0.85 - 0.45 * k) + 4), center.add(0, span * 0.10, 0), cut);
+            Shots.lens(66 - 8 * k, (float) span * 1.2f, 0.3f, cut);
+            Shots.body(0.25f, 0, 0, cut);
+        }
+    }
+
+    // ------------------------------------------------------------------ рисунок
+
+    @SubscribeEvent
+    public static void render(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || parts.isEmpty() && seals.isEmpty()) return;
+        Minecraft mc = Minecraft.getInstance();
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        Vec3 cam = event.getCamera().getPosition();
+        PoseStack pose = event.getPoseStack();
+        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        for (Part p : parts) {
+            float k = (flying + partial - p.start) / FLY;
+            if (k <= 0) continue;
+            Vec3 at = k >= 1 ? Vec3.atLowerCornerOf(p.to) : fly(p, k);
+            float left = 1 - Shots.ease(k), size = k >= 1 ? 1.003f : 0.35f + 0.65f * Math.min(1, k * 3);
+            block(mc, pose, buffers, p.state, at.subtract(cam), p.spin * left, p.tilt * left, size, LevelRenderer.getLightColor(mc.level, k >= 1 ? p.to.above(0) : BlockPos.containing(at).above()));
+        }
+        for (var seal : seals.entrySet()) {
+            float k = Math.min(1, (seal.getValue() + partial) / 16), left = 1 - k * k;
+            if (left <= 0.01f) continue;
+            int turn = seal.getKey().hashCode() % 2 == 0 ? 1 : -1;
+            block(mc, pose, buffers, Mars.SEAL.get().defaultBlockState(), Vec3.atLowerCornerOf(seal.getKey()).add(0, 0.5 * k, 0).subtract(cam), turn * 200 * k * k, turn * 60 * k, left, 0xF000F0);
+        }
+        buffers.endBatch();
+    }
+
+    private static void block(Minecraft mc, PoseStack pose, MultiBufferSource buffers, BlockState state, Vec3 at, float spin, float tilt, float size, int light) {
+        pose.pushPose();
+        pose.translate(at.x + 0.5, at.y + 0.5, at.z + 0.5);
+        pose.mulPose(Axis.YP.rotationDegrees(spin));
+        pose.mulPose(Axis.XP.rotationDegrees(tilt));
+        pose.scale(size, size, size);
+        pose.translate(-0.5, -0.5, -0.5);
+        mc.getBlockRenderer().renderSingleBlock(state, pose, buffers, light, OverlayTexture.NO_OVERLAY);
+        pose.popPose();
+    }
+
+    private static class Frame extends Screen {
+        Frame() {
+            super(Component.empty());
+        }
+
+        @Override
+        public boolean isPauseScreen() {
+            return false;
+        }
+
+        @Override
+        public boolean keyPressed(int key, int scan, int modifiers) {
+            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE && time > 8) {
+                stop();
+                return true;
+            }
+            return super.keyPressed(key, scan, modifiers);
+        }
+
+        @Override
+        public void onClose() {
+            stop();
+        }
+
+        @Override
+        public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
+            if (scene == null) return;
+            float t = time + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), left = length - t;
+            Shots.bars(g, width, height, Shots.ease(Math.min(t / 8, left / 8)));
+            float dark = Math.max(1 - t / 6, 1 - left / 5);
+            if (dark > 0.02f) g.fill(0, 0, width, height, (int) (255 * Math.min(1, dark)) << 24);
+            if (scene.text().isEmpty()) return;
+            String name = Component.translatable(scene.text()).getString(), under = scene.kind() == 3 ? Component.translatable(scene.text() + ".sub").getString() : "";
+            float from = scene.kind() == 2 ? 1.9f : 0.5f;
+            Shots.name(g, font, width, height * 7 / 10, name, under, t / 20 - from, left / 20);
+        }
+    }
+}

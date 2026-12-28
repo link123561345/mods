@@ -1,5 +1,6 @@
 package dev.holyalt.pocketsun.mars;
 
+import dev.holyalt.pocketsun.PocketSun;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -43,7 +44,7 @@ public final class Rocket {
     /** Забирает из инвентаря всё, что нужно текущему этапу. */
     static void deliver(ServerPlayer player, BlockPos table) {
         MarsData data = MarsData.get(player.server);
-        if (!data.touched || data.stage >= STAGES.size()) return;
+        if (!data.touched || data.raising > 0 || data.stage >= STAGES.size()) return;
         List<Need> needs = STAGES.get(data.stage);
         boolean any = false, full = true;
         for (int i = 0; i < needs.size(); i++) {
@@ -58,13 +59,11 @@ public final class Rocket {
         if (full) {
             data.stage++;
             data.given = new int[3];
-            raise(level, data);
-            level.playSound(null, data.crash, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 2, 0.8f);
-            for (ServerPlayer other : level.players()) {
-                MarsEvents.award(other, "hull");
-                if (data.stage >= STAGES.size()) MarsEvents.award(other, "ready");
-                MarsEvents.title(other, data.stage >= STAGES.size() ? "pocketsun.rocket.ready" : "pocketsun.rocket.stage" + data.stage + ".done", data.stage >= STAGES.size() ? "pocketsun.rocket.ready.sub" : "pocketsun.rocket.stage" + (data.stage + 1));
-            }
+            if (PocketSun.SCENES.get()) {
+                // детали прилетают по воздуху, блоки встанут на место в конце сцены
+                data.raising = BUILD;
+                MarsNetwork.cut(level, 1, base(data.crash), data.stage, 96);
+            } else complete(level, data);
         }
         data.setDirty();
     }
@@ -169,6 +168,21 @@ public final class Rocket {
             level.sendParticles(ParticleTypes.CLOUD, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, 150, 4, 3, 4, 0.05);
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, base.getX() + 0.5, base.getY() + 12, base.getZ() + 0.5, 160, 3, 7, 3, 0.3);
         }
+    }
+
+    /** Длина сцены сборки до последней детали. */
+    public static final int BUILD = 86;
+
+    static void complete(ServerLevel level, MarsData data) {
+        data.raising = 0;
+        raise(level, data);
+        level.playSound(null, data.crash, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 2, 0.8f);
+        for (ServerPlayer other : level.players()) {
+            MarsEvents.award(other, "hull");
+            if (data.stage >= STAGES.size()) MarsEvents.award(other, "ready");
+            MarsEvents.title(other, data.stage >= STAGES.size() ? "pocketsun.rocket.ready" : "pocketsun.rocket.stage" + data.stage + ".done", data.stage >= STAGES.size() ? "pocketsun.rocket.ready.sub" : "pocketsun.rocket.stage" + (data.stage + 1));
+        }
+        data.setDirty();
     }
 
     /** Касание: ракета становится настоящими блоками. */

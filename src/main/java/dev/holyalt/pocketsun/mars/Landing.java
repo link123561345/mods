@@ -31,7 +31,7 @@ public final class Landing {
             data.setDirty();
             Rocket.crash(mars, data.crash);
             // запасной срок: если клиент не начнёт сцену, ракета всё равно появится
-            data.touchdown = 500;
+            data.touchdown = 800;
         }
         player.setData(Mars.LANDED.get(), true);
         player.setGameMode(GameType.SURVIVAL);

@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "pocketsun"
-version = "2.8.0"
+version = "2.9.0"
 displayName = "Collapse planet: Prologue"
 logoFile = "pocketsun_logo.png"
 description = "Поставьте Солнце, попрощайтесь с Землёй и высадитесь на Марс. Продолжение следует."

@@ -51,6 +51,20 @@ public final class MarsPlants {
             return soil(state);
         }
 
+        /** Растения дышат: искры над углецветом, светящаяся пыльца у ночного колокольчика, пузырьки у спелого куста. */
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+            double x = pos.getX() + 0.2 + random.nextDouble() * 0.6, y = pos.getY() + 0.35 + random.nextDouble() * 0.45, z = pos.getZ() + 0.2 + random.nextDouble() * 0.6;
+            boolean dark = level.isNight() || level.getBrightness(net.minecraft.world.level.LightLayer.SKY, pos) < 8;
+            if (state.is(Mars.EMBER_BLOOM.get())) {
+                if (random.nextInt(3) == 0) level.addParticle(net.minecraft.core.particles.ParticleTypes.SMALL_FLAME, x, y, z, 0, 0.012 + random.nextDouble() * 0.012, 0);
+            } else if (state.is(Mars.NIGHT_BELL.get())) {
+                if (random.nextInt(dark ? 2 : 9) == 0) level.addParticle(Mars.FIREFLY.get(), x, y, z, 0, 0, 0);
+            } else if (state.is(Mars.OXY_BUSH.get()) && state.getValue(OxyBush.AGE) == 3) {
+                if (random.nextInt(4) == 0) level.addParticle(net.minecraft.core.particles.ParticleTypes.BUBBLE_POP, x, y, z, 0, 0.03, 0);
+            } else if (dark && random.nextInt(16) == 0) level.addParticle(Mars.FIREFLY.get(), x, y + 0.3, z, 0, 0, 0);
+        }
+
         /** Медленно занимает свободную древнюю почву рядом. */
         @Override
         protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {

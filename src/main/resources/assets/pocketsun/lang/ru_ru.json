@@ -478,5 +478,20 @@
  "pocketsun.tablet.13.text": "Норма на солнце: сорок вагонеток в день. Мы дали сорок одну. Бригадир разделил с нами хлеб и сказал: дети будут расти в тепле. Когда небо побелело, мы были внизу. Поднялись, посмотрели и вернулись копать. Никто не знал, что ещё делать.",
  "pocketsun.tablet.14.title": "Запись 14. Пустой трон",
  "pocketsun.tablet.14.text": "Королева подписала приказ зажечь солнце и вышла к людям без короны. Она сказала: если я ошиблась, пусть здесь никто больше не сидит. С тех пор трон пуст. Страж охраняет не сокровища. Он следит, чтобы никто не сел.",
- "block.pocketsun.scorched_rock": "Испепелённый блок"
+ "block.pocketsun.scorched_rock": "Испепелённый блок",
+ "pocketsun.place.sun_temple": "Храм Солнца",
+ "pocketsun.place.sun_temple.sub": "Здесь молились звезде, которую построили сами",
+ "pocketsun.place.ark": "Ковчег",
+ "pocketsun.place.ark.sub": "Он должен был взлететь первым",
+ "pocketsun.place.catacombs": "Катакомбы",
+ "pocketsun.place.catacombs.sub": "Город тех, кто остался",
+ "pocketsun.place.observatory": "Обсерватория",
+ "pocketsun.place.observatory.sub": "Труба всё ещё смотрит на Землю",
+ "pocketsun.place.frost_crypt": "Ледяной склеп",
+ "pocketsun.place.frost_crypt.sub": "Не шумите. Они спят",
+ "pocketsun.place.mine": "Заброшенная шахта",
+ "pocketsun.place.mine.sub": "Смена не окончена",
+ "pocketsun.place.citadel": "Цитадель",
+ "pocketsun.place.citadel.sub": "Последний страж ещё на посту",
+ "pocketsun.configuration.cutscenes": "Короткие сцены на Марсе"
 }

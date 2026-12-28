@@ -478,5 +478,20 @@
  "pocketsun.tablet.13.text": "The quota for the sun: forty carts a day. We made forty-one. The foreman shared his bread with us and said: the children will grow up warm. When the sky turned white we were below. We came up, looked, and went back to digging. Nobody knew what else to do.",
  "pocketsun.tablet.14.title": "Record 14. The Empty Throne",
  "pocketsun.tablet.14.text": "The queen signed the order to light the sun and came out to the people without her crown. She said: if I was wrong, let no one sit here again. The throne has been empty since. The sentinel does not guard treasure. It makes sure no one sits down.",
- "block.pocketsun.scorched_rock": "Scorched Block"
+ "block.pocketsun.scorched_rock": "Scorched Block",
+ "pocketsun.place.sun_temple": "Temple of the Sun",
+ "pocketsun.place.sun_temple.sub": "They prayed here to a star of their own making",
+ "pocketsun.place.ark": "The Ark",
+ "pocketsun.place.ark.sub": "It was meant to leave first",
+ "pocketsun.place.catacombs": "The Catacombs",
+ "pocketsun.place.catacombs.sub": "The city of those who stayed",
+ "pocketsun.place.observatory": "The Observatory",
+ "pocketsun.place.observatory.sub": "The telescope still points at Earth",
+ "pocketsun.place.frost_crypt": "The Frost Crypt",
+ "pocketsun.place.frost_crypt.sub": "Keep quiet. They are asleep",
+ "pocketsun.place.mine": "The Abandoned Mine",
+ "pocketsun.place.mine.sub": "The shift is not over",
+ "pocketsun.place.citadel": "The Citadel",
+ "pocketsun.place.citadel.sub": "The last sentinel is still at his post",
+ "pocketsun.configuration.cutscenes": "Short scenes on Mars"
 }

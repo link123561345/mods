@@ -40,6 +40,80 @@ public final class MarsMobs {
         private final net.minecraft.server.level.ServerBossEvent bar = new net.minecraft.server.level.ServerBossEvent(net.minecraft.network.chat.Component.translatable("entity.pocketsun.high_sentinel"),
                 net.minecraft.world.BossEvent.BossBarColor.YELLOW, net.minecraft.world.BossEvent.BossBarOverlay.NOTCHED_10);
 
+        private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> DORMANT = net.minecraft.network.syncher.SynchedEntityData.defineId(Sentinel.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+        /** Сколько тиков страж поднимается с колена. */
+        public static final int WAKE = 76;
+        /** 0 - на колене, 1 - стоит; только для рисунка. */
+        public float rise = 1, riseOld = 1;
+        private int waking;
+
+        @Override
+        protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+            super.defineSynchedData(builder);
+            builder.define(DORMANT, false);
+        }
+
+        public boolean dormant() {
+            return entityData.get(DORMANT);
+        }
+
+        @Override
+        public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+            super.addAdditionalSaveData(tag);
+            tag.putBoolean("dormant", dormant() || waking > 0);
+        }
+
+        @Override
+        public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+            super.readAdditionalSaveData(tag);
+            sleep(tag.getBoolean("dormant"));
+        }
+
+        private void sleep(boolean value) {
+            entityData.set(DORMANT, value);
+            if (crowned()) setNoAi(value);
+        }
+
+        /** Спящий хранитель ждёт, пока к нему подойдут, и поднимается с колена. */
+        @Override
+        public void aiStep() {
+            super.aiStep();
+            riseOld = rise;
+            if (level().isClientSide) {
+                rise = dormant() ? Math.max(0, rise - 0.1f) : Math.min(1, rise + 1f / WAKE);
+                return;
+            }
+            if (waking > 0 && --waking == 0) setNoAi(false);
+            if (!dormant() || tickCount % 5 != 0) return;
+            net.minecraft.world.entity.player.Player player = level().getNearestPlayer(getX(), getY(), getZ(), 11, p -> !p.isSpectator() && !((net.minecraft.world.entity.player.Player) p).isCreative());
+            if (player == null || !hasLineOfSight(player)) return;
+            float turn = (float) Math.toDegrees(Math.atan2(player.getZ() - getZ(), player.getX() - getX())) - 90;
+            setYRot(turn);
+            yBodyRot = yHeadRot = turn;
+            wake();
+        }
+
+        private void wake() {
+            entityData.set(DORMANT, false);
+            waking = WAKE;
+            setNoAi(true);
+            playSound(SoundEvents.WARDEN_EMERGE, 1.6f, 0.8f);
+            if (!dev.holyalt.pocketsun.PocketSun.SCENES.get()) return;
+            for (net.minecraft.world.entity.player.Player player : level().players()) if (player.distanceTo(this) < 24 && player instanceof net.minecraft.server.level.ServerPlayer near) {
+                near.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, WAKE + 20, 4, false, false));
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(near, new MarsNetwork.Cut(2, blockPosition(), getId(), crowned() ? "entity.pocketsun.high_sentinel" : ""));
+            }
+        }
+
+        @Override
+        public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+            if (!level().isClientSide && (dormant() || waking > 0) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                if (dormant()) wake();
+                return false;
+            }
+            return super.hurt(source, amount);
+        }
+
         /** Делает стража хранителем подземелья. */
         void crown() {
             addTag(CROWN);
@@ -51,6 +125,7 @@ public final class MarsMobs {
             getAttribute(Attributes.SCALE).setBaseValue(1.45);
             getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.25);
             setHealth(130);
+            sleep(true);
         }
 
         private boolean crowned() {

@@ -378,6 +378,8 @@ public final class Mars {
 
     /** Пылинка, медленно падающая в воздухе. */
     public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType> MOTE = PARTICLES.register("dust_mote", () -> new net.minecraft.core.particles.SimpleParticleType(false));
+    /** Светлячок у древних растений. */
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType> FIREFLY = PARTICLES.register("firefly", () -> new net.minecraft.core.particles.SimpleParticleType(false));
 
     public static void register(IEventBus bus) {
         for (DeferredRegister<?> r : List.of(PARTICLES, BLOCKS, ITEMS, BLOCK_ENTITIES, MENUS, ENTITIES, ARMOR, TABS, COMPONENTS, ATTACHMENTS, FEATURES, STRUCTURES, PIECES)) r.register(bus);

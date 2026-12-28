@@ -7,6 +7,20 @@ uniform mat4 Mat;
 uniform vec3 SunDir;
 // x - день, y - открытое небо, zw - размер точки экрана
 uniform vec4 Look;
+// xyz - камера, w - время; время 0 отключает тени облаков
+uniform vec4 Cam;
+
+float hash(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+}
+
+float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 
 in vec2 uv;
 out vec4 fragColor;
@@ -44,8 +58,8 @@ void main() {
     }
 
     float sun = 1.0, facing = dot(n, SunDir);
-    if (Look.x > 0.02 && dist < 48.0) {
-        if (facing > 0.02) {
+    if (Look.x > 0.02) {
+        if (facing > 0.02 && dist < 48.0) {
             float hidden = 0.0;
             vec3 from = p + n * (0.02 + dist * 0.004);
             for (int i = 0; i < 16; i++) {
@@ -62,7 +76,14 @@ void main() {
                 }
             }
             sun = 1.0 - hidden * smoothstep(48.0, 28.0, dist);
-        } else sun = 0.55;
+        } else if (facing <= 0.02) sun = mix(1.0, 0.55, smoothstep(90.0, 40.0, dist));
+        // тени пылевых облаков медленно ползут по равнине
+        if (Cam.w > 0.0) {
+            vec3 w = Cam.xyz + p;
+            vec2 c = (w.xz - SunDir.xz / max(SunDir.y, 0.25) * w.y) * 0.013 + vec2(Cam.w * 0.016, Cam.w * 0.006);
+            float cloud = noise(c) * 0.62 + noise(c * 2.7 + 5.0) * 0.38;
+            sun *= 1.0 - 0.42 * smoothstep(0.50, 0.72, cloud);
+        }
         sun = mix(1.0, sun, Look.x);
     }
     fragColor = vec4(1.0 - shade, sun, min(1.0, dist / 128.0), 1.0);

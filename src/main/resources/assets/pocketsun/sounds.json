@@ -168,5 +168,10 @@
     "volume": 0.9
    }
   ]
+ },
+ "entry": {
+  "sounds": [
+   "pocketsun:entry"
+  ]
  }
 }

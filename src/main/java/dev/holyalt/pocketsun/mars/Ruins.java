@@ -116,6 +116,10 @@ public class Ruins extends Structure {
             }
         }
 
+        BlockPos origin() {
+            return origin;
+        }
+
         // ------------------------------------------------------------ инструменты
         double chance(int x, int y, int z) {
             long h = seed ^ (x * 341873128712L) ^ (y * 132897987541L) ^ (z * 42317861L);

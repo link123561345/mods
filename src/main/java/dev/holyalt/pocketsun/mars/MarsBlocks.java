@@ -78,6 +78,12 @@ public final class MarsBlocks {
             for (int i = 0; i < 2; i++) {
                 level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, pos.getX() + 0.35 + random.nextDouble() * 0.3, pos.getY() + 1.05, pos.getZ() + 0.35 + random.nextDouble() * 0.3, 0, 0.07 + random.nextDouble() * 0.05, 0);
             }
+            // раз в полминуты источник бьёт столбом пара и камешков
+            if (Math.floorMod(level.getGameTime() + pos.asLong() * 31, 620) < 70) {
+                for (int i = 0; i < 7; i++) level.addAlwaysVisibleParticle(i < 5 ? ParticleTypes.CLOUD : ParticleTypes.CAMPFIRE_COSY_SMOKE, true, pos.getX() + 0.4 + random.nextDouble() * 0.2, pos.getY() + 1.1, pos.getZ() + 0.4 + random.nextDouble() * 0.2, random.nextGaussian() * 0.04, 0.35 + random.nextDouble() * 0.45, random.nextGaussian() * 0.04);
+                level.addParticle(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, random.nextGaussian() * 2, 9, random.nextGaussian() * 2);
+                level.playLocalSound(pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5f, 0.35f, false);
+            }
             if (random.nextInt(12) == 0) level.playLocalSound(pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.25f, 0.5f, false);
         }
     }

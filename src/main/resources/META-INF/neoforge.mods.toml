@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "pocketsun"
-version = "2.8.0"
+version = "2.9.0"
 displayName = "Collapse planet"
 logoFile = "pocketsun_logo.png"
 description = "Поставьте Солнце и попрощайтесь с Землёй. Глава 2: выживание на Марсе."

@@ -47,7 +47,7 @@ public final class MarsNetwork {
     }
 
     /** Сколько тиков ракета опускается в сцене посадки. */
-    public static final int DESCENT = 170;
+    public static final int DESCENT = 236;
 
     /** Начало сцены посадки. full - ракета ещё в небе, иначе игрок сразу выходит из неё. */
     public record Scene(net.minecraft.core.BlockPos base, boolean full) implements CustomPacketPayload {
@@ -61,6 +61,27 @@ public final class MarsNetwork {
         public Type<Scene> type() {
             return TYPE;
         }
+    }
+
+    /** Короткая сцена: 1 - сборка этапа ракеты (a - этап), 2 - пробуждение стража (a - существо), 3 - облёт подземелья (a - размах), 4 - рассыпается печать. */
+    public record Cut(int kind, net.minecraft.core.BlockPos pos, int a, String text) implements CustomPacketPayload {
+        public static final Type<Cut> TYPE = new Type<>(Mars.id("cut"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Cut> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeVarInt(p.kind);
+            buf.writeBlockPos(p.pos);
+            buf.writeVarInt(p.a);
+            buf.writeUtf(p.text);
+        }, buf -> new Cut(buf.readVarInt(), buf.readBlockPos(), buf.readVarInt(), buf.readUtf()));
+
+        @Override
+        public Type<Cut> type() {
+            return TYPE;
+        }
+    }
+
+    /** Показывает сцену всем, кто рядом. */
+    static void cut(net.minecraft.server.level.ServerLevel level, int kind, net.minecraft.core.BlockPos pos, int a, double near) {
+        for (ServerPlayer player : level.players()) if (player.blockPosition().closerThan(pos, near)) PacketDistributor.sendToPlayer(player, new Cut(kind, pos, a, ""));
     }
 
     /** Открывает сборочный стол. near - ракета достаточно близко. */
@@ -108,10 +129,11 @@ public final class MarsNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("3");
+        var registrar = event.registrar("4");
         registrar.playToClient(Status.TYPE, Status.CODEC, (payload, context) -> MarsClient.accept(payload));
         registrar.playToClient(RocketState.TYPE, RocketState.CODEC, (payload, context) -> MarsScreens.rocket(payload));
         registrar.playToClient(Scene.TYPE, Scene.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.LandingScene.expect(payload));
+        registrar.playToClient(Cut.TYPE, Cut.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.Director.play(payload));
         registrar.playToClient(Table.TYPE, Table.CODEC, (payload, context) -> MarsScreens.table(payload));
         registrar.playToServer(Assemble.TYPE, Assemble.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) AssemblyTable.assemble(player, payload.table, payload.project);

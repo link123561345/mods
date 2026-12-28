@@ -92,11 +92,31 @@ public final class MarsEvents {
         event.setCanceled(true);
     }
 
+    private static final java.util.Map<String, Integer> SPANS = java.util.Map.of("sun_temple", 34, "ark", 38, "catacombs", 20, "observatory", 34, "frost_crypt", 20, "mine", 20, "citadel", 46);
+
+    /** Первый вход в подземелье: название и облёт. Опирается на достижение, поэтому показывается один раз. */
+    @SubscribeEvent
+    public static void discovered(net.neoforged.neoforge.event.entity.player.AdvancementEvent.AdvancementEarnEvent event) {
+        String name = event.getAdvancement().id().getPath().replace("mars/", "");
+        if (!(event.getEntity() instanceof ServerPlayer player) || !event.getAdvancement().id().getNamespace().equals("pocketsun") || !SPANS.containsKey(name)) return;
+        var structure = player.serverLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).get(Mars.id(name));
+        if (structure == null) return;
+        String text = "pocketsun.place." + name;
+        var start = player.serverLevel().structureManager().getStructureWithPieceAt(player.blockPosition(), structure);
+        if (!PocketSun.SCENES.get() || player.isPassenger() || !start.isValid() || !(start.getPieces().get(0) instanceof Ruins.Piece piece)) {
+            title(player, text, text + ".sub");
+            return;
+        }
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 160, 4, false, false));
+        PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(3, piece.origin(), SPANS.get(name), text));
+    }
+
     @SubscribeEvent
     public static void level(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Mars.LEVEL || level.players().isEmpty()) return;
         MarsData data = MarsData.get(level.getServer());
         data.setDirty();
+        if (data.raising > 0 && --data.raising == 0) Rocket.complete(level, data);
         if (data.touchdown > 0 && --data.touchdown == 0 && !data.touched) Rocket.touch(level, data);
         if (!PocketSun.STORMS.get()) data.storm = 0;
         else if (data.storm > 0) {

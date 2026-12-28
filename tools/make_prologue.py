@@ -21,7 +21,9 @@ for f in ["Countdown", "HeatFront", "ScorchedBlock", "FinalePayload", "Network",
 s = rd(P+"client/mars/LandingScene.java").replace("package dev.holyalt.pocketsun.client.mars;", "package dev.holyalt.pocketsun.landing;")
 s = re.sub(r"import dev\.holyalt\.pocketsun\.mars\..*;\n", "", s)
 for a, b in (("MarsNetwork", "RedNetwork"), ("Mars.LEVEL", "RedLanding.LEVEL"), ("Rocket.HEIGHT", "RocketShape.HEIGHT"), ("Rocket.part", "RocketShape.part"), ("Mars.HULL_LIGHT.get()", "Blocks.SEA_LANTERN"), ("Mars.DUST.get()", "ParticleTypes.CAMPFIRE_COSY_SMOKE"), ("Mars.SAND.get()", "Blocks.RED_SAND"), ("Mars.HULL.get()", "Blocks.POLISHED_DEEPSLATE")): s = s.replace(a, b)
-s = s.replace("PacketDistributor.sendToServer(new RedNetwork.Action(3));", "PacketDistributor.sendToServer(new RedNetwork.Action(3));\n                mc.setScreen(new Ending());").replace("            mc.setCameraEntity(mc.player);\n", "            if (!tell || base == null) mc.setCameraEntity(mc.player);\n").replace("        camera = null;\n        mc.options.hideGui = hidden;", "        mc.options.hideGui = hidden;")
+s = s.replace("PacketDistributor.sendToServer(new RedNetwork.Action(3));", "PacketDistributor.sendToServer(new RedNetwork.Action(3));\n                mc.setScreen(new Ending());").replace("            mc.setCameraEntity(mc.player);\n", "            if (!tell || base == null) mc.setCameraEntity(mc.player);\n").replace("        camera = null;\n        mc.options.hideGui = hidden;", "        mc.options.hideGui = hidden;").replace("        Shots.clear();\n", "")
+wr(P+"landing/Shots.java", rd(P+"client/mars/Shots.java").replace("package dev.holyalt.pocketsun.client.mars;", "package dev.holyalt.pocketsun.landing;"))
+assert "Shots.clear" not in s
 assert "if (!tell ||" in s
 s = s.rstrip()[:-1]+'''
     /** Последний кадр: игрок у ракеты и надпись. На этом первая часть кончается, дальше только главное меню. */
@@ -111,7 +113,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class RedNetwork {
     /** Сколько тиков ракета опускается. */
-    static final int DESCENT = 170;
+    static final int DESCENT = 236;
 
     public record Scene(BlockPos base, boolean full) implements CustomPacketPayload {
         public static final Type<Scene> TYPE = new Type<>(RedLanding.id("landing_scene"));
@@ -280,7 +282,7 @@ public final class RedLanding {
         Site site = Site.get(player.server);
         if (!site.built) {
             site.built = true;
-            site.touchdown = 500;
+            site.touchdown = 800;
             pad(mars, site.base);
         }
         site.setDirty();
@@ -388,7 +390,7 @@ for n in ("steam", "ember_ash"):
     cp(A+f"particles/{n}.json"); [cp(A+"textures/particle/"+x) for x in os.listdir(SRC+A+"textures/particle") if x.startswith(n)]
 for f in os.listdir(SRC+A+"shaders/core"):
     if not f.startswith("mars_dust"): cp(A+"shaders/core/"+f)
-snd = {k: v for k, v in json.loads(rd(A+"sounds.json")).items() if k in ("music_0", "music_1", "music_2", "music_3", "last_seconds", "earth_crack", "earth_boom", "moon_boom", "finale", "shockwave", "rocket_land", "hatch")}
+snd = {k: v for k, v in json.loads(rd(A+"sounds.json")).items() if k in ("music_0", "music_1", "music_2", "music_3", "last_seconds", "earth_crack", "earth_boom", "moon_boom", "finale", "shockwave", "rocket_land", "entry", "hatch")}
 js(A+"sounds.json", snd); [cp(A+f"sounds/{k}.ogg") for k in snd]
 code = "".join(open(os.path.join(r, f)).read() for r, _, fs in os.walk(OUT+"java") for f in fs); lits = {x for x in re.findall(r'"((?:pocketsun|death|block|item)\.[a-z0-9_.]+)"', code)}
 EXTRA = {"ru_ru": "В главное меню", "en_us": "Main menu", "uk_ua": "До головного меню"}

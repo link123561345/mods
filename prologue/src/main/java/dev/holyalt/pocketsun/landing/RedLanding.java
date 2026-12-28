@@ -130,7 +130,7 @@ public final class RedLanding {
         Site site = Site.get(player.server);
         if (!site.built) {
             site.built = true;
-            site.touchdown = 500;
+            site.touchdown = 800;
             pad(mars, site.base);
         }
         site.setDirty();

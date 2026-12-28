@@ -60,12 +60,13 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
     protected void scale(T mob, PoseStack pose, float partial) {
         if (mob.isBaby()) pose.scale(0.5f, 0.5f, 0.5f);
         // червь поднимается из песка вместе с моделью
-        if (mob instanceof MarsLife.Worm worm) pose.translate(0, 2.7f * (1 - Mth.lerp(partial, worm.riseOld, worm.rise)), 0);
+        if (mob instanceof MarsLife.Worm worm) pose.translate(0, 2.7f * (1 - Mth.lerp(partial, worm.riseOld, worm.rise)) + 2.9f * dying(mob, mob.tickCount + partial), 0);
     }
 
     @Override
     protected float getFlipDegrees(T mob) {
-        return name.equals("sand_worm") ? 0 : name.equals("dust_crawler") || name.equals("rock_crab") ? 180 : 90;
+        // эти умирают по-своему и на бок не падают
+        return name.equals("sand_worm") || name.equals("sentinel") || name.equals("shard_wisp") || name.equals("dust_ray") ? 0 : name.equals("dust_crawler") || name.equals("rock_crab") ? 180 : 90;
     }
 
     static class Model<T extends Mob> extends HierarchicalModel<T> {
@@ -91,7 +92,33 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
         public void setupAnim(T mob, float walk, float power, float time, float yaw, float pitch) {
             root.getAllParts().forEach(ModelPart::resetPose);
             motion.play(this, mob, walk, Math.min(1, power), time, yaw * Mth.DEG_TO_RAD, pitch * Mth.DEG_TO_RAD);
+            // вздрагивает от удара
+            if (mob.hurtTime > 0 && mob.deathTime == 0) {
+                float left = Mth.clamp((mob.hurtTime - (time - mob.tickCount)) / 10f, 0, 1), jerk = left * left;
+                root.xRot -= 0.16f * jerk;
+                root.z += 2.2f * jerk;
+                root.zRot += sin(left * 19) * 0.08f * jerk;
+            }
         }
+    }
+
+    /** Смерть: от 0 до 1 за двадцать тиков. */
+    private static float dying(Mob mob, float time) {
+        if (mob.deathTime == 0) return 0;
+        float k = Mth.clamp((mob.deathTime + time - mob.tickCount) / 19f, 0, 1);
+        return k * k * (3 - 2 * k);
+    }
+
+    /** Редкая привычка: раз в period тиков длится len тиков. Возвращает ход от 0 до 1, вне её 0. У каждого существа своё время. */
+    private static float habit(Mob mob, float time, int period, int len, boolean calm) {
+        if (!calm || mob.isAggressive() || mob.hurtTime > 0 || mob.deathTime > 0) return 0;
+        float at = (time + mob.getId() * 137) % period;
+        return at < len ? at / len : 0;
+    }
+
+    /** Плавно появиться, подержаться и уйти. */
+    private static float hold(float k) {
+        return Mth.clamp(Math.min(k, 1 - k) * 5, 0, 1);
     }
 
     private static float sin(float v) {
@@ -124,7 +151,35 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
         m.get("tail2").xRot += 0.10f + breath * 0.07f - hit * 0.6f;
         m.get("sting").xRot += 0.25f + sin(time * 0.17f) * 0.10f - hit * 0.9f;
         m.get("tail").yRot += sin(time * 0.07f) * 0.12f + sin(walk * 0.55f) * 0.25f * power;
+        // угроза: хвост поднят и дрожит, клешни раскрыты
+        if (mob.isAggressive()) {
+            float shiver = sin(time * 1.3f) * 0.04f;
+            m.get("tail").xRot += 0.28f + shiver;
+            m.get("sting").xRot += 0.35f + shiver * 2;
+            m.get("body").xRot -= 0.10f;
+            for (int s : new int[]{1, -1}) {
+                m.get(s > 0 ? "claw_l" : "claw_r").yRot -= s * 0.30f;
+                m.get(s > 0 ? "claw_l" : "claw_r").xRot -= 0.28f + sin(time * 0.5f + s) * 0.10f;
+            }
+        }
+        // роется в песке передними лапами
+        float dig = habit(mob, time, 420, 70, power < 0.05f), on = hold(dig);
+        m.get("body").xRot += 0.16f * on;
+        m.get("head").xRot += 0.35f * on;
+        m.get("claw_l").xRot += (0.35f + sin(time * 0.9f) * 0.45f) * on;
+        m.get("claw_r").xRot += (0.35f - sin(time * 0.9f) * 0.45f) * on;
+        curl(m, dying(mob, time));
+        m.get("tail").xRot -= 0.9f * dying(mob, time);
+        m.get("tail2").xRot -= 0.7f * dying(mob, time);
     };
+
+    /** Лапы поджимаются к брюху. */
+    private static void curl(Model<?> m, float k) {
+        if (k > 0) for (int i = 0; i < 6; i++) {
+            m.get("leg" + i).zRot += (i % 2 == 0 ? 1 : -1) * 1.25f * k;
+            m.get("leg" + i).y += k;
+        }
+    }
 
     private static final Motion<MarsMobs.Sentinel> SENTINEL = (m, mob, walk, power, time, yaw, pitch) -> {
         // тяжёлый шаг: корпус качается, голова доворачивается рывками, как механизм
@@ -143,7 +198,58 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
         m.get("arm_r").xRot += Mth.cos(step) * 0.6f * power - (angry ? 0.95f : 0) - wind * 1.5f + swing * 0.9f;
         m.get("arm_l").zRot += -0.06f - sin(time * 0.06f) * 0.03f;
         m.get("arm_r").zRot += 0.06f + sin(time * 0.06f) * 0.03f + swing * 0.3f;
+        // оглядывает зал: голова идёт рывками и замирает
+        float scan = habit(mob, time, 360, 110, power < 0.05f);
+        if (scan > 0) {
+            float s = scan * 5, step5 = Mth.floor(s) + Mth.clamp((s - Mth.floor(s)) * 4, 0, 1);
+            m.get("head").yRot += sin(step5 * 1.257f) * 0.95f * hold(scan);
+            body.yRot += sin(step5 * 1.257f) * 0.18f * hold(scan);
+        }
+        kneel(m, body, Mth.lerp(time - mob.tickCount, mob.riseOld, mob.rise), time);
+        // рассыпается: колени, потом руки и голова
+        float dead = dying(mob, time);
+        if (dead > 0) {
+            float late = Mth.clamp(dead * 1.6f - 0.6f, 0, 1);
+            body.y += 9 * dead;
+            body.xRot += 0.35f * dead;
+            m.get("leg_l").zRot -= 1.35f * dead;
+            m.get("leg_r").zRot += 1.35f * dead;
+            m.get("leg_l").y += 9 * dead;
+            m.get("leg_r").y += 9 * dead;
+            for (int s : new int[]{1, -1}) {
+                ModelPart arm = m.get(s > 0 ? "arm_l" : "arm_r");
+                arm.x += s * 4 * late;
+                arm.y += 11 * late;
+                arm.zRot += s * -1.4f * late;
+            }
+            m.get("head").y += 13 * late;
+            m.get("head").z -= 7 * late;
+            m.get("head").xRot += 1.5f * late;
+            m.get("head").zRot += 0.7f * late;
+        }
     };
+
+    /** Спящий страж стоит на колене; up от 0 до 1 - подъём, в конце он расправляет плечи. */
+    private static void kneel(Model<?> m, ModelPart body, float up, float time) {
+        if (up >= 1) return;
+        float wake = Mth.clamp(up / 0.22f, 0, 1), k = Mth.clamp((up - 0.24f) / 0.50f, 0, 1), roar = sin(Mth.clamp((up - 0.76f) / 0.24f, 0, 1) * Mth.PI);
+        k = k * k * (3 - 2 * k);
+        float down = 1 - k, strain = up > 0.2f && k < 1 ? sin(time * 2.3f) * 0.025f : 0;
+        body.y += 7 * down;
+        body.xRot += 0.42f * down + strain - 0.30f * roar;
+        body.zRot += strain;
+        m.get("leg_l").y += 5.5f * down;
+        m.get("leg_l").xRot -= 1.45f * down;
+        m.get("leg_l").z -= 1.5f * down;
+        m.get("leg_r").y += 6 * down;
+        m.get("leg_r").xRot += 1.35f * down;
+        // голова поднимается первой
+        m.get("head").xRot += 0.75f * down * (1 - wake) - 0.45f * roar;
+        m.get("arm_r").xRot -= 0.85f * down;
+        m.get("arm_l").xRot -= 0.35f * down;
+        m.get("arm_l").zRot -= 1.15f * roar;
+        m.get("arm_r").zRot += 1.15f * roar;
+    }
 
     private static final Motion<MarsLife.Ray> RAY = (m, mob, walk, power, time, yaw, pitch) -> {
         float flap = time * 0.16f + mob.getId(), lift = (float) mob.getDeltaMovement().y;
@@ -159,6 +265,19 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
         m.get("tail").yRot += sin(time * 0.11f) * 0.22f;
         m.get("tail2").yRot += sin(time * 0.11f - 1) * 0.35f;
         m.get("tail").xRot += sin(flap - 1.4f) * 0.12f;
+        // бочка: крылья прижаты, полный оборот
+        float turn = habit(mob, time, 520, 34, true), soft = turn * turn * (3 - 2 * turn);
+        body.zRot += soft * Mth.TWO_PI;
+        // планирует, расправив крылья
+        float glide = hold(habit(mob, time + 260, 310, 90, true)), dead = dying(mob, time);
+        for (int s : new int[]{1, -1}) {
+            ModelPart wing = m.get(s > 0 ? "wing_l" : "wing_r"), tip = m.get(s > 0 ? "tip_l" : "tip_r");
+            wing.zRot = Mth.lerp(glide, wing.zRot, -s * 0.12f) + s * 0.9f * dead;
+            tip.zRot = Mth.lerp(glide, tip.zRot, -s * 0.18f) + s * 0.7f * dead;
+        }
+        body.yRot += 3.4f * dead;
+        body.xRot += 0.5f * dead;
+        body.y += 6 * dead;
     };
 
     private static final Motion<MarsLife.Hopper> HOPPER = (m, mob, walk, power, time, yaw, pitch) -> {
@@ -181,6 +300,25 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
         m.get("tail").xRot += 0.55f + stretch * 0.5f + sin(time * 0.1f) * 0.06f;
         m.get("tail").yRot += sin(time * 0.07f + mob.getId()) * 0.25f;
         m.get("tuft").xRot += -0.3f - stretch * 0.4f;
+        // садится столбиком и умывает уши
+        float wash = habit(mob, time, 380, 90, power < 0.05f && jump == 0), on = hold(wash);
+        if (on > 0) {
+            float rub = sin(time * 0.7f);
+            body.xRot -= 0.55f * on;
+            body.y -= 0.8f * on;
+            head.y -= 2.6f * on;
+            head.z += 1.2f * on;
+            head.zRot += rub * 0.14f * on;
+            for (int s : new int[]{1, -1}) {
+                m.get(s > 0 ? "fore_l" : "fore_r").y -= 3.6f * on;
+                m.get(s > 0 ? "fore_l" : "fore_r").xRot -= (1.7f + s * rub * 0.4f) * on;
+                m.get(s > 0 ? "ear_l" : "ear_r").xRot += (0.5f + s * rub * 0.25f) * on;
+            }
+        }
+        float dead = dying(mob, time);
+        m.get("ear_l").xRot += 0.9f * dead;
+        m.get("ear_r").xRot += 0.9f * dead;
+        m.get("tail").xRot -= 0.8f * dead;
     };
 
     private static final Motion<MarsLife.Crab> CRAB = (m, mob, walk, power, time, yaw, pitch) -> {
@@ -205,6 +343,18 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
             stalk.z += 3 * down;
             stalk.zRot += s * 0.12f + sin(time * 0.09f + s * 2) * 0.10f;
         }
+        // машет большой клешнёй, приподнявшись на лапах
+        float wave = habit(mob, time, 340, 64, up > 0.95f && power < 0.05f), on = hold(wave);
+        m.get("claw_l").xRot -= (1.15f + sin(time * 0.45f) * 0.30f) * on;
+        m.get("claw_l").y -= 2 * on;
+        m.get("claw_l").yRot += sin(time * 0.45f) * 0.25f * on;
+        m.get("body").y -= on;
+        m.get("body").zRot -= 0.07f * on;
+        // иногда моргает: глаз уходит вниз и возвращается
+        float blink = sin(habit(mob, time, 97, 9, up > 0.95f) * Mth.PI);
+        m.get("stalk_l").y += 1.6f * blink;
+        m.get("stalk_r").y += 1.6f * blink;
+        curl(m, dying(mob, time));
     };
 
     private static final Motion<MarsLife.Worm> WORM = (m, mob, walk, power, time, yaw, pitch) -> {
@@ -219,6 +369,20 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
         m.get("jaw2").xRot -= open;
         m.get("jaw1").zRot += open;
         m.get("jaw3").zRot -= open;
+        // ревёт: вытягивается вверх, жвала дрожат
+        float roar = habit(mob, time, 260, 56, up > 0.95f), on = hold(roar), shake = sin(time * 1.9f) * 0.10f * on;
+        m.get("mid").xRot -= 0.22f * on;
+        m.get("top").xRot -= 0.35f * on;
+        m.get("top").yRot += shake;
+        m.get("jaw0").xRot += 0.6f * on + shake;
+        m.get("jaw2").xRot -= 0.6f * on - shake;
+        m.get("jaw1").zRot += 0.6f * on + shake;
+        m.get("jaw3").zRot -= 0.6f * on - shake;
+        // умирая, скручивается и уходит в песок
+        float dead = dying(mob, time);
+        m.get("base").yRot += 4 * dead;
+        m.get("mid").xRot += 0.5f * dead;
+        m.get("top").xRot += 0.9f * dead;
     };
 
     private static final Motion<MarsLife.Wisp> WISP = (m, mob, walk, power, time, yaw, pitch) -> {
@@ -232,6 +396,16 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
             shard.yRot += time * 0.11f * fast + k * Mth.HALF_PI + (k % 2) * Mth.PI;
             shard.xRot += sin(time * 0.06f + k) * 0.35f;
             shard.y += sin(time * 0.15f + k * 1.7f) * 2;
+        }
+        // осколки сходятся к ядру и разлетаются, как вдох и выдох; в атаке прижаты
+        float breath = sin(habit(mob, time, 220, 50, true) * Mth.PI), dead = dying(mob, time), wide = mob.isCharging() ? 0.7f : 1 + 0.45f * breath;
+        core.xScale = core.yScale = core.zScale = (1 + 0.12f * sin(time * 0.2f) * (mob.isCharging() ? 1.8f : 0.5f)) * Math.max(0.01f, 1 - dead);
+        for (int k = 0; k < 4; k++) {
+            ModelPart shard = m.get("orbit" + k);
+            float out = wide + 2.4f * dead, size = Math.max(0.01f, 1 - dead * dead);
+            shard.xScale = shard.zScale = out * size;
+            shard.yScale = size;
+            shard.y += 8 * dead * dead;
         }
     };
 

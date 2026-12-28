@@ -40,7 +40,7 @@ public final class MarsScreens {
     public static void table(MarsNetwork.Table state) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen instanceof TableScreen open) open.state = state;
-        else mc.setScreen(new TableScreen(state));
+        else if (!Director.running()) mc.setScreen(new TableScreen(state));
     }
 
     public static void rocket(MarsNetwork.RocketState state) {

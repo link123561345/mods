@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class RedNetwork {
     /** Сколько тиков ракета опускается. */
-    static final int DESCENT = 170;
+    static final int DESCENT = 236;
 
     public record Scene(BlockPos base, boolean full) implements CustomPacketPayload {
         public static final Type<Scene> TYPE = new Type<>(RedLanding.id("landing_scene"));

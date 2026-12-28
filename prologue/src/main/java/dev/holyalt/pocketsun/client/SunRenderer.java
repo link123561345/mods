@@ -242,7 +242,7 @@ public final class SunRenderer {
 
     /** Факел ракетного двигателя: две скрещённые ленты плазмы вниз от сопла. */
     public static void plume(Matrix4f view, float x, float y, float z, float length, float width, float time) {
-        if (SunShaders.flare == null || length < 0.2f) return;
+        if (SunShaders.flare == null || Math.abs(length) < 0.2f) return;
         RenderSystem.enableBlend();
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(false);

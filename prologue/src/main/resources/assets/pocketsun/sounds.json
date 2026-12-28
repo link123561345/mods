@@ -88,5 +88,10 @@
   "sounds": [
    "pocketsun:hatch"
   ]
+ },
+ "entry": {
+  "sounds": [
+   "pocketsun:entry"
+  ]
  }
 }

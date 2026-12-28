@@ -37,6 +37,9 @@ public final class Cinema {
     private static Boolean iris;
     private static float open = 1;
     private static boolean active;
+    /** Катсцена: расстояние резкости и сила размытия. Обычно 0. */
+    public static float focus, blurring;
+    private static float softened, flare;
 
     private static boolean mars(Minecraft mc) {
         return mc.level.dimension().location().toString().equals("pocketsun:mars");
@@ -124,6 +127,9 @@ public final class Cinema {
         shader.safeGetUniform("Mat").set(matrix);
         shader.safeGetUniform("InvMat").set(new Matrix4f(matrix).invert());
         shader.safeGetUniform("SunDir").set(sun);
+        var cam = event.getCamera().getPosition();
+        // время от 1, чтобы ноль всегда значил «облаков нет»
+        shader.safeGetUniform("Cam").set((float) (cam.x % 4096), (float) cam.y, (float) (cam.z % 4096), mars(Minecraft.getInstance()) ? 1 + Minecraft.getInstance().level.getGameTime() % 72000 / 20f : 0f);
         shader.safeGetUniform("Look").set(day, open, 1f / main.width, 1f / main.height);
         quad(shader, light, false);
         shader = SunShaders.cinemaApply;
@@ -172,6 +178,17 @@ public final class Cinema {
         shader = SunShaders.cinemaFinal;
         shader.setSampler("SceneSampler", scene.getColorTextureId());
         shader.setSampler("GlowSampler", glow.getColorTextureId());
+        shader.setSampler("DepthSampler", scene.getDepthTextureId());
+        softened += ((focus > 0 ? blurring : 0) - softened) * 0.12f;
+        // солнце закрыто предметом - бликов нет: проверяем лучом от камеры
+        boolean clear = false;
+        if (rays > 0.05f && open > 0.4f) {
+            var from = event.getCamera().getPosition();
+            clear = mc.level.clip(new net.minecraft.world.level.ClipContext(from, from.add(sun.x * 90, sun.y * 90, 0), net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty())).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+        }
+        flare += ((clear ? rays * 1.3f : 0) - flare) * 0.12f;
+        shader.safeGetUniform("SunPos").set(x, y, rays);
+        shader.safeGetUniform("Film").set(Math.max(0.5f, focus), softened, mars(mc) ? Mth.clamp(sun.y * 2 - 0.3f, 0, 1) * open : 0f, flare);
         shader.safeGetUniform("Look").set(0f, 0f, 1f / main.width, 1f / main.height);
         shader.safeGetUniform("Mood").set(Mth.clamp(sun.y * 3 + 0.5f, 0, 1), mars(mc) ? 1f : 0f, 1f, (mc.level.getGameTime() % 1000 + partial) / 20);
         quad(shader, main, false);

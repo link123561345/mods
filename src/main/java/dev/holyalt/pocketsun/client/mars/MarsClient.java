@@ -100,6 +100,7 @@ public final class MarsClient {
         }
         weather(mc, open);
         DustMote.around(mc, open, storm);
+        snakes(mc, open);
         ambience(mc);
         if (--wind <= 0 && status != null && status.storm()) {
             Sounds.play("storm", SoundSource.WEATHER, 0.25f + 0.75f * Math.max(storm, open * 0.6f));
@@ -135,6 +136,37 @@ public final class MarsClient {
             double x = mc.player.getX() + (random.nextDouble() - 0.5) * 36, z = mc.player.getZ() + (random.nextDouble() - 0.5) * 36;
             int y = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
             if (Math.abs(y - mc.player.getY()) < 9 && mc.level.getBlockState(BlockPos.containing(x, y - 0.5, z)).is(Mars.GROUND)) mc.level.addParticle(Mars.DUST.get(), x, y + 0.15, z, 0.10 + random.nextDouble() * 0.08, 0.012, 0.05);
+        }
+    }
+
+    /** Поземка: струйки пыли змеятся по равнине по ветру. Для каждой - место и остаток жизни. */
+    private static final double[][] snakes = new double[6][];
+
+    private static void snakes(Minecraft mc, float open) {
+        if (open < 0.6f || !PocketSun.DUST_DEVILS.get()) return;
+        RandomSource random = mc.level.random;
+        long now = mc.level.getGameTime();
+        double wind = now / 900.0;
+        int count = mc.options.graphicsMode().get() == net.minecraft.client.GraphicsStatus.FAST ? 2 : storm > 0.2f ? 6 : 4;
+        for (int i = 0; i < count; i++) {
+            double[] s = snakes[i];
+            if (s == null || s[2]-- <= 0 || mc.player.distanceToSqr(s[0], mc.player.getY(), s[1]) > 40 * 40) {
+                if (random.nextInt(50) != 0) {
+                    snakes[i] = null;
+                    continue;
+                }
+                double a = random.nextDouble() * Math.PI * 2, far = 6 + random.nextDouble() * 20;
+                s = snakes[i] = new double[]{mc.player.getX() + Math.cos(a) * far, mc.player.getZ() + Math.sin(a) * far, 90 + random.nextInt(80), random.nextDouble() * 6};
+            }
+            double turn = wind + 0.75 * Math.sin(now * 0.11 + s[3]), v = 0.30 + 0.25 * storm;
+            for (int step = 0; step < 2; step++) {
+                s[0] += Math.cos(turn) * v / 2;
+                s[1] += Math.sin(turn) * v / 2;
+                int y = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, Mth.floor(s[0]), Mth.floor(s[1]));
+                if (Math.abs(y - mc.player.getY()) > 10 || !mc.level.getBlockState(BlockPos.containing(s[0], y - 0.5, s[1])).is(Mars.GROUND)) continue;
+                mc.level.addParticle(Mars.DUST.get(), s[0] + random.nextGaussian() * 0.12, y + 0.08, s[1] + random.nextGaussian() * 0.12, Math.cos(turn) * 0.07, 0.004, Math.sin(turn) * 0.07);
+                if (random.nextInt(9) == 0) mc.level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Mars.SAND.get().defaultBlockState()), s[0], y + 0.1, s[1], Math.cos(turn) * 3, 0.8, Math.sin(turn) * 3);
+            }
         }
     }
 
@@ -395,6 +427,7 @@ public final class MarsClient {
         @SubscribeEvent
         public static void particles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
             event.registerSpriteSet(Mars.MOTE.get(), DustMote.Provider::new);
+            event.registerSpriteSet(Mars.FIREFLY.get(), DustMote.Glow::new);
             event.registerSpriteSet(Mars.DUST.get(), sprites -> new DustPuff.Provider(sprites, false));
             event.registerSpriteSet(Mars.DRY_SNOW.get(), sprites -> new DustPuff.Provider(sprites, true));
         }
