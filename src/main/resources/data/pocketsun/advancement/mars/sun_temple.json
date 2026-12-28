@@ -1,0 +1,33 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:carved_sun_brick"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.sun_temple"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.sun_temple.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:location",
+   "conditions": {
+    "player": [
+     {
+      "condition": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+       "location": {
+        "structures": "pocketsun:sun_temple"
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/not_first"
+}

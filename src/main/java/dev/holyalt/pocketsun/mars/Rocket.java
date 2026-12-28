@@ -153,7 +153,7 @@ public final class Rocket {
         if (deck) return Mars.HULL.get().defaultBlockState();
         if (h == 7 || h == 15) return Mars.SHELL.get().defaultBlockState();
         if (h == 5) return Mars.HAZARD.get().defaultBlockState();
-        return ((x == 0 || z == 0) && h > 7 ? Mars.PILLAR.get() : Mars.PANEL.get()).defaultBlockState();
+        return Mars.PLATING.get().defaultBlockState();
     }
 
     /** Ставит ракету в состоянии текущего этапа. */

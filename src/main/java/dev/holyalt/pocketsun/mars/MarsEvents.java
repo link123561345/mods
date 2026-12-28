@@ -74,6 +74,7 @@ public final class MarsEvents {
             if (safe) air += 40;
             else {
                 double use = (Oxygen.hasHelmet(player) ? data.storm > 0 ? 1.5 : 1 : 40) * PocketSun.OXYGEN_USE.get();
+                if (player.getInventory().hasAnyMatching(stack -> stack.is(Mars.BREATH_AMULET.get()))) use *= 0.5;
                 air -= (int) use + (player.getRandom().nextDouble() < use % 1 ? 1 : 0);
             }
             air = Math.max(0, Math.min(max, air));

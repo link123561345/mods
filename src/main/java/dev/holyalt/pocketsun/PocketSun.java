@@ -41,7 +41,8 @@ public class PocketSun {
             SUN, new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant());
     public static final ModConfigSpec CONFIG;
     public static final ModConfigSpec.IntValue RADIUS;
-    public static final ModConfigSpec.BooleanValue STORMS, METEORS, VISOR, DUST_DEVILS;
+    public static final ModConfigSpec.BooleanValue STORMS, METEORS, VISOR, DUST_DEVILS, HAZE;
+    public static final ModConfigSpec.IntValue HAZE_CHUNKS;
     public static final ModConfigSpec.DoubleValue OXYGEN_USE;
 
     static {
@@ -54,6 +55,8 @@ public class PocketSun {
         METEORS = builder.comment("Падение обломков Земли.").define("earthFragments", true);
         VISOR = builder.comment("Рамка стекла шлема на экране (только у себя).").define("helmetVisor", true);
         DUST_DEVILS = builder.comment("Пылевые смерчи на горизонте (только у себя).").define("dustDevils", true);
+        HAZE = builder.comment("Пыльная дымка вдали. Она же сокращает прорисовку чанков на Марсе (только у себя).").define("dustHaze", true);
+        HAZE_CHUNKS = builder.comment("Сколько чанков видно сквозь дымку (только у себя).").defineInRange("hazeChunks", 9, 4, 32);
         builder.pop();
         CONFIG = builder.build();
     }

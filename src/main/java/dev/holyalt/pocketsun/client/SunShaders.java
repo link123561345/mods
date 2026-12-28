@@ -13,7 +13,7 @@ import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 @EventBusSubscriber(modid = "pocketsun", bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class SunShaders {
     static ShaderInstance corona, flare, pulse, fireball, finale, space, hudSun, bar, plasma;
-    public static ShaderInstance marsSky;
+    public static ShaderInstance marsSky, marsDust;
 
     @SubscribeEvent
     public static void register(RegisterShadersEvent event) throws IOException {
@@ -26,6 +26,7 @@ public final class SunShaders {
         load(event, "hud_sun", s -> hudSun = s);
         load(event, "bar", s -> bar = s);
         load(event, "plasma", s -> plasma = s);
+        load(event, "mars_dust", s -> marsDust = s);
         load(event, "mars_sky", s -> marsSky = s);
     }
 

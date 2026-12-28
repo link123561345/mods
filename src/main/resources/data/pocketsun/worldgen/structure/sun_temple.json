@@ -1,0 +1,8 @@
+{
+ "type": "pocketsun:ruin",
+ "kind": "sun_temple",
+ "biomes": "#pocketsun:has_sun_temple",
+ "step": "surface_structures",
+ "spawn_overrides": {},
+ "terrain_adaptation": "none"
+}

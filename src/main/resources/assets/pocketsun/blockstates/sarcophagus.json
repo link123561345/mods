@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "pocketsun:block/sarcophagus"
+  },
+  "facing=east": {
+   "model": "pocketsun:block/sarcophagus",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "pocketsun:block/sarcophagus",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "pocketsun:block/sarcophagus",
+   "y": 270
+  }
+ }
+}

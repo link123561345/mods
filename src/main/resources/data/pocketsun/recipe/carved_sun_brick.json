@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "S",
+  "S"
+ ],
+ "key": {
+  "S": {
+   "item": "pocketsun:sun_brick"
+  }
+ },
+ "result": {
+  "id": "pocketsun:carved_sun_brick",
+  "count": 2
+ }
+}

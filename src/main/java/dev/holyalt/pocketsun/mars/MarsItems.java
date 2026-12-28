@@ -19,7 +19,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 public final class MarsItems {
-    public static final int TABLETS = 6;
+    public static final int TABLETS = 10;
 
     public static ItemStack tablet(int number) {
         ItemStack stack = new ItemStack(Mars.TABLET.get());
@@ -27,7 +27,7 @@ public final class MarsItems {
         return stack;
     }
 
-    public static final int RECORDS = 8;
+    public static final int RECORDS = 16;
 
     public static ItemStack record(int number) {
         ItemStack stack = new ItemStack(Mars.EARTH_RECORD.get());
@@ -87,15 +87,47 @@ public final class MarsItems {
         @Override
         public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
             ItemStack stack = player.getItemInHand(hand);
-            int air = player.getData(Mars.AIR.get()), max = Oxygen.capacity(player);
-            if (air >= max - 200) return InteractionResultHolder.pass(stack);
-            if (!level.isClientSide) {
-                player.setData(Mars.AIR.get(), Math.min(max, air + 3600));
-                level.playSound(null, player.blockPosition(), SoundEvents.BREEZE_INHALE, SoundSource.PLAYERS, 1, 1.3f);
-                player.getCooldowns().addCooldown(this, 20);
+            if (player.getData(Mars.AIR.get()) >= Oxygen.capacity(player) - 200) return InteractionResultHolder.pass(stack);
+            player.startUsingItem(hand);
+            return InteractionResultHolder.consume(stack);
+        }
+
+        /** Сколько тиков длится вдох. */
+        public static final int BREATH = 44;
+
+        @Override
+        public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
+            return BREATH;
+        }
+
+        @Override
+        public net.minecraft.world.item.UseAnim getUseAnimation(ItemStack stack) {
+            return net.minecraft.world.item.UseAnim.TOOT_HORN;
+        }
+
+        @Override
+        public void onUseTick(Level level, net.minecraft.world.entity.LivingEntity entity, ItemStack stack, int left) {
+            int t = BREATH - left;
+            if (level.isClientSide) {
+                if (t < 9) return;
+                // струйка от вентиля к шлему
+                var look = entity.getViewVector(1);
+                level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, entity.getX() + look.x * 0.7, entity.getEyeY() - 0.32, entity.getZ() + look.z * 0.7, -look.x * 0.03, 0.03, -look.z * 0.03);
+                return;
+            }
+            if (t == 7) level.playSound(null, entity.blockPosition(), SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.PLAYERS, 0.6f, 1.9f);
+            if (t == 9 || t == 24) level.playSound(null, entity.blockPosition(), SoundEvents.BREEZE_INHALE, SoundSource.PLAYERS, 0.8f, 1.25f);
+        }
+
+        @Override
+        public ItemStack finishUsingItem(ItemStack stack, Level level, net.minecraft.world.entity.LivingEntity entity) {
+            if (!level.isClientSide && entity instanceof Player player) {
+                player.setData(Mars.AIR.get(), Math.min(Oxygen.capacity(player), player.getData(Mars.AIR.get()) + 3600));
+                level.playSound(null, player.blockPosition(), SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.PLAYERS, 0.6f, 1.9f);
+                player.getCooldowns().addCooldown(this, 10);
                 stack.consume(1, player);
             }
-            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+            return stack;
         }
 
         @Override
@@ -117,7 +149,7 @@ public final class MarsItems {
             ItemStack stack = player.getItemInHand(hand);
             if (level instanceof ServerLevel server) {
                 player.getCooldowns().addCooldown(this, 60);
-                BlockPos found = level.dimension() == Mars.LEVEL ? server.findNearestMapStructure(Mars.BASES, player.blockPosition(), 40, false) : null;
+                BlockPos found = level.dimension() == Mars.LEVEL ? server.findNearestMapStructure(player.isShiftKeyDown() ? Mars.RUINS : Mars.BASES, player.blockPosition(), 40, false) : null;
                 if (found == null) {
                     player.displayClientMessage(Component.translatable("pocketsun.scanner.none"), true);
                 } else {
@@ -135,6 +167,7 @@ public final class MarsItems {
         @Override
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
             lines.add(Component.translatable("item.pocketsun.signal_scanner.tip").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("item.pocketsun.signal_scanner.tip2").withStyle(ChatFormatting.DARK_AQUA));
         }
     }
 

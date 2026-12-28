@@ -17,6 +17,10 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class MarsScreens {
+    /** Экран предмета, который держат перед глазами. */
+    interface Held {
+    }
+
     public static void tablet(int number) {
         Minecraft.getInstance().setScreen(new TabletScreen(number));
     }
@@ -42,7 +46,7 @@ public final class MarsScreens {
     }
 
     /** Запись предшественников: знаки на глазах превращаются в текст. */
-    static class TabletScreen extends Screen {
+    static class TabletScreen extends Screen implements Held {
         private final int number;
         private final long opened = System.currentTimeMillis();
 
@@ -86,7 +90,7 @@ public final class MarsScreens {
     }
 
     /** Запись с Земли: экран старого терминала с помехами. */
-    static class RecordScreen extends Screen {
+    static class RecordScreen extends Screen implements Held {
         private final int number;
         private final long opened = System.currentTimeMillis();
 
@@ -286,11 +290,11 @@ public final class MarsScreens {
     }
 
     /** Справочник: разделы слева, текст справа. */
-    static class GuideScreen extends Screen {
-        private static final int PAGES = 10;
+    static class GuideScreen extends Screen implements Held {
+        private static final int PAGES = 11;
         private static int page;
         private final ItemStack[] icons = {new ItemStack(Mars.HELMET.get()), new ItemStack(Mars.GENERATOR.get()), new ItemStack(Mars.HYDROPONIC.get()), new ItemStack(Mars.TITANIUM.get()),
-                new ItemStack(Mars.SOLAR.get()), new ItemStack(Mars.FIN.get()), new ItemStack(Mars.SCANNER.get()), new ItemStack(Mars.CRUST.get()), new ItemStack(Mars.ROVER_ITEMS.get(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN).get()), new ItemStack(Mars.OXYFRUIT.get())};
+                new ItemStack(Mars.SOLAR.get()), new ItemStack(Mars.FIN.get()), new ItemStack(Mars.SCANNER.get()), new ItemStack(Mars.CRUST.get()), new ItemStack(Mars.ROVER_ITEMS.get(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN).get()), new ItemStack(Mars.OXYFRUIT.get()), new ItemStack(Mars.CARVED_SUN_BRICK.get())};
 
         GuideScreen() {
             super(Component.translatable("item.pocketsun.colonist_guide"));
@@ -318,7 +322,7 @@ public final class MarsScreens {
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             int x = left() + 10, y = height / 2 - 80;
             for (int i = 0; i < PAGES; i++) {
-                if (mouseX < x || mouseX >= x + 20 || mouseY < y + i * 16 || mouseY >= y + i * 16 + 16) continue;
+                if (mouseX < x || mouseX >= x + 20 || mouseY < y + i * 14 || mouseY >= y + i * 14 + 14) continue;
                 page = i;
                 minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
                 return true;
@@ -340,9 +344,9 @@ public final class MarsScreens {
             g.drawString(font, title, x + 12, y + 7, 0xFFE4E4EA, false);
             MarsUi.inset(g, x + 36, y + 20, w - 44, 158);
             for (int i = 0; i < PAGES; i++) {
-                int sy = y + 20 + i * 16;
-                g.fill(x + 10, sy, x + 37, sy + 16, i == page ? 0xFF2A8CC0 : i % 2 == 0 ? 0xFF2B2834 : 0xFF322F3C);
-                g.renderItem(icons[i], x + 14, sy);
+                int sy = y + 20 + i * 14;
+                g.fill(x + 10, sy, x + 37, sy + 14, i == page ? 0xFF2A8CC0 : i % 2 == 0 ? 0xFF2B2834 : 0xFF322F3C);
+                g.renderItem(icons[i], x + 15, sy - 1);
             }
             int tx = x + 44, ty = y + 27;
             g.drawString(font, Component.translatable("pocketsun.guide." + (page + 1) + ".title"), tx, ty, 0xFFF8B456);
@@ -358,7 +362,7 @@ public final class MarsScreens {
         public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
             super.render(g, mouseX, mouseY, partial);
             int x = left() + 10, y = height / 2 - 80;
-            if (mouseX >= x && mouseX < x + 20 && mouseY >= y && mouseY < y + PAGES * 16) g.renderTooltip(font, Component.translatable("pocketsun.guide." + ((mouseY - y) / 16 + 1) + ".title"), mouseX, mouseY);
+            if (mouseX >= x && mouseX < x + 20 && mouseY >= y && mouseY < y + PAGES * 14) g.renderTooltip(font, Component.translatable("pocketsun.guide." + ((mouseY - y) / 14 + 1) + ".title"), mouseX, mouseY);
         }
     }
 

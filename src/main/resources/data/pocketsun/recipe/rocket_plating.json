@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "TQT",
+  "QTQ",
+  "TQT"
+ ],
+ "key": {
+  "T": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "Q": {
+   "item": "minecraft:quartz"
+  }
+ },
+ "result": {
+  "id": "pocketsun:rocket_plating",
+  "count": 16
+ }
+}

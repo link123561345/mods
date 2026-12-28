@@ -50,6 +50,7 @@ public final class Mars {
     public static final TagKey<Block> GROUND = TagKey.create(Registries.BLOCK, id("mars_ground"));
     public static final TagKey<Block> LOOSE = TagKey.create(Registries.BLOCK, id("storm_loose"));
     public static final TagKey<Item> RATIONS = TagKey.create(Registries.ITEM, id("rations"));
+    public static final TagKey<Structure> RUINS = TagKey.create(Registries.STRUCTURE, id("ruins"));
     public static final TagKey<Structure> BASES = TagKey.create(Registries.STRUCTURE, id("ancient_base"));
 
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(PocketSun.ID);
@@ -138,6 +139,19 @@ public final class Mars {
     public static final DeferredItem<Item> GLASS_REED_ITEM = ITEMS.register("glass_reed", () -> new DoubleHighBlockItem(GLASS_REED.get(), new Item.Properties()));
     public static final DeferredBlock<AssemblyTable> ASSEMBLY_TABLE = block("assembly_table", () -> new AssemblyTable(metal(3).noOcclusion()));
 
+    public static final DeferredBlock<Block> SUN_BRICK = plain("sun_brick", () -> stone(MapColor.GOLD, 2.4f));
+    public static final DeferredBlock<Block> CRACKED_SUN_BRICK = plain("cracked_sun_brick", () -> stone(MapColor.GOLD, 2));
+    public static final DeferredBlock<Block> CARVED_SUN_BRICK = plain("carved_sun_brick", () -> stone(MapColor.GOLD, 2.4f));
+    public static final DeferredBlock<Block> SUN_LAMP = plain("sun_lamp", () -> stone(MapColor.GOLD, 2).lightLevel(s -> 14));
+    public static final DeferredBlock<RotatedPillarBlock> SUN_PILLAR = block("sun_pillar", () -> new RotatedPillarBlock(stone(MapColor.GOLD, 2.4f)));
+    public static final DeferredBlock<StairBlock> SUN_BRICK_STAIRS = block("sun_brick_stairs", () -> new StairBlock(SUN_BRICK.get().defaultBlockState(), stone(MapColor.GOLD, 2.4f)));
+    public static final DeferredBlock<Block> RUNE_BLOCK = plain("rune_block", () -> stone(MapColor.TERRACOTTA_RED, 2.4f).lightLevel(s -> 5));
+    public static final DeferredBlock<RuinBlocks.Crumbling> CRUMBLING_BRICK = block("crumbling_brick", () -> new RuinBlocks.Crumbling(stone(MapColor.GOLD, 0.6f)));
+    public static final DeferredBlock<RuinBlocks.Vent> VENT_TILE = block("vent_tile", () -> new RuinBlocks.Vent(stone(MapColor.COLOR_CYAN, 2)));
+    public static final DeferredBlock<RuinBlocks.Sarcophagus> SARCOPHAGUS = block("sarcophagus", () -> new RuinBlocks.Sarcophagus(stone(MapColor.TERRACOTTA_RED, 2.4f).noOcclusion()));
+    public static final DeferredBlock<RuinBlocks.Urn> CLAY_URN = block("clay_urn", () -> new RuinBlocks.Urn(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).instabreak().sound(SoundType.DECORATED_POT).noOcclusion().pushReaction(PushReaction.DESTROY)));
+    public static final DeferredBlock<Block> PLATING = plain("rocket_plating", () -> metal(4));
+
     public static final DeferredBlock<Block> TITANIUM_BLOCK = plain("titanium_block", () -> metal(5));
     public static final DeferredBlock<Block> HULL = plain("hull_plating", () -> metal(3));
     public static final DeferredBlock<StairBlock> HULL_STAIRS = block("hull_stairs", () -> new StairBlock(HULL.get().defaultBlockState(), metal(3)));
@@ -213,6 +227,7 @@ public final class Mars {
     public static final DeferredItem<Item> SUN_IDOL = ITEMS.register("sun_idol", () -> new MarsItems.Find(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> CLAY_DOLL = ITEMS.register("clay_doll", () -> new MarsItems.Find(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<Item> ANCIENT_COIN = ITEMS.register("ancient_coin", () -> new MarsItems.Find(new Item.Properties()));
+    public static final DeferredItem<Item> BREATH_AMULET = ITEMS.register("breath_amulet", () -> new MarsItems.Find(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     public static final DeferredItem<Item> ROVER_WHEEL = ITEMS.registerSimpleItem("rover_wheel");
     public static final DeferredItem<Item> ROVER_CHASSIS = ITEMS.registerSimpleItem("rover_chassis");
     public static final DeferredItem<Item> ROVER_BATTERY = ITEMS.registerSimpleItem("rover_battery");
@@ -285,6 +300,9 @@ public final class Mars {
     // ---------------------------------------------------------------- генерация
     public static final DeferredHolder<StructureType<?>, StructureType<AncientBase>> BASE_TYPE = STRUCTURES.register("ancient_base", () -> () -> AncientBase.CODEC);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> BASE_PIECE = PIECES.register("ancient_base", () -> (context, tag) -> new AncientBase.Piece(tag));
+
+    public static final DeferredHolder<StructureType<?>, StructureType<Ruins>> RUIN_TYPE = STRUCTURES.register("ruin", () -> () -> Ruins.CODEC);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> RUIN_PIECE = PIECES.register("ruin", () -> (context, tag) -> new Ruins.Piece(tag));
 
     private static void feature(String name, MarsFeatures.Builder builder) {
         FEATURES.register(name, () -> new MarsFeatures.CodeFeature(NoneFeatureConfiguration.CODEC, builder));

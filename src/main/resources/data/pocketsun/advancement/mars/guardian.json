@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:breath_amulet"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.guardian"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.guardian.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:breath_amulet"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/sun_temple"
+}

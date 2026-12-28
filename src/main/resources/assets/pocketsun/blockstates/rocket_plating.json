@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "pocketsun:block/rocket_plating",
+    "weight": 7
+   },
+   {
+    "model": "pocketsun:block/rocket_plating_1"
+   },
+   {
+    "model": "pocketsun:block/rocket_plating_2"
+   }
+  ]
+ }
+}

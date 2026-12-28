@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "pocketsun:block/sun_brick",
+    "weight": 6
+   },
+   {
+    "model": "pocketsun:block/sun_brick_1"
+   },
+   {
+    "model": "pocketsun:block/sun_brick_2"
+   }
+  ]
+ }
+}

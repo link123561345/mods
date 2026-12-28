@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " S ",
+  "SAS",
+  " S "
+ ],
+ "key": {
+  "S": {
+   "item": "pocketsun:sun_brick"
+  },
+  "A": {
+   "item": "pocketsun:aurorite_crystal"
+  }
+ },
+ "result": {
+  "id": "pocketsun:sun_lamp",
+  "count": 2
+ }
+}

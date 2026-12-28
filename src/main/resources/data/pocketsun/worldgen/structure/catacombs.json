@@ -1,0 +1,8 @@
+{
+ "type": "pocketsun:ruin",
+ "kind": "catacombs",
+ "biomes": "#pocketsun:has_catacombs",
+ "step": "underground_structures",
+ "spawn_overrides": {},
+ "terrain_adaptation": "none"
+}

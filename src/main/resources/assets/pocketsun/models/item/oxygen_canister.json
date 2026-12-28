@@ -2,5 +2,31 @@
  "parent": "minecraft:item/generated",
  "textures": {
   "layer0": "pocketsun:item/oxygen_canister"
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "pocketsun:drained": 0.2
+   },
+   "model": "pocketsun:item/oxygen_canister_1"
+  },
+  {
+   "predicate": {
+    "pocketsun:drained": 0.45
+   },
+   "model": "pocketsun:item/oxygen_canister_2"
+  },
+  {
+   "predicate": {
+    "pocketsun:drained": 0.7
+   },
+   "model": "pocketsun:item/oxygen_canister_3"
+  },
+  {
+   "predicate": {
+    "pocketsun:drained": 0.95
+   },
+   "model": "pocketsun:item/oxygen_canister_4"
+  }
+ ]
 }

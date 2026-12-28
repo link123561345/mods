@@ -72,7 +72,11 @@ public final class MarsClient {
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
+        Haze.tick(mc, onMars() && mc.player != null);
+        ItemMotion.tick(mc);
         if (!onMars() || mc.player == null) {
+            Tracks.clear();
+            shown = -1;
             status = null;
             storm = 0;
             return;
@@ -81,6 +85,9 @@ public final class MarsClient {
         // в пещере и под крышей буря почти не видна
         BlockPos eye = BlockPos.containing(mc.player.getEyePosition());
         float open = mc.level.getBrightness(LightLayer.SKY, eye) / 15f;
+        Haze.open += (Math.min(1, open * 1.6f) - Haze.open) * 0.06f;
+        Tracks.tick(mc);
+        if (status != null) shown = shown < 0 || Math.abs(status.air() - shown) < 60 ? status.air() : shown + (status.air() - shown) * 0.12f;
         float want = status != null && status.storm() ? open * open : 0;
         storm += (want - storm) * 0.03f;
         if (storm > 0.05f) {
@@ -97,6 +104,16 @@ public final class MarsClient {
             Sounds.play("storm", SoundSource.WEATHER, 0.25f + 0.75f * Math.max(storm, open * 0.6f));
             wind = 150;
         }
+    }
+
+    /** Запас воздуха на экране: после вдоха столбик поднимается плавно. */
+    private static float shown = -1;
+
+    @SubscribeEvent
+    public static void level(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
+        if (!onMars()) return;
+        if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES) Tracks.render(event);
+        if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL) Haze.render(event, storm);
     }
 
     // пылевой смерч: положение, направление, остаток жизни
@@ -163,7 +180,14 @@ public final class MarsClient {
 
     @SubscribeEvent
     public static void fog(ViewportEvent.RenderFog event) {
-        if (!onMars() || storm < 0.01f) return;
+        if (!onMars()) return;
+        // без своего шейдера дымку изображает обычный туман
+        if (storm < 0.01f && Haze.on() && Haze.open > 0.5f && Haze.shaderpack()) {
+            event.setNearPlaneDistance(event.getFarPlaneDistance() * 0.3f);
+            event.setCanceled(true);
+            return;
+        }
+        if (storm < 0.01f) return;
         float far = event.getFarPlaneDistance(), near = event.getNearPlaneDistance();
         event.setFarPlaneDistance(far + (Math.min(far, 26) - far) * storm);
         event.setNearPlaneDistance(near + (Math.min(near, 1) - near) * storm);
@@ -177,15 +201,22 @@ public final class MarsClient {
         GuiGraphics g = event.getGuiGraphics();
         // пара баллонов слева: пустые, поверх них заполненная часть
         int x = 6, y = 22, w = 44, h = 26;
-        float f = status.air() / (float) Math.max(1, status.max());
+        int air = shown < 0 ? status.air() : Math.round(shown);
+        float f = Math.min(1, air / (float) Math.max(1, status.max()));
+        boolean filling = status.air() - air > 60;
         boolean alarm = !status.safe() && status.air() < 1200;
         boolean blink = alarm && mc.level.getGameTime() / 6 % 2 == 0;
         int full = Math.round((h - 8) * f) + (f > 0 ? 3 : 0);
         g.blit(OXYGEN, x, y, 0, 0, w, h, 60, 52);
         g.blit(OXYGEN, x, y + h - full, 0, 26 + h - full, w, full, 60, 52);
-        int seconds = status.air() / 20;
+        // при вдохе по баллонам бегут пузырьки
+        if (filling) for (int k = 0; k < 6; k++) {
+            int rise = (int) ((mc.level.getGameTime() * 2 + k * 9) % Math.max(4, h - 8)), bx = x + (k % 2 == 0 ? 6 : 28) + k * 5 % 11;
+            g.fill(bx, y + h - 4 - rise, bx + 1, y + h - 3 - rise, 0xE0F2FFFF);
+        }
+        int seconds = air / 20;
         String text = status.safe() ? Math.round(f * 100) + "%" : String.format("%d:%02d", seconds / 60, seconds % 60);
-        int color = blink ? 0xFFFF5040 : status.safe() ? 0xFF58FF8C : 0xFFC0FBFF;
+        int color = blink ? 0xFFFF5040 : filling ? 0xFF7CE8FF : status.safe() ? 0xFF58FF8C : 0xFFC0FBFF;
         g.drawString(mc.font, text, x + (w - mc.font.width(text)) / 2, y + h + 2, color);
         if (status.storm()) g.fill(x + 8, y + h + 13, x + w - 8, y + h + 15, mc.level.getGameTime() / 8 % 2 == 0 ? 0xFFF0A830 : 0xFF6A4A18);
         if (alarm && status.air() > 0 || status.air() == 0) {
@@ -319,6 +350,16 @@ public final class MarsClient {
             if (event.getPackType() != net.minecraft.server.packs.PackType.CLIENT_RESOURCES || !net.neoforged.fml.ModList.get().isLoaded("ad_astra")) return;
             event.addPackFinders(Mars.id("resourcepacks/ad_astra_mars"), net.minecraft.server.packs.PackType.CLIENT_RESOURCES, Component.literal("Pocket Sun: Ad Astra Mars"),
                     net.minecraft.server.packs.repository.PackSource.BUILT_IN, true, net.minecraft.server.packs.repository.Pack.Position.TOP);
+        }
+
+        @SubscribeEvent
+        public static void setup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
+            event.enqueueWork(ItemMotion::properties);
+        }
+
+        @SubscribeEvent
+        public static void motions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+            ItemMotion.register(event);
         }
 
         @SubscribeEvent

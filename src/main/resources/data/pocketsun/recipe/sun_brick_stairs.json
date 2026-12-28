@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "S  ",
+  "SS ",
+  "SSS"
+ ],
+ "key": {
+  "S": {
+   "item": "pocketsun:sun_brick"
+  }
+ },
+ "result": {
+  "id": "pocketsun:sun_brick_stairs",
+  "count": 4
+ }
+}

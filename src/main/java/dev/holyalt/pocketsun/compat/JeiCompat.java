@@ -56,6 +56,8 @@ public class JeiCompat implements IModPlugin {
         info(registration, Mars.GENERATOR.get(), "oxygen");
         info(registration, Mars.DATA_CRYSTAL.get(), "crystal");
         info(registration, Mars.OXYFRUIT.get(), "oxyfruit");
+        info(registration, Mars.BREATH_AMULET.get(), "amulet");
+        info(registration, Mars.CLAY_URN.get(), "urn");
         for (var plant : List.of(Mars.EMBER_BLOOM, Mars.NIGHT_BELL, Mars.RUST_FERN, Mars.OXY_BUSH)) info(registration, plant.get(), "plant");
         info(registration, Mars.HYDROPONIC.get(), "hydroponic");
         info(registration, Mars.SCANNER.get(), "scanner");

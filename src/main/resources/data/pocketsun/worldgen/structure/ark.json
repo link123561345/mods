@@ -1,0 +1,8 @@
+{
+ "type": "pocketsun:ruin",
+ "kind": "ark",
+ "biomes": "#pocketsun:has_ark",
+ "step": "surface_structures",
+ "spawn_overrides": {},
+ "terrain_adaptation": "none"
+}

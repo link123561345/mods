@@ -84,6 +84,24 @@
    {
     "name": "pocketsun:music_mars",
     "stream": true
+   },
+   {
+    "name": "pocketsun:mars_song_1",
+    "stream": true,
+    "weight": 2,
+    "volume": 0.8
+   },
+   {
+    "name": "pocketsun:mars_song_2",
+    "stream": true,
+    "weight": 2,
+    "volume": 0.8
+   },
+   {
+    "name": "pocketsun:mars_song_3",
+    "stream": true,
+    "weight": 2,
+    "volume": 0.8
    }
   ]
  },

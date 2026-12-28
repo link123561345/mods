@@ -1,0 +1,129 @@
+{
+ "type": "minecraft:block",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:alternatives",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "pocketsun:clay_urn",
+       "conditions": [
+        {
+         "condition": "minecraft:match_tool",
+         "predicate": {
+          "predicates": {
+           "minecraft:enchantments": [
+            {
+             "enchantments": "minecraft:silk_touch",
+             "levels": {
+              "min": 1
+             }
+            }
+           ]
+          }
+         }
+        }
+       ]
+      },
+      {
+       "type": "minecraft:group",
+       "children": [
+        {
+         "type": "minecraft:empty",
+         "weight": 34
+        },
+        {
+         "type": "minecraft:item",
+         "name": "pocketsun:ancient_coin",
+         "weight": 26,
+         "functions": [
+          {
+           "function": "minecraft:set_count",
+           "count": {
+            "type": "minecraft:uniform",
+            "min": 1,
+            "max": 3
+           }
+          }
+         ]
+        },
+        {
+         "type": "minecraft:item",
+         "name": "minecraft:brick",
+         "weight": 20,
+         "functions": [
+          {
+           "function": "minecraft:set_count",
+           "count": {
+            "type": "minecraft:uniform",
+            "min": 1,
+            "max": 3
+           }
+          }
+         ]
+        },
+        {
+         "type": "minecraft:item",
+         "name": "minecraft:bone",
+         "weight": 12,
+         "functions": [
+          {
+           "function": "minecraft:set_count",
+           "count": {
+            "type": "minecraft:uniform",
+            "min": 1,
+            "max": 2
+           }
+          }
+         ]
+        },
+        {
+         "type": "minecraft:item",
+         "name": "pocketsun:oxyfruit",
+         "weight": 8,
+         "functions": [
+          {
+           "function": "minecraft:set_count",
+           "count": {
+            "type": "minecraft:uniform",
+            "min": 1,
+            "max": 2
+           }
+          }
+         ]
+        },
+        {
+         "type": "minecraft:item",
+         "name": "pocketsun:clay_doll",
+         "weight": 6,
+         "functions": []
+        },
+        {
+         "type": "minecraft:item",
+         "name": "pocketsun:aurorite_crystal",
+         "weight": 6,
+         "functions": []
+        },
+        {
+         "type": "minecraft:item",
+         "name": "pocketsun:sun_idol",
+         "weight": 2,
+         "functions": []
+        },
+        {
+         "type": "minecraft:item",
+         "name": "pocketsun:star_shard",
+         "weight": 1,
+         "functions": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

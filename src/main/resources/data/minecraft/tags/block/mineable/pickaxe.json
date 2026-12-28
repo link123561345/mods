@@ -54,6 +54,17 @@
   "pocketsun:mars_lapis_ore",
   "pocketsun:mars_emerald_ore",
   "pocketsun:mars_quartz_ore",
-  "pocketsun:assembly_table"
+  "pocketsun:assembly_table",
+  "pocketsun:sun_brick",
+  "pocketsun:cracked_sun_brick",
+  "pocketsun:carved_sun_brick",
+  "pocketsun:sun_lamp",
+  "pocketsun:rune_block",
+  "pocketsun:vent_tile",
+  "pocketsun:sun_pillar",
+  "pocketsun:rocket_plating",
+  "pocketsun:sun_brick_stairs",
+  "pocketsun:sarcophagus",
+  "pocketsun:crumbling_brick"
  ]
 }

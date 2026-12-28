@@ -1,0 +1,14 @@
+{
+ "structures": [
+  {
+   "structure": "pocketsun:sun_temple",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "salt": 90412277,
+  "spacing": 30,
+  "separation": 13
+ }
+}

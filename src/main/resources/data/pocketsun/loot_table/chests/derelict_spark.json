@@ -38,21 +38,112 @@
    ]
   },
   {
-   "rolls": 1,
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 1,
+    "max": 2
+   },
    "entries": [
-    {
-     "type": "minecraft:empty",
-     "weight": 3
-    },
     {
      "type": "minecraft:item",
      "name": "pocketsun:earth_record",
-     "weight": 2,
+     "weight": 1,
      "functions": [
       {
        "function": "minecraft:set_components",
        "components": {
-        "pocketsun:record": 4
+        "pocketsun:record": 9
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "pocketsun:earth_record",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "pocketsun:record": 10
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "pocketsun:earth_record",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "pocketsun:record": 11
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "pocketsun:earth_record",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "pocketsun:record": 12
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "pocketsun:earth_record",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "pocketsun:record": 13
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "pocketsun:earth_record",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "pocketsun:record": 14
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "pocketsun:earth_record",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "pocketsun:record": 15
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "pocketsun:earth_record",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "pocketsun:record": 16
        }
       }
      ]
