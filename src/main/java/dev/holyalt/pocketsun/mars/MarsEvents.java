@@ -84,6 +84,14 @@ public final class MarsEvents {
         if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.storm > 0));
     }
 
+    /** Водитель чинит и заправляет марсоход, не выходя из него. */
+    @SubscribeEvent
+    public static void service(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem event) {
+        if (!(event.getEntity().getVehicle() instanceof Rover rover) || event.getLevel().isClientSide || !rover.service(event.getEntity(), event.getItemStack())) return;
+        event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        event.setCanceled(true);
+    }
+
     @SubscribeEvent
     public static void level(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Mars.LEVEL || level.players().isEmpty()) return;

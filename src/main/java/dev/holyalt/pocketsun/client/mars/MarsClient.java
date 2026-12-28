@@ -348,7 +348,7 @@ public final class MarsClient {
         @SubscribeEvent
         public static void packs(net.neoforged.neoforge.event.AddPackFindersEvent event) {
             if (event.getPackType() != net.minecraft.server.packs.PackType.CLIENT_RESOURCES || !net.neoforged.fml.ModList.get().isLoaded("ad_astra")) return;
-            event.addPackFinders(Mars.id("resourcepacks/ad_astra_mars"), net.minecraft.server.packs.PackType.CLIENT_RESOURCES, Component.literal("Pocket Sun: Ad Astra Mars"),
+            event.addPackFinders(Mars.id("resourcepacks/ad_astra_mars"), net.minecraft.server.packs.PackType.CLIENT_RESOURCES, Component.literal("Collapse planet: Ad Astra Mars"),
                     net.minecraft.server.packs.repository.PackSource.BUILT_IN, true, net.minecraft.server.packs.repository.Pack.Position.TOP);
         }
 

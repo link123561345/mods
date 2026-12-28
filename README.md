@@ -1,6 +1,6 @@
-# Карманное Солнце 2.5.0 (NeoForge 1.21.1)
+# Collapse planet 2.5.0 (NeoForge 1.21.1)
 
-Готовий мод: `dist/pocketsun-neoforge-1.21.1-2.5.0.jar`
+Готовий мод: `dist/collapse-planet-neoforge-1.21.1-2.5.0.jar`
 
 ## Глава 2: Марс
 

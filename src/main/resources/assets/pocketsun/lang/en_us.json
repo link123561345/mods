@@ -79,7 +79,7 @@
  "biome.pocketsun.lichen_caves": "Lichen Caves",
  "biome.pocketsun.frozen_caves": "Frozen Caves",
  "biome.pocketsun.aurorite_caves": "Aurorite Caves",
- "itemGroup.pocketsun.mars": "Pocket Sun: Mars",
+ "itemGroup.pocketsun.mars": "Collapse planet: Mars",
  "pocketsun.chapter2": "CHAPTER 2: MARS",
  "pocketsun.chapter2.sub": "We made it.",
  "pocketsun.air.low": "Oxygen is running out!",
@@ -350,5 +350,13 @@
  "pocketsun.record.15.title": "For Mum",
  "pocketsun.record.15.text": "This is against the rules, but the channel is free anyway. Mum, I will not make it home. The roads are jammed and the sky is already white. Remember how you taught me to find Mars? The red dot above the barn roof. I am looking at it now. Look at it too. There, we are together.",
  "pocketsun.record.16.title": "Eleven Lights",
- "pocketsun.record.16.text": "The predecessors' archive, last frame. Eleven lights leaving towards Earth. I checked the date. A hundred thousand years later the first cave paintings appear here: people, animals and a circle with rays. We thought it was the sun. What if it was a warning?"
+ "pocketsun.record.16.text": "The predecessors' archive, last frame. Eleven lights leaving towards Earth. I checked the date. A hundred thousand years later the first cave paintings appear here: people, animals and a circle with rays. We thought it was the sun. What if it was a warning?",
+ "pocketsun.rover.hud.speed": "%s km/h",
+ "pocketsun.rover.hud.hull_low": "Needs repair",
+ "pocketsun.rover.hud.charge_low": "Low charge",
+ "pocketsun.rover.hud.sun": "Solar charging",
+ "pocketsun.rover.hud.drive": "Air supplied",
+ "pocketsun.rover.hud.search": "Searching",
+ "pocketsun.rover.hud.idle": "Parked",
+ "pocketsun.rover.controls.nomad2": "While driving: a fuel cell charges it, an iron plate repairs it"
 }

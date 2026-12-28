@@ -100,6 +100,7 @@ public class Rover extends PathfinderMob {
     public final Kind kind;
     private boolean looted;
     private int pause = 100;
+    private Vec3 spot = Vec3.ZERO;
     private final SimpleContainer cargo = new SimpleContainer(27) {
         @Override
         public boolean stillValid(Player player) {
@@ -169,7 +170,10 @@ public class Rover extends PathfinderMob {
         if (tickCount % 20 == 0) {
             int gain = level().isDay() && level().canSeeSky(blockPosition().above(2)) ? kind.solar * 8 : 0;
             boolean stormy = level().dimension() == Mars.LEVEL && MarsData.get(getServer()).storm > 0;
-            int cost = ridden ? 24 : working() ? 14 : 0;
+            boolean moving = position().subtract(spot).horizontalDistanceSqr() > 0.5;
+            spot = position();
+            // стоящая машина почти не тратит заряд, езда опустошает батарею примерно за десять минут
+            int cost = ridden ? moving ? 40 : 6 : working() ? 14 : 0;
             energy(energy() + (stormy ? gain / 6 : gain) - cost);
         }
         if (!working() || kind == Kind.NOMAD || --pause > 0) return;
@@ -233,20 +237,11 @@ public class Rover extends PathfinderMob {
             open(player);
             return InteractionResult.CONSUME;
         }
-        if (held.is(Mars.FUEL_CELL.get()) && energy() < FULL - 1000) {
-            held.consume(1, player);
-            energy(energy() + 12000);
-            playSound(SoundEvents.RESPAWN_ANCHOR_CHARGE, 0.8f, 1.4f);
-            say(player, "energy");
-        } else if (held.is(Mars.IRON_PLATE.get()) && getHealth() < getMaxHealth()) {
-            held.consume(1, player);
-            heal(15);
-            playSound(SoundEvents.IRON_GOLEM_REPAIR, 1, 1.2f);
-        } else if (kind == Kind.NOMAD) {
+        if (service(player, held)) return InteractionResult.CONSUME;
+        if (kind == Kind.NOMAD) {
             if (player.isSecondaryUseActive()) open(player);
             else {
                 player.startRiding(this);
-                say(player, "energy");
             }
         } else if (player.isSecondaryUseActive()) {
             entityData.set(WORKING, !working());
@@ -256,6 +251,25 @@ public class Rover extends PathfinderMob {
             say(player, working() ? "work" : "stop");
         } else open(player);
         return InteractionResult.CONSUME;
+    }
+
+    /** Заправка топливным элементом и починка железной пластиной. Работает и с места водителя. */
+    public boolean service(Player player, ItemStack held) {
+        if (derelict()) return false;
+        if (held.is(Mars.FUEL_CELL.get()) && energy() < FULL - 1000) {
+            held.consume(1, player);
+            energy(energy() + 12000);
+            playSound(SoundEvents.RESPAWN_ANCHOR_CHARGE, 0.8f, 1.4f);
+            if (getFirstPassenger() != player) say(player, "energy");
+            return true;
+        }
+        if (held.is(Mars.IRON_PLATE.get()) && getHealth() < getMaxHealth()) {
+            held.consume(1, player);
+            heal(15);
+            playSound(SoundEvents.IRON_GOLEM_REPAIR, 1, 1.2f);
+            return true;
+        }
+        return false;
     }
 
     private void say(Player player, String key) {
@@ -412,6 +426,7 @@ public class Rover extends PathfinderMob {
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
             lines.add(Component.translatable("item.pocketsun." + kind.id + ".tip").withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable(kind == Kind.NOMAD ? "pocketsun.rover.controls.nomad" : "pocketsun.rover.controls").withStyle(ChatFormatting.DARK_AQUA));
+            if (kind == Kind.NOMAD) lines.add(Component.translatable("pocketsun.rover.controls.nomad2").withStyle(ChatFormatting.DARK_AQUA));
         }
     }
 }

@@ -29,7 +29,11 @@ advancement.pocketsun.catacombs|Под красной землёй|Beneath the R
 advancement.pocketsun.catacombs.desc|Спуститесь в катакомбы|Go down into the catacombs|Спустіться в катакомби
 advancement.pocketsun.guardian|Последний приказ|The Last Order|Останній наказ
 advancement.pocketsun.guardian.desc|Победите Верховного стража и заберите его амулет|Defeat a High Sentinel and take its amulet|Переможіть Верховного стража і заберіть його амулет""")
+for k in ("itemGroup.pocketsun.mars",): T[k] = ("Collapse planet: Марс", "Collapse planet: Mars", "Collapse planet: Марс")
 P = {
+"rover.hud.speed": ("%s км/ч", "%s km/h", "%s км/год"), "rover.hud.hull_low": ("Нужна починка", "Needs repair", "Потрібен ремонт"), "rover.hud.charge_low": ("Мало заряда", "Low charge", "Мало заряду"), "rover.hud.sun": ("Зарядка от солнца", "Solar charging", "Заряд від сонця"),
+"rover.hud.drive": ("Воздух есть", "Air supplied", "Повітря є"), "rover.hud.search": ("Ищет руду", "Searching", "Шукає руду"), "rover.hud.idle": ("Стоит", "Parked", "Стоїть"),
+"rover.controls.nomad2": ("За рулём: топливный элемент заряжает, железная пластина чинит", "While driving: a fuel cell charges it, an iron plate repairs it", "За кермом: паливний елемент заряджає, залізна пластина лагодить"),
 "chapter2.sub": ("Мы долетели.", "We made it.", "Ми долетіли."),
 "info.amulet": ("Его носят Верховные стражи. Один охраняет сокровищницу храма Солнца, другой лежит в катакомбах.", "Worn by High Sentinels. One guards the treasury of a sun temple, another waits in the catacombs.", "Його носять Верховні стражі. Один охороняє скарбницю храму Сонця, інший чекає в катакомбах."),
 "info.urn": ("Стоит в храмах, ковчегах и катакомбах. Внутри бывают монеты и находки. Шёлковое касание сохранит её целой.", "Found in temples, arks and catacombs. May hold coins and finds. Silk Touch keeps it whole.", "Стоїть у храмах, ковчегах і катакомбах. Усередині бувають монети та знахідки. Шовковий дотик збереже її цілою."),

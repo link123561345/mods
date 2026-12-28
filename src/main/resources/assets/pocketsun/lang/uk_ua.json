@@ -79,7 +79,7 @@
  "biome.pocketsun.lichen_caves": "Лишайникові печери",
  "biome.pocketsun.frozen_caves": "Крижані печери",
  "biome.pocketsun.aurorite_caves": "Авророві печери",
- "itemGroup.pocketsun.mars": "Кишенькове Сонце: Марс",
+ "itemGroup.pocketsun.mars": "Collapse planet: Марс",
  "pocketsun.chapter2": "РОЗДІЛ 2: МАРС",
  "pocketsun.chapter2.sub": "Ми долетіли.",
  "pocketsun.air.low": "Кисень закінчується!",
@@ -350,5 +350,13 @@
  "pocketsun.record.15.title": "Для мами",
  "pocketsun.record.15.text": "Це не за статутом, але канал усе одно вільний. Мамо, я не встигаю приїхати. Дороги стоять, а небо вже біле. Пам'ятаєш, ти вчила мене знаходити Марс? Червона цятка над дахом сараю. Я зараз дивлюся на неї. Подивися й ти. От ми й разом.",
  "pocketsun.record.16.title": "Одинадцять вогнів",
- "pocketsun.record.16.text": "Архів попередників, кадр останній. Одинадцять вогнів ідуть у бік Землі. Я звірила дату. Через сто тисяч років після неї в нас з'являються перші малюнки в печерах: люди, звірі та коло з променями. Ми думали, це сонце. А якщо це попередження?"
+ "pocketsun.record.16.text": "Архів попередників, кадр останній. Одинадцять вогнів ідуть у бік Землі. Я звірила дату. Через сто тисяч років після неї в нас з'являються перші малюнки в печерах: люди, звірі та коло з променями. Ми думали, це сонце. А якщо це попередження?",
+ "pocketsun.rover.hud.speed": "%s км/год",
+ "pocketsun.rover.hud.hull_low": "Потрібен ремонт",
+ "pocketsun.rover.hud.charge_low": "Мало заряду",
+ "pocketsun.rover.hud.sun": "Заряд від сонця",
+ "pocketsun.rover.hud.drive": "Повітря є",
+ "pocketsun.rover.hud.search": "Шукає руду",
+ "pocketsun.rover.hud.idle": "Стоїть",
+ "pocketsun.rover.controls.nomad2": "За кермом: паливний елемент заряджає, залізна пластина лагодить"
 }
