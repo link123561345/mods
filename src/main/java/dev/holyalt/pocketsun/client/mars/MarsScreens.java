@@ -260,7 +260,7 @@ public final class MarsScreens {
                 boolean full = got >= need.count();
                 String count = got + "/" + need.count();
                 Component label = need.name() == null ? icon.getHoverName() : Component.translatable(need.name());
-                g.drawString(font, font.plainSubstrByWidth(label.getString(), lw - 34 - font.width(count)), lx + 23, row + 1, full ? 0xFFBFE8C8 : 0xFFDCE4EC, false);
+                g.drawString(font, font.plainSubstrByWidth(label.getString(), lw - 30 - font.width(count)), lx + 23, row + 1, full ? 0xFFBFE8C8 : 0xFFDCE4EC, false);
                 g.drawString(font, count, lx + lw - 5 - font.width(count), row + 1, full ? 0xFF58FF8C : 0xFFFFD27A, false);
                 int pw = lw - 28;
                 g.fill(lx + 23, row + 11, lx + 23 + pw, row + 13, 0xFF14121A);

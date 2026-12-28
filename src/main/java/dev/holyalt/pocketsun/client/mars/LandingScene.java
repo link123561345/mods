@@ -270,7 +270,7 @@ public final class LandingScene {
 
         @Override
         public void tick() {
-            if (++age > 300) onClose();
+            if (++age > 160 && pending == null || age > 400) onClose();
         }
 
         @Override
