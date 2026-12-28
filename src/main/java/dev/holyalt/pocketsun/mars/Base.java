@@ -113,7 +113,7 @@ public final class Base {
                 double turn = (Math.atan2(b, a) / Math.PI + 1) * 5;
                 for (int y = 1; y < 9; y++) {
                     if (!in(a, y, b)) continue;
-                    boolean rib = y == 1 || a == 0 || b == 0 || Math.abs(a) == Math.abs(b);
+                    boolean rib = y == 1 || a == 0 || b == 0 || Math.abs(a) == Math.abs(b) && y < 5;
                     Block block = !shell(a, y, b) ? Blocks.AIR : !in(a, y + 1, b) && a == 0 && b == 0 || y == 3 && Math.abs(a) == Math.abs(b) ? Mars.HULL_LIGHT.get() : rib ? Mars.HULL.get() : Mars.HULL_GLASS.get();
                     p.put(a, y, b, block, block == Blocks.AIR ? 2 : (int) (16 + y * 6 + turn));
                 }
@@ -340,7 +340,7 @@ public final class Base {
         protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
             if (!state.getValue(OPEN) || state.getValue(HALF) == DoubleBlockHalf.UPPER) return;
             Vec3 mid = Vec3.atBottomCenterOf(pos);
-            for (Player player : level.players()) if (Math.abs(player.getY() - pos.getY()) < 2.5 && player.position().subtract(mid).horizontalDistance() < 1.3) {
+            for (Player player : level.players()) if (Math.abs(player.getY() - pos.getY()) < 2.5 && player.position().subtract(mid).horizontalDistance() < 1.85) {
                 level.scheduleTick(pos, this, 5);
                 return;
             }
@@ -363,7 +363,7 @@ public final class Base {
             if (!(state.getBlock() instanceof PressureDoor door) || state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER || state.getValue(DoorBlock.OPEN)) continue;
             Vec3 way = Vec3.atBottomCenterOf(p).subtract(player.position());
             double far = way.horizontalDistance();
-            if (far > 2.1 || far > 0.4 && way.normalize().dot(player.getLookAngle().multiply(1, 0, 1).normalize()) < 0.3) continue;
+            if (far > 1.75 || far > 0.4 && way.normalize().dot(player.getLookAngle().multiply(1, 0, 1).normalize()) < 0.3) continue;
             boolean busy = false;
             for (BlockPos q : BlockPos.betweenClosed(p.offset(-4, 0, -4), p.offset(4, 0, 4))) {
                 BlockState other = level.getBlockState(q);
@@ -380,7 +380,7 @@ public final class Base {
 
     // ------------------------------------------------------------------ пульт базы
 
-    public static final int MAP = 33;
+    public static final int MAP = 65;
     private static final Map<UUID, BlockPos> WATCHING = new HashMap<>();
 
     public static class Monitor extends HorizontalDirectionalBlock {

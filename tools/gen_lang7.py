@@ -32,7 +32,8 @@ pocketsun.quake.last|Последний разлом: X %s, Z %s. До него 
 pocketsun.quake.rift|Разлом|The Rift|Розлом
 pocketsun.quake.rift.sub|Планета показывает то, что прятала миллион лет|The planet shows what it hid for a million years|Планета показує те, що ховала мільйон років
 pocketsun.base.air|Воздух|Air|Повітря
-pocketsun.base.sealed|Герметично, %s|Sealed, %s|Герметично, %s
+pocketsun.base.sealed|Герметично|Sealed|Герметично
+pocketsun.base.space|Объём|Volume|Об'єм
 pocketsun.base.open|Утечка|Leak|Витік
 pocketsun.base.ice|Льда на|Ice for|Льоду на
 pocketsun.base.power|Заряд|Charge|Заряд

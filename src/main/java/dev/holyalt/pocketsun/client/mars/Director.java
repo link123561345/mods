@@ -91,7 +91,7 @@ public final class Director {
         if (cut.kind() == 5) {
             // сбоку от трещины, с той стороны, где вид свободнее
             double line = Math.toRadians(cut.a() / 100), far = cut.a() % 100 * 0.75 + 13;
-            angle = Shots.pick(new double[]{line + 1.25, line - 1.9, line + 1.9, line - 1.25}, a -> new Vec3[]{Shots.around(center, a, far, 9), center, Shots.around(center, a + 0.4, far * 0.8, 13), center.add(0, 1, 0)});
+            angle = Shots.pick(new double[]{line + 1.25, line - 1.9, line + 1.9, line - 1.25, line + 0.8, line - 2.35}, a -> new Vec3[]{Shots.around(center, a, far, 9), center.add(0, 2, 0), Shots.around(center, a + 0.15, far * 0.95, 10), center.add(0, 2, 0), Shots.around(center, a + 0.4, far * 0.8, 13), center.add(0, 1, 0)});
         }
         camera = new Marker(EntityType.MARKER, mc.level);
         hidden = mc.options.hideGui;
@@ -248,7 +248,7 @@ public final class Director {
             float k = Shots.glide(time / (float) length);
             double far = scene.a() % 100 * 0.75 + 13;
             // сначала низко над равниной, потом вверх, чтобы заглянуть в глубину
-            Shots.place(camera, Shots.around(center, angle + 0.45 * k, far * (1 - 0.42 * k), 3.5 + 13 * k), center.add(0, 1.5 - 7 * k, 0), cut);
+            Shots.place(camera, Shots.around(center, angle + 0.45 * k, far * (1 - 0.42 * k), 9 + 9 * k), center.add(0, 1 - 7 * k, 0), cut);
             Shots.lens(64 - 6 * k, (float) far, 0.25f, cut);
             Shots.body(0.35f, 0, 0, cut);
         } else {

@@ -10,7 +10,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Пульт базы: план сверху, воздух, энергия, растения и прогноз. */
 public class BaseScreen extends Screen {
-    private static final int W = 292, H = 176, CELL = 4;
+    private static final int W = 292, H = 176, CELL = 2;
     private static final int[] TONES = {0, 0xFF1E5C78, 0xFFB090FF, 0xFFF0A830, 0xFF58C860, 0xFFF8D860, 0xFF6A6875};
     private MarsNetwork.BaseState state;
     private int age;
@@ -60,31 +60,31 @@ public class BaseScreen extends Screen {
         int mx = x + 10, my = y + 22, size = Base.MAP * CELL;
         g.fill(mx - 1, my - 1, mx + size + 1, my + size + 1, 0xFF14121A);
         g.fill(mx, my, mx + size, my + size, 0xFF0C2430);
-        for (int k = 0; k < Base.MAP; k += 4) {
+        for (int k = 0; k < Base.MAP; k += 8) {
             g.fill(mx + k * CELL, my, mx + k * CELL + 1, my + size, 0xFF123848);
             g.fill(mx, my + k * CELL, mx + size, my + k * CELL + 1, 0xFF123848);
         }
         // план проявляется сверху вниз лучом, дальше луч медленно ходит по кругу
         float t = age + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
-        int shown = Math.min(Base.MAP, (int) (t * 2.2f));
+        int shown = Math.min(Base.MAP, (int) (t * 4.4f));
         for (int z = 0; z < shown; z++) for (int c = 0; c < Base.MAP; c++) {
             int tone = TONES[state.map()[z * Base.MAP + c]];
             if (tone == 0) continue;
             int px = mx + c * CELL, py = my + z * CELL;
             g.fill(px, py, px + CELL, py + CELL, tone);
-            g.fill(px, py, px + CELL, py + 1, 0x30FFFFFF);
         }
         int beam = my + (int) (t * 2.2f * CELL % (size + 60));
         if (beam < my + size) g.fill(mx, beam, mx + size, beam + 1, 0x907CE8FF);
         // вы здесь
         int half = Base.MAP / 2 * CELL;
-        if ((age / 8 & 1) == 0) g.fill(mx + half, my + half, mx + half + CELL, my + half + CELL, 0xFFFFFFFF);
+        if ((age / 8 & 1) == 0) g.fill(mx + half - 1, my + half - 1, mx + half + CELL + 1, my + half + CELL + 1, 0xFFFFFFFF);
         // показания
         int tx = x + 152, ty = y + 22, w = W - 162;
         MarsUi.inset(g, tx, ty, w, size);
         tx += 6;
         ty += 5;
-        ty = line(g, tx, ty, "air", state.sealed() ? Component.translatable("pocketsun.base.sealed", v[0]) : Component.translatable("pocketsun.base.open"), state.sealed() ? 0xFF58FF8C : 0xFFFF7A5C);
+        ty = line(g, tx, ty, "air", state.sealed() ? Component.translatable("pocketsun.base.sealed") : Component.translatable("pocketsun.base.open"), state.sealed() ? 0xFF58FF8C : 0xFFFF7A5C);
+        if (state.sealed()) ty = line(g, tx, ty, "space", Component.literal(v[0] + " м³"), 0xFFE4E4EA);
         ty = line(g, tx, ty, "ice", Component.literal(v[1] > 0 ? clock(v[1]) : "0:00"), v[1] > 600 ? 0xFFC0FBFF : 0xFFFF7A5C);
         float full = v[3] == 0 ? 0 : v[2] / (float) v[3];
         g.drawString(font, Component.translatable("pocketsun.base.power"), tx, ty, 0xFF8B8994, false);
@@ -92,7 +92,7 @@ public class BaseScreen extends Screen {
         int bar = (int) (68 * MenuMotion.smooth("base_power", full, 0.85f));
         g.fill(tx + 50, ty + 1, tx + 50 + bar, ty + 7, 0xFF2A8CC0);
         g.fill(tx + 50, ty + 1, tx + 50 + bar, ty + 3, 0xFF7CE8FF);
-        ty += 13;
+        ty += 12;
         int flow = v[4] - v[5];
         ty = line(g, tx, ty, "flow", Component.literal("+" + v[4] + " / -" + v[5]), flow >= 0 ? 0xFF58FF8C : 0xFFF8B456);
         if (flow < 0 && v[2] > 0) ty = line(g, tx, ty, "left", Component.literal(clock(v[2] * 5 / -flow)), 0xFFF8B456);
@@ -108,6 +108,6 @@ public class BaseScreen extends Screen {
         int room = W - 176 - font.width(name);
         String text = font.plainSubstrByWidth(value.getString(), room);
         g.drawString(font, text, x + W - 172 - font.width(text), y, color, false);
-        return y + 13;
+        return y + 12;
     }
 }

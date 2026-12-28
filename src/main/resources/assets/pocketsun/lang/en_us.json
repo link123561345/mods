@@ -525,7 +525,7 @@
  "pocketsun.quake.rift": "The Rift",
  "pocketsun.quake.rift.sub": "The planet shows what it hid for a million years",
  "pocketsun.base.air": "Air",
- "pocketsun.base.sealed": "Sealed, %s",
+ "pocketsun.base.sealed": "Sealed",
  "pocketsun.base.open": "Leak",
  "pocketsun.base.ice": "Ice for",
  "pocketsun.base.power": "Charge",
@@ -550,5 +550,6 @@
  "pocketsun.guide.13.title": "Your Own Base",
  "pocketsun.guide.13.text": "A folding dome opens by itself on level ground: air, a bed, a monitor inside and a solar field behind the wall. The greenhouse only needs seeds. A tunnel joins domes. The pressure door opens on its own, and its two doors are never open together. A battery bank keeps the lights on at night and in storms. A grow lamp speeds up crops. Put a drill on the ground with a chest beside it. Remember to add ice.",
  "pocketsun.guide.14.title": "Marsquakes",
- "pocketsun.guide.14.text": "First comes a distant rumble, then the tremors. The plain splits open, and beneath lies a cavern with ore and depth crystals. They are found nowhere else: drills are made from them, and they burn longer than coal. Stones fall in caves, so go outside during a quake. Rifts avoid domes, the rocket and ancient buildings. A seismograph warns you half a minute ahead, sends a redstone signal and tells where the last rift is."
+ "pocketsun.guide.14.text": "First comes a distant rumble, then the tremors. The plain splits open, and beneath lies a cavern with ore and depth crystals. They are found nowhere else: drills are made from them, and they burn longer than coal. Stones fall in caves, so go outside during a quake. Rifts avoid domes, the rocket and ancient buildings. A seismograph warns you half a minute ahead, sends a redstone signal and tells where the last rift is.",
+ "pocketsun.base.space": "Volume"
 }
