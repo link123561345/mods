@@ -18,7 +18,7 @@ import org.joml.Vector3f;
 
 /** Лавовый фонтан извержения. Светит сквозь туман, поэтому виден издалека: обычные частицы в нём тонут. */
 final class Fountain {
-    private static final ResourceLocation GLOW = ResourceLocation.withDefaultNamespace("textures/particle/flash.png");
+    private static final ResourceLocation GLOW = ResourceLocation.fromNamespaceAndPath("pocketsun", "textures/misc/lava_glow.png");
     private static final int DROPS = 170;
 
     private static float hash(int n) {
@@ -48,7 +48,7 @@ final class Fountain {
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         // выброс идёт толчками
         float beat = 0.72f + 0.28f * (float) Math.sin(time * 1.7f) * (float) Math.sin(time * 0.63f + 1);
-        glow(b, left, up, x, y + 4, z, 30 + 3 * (float) Math.sin(time * 11), 1, 0.36f, 0.10f, 0.34f * power);
+        glow(b, left, up, x, y + 4, z, 42 + 3 * (float) Math.sin(time * 11), 1, 0.36f, 0.10f, 0.45f * power);
         glow(b, left, up, x, y + 2, z, 13, 1, 0.70f, 0.30f, 0.70f * power * beat);
         for (int i = 0; i < DROPS; i++) {
             float life = 2.3f + 2.2f * hash(i * 3 + 1), turn = time / life + hash(i * 7 + 2), k = turn - (float) Math.floor(turn), t = k * life;

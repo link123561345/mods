@@ -11,7 +11,7 @@ def plates(p, seed):                                            # плоские
     a = soft(p[1:5], seed, 0, .55)
     for k in range(2): a = np.rot90(crack(a, seed+7*k, p[0], p[4], 6), 1+k).copy()
     return pits(a, seed+3, 2, .93, 1.04)
-vb = {"venus_basalt": pits(soft(VB, 1001, .1, .9), 1002, 7, .72, 1.12), "venus_rock": plates(VR, 1005), "venus_regolith": pits(soft(VG, 1011, 0, .8), 1012, 6, .82, 1.10), "tessera_rock": crack(soft(TE[:5], 1015, .75, 1.0), 1016, "4c403a", "d8cabe", 6),
+vb = {"venus_basalt": pits(soft(VB, 1001, .1, .9), 1002, 7, .72, 1.12), "venus_rock": plates(VR, 1005), "venus_regolith": pits(soft(VG, 1011, 0, .8), 1012, 6, .82, 1.10), "tessera_rock": crack(soft(TE[:5], 1015, .45, .60), 1016, "5c4e46", "b8a698", 6),
       "sulfur_crust": pits(soft(SU, 1021, 0, .7), 1022, 5, .86, 1.06)}
 a = soft(MF[1:5], 1025, 0, .8); r = _r.Random(1026)
 for _ in range(16): x, y = r.randrange(16), r.randrange(16); a[y, x] = rgb("ffffff"); a[(y+1) % 16, x] = rgb(r.choice(("c8d4ff", "ffe0c4", "d0ffe8")))
@@ -137,3 +137,6 @@ for k, n in enumerate(V_ZONES):
 dump(D+"dimension/venus.json", {"type": i("venus"), "generator": {"type": "minecraft:noise", "settings": i("venus"), "biome_source": {"type": "minecraft:multi_noise", "biomes": ent}}})
 dump(D+"loot_table/chests/venus_probe.json", {"type": "minecraft:chest", "pools": [{"rolls": 1, "entries": [e("data_crystal", 1, 1, 1)]}, {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 5}, "entries": [e("titanium_plate", 4, 2, 6), e("superconductor", 2, 1, 2), e("iridium_ingot", 2, 1, 3), e("coolant_cell", 4, 1, 3), e("earth_record", 2, 1, 1), e("solar_wing", 1, 1, 1)]}]})
 print("venus ok")
+# мягкое свечение лавового фонтана
+y_, x_ = np.mgrid[0:64, 0:64]; d_ = np.hypot(x_-31.5, y_-31.5)/31.5; g_ = np.zeros((64, 64, 4), "uint8"); g_[..., :3] = 255; g_[..., 3] = (np.clip(np.clip(1-d_, 0, 1)**1.8*.75+np.clip(1-d_*2.2, 0, 1)**.7*.45, 0, 1)*255).astype("uint8")
+import os as os_; from PIL import Image as Im_; os_.makedirs(A+"textures/misc", exist_ok=True); Im_.fromarray(g_, "RGBA").save(A+"textures/misc/lava_glow.png"); dump(A+"textures/misc/lava_glow.png.mcmeta", {"texture": {"blur": True, "clamp": True}})
