@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "half=lower": {
+   "model": "pocketsun:block/glass_reed_bottom"
+  },
+  "half=upper": {
+   "model": "pocketsun:block/glass_reed_top"
+  }
+ }
+}

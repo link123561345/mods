@@ -84,6 +84,11 @@ public final class MarsMobs {
     }
 
     @SubscribeEvent
+    public static void rovers(EntityAttributeCreationEvent event) {
+        Mars.ROVERS.values().forEach(type -> event.put(type.get(), Rover.attributes().build()));
+    }
+
+    @SubscribeEvent
     public static void placements(RegisterSpawnPlacementsEvent event) {
         event.register(Mars.CRAWLER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(Mars.SENTINEL.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);

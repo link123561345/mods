@@ -2,9 +2,9 @@
  "parent": "minecraft:block/block",
  "render_type": "minecraft:cutout",
  "textures": {
-  "base": "ad_astra:block/sky_stone",
+  "base": "ad_astra:block/mars_stone",
   "ore": "pocketsun:block/sulfur_ore_overlay",
-  "particle": "ad_astra:block/sky_stone"
+  "particle": "ad_astra:block/mars_stone"
  },
  "elements": [
   {

@@ -1,7 +1,16 @@
 {
  "variants": {
-  "": {
-   "model": "pocketsun:block/ancient_metal"
-  }
+  "": [
+   {
+    "model": "pocketsun:block/ancient_metal",
+    "weight": 5
+   },
+   {
+    "model": "pocketsun:block/ancient_metal_1"
+   },
+   {
+    "model": "pocketsun:block/ancient_metal_2"
+   }
+  ]
  }
 }

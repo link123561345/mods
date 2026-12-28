@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "ptp",
+  "dtd",
+  " d "
+ ],
+ "key": {
+  "p": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "t": {
+   "item": "pocketsun:titanium_block"
+  },
+  "d": {
+   "item": "minecraft:diamond"
+  }
+ },
+ "result": {
+  "id": "pocketsun:drill_head",
+  "count": 1
+ }
+}

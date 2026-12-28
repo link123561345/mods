@@ -1,7 +1,55 @@
 {
  "variants": {
-  "": {
-   "model": "pocketsun:block/mars_cobblestone"
-  }
+  "": [
+   {
+    "model": "pocketsun:block/mars_cobblestone",
+    "weight": 2
+   },
+   {
+    "model": "pocketsun:block/mars_cobblestone",
+    "weight": 2,
+    "y": 90
+   },
+   {
+    "model": "pocketsun:block/mars_cobblestone",
+    "weight": 2,
+    "y": 180
+   },
+   {
+    "model": "pocketsun:block/mars_cobblestone",
+    "weight": 2,
+    "y": 270
+   },
+   {
+    "model": "pocketsun:block/mars_cobblestone_1"
+   },
+   {
+    "model": "pocketsun:block/mars_cobblestone_1",
+    "y": 90
+   },
+   {
+    "model": "pocketsun:block/mars_cobblestone_1",
+    "y": 180
+   },
+   {
+    "model": "pocketsun:block/mars_cobblestone_1",
+    "y": 270
+   },
+   {
+    "model": "pocketsun:block/mars_cobblestone_2"
+   },
+   {
+    "model": "pocketsun:block/mars_cobblestone_2",
+    "y": 90
+   },
+   {
+    "model": "pocketsun:block/mars_cobblestone_2",
+    "y": 180
+   },
+   {
+    "model": "pocketsun:block/mars_cobblestone_2",
+    "y": 270
+   }
+  ]
  }
 }

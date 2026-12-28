@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "cgc",
+  "prp",
+  "psp"
+ ],
+ "key": {
+  "c": {
+   "item": "pocketsun:copper_plate"
+  },
+  "g": {
+   "item": "minecraft:gold_ingot"
+  },
+  "p": {
+   "item": "pocketsun:iron_plate"
+  },
+  "r": {
+   "item": "minecraft:redstone_block"
+  },
+  "s": {
+   "item": "pocketsun:sulfur"
+  }
+ },
+ "result": {
+  "id": "pocketsun:rover_battery",
+  "count": 1
+ }
+}

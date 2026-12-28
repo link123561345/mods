@@ -147,6 +147,14 @@ public class AncientBase extends Structure {
                         else put(x, hall + y, z, Blocks.AIR);
                     }
                 }
+            // клумбы по диагоналям зала
+            for (int x = -7; x <= 7; x++)
+                for (int z = -7; z <= 7; z++) {
+                    double d = Math.sqrt(x * x + z * z);
+                    if (d < 5.6 || d > 7.9 || Math.abs(x) < 4 || Math.abs(z) < 4) continue;
+                    put(x, hall, z, Mars.ANCIENT_SOIL.get());
+                    plant(x, hall + 1, z);
+                }
             // четыре коридора и зала
             int[][] ways = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
             for (int[] w : ways) room(w[0] * 20, w[1] * 20, 6, hall, 6);
@@ -190,6 +198,15 @@ public class AncientBase extends Structure {
                         }
                     }
                 }
+            // остатки сада под куполом
+            for (int x = -8; x <= 8; x++)
+                for (int z = -8; z <= 8; z++) {
+                    double d = Math.sqrt(x * x + z * z);
+                    if (d < 5.4 || d > 8.4 || z < -6 && Math.abs(x) < 3 || x < -5 && Math.abs(z) < 4 || chance(x, 33, z) < 0.3) continue;
+                    put(x, 0, z, Mars.ANCIENT_SOIL.get());
+                    put(x, 1, z, Blocks.AIR);
+                    plant(x, 1, z);
+                }
             for (int[] p : new int[][]{{-7, 1, -2}, {-7, 2, -2}, {-6, 1, 3}, {4, 1, -6}}) put(p[0], p[1], p[2], Mars.ANCIENT_METAL.get());
             chest(-7, 1, 0, "ancient_dome");
         }
@@ -230,12 +247,23 @@ public class AncientBase extends Structure {
             }
         }
 
+        /** Растение на древней почве, если выпал шанс. */
+        private void plant(int x, int y, int z) {
+            double c = chance(x, y + 500, z);
+            if (c > 0.7) return;
+            if (c < 0.12) {
+                BlockState reed = Mars.GLASS_REED.get().defaultBlockState();
+                put(x, y, z, reed);
+                put(x, y + 1, z, reed.setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+            } else put(x, y, z, MarsPlants.any((c - 0.12) / 0.58));
+        }
+
         private void greenhouse(int cx, int y0, int cz) {
             for (int x = -4; x <= 4; x++)
                 for (int z = -4; z <= 4; z++) {
                     if (x % 3 == 0) continue;
-                    put(cx + x, y0 + 1, cz + z, chance(cx + x, 1, cz + z) < 0.3 ? Mars.REGOLITH.get() : Mars.HYDROPONIC.get());
-                    if (chance(cx + x, 2, cz + z) < 0.35) put(cx + x, y0 + 2, cz + z, chance(cx + x, 3, cz + z) < 0.5 ? Blocks.DEAD_BUSH : Mars.LICHEN.get());
+                    put(cx + x, y0 + 1, cz + z, chance(cx + x, 1, cz + z) < 0.2 ? Mars.HYDROPONIC.get() : Mars.ANCIENT_SOIL.get());
+                    if (chance(cx + x, 1, cz + z) >= 0.2) plant(cx + x, y0 + 2, cz + z);
                 }
             chest(cx, y0 + 1, cz - 5, "ancient_greenhouse");
         }

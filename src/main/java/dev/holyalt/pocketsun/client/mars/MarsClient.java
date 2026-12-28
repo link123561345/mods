@@ -327,7 +327,16 @@ public final class MarsClient {
         }
 
         @SubscribeEvent
+        public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+            event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.SPARK), RoverShapes::spark);
+            event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN), RoverShapes::twin);
+            event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.ATLAS), RoverShapes::atlas);
+            event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.NOMAD), RoverShapes::nomad);
+        }
+
+        @SubscribeEvent
         public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+            Mars.ROVERS.forEach((kind, type) -> event.registerEntityRenderer(type.get(), context -> new RoverRenderer(context, kind)));
             event.registerEntityRenderer(Mars.METEOR.get(), MeteorRenderer::new);
             event.registerEntityRenderer(Mars.CRAWLER.get(), context -> new SpiderRenderer<>(context) {
                 @Override

@@ -1,7 +1,16 @@
 {
  "variants": {
-  "": {
-   "model": "pocketsun:block/mars_bricks"
-  }
+  "": [
+   {
+    "model": "pocketsun:block/mars_bricks",
+    "weight": 8
+   },
+   {
+    "model": "pocketsun:block/mars_bricks_1"
+   },
+   {
+    "model": "pocketsun:block/mars_bricks_2"
+   }
+  ]
  }
 }

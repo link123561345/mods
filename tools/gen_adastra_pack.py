@@ -1,7 +1,7 @@
 """Набор ресурсов для установленного Ad Astra. Файлов Ad Astra здесь нет:
 модели только ссылаются на текстуры ad_astra:..., которые загружает сам Ad Astra."""
 import json, os, shutil
-exec(open("tools/gen_style.py").read())
+exec(open("tools/gen_more.py").read())
 PK = R + "resourcepacks/ad_astra_mars/"
 shutil.rmtree(PK, ignore_errors=True)
 PA = PK + "assets/pocketsun/"
@@ -19,12 +19,13 @@ for n, t in (("mars_pillar", "mars_pillar"), ("titanium_pillar", "ostrum_pillar"
 for s_, p in (("_stairs", "stairs"), ("_stairs_inner", "inner_stairs"), ("_stairs_outer", "outer_stairs"), ("_slab", "slab"), ("_slab_top", "slab_top")): m("mars_brick"+s_, p, {k: aa("mars_stone_bricks") for k in ("bottom", "top", "side")})
 m("sulfur_vent", "cube_bottom_top", {"side": aa("sky_stone"), "bottom": aa("sky_stone"), "top": i("block/sulfur_vent_top")})
 # полосы на текстурах не любят случайного поворота
-for n in ("mars_regolith", "mars_sand", "mars_stone"): dump(PA+f"blockstates/{n}.json", {"variants": {"": {"model": i("block/"+n)}}})
+for n in VARIED:
+    if n in cube: dump(PA+f"blockstates/{n}.json", {"variants": {"": {"model": i("block/"+n)}}})
 # руды, которых нет в Ad Astra: их порода и наши самородки поверх
-for n, base, p, s_ in (("mars_copper_ore", "mars_stone", ["2c4a48", "3c7a68", "4fb490", "e8885a", "ffb27e", "ffdcb4"], 2), ("cinnabar_ore", "mars_stone", ["4a0a24", "7c1030", "b81a34", "ea3a40", "ff7a6a", "ffd0c0"], 5),
-                       ("sulfur_ore", "mars_basalt", ["6a5418", "a07c1c", "d0a824", "f0d23c", "fff07a", "ffffd0"], 4), ("helium_ore", "mars_basalt", ["3a2470", "5a3cb0", "8260e4", "b090ff", "dcc8ff", "ffffff"], 7)):
-    full = nuggets(base, p, s_); alpha = (np.abs(full-new[base]).sum(2) > .5).astype(float)
-    dark = (np.abs(full-new[base]*.55).sum(2) < .5) & (alpha > 0); full[dark] = c_(p, 0)*.8
+for n, (p, s_) in ORE3.items():
+    if n in cube: continue
+    base = "mars_stone"; full = ore3(p, s_); alpha = np.array([[ch != "." for ch in r_] for r_ in MASK[s_]], float)
+    full[np.array([[ch == "o" for ch in r_] for r_ in MASK[s_]])] = rgb("6e3f28")
     path = PA+"textures/block/"; os.makedirs(path, exist_ok=True)
     Image.fromarray(np.dstack([np.clip(full, 0, 255), alpha*255]).astype("uint8")).save(path+n+"_overlay.png")
     face = lambda t: {f: {"texture": t, "cullface": f} for f in S4+("up", "down")}

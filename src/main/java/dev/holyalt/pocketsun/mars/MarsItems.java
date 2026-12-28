@@ -27,6 +27,58 @@ public final class MarsItems {
         return stack;
     }
 
+    public static final int RECORDS = 8;
+
+    public static ItemStack record(int number) {
+        ItemStack stack = new ItemStack(Mars.EARTH_RECORD.get());
+        stack.set(Mars.RECORD_NUMBER.get(), number);
+        return stack;
+    }
+
+    /** Запись с Земли из памяти марсохода. */
+    public static class EarthRecord extends Item {
+        public EarthRecord(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (level.isClientSide) MarsScreens.record(stack.getOrDefault(Mars.RECORD_NUMBER.get(), 1));
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+            lines.add(Component.translatable("pocketsun.record." + stack.getOrDefault(Mars.RECORD_NUMBER.get(), 1) + ".title").withStyle(ChatFormatting.AQUA));
+        }
+    }
+
+    /** Находка с описанием. */
+    public static class Find extends Item {
+        public Find(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+            lines.add(Component.translatable(getDescriptionId() + ".tip").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        }
+    }
+
+    /** Кислородный плод: еда и минута воздуха. */
+    public static class OxyFruit extends Find {
+        public OxyFruit(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public ItemStack finishUsingItem(ItemStack stack, Level level, net.minecraft.world.entity.LivingEntity entity) {
+            if (!level.isClientSide && entity instanceof Player player) player.setData(Mars.AIR.get(), Math.min(Oxygen.capacity(player), player.getData(Mars.AIR.get()) + 1200));
+            return super.finishUsingItem(stack, level, entity);
+        }
+    }
+
     public static class Canister extends Item {
         public Canister(Properties properties) {
             super(properties);

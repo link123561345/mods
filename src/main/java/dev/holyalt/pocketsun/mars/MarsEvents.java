@@ -69,7 +69,7 @@ public final class MarsEvents {
         if (player.level().dimension() != Mars.LEVEL) return;
         MarsData data = MarsData.get(player.server);
         int air = player.getData(Mars.AIR.get()), max = Oxygen.capacity(player);
-        boolean safe = Oxygen.breathable(player.level(), BlockPos.containing(player.getEyePosition()));
+        boolean safe = Oxygen.breathable(player.level(), BlockPos.containing(player.getEyePosition())) || player.getVehicle() instanceof Rover rover && rover.givesAir();
         if (player.isAlive() && !player.isCreative() && !player.isSpectator()) {
             if (safe) air += 40;
             else {
@@ -88,6 +88,7 @@ public final class MarsEvents {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Mars.LEVEL || level.players().isEmpty()) return;
         MarsData data = MarsData.get(level.getServer());
         data.setDirty();
+        if (data.touchdown > 0 && --data.touchdown == 0 && !data.touched) Rocket.touch(level, data);
         if (!PocketSun.STORMS.get()) data.storm = 0;
         else if (data.storm > 0) {
             data.storm--;

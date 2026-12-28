@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:assembly_table"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.assembly"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.assembly.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:assembly_table"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/plates"
+}

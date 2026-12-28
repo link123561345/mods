@@ -1,7 +1,16 @@
 {
  "variants": {
-  "": {
-   "model": "pocketsun:block/pale_stone"
-  }
+  "": [
+   {
+    "model": "pocketsun:block/pale_stone",
+    "weight": 2
+   },
+   {
+    "model": "pocketsun:block/pale_stone_1"
+   },
+   {
+    "model": "pocketsun:block/pale_stone_2"
+   }
+  ]
  }
 }

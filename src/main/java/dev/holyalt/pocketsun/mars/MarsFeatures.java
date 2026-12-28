@@ -142,6 +142,61 @@ public final class MarsFeatures {
         return any;
     }
 
+    /** Заброшенный сад предшественников: кольцо колонн и живая древняя почва. */
+    static boolean garden(WorldGenLevel level, RandomSource random, BlockPos pos) {
+        if (!ground(level.getBlockState(pos.below()))) return false;
+        for (int a = 0; a < 6; a++) if (Math.abs(top(level, pos.getX() + (int) (Math.cos(a) * 6), pos.getZ() + (int) (Math.sin(a) * 6)) - pos.getY()) > 3) return false;
+        int y = pos.getY() - 1;
+        for (int dx = -7; dx <= 7; dx++)
+            for (int dz = -7; dz <= 7; dz++) {
+                double d = Math.sqrt(dx * dx + dz * dz) + random.nextDouble() * 0.5;
+                if (d > 7) continue;
+                BlockPos at = new BlockPos(pos.getX() + dx, y, pos.getZ() + dz);
+                for (int h = 1; h < 6; h++) if (!level.isEmptyBlock(at.above(h))) set(level, at.above(h), Blocks.AIR.defaultBlockState());
+                for (int h = 1; h < 5; h++) if (level.isEmptyBlock(at.below(h))) set(level, at.below(h), Mars.COBBLE.get().defaultBlockState());
+                boolean path = Math.abs(dx) <= 0 || Math.abs(dz) <= 0;
+                BlockState floor = d > 5.6 || path ? random.nextInt(4) == 0 ? Mars.REGOLITH.get().defaultBlockState() : Mars.ANCIENT_TILE.get().defaultBlockState() : Mars.ANCIENT_SOIL.get().defaultBlockState();
+                set(level, at, floor);
+                if (floor.is(Mars.ANCIENT_SOIL.get())) sow(level, random, at.above());
+            }
+        for (int a = 0; a < 8; a++) {
+            int x = pos.getX() + (int) Math.round(Math.cos(a * Math.PI / 4) * 6), z = pos.getZ() + (int) Math.round(Math.sin(a * Math.PI / 4) * 6), height = 1 + random.nextInt(4);
+            for (int h = 1; h <= height; h++) set(level, new BlockPos(x, y + h, z), Mars.ANCIENT_METAL.get().defaultBlockState());
+            if (height > 2) set(level, new BlockPos(x, y + height, z), Mars.ANCIENT_LAMP.get().defaultBlockState());
+        }
+        BlockPos heart = pos.atY(y);
+        set(level, heart.above(), Blocks.CHEST.defaultBlockState());
+        net.minecraft.world.RandomizableContainer.setBlockEntityLootTable(level, random, heart.above(), net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Mars.id("chests/ancient_garden")));
+        return true;
+    }
+
+    /** Сажает случайное растение на древнюю почву. */
+    static void sow(WorldGenLevel level, RandomSource random, BlockPos at) {
+        if (random.nextInt(100) > 62) return;
+        if (random.nextInt(6) == 0 && level.isEmptyBlock(at.above())) {
+            BlockState reed = Mars.GLASS_REED.get().defaultBlockState();
+            set(level, at, reed);
+            set(level, at.above(), reed.setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+        } else set(level, at, MarsPlants.any(random.nextDouble()));
+    }
+
+    /** Марсоход, посланный с Земли и замолчавший. */
+    static boolean rover(WorldGenLevel level, RandomSource random, BlockPos pos) {
+        if (!ground(level.getBlockState(pos.below())) || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())) return false;
+        return leave(level, random, pos, Rover.Kind.values()[random.nextInt(4)]);
+    }
+
+    static boolean leave(net.minecraft.world.level.ServerLevelAccessor level, RandomSource random, BlockPos pos, Rover.Kind kind) {
+        Rover rover = Mars.ROVERS.get(kind).get().create(level.getLevel());
+        if (rover == null) return false;
+        float yaw = random.nextFloat() * 360;
+        rover.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0);
+        rover.yBodyRot = rover.yHeadRot = yaw;
+        rover.abandon();
+        level.addFreshEntity(rover);
+        return true;
+    }
+
     static boolean iceSpike(WorldGenLevel level, RandomSource random, BlockPos pos) {
         if (!ground(level.getBlockState(pos.below()))) return false;
         for (int k = 0; k < 1 + random.nextInt(3); k++) {

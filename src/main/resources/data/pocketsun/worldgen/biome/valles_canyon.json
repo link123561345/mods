@@ -35,7 +35,9 @@
    "pocketsun:hoodoo",
    "pocketsun:boulder"
   ],
-  [],
+  [
+   "pocketsun:derelict_rover"
+  ],
   [],
   [],
   [
@@ -47,7 +49,12 @@
    "pocketsun:ore_cinnabar",
    "pocketsun:ore_diamond",
    "pocketsun:ore_helium",
-   "pocketsun:ore_titanium_canyon"
+   "pocketsun:ore_titanium_canyon",
+   "pocketsun:ore_coal",
+   "pocketsun:ore_gold",
+   "pocketsun:ore_lapis",
+   "pocketsun:ore_emerald",
+   "pocketsun:ore_quartz"
   ],
   [],
   [],

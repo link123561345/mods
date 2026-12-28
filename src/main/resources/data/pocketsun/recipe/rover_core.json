@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "gqg",
+  "cdc",
+  "ghg"
+ ],
+ "key": {
+  "g": {
+   "item": "minecraft:gold_ingot"
+  },
+  "q": {
+   "item": "minecraft:quartz"
+  },
+  "c": {
+   "item": "pocketsun:copper_plate"
+  },
+  "d": {
+   "item": "pocketsun:data_crystal"
+  },
+  "h": {
+   "item": "pocketsun:helium_crystal"
+  }
+ },
+ "result": {
+  "id": "pocketsun:rover_core",
+  "count": 1
+ }
+}

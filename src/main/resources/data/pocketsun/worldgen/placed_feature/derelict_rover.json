@@ -1,0 +1,19 @@
+{
+ "feature": "pocketsun:derelict_rover",
+ "placement": [
+  {
+   "type": "minecraft:rarity_filter",
+   "chance": 46
+  },
+  {
+   "type": "minecraft:in_square"
+  },
+  {
+   "type": "minecraft:heightmap",
+   "heightmap": "WORLD_SURFACE_WG"
+  },
+  {
+   "type": "minecraft:biome"
+  }
+ ]
+}

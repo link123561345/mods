@@ -240,6 +240,26 @@ public final class SunRenderer {
         return v * v * (3 - 2 * v);
     }
 
+    /** Факел ракетного двигателя: две скрещённые ленты плазмы вниз от сопла. */
+    public static void plume(Matrix4f view, float x, float y, float z, float length, float width, float time) {
+        if (SunShaders.flare == null || length < 0.2f) return;
+        RenderSystem.enableBlend();
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+        BufferBuilder b = begin();
+        for (int i = 0; i < 8; i++) {
+            float s0 = i / 8f, s1 = (i + 1) / 8f;
+            ribbon(b, x, y - length * s0, z, x, y - length * s1, z, width * (1 - s0 * 0.45f), width * (1 - s1 * 0.45f), s0, s1, 255, (int) (255 * (1 - s0 * 0.75f)));
+            ribbon(b, x, y - length * 0.6f * s0, z, x, y - length * 0.6f * s1, z, width * 0.45f, width * 0.35f, s0, s1, 255, 255);
+        }
+        draw(b, SunShaders.flare, view, time, 0.12f);
+        RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+    }
+
     private static BufferBuilder begin() {
         return Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
     }

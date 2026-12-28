@@ -119,6 +119,25 @@ public final class Mars {
     public static final DeferredBlock<Block> DIAMOND = ore("impact_diamond_ore", SoundType.STONE, 0, 3, 7);
     public static final DeferredBlock<Block> HELIUM = ore("helium_ore", SoundType.BASALT, 6, 4, 9);
 
+    public static final DeferredBlock<Block> COAL_ORE = ore("mars_coal_ore", SoundType.STONE, 0, 0, 2);
+    public static final DeferredBlock<Block> GOLD_ORE = ore("mars_gold_ore", SoundType.STONE, 0, 0, 1);
+    public static final DeferredBlock<Block> LAPIS_ORE = ore("mars_lapis_ore", SoundType.STONE, 0, 2, 5);
+    public static final DeferredBlock<Block> EMERALD_ORE = ore("mars_emerald_ore", SoundType.STONE, 0, 3, 7);
+    public static final DeferredBlock<Block> QUARTZ_ORE = ore("mars_quartz_ore", SoundType.STONE, 0, 2, 5);
+
+    private static BlockBehaviour.Properties plant(int light) {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak().sound(SoundType.GRASS).lightLevel(s -> light).randomTicks().offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY);
+    }
+
+    public static final DeferredBlock<Block> ANCIENT_SOIL = plain("ancient_soil", () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(0.7f).sound(SoundType.ROOTED_DIRT));
+    public static final DeferredBlock<MarsPlants.Flower> EMBER_BLOOM = block("ember_bloom", () -> new MarsPlants.Flower(plant(4)));
+    public static final DeferredBlock<MarsPlants.Flower> NIGHT_BELL = block("night_bell", () -> new MarsPlants.Flower(plant(10)));
+    public static final DeferredBlock<MarsPlants.Flower> RUST_FERN = block("rust_fern", () -> new MarsPlants.Flower(plant(0)));
+    public static final DeferredBlock<MarsPlants.OxyBush> OXY_BUSH = block("oxy_bush", () -> new MarsPlants.OxyBush(plant(0)));
+    public static final DeferredBlock<MarsPlants.Reed> GLASS_REED = BLOCKS.register("glass_reed", () -> new MarsPlants.Reed(plant(6)));
+    public static final DeferredItem<Item> GLASS_REED_ITEM = ITEMS.register("glass_reed", () -> new DoubleHighBlockItem(GLASS_REED.get(), new Item.Properties()));
+    public static final DeferredBlock<AssemblyTable> ASSEMBLY_TABLE = block("assembly_table", () -> new AssemblyTable(metal(3).noOcclusion()));
+
     public static final DeferredBlock<Block> TITANIUM_BLOCK = plain("titanium_block", () -> metal(5));
     public static final DeferredBlock<Block> HULL = plain("hull_plating", () -> metal(3));
     public static final DeferredBlock<StairBlock> HULL_STAIRS = block("hull_stairs", () -> new StairBlock(HULL.get().defaultBlockState(), metal(3)));
@@ -172,10 +191,35 @@ public final class Mars {
     // ---------------------------------------------------------------- существа
     public static final DeferredHolder<EntityType<?>, EntityType<MarsMobs.Crawler>> CRAWLER = ENTITIES.register("dust_crawler", () -> EntityType.Builder.<MarsMobs.Crawler>of(MarsMobs.Crawler::new, MobCategory.MONSTER).sized(1.4f, 0.9f).eyeHeight(0.65f).clientTrackingRange(8).build("dust_crawler"));
     public static final DeferredHolder<EntityType<?>, EntityType<MarsMobs.Sentinel>> SENTINEL = ENTITIES.register("sentinel", () -> EntityType.Builder.<MarsMobs.Sentinel>of(MarsMobs.Sentinel::new, MobCategory.MONSTER).sized(0.6f, 1.95f).eyeHeight(1.74f).clientTrackingRange(8).build("sentinel"));
+    public static final EnumMap<Rover.Kind, DeferredHolder<EntityType<?>, EntityType<Rover>>> ROVERS = new EnumMap<>(Rover.Kind.class);
+    public static final EnumMap<Rover.Kind, DeferredItem<Item>> ROVER_ITEMS = new EnumMap<>(Rover.Kind.class);
+
+    static {
+        for (Rover.Kind kind : Rover.Kind.values()) {
+            ROVERS.put(kind, ENTITIES.register(kind.id, () -> EntityType.Builder.<Rover>of((type, level) -> new Rover(type, level, kind), MobCategory.MISC)
+                    .sized(kind.width, kind.height).passengerAttachments(0.85f).clientTrackingRange(10).fireImmune().build(kind.id)));
+            ROVER_ITEMS.put(kind, ITEMS.register(kind.id, () -> new Rover.Packed(kind, new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant())));
+        }
+    }
+
     public static final DeferredHolder<EntityType<?>, EntityType<Meteor>> METEOR = ENTITIES.register("earth_meteor", () -> EntityType.Builder.<Meteor>of(Meteor::new, MobCategory.MISC).sized(3, 3).clientTrackingRange(16).updateInterval(2).fireImmune().noSummon().build("earth_meteor"));
 
     // ---------------------------------------------------------------- предметы
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TABLET_NUMBER = COMPONENTS.register("tablet", () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> RECORD_NUMBER = COMPONENTS.register("record", () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    public static final DeferredItem<Item> EARTH_RECORD = ITEMS.register("earth_record", () -> new MarsItems.EarthRecord(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> OXYFRUIT = ITEMS.register("oxyfruit", () -> new MarsItems.OxyFruit(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationModifier(0.5f).alwaysEdible().build())));
+    public static final DeferredItem<Item> DATA_CRYSTAL = ITEMS.register("data_crystal", () -> new MarsItems.Find(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> SUN_IDOL = ITEMS.register("sun_idol", () -> new MarsItems.Find(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> CLAY_DOLL = ITEMS.register("clay_doll", () -> new MarsItems.Find(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> ANCIENT_COIN = ITEMS.register("ancient_coin", () -> new MarsItems.Find(new Item.Properties()));
+    public static final DeferredItem<Item> ROVER_WHEEL = ITEMS.registerSimpleItem("rover_wheel");
+    public static final DeferredItem<Item> ROVER_CHASSIS = ITEMS.registerSimpleItem("rover_chassis");
+    public static final DeferredItem<Item> ROVER_BATTERY = ITEMS.registerSimpleItem("rover_battery");
+    public static final DeferredItem<Item> ROVER_CORE = ITEMS.registerSimpleItem("rover_core");
+    public static final DeferredItem<Item> CAMERA_MAST = ITEMS.registerSimpleItem("camera_mast");
+    public static final DeferredItem<Item> DRILL_HEAD = ITEMS.registerSimpleItem("drill_head");
+    public static final DeferredItem<Item> SOLAR_WING = ITEMS.registerSimpleItem("solar_wing");
     public static final DeferredItem<Item> RAW_TITANIUM = ITEMS.registerSimpleItem("raw_titanium");
     public static final DeferredItem<Item> INGOT = ITEMS.registerSimpleItem("titanium_ingot");
     public static final DeferredItem<Item> SULFUR_DUST = ITEMS.registerSimpleItem("sulfur");
@@ -227,7 +271,8 @@ public final class Mars {
 
         TABS.register("mars", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.pocketsun.mars"))
                 .icon(() -> new ItemStack(HELMET.get())).displayItems((params, out) -> ITEMS.getEntries().forEach(entry -> {
-                    if (entry.get() != TABLET.get()) out.accept(entry.get());
+                    if (entry.get() == EARTH_RECORD.get()) for (int n = 1; n <= MarsItems.RECORDS; n++) out.accept(MarsItems.record(n));
+                    else if (entry.get() != TABLET.get()) out.accept(entry.get());
                     else for (int n = 1; n <= MarsItems.TABLETS; n++) out.accept(MarsItems.tablet(n));
                 })).build());
     }
@@ -253,6 +298,8 @@ public final class Mars {
         feature("sulfur_vents", MarsFeatures::vents);
         feature("ice_spike", MarsFeatures::iceSpike);
         feature("old_earth_fragment", (level, random, pos) -> EarthFragment.build(level, random, pos, random.nextInt(EarthFragment.VARIANTS), true));
+        feature("ancient_garden", MarsFeatures::garden);
+        feature("derelict_rover", MarsFeatures::rover);
         feature("lichen_patch", MarsFeatures::lichen);
         feature("crystal_cluster", MarsFeatures::crystals);
         feature("frost_cluster", MarsFeatures::frost);

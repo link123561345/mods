@@ -33,6 +33,8 @@ public class JeiCompat implements IModPlugin {
     private static final RecipeType<Work> PRESSING = RecipeType.create("pocketsun", "pressing", Work.class);
     private static final RecipeType<Work> REFINING = RecipeType.create("pocketsun", "refining", Work.class);
 
+    private static final RecipeType<Work> ASSEMBLY = RecipeType.create("pocketsun", "assembly", Work.class);
+
     @Override
     public ResourceLocation getPluginUid() {
         return Mars.id("machines");
@@ -41,7 +43,7 @@ public class JeiCompat implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
-        registration.addRecipeCategories(new Category(PRESSING, Mars.COMPRESSOR.get(), gui), new Category(REFINING, Mars.REFINERY.get(), gui));
+        registration.addRecipeCategories(new Category(PRESSING, Mars.COMPRESSOR.get(), gui), new Category(REFINING, Mars.REFINERY.get(), gui), new Category(ASSEMBLY, Mars.ASSEMBLY_TABLE.get(), gui));
     }
 
     @Override
@@ -49,7 +51,12 @@ public class JeiCompat implements IModPlugin {
         registration.addRecipes(PRESSING, List.of(new ItemStack(Mars.INGOT.get()), new ItemStack(Items.IRON_INGOT), new ItemStack(Items.COPPER_INGOT)).stream()
                 .map(in -> new Work(List.of(in), Machine.pressed(in), 80, 20)).toList());
         registration.addRecipes(REFINING, List.of(new Work(List.of(new ItemStack(Mars.HELIUM_CRYSTAL.get()), new ItemStack(Mars.SULFUR_DUST.get(), 2)), new ItemStack(Mars.FUEL_CELL.get()), 160, 40)));
+        registration.addRecipes(ASSEMBLY, java.util.Arrays.stream(dev.holyalt.pocketsun.mars.Rover.Kind.values()).map(kind -> new Work(kind.parts().stream().map(part -> part.icon().get().copyWithCount(part.count())).toList(),
+                new ItemStack(Mars.ROVER_ITEMS.get(kind).get()), 0, 0)).toList());
         info(registration, Mars.GENERATOR.get(), "oxygen");
+        info(registration, Mars.DATA_CRYSTAL.get(), "crystal");
+        info(registration, Mars.OXYFRUIT.get(), "oxyfruit");
+        for (var plant : List.of(Mars.EMBER_BLOOM, Mars.NIGHT_BELL, Mars.RUST_FERN, Mars.OXY_BUSH)) info(registration, plant.get(), "plant");
         info(registration, Mars.HYDROPONIC.get(), "hydroponic");
         info(registration, Mars.SCANNER.get(), "scanner");
         info(registration, Mars.NAVIGATION_CORE.get(), "core");
@@ -64,6 +71,7 @@ public class JeiCompat implements IModPlugin {
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(Mars.COMPRESSOR.get()), PRESSING);
         registration.addRecipeCatalyst(new ItemStack(Mars.REFINERY.get()), REFINING);
+        registration.addRecipeCatalyst(new ItemStack(Mars.ASSEMBLY_TABLE.get()), ASSEMBLY);
     }
 
     private static class Category implements IRecipeCategory<Work> {
@@ -101,17 +109,19 @@ public class JeiCompat implements IModPlugin {
 
         @Override
         public int getHeight() {
-            return 34;
+            return type == ASSEMBLY ? 42 : 34;
         }
 
         @Override
         public void setRecipe(IRecipeLayoutBuilder builder, Work recipe, IFocusGroup focuses) {
-            for (int i = 0; i < recipe.in.size(); i++) builder.addSlot(RecipeIngredientRole.INPUT, 3 + i * 20, 3).setBackground(slot, -1, -1).addItemStack(recipe.in.get(i));
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 88, 3).setBackground(slot, -1, -1).addItemStack(recipe.out);
+            boolean table = type == ASSEMBLY;
+            for (int i = 0; i < recipe.in.size(); i++) builder.addSlot(RecipeIngredientRole.INPUT, table ? 2 + i % 4 * 18 : 3 + i * 20, table ? 3 + i / 4 * 18 : 3).setBackground(slot, -1, -1).addItemStack(recipe.in.get(i));
+            builder.addSlot(RecipeIngredientRole.OUTPUT, table ? 91 : 88, table ? 12 : 3).setBackground(slot, -1, -1).addItemStack(recipe.out);
         }
 
         @Override
         public void draw(Work recipe, IRecipeSlotsView slots, GuiGraphics g, double mouseX, double mouseY) {
+            if (type == ASSEMBLY) return;
             arrow.draw(g, 54, 3);
             g.drawString(Minecraft.getInstance().font, recipe.ticks / 20 + " s   " + recipe.power + " FE/t", 3, 25, 0xFF606060, false);
         }

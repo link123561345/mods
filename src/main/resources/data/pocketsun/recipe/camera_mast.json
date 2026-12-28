@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "gdg",
+  "crc",
+  " t "
+ ],
+ "key": {
+  "g": {
+   "item": "pocketsun:hull_glass"
+  },
+  "d": {
+   "item": "minecraft:diamond"
+  },
+  "c": {
+   "item": "pocketsun:copper_plate"
+  },
+  "r": {
+   "item": "minecraft:redstone"
+  },
+  "t": {
+   "item": "pocketsun:titanium_rod"
+  }
+ },
+ "result": {
+  "id": "pocketsun:camera_mast",
+  "count": 1
+ }
+}

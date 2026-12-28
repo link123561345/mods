@@ -1,7 +1,16 @@
 {
  "variants": {
-  "": {
-   "model": "pocketsun:block/ochre_stone"
-  }
+  "": [
+   {
+    "model": "pocketsun:block/ochre_stone",
+    "weight": 2
+   },
+   {
+    "model": "pocketsun:block/ochre_stone_1"
+   },
+   {
+    "model": "pocketsun:block/ochre_stone_2"
+   }
+  ]
  }
 }

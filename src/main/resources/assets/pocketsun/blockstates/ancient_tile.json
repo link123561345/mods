@@ -1,7 +1,13 @@
 {
  "variants": {
-  "": {
-   "model": "pocketsun:block/ancient_tile"
-  }
+  "": [
+   {
+    "model": "pocketsun:block/ancient_tile",
+    "weight": 3
+   },
+   {
+    "model": "pocketsun:block/ancient_tile_1"
+   }
+  ]
  }
 }

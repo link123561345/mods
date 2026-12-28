@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " r ",
+  "tpt",
+  " r "
+ ],
+ "key": {
+  "r": {
+   "item": "minecraft:iron_ingot"
+  },
+  "t": {
+   "item": "pocketsun:titanium_rod"
+  },
+  "p": {
+   "item": "pocketsun:titanium_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:rover_wheel",
+  "count": 2
+ }
+}

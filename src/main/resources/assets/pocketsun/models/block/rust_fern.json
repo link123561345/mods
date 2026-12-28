@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cross",
+ "textures": {
+  "cross": "pocketsun:block/rust_fern"
+ },
+ "render_type": "minecraft:cutout"
+}

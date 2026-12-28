@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "pocketsun:glass_reed"
+  },
+  {
+   "item": "pocketsun:glass_reed"
+  }
+ ],
+ "result": {
+  "id": "minecraft:glass",
+  "count": 2
+ }
+}

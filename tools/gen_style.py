@@ -262,7 +262,7 @@ vi = np.zeros((H_, W_, 4))
 for y in range(H_):
     for x in range(W_):
         u, v = (x+.5)/W_*2-1, (y+.5)/H_*2-1
-        d = (abs(u)**5 + abs(v)**5)**.2; e = (d-.955)/.045
+        d = (abs(u)**5 + abs(v)**5)**.2
         if d > 1.0: vi[y, x] = (24, 22, 30, 235)
         elif d > .985: vi[y, x] = (106, 104, 117, 220)
         elif d > .80: vi[y, x] = (20, 14, 18, 95*((d-.80)/.185)**2)

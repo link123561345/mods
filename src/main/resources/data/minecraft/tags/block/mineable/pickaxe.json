@@ -48,6 +48,12 @@
   "pocketsun:cable",
   "pocketsun:combustion_generator",
   "pocketsun:compressor",
-  "pocketsun:fuel_refinery"
+  "pocketsun:fuel_refinery",
+  "pocketsun:mars_coal_ore",
+  "pocketsun:mars_gold_ore",
+  "pocketsun:mars_lapis_ore",
+  "pocketsun:mars_emerald_ore",
+  "pocketsun:mars_quartz_ore",
+  "pocketsun:assembly_table"
  ]
 }

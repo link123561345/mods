@@ -45,7 +45,56 @@ public final class MarsNetwork {
         }
     }
 
-    /** Команды с клиента: 0 - высадиться после катсцены, 1 - сдать материалы. */
+    /** Сколько тиков ракета опускается в сцене посадки. */
+    public static final int DESCENT = 170;
+
+    /** Начало сцены посадки. full - ракета ещё в небе, иначе игрок сразу выходит из неё. */
+    public record Scene(net.minecraft.core.BlockPos base, boolean full) implements CustomPacketPayload {
+        public static final Type<Scene> TYPE = new Type<>(Mars.id("landing_scene"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Scene> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeBlockPos(p.base);
+            buf.writeBoolean(p.full);
+        }, buf -> new Scene(buf.readBlockPos(), buf.readBoolean()));
+
+        @Override
+        public Type<Scene> type() {
+            return TYPE;
+        }
+    }
+
+    /** Открывает сборочный стол. near - ракета достаточно близко. */
+    public record Table(net.minecraft.core.BlockPos pos, boolean near, int stage, int a, int b, int c) implements CustomPacketPayload {
+        public static final Type<Table> TYPE = new Type<>(Mars.id("table"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Table> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeBlockPos(p.pos);
+            buf.writeBoolean(p.near);
+            buf.writeVarInt(p.stage);
+            buf.writeVarInt(p.a);
+            buf.writeVarInt(p.b);
+            buf.writeVarInt(p.c);
+        }, buf -> new Table(buf.readBlockPos(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
+
+        @Override
+        public Type<Table> type() {
+            return TYPE;
+        }
+    }
+
+    /** Собрать проект на столе: 0 - ракета, 1..4 - марсоходы. */
+    public record Assemble(net.minecraft.core.BlockPos table, int project) implements CustomPacketPayload {
+        public static final Type<Assemble> TYPE = new Type<>(Mars.id("assemble"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Assemble> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeBlockPos(p.table);
+            buf.writeVarInt(p.project);
+        }, buf -> new Assemble(buf.readBlockPos(), buf.readVarInt()));
+
+        @Override
+        public Type<Assemble> type() {
+            return TYPE;
+        }
+    }
+
+    /** Команды с клиента: 0 - высадиться после катсцены, 2 - сцена посадки началась, 3 - закончилась. */
     public record Action(int kind) implements CustomPacketPayload {
         public static final Type<Action> TYPE = new Type<>(Mars.id("mars_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = StreamCodec.of((buf, p) -> buf.writeVarInt(p.kind), buf -> new Action(buf.readVarInt()));
@@ -58,13 +107,19 @@ public final class MarsNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("2");
+        var registrar = event.registrar("3");
         registrar.playToClient(Status.TYPE, Status.CODEC, (payload, context) -> MarsClient.accept(payload));
         registrar.playToClient(RocketState.TYPE, RocketState.CODEC, (payload, context) -> MarsScreens.rocket(payload));
+        registrar.playToClient(Scene.TYPE, Scene.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.LandingScene.expect(payload));
+        registrar.playToClient(Table.TYPE, Table.CODEC, (payload, context) -> MarsScreens.table(payload));
+        registrar.playToServer(Assemble.TYPE, Assemble.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) AssemblyTable.assemble(player, payload.table, payload.project);
+        });
         registrar.playToServer(Action.TYPE, Action.CODEC, (payload, context) -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
             if (payload.kind == 0) Landing.request(player);
-            else Rocket.deliver(player);
+            else if (payload.kind == 2) Landing.begin(player);
+            else if (payload.kind == 3) Landing.finish(player);
         });
     }
 
@@ -73,6 +128,11 @@ public final class MarsNetwork {
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, Mars.MACHINE_ENTITY.get(), (machine, side) -> machine.energy);
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, Mars.CABLE_ENTITY.get(), (cable, side) -> cable.energy);
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, Mars.MACHINE_ENTITY.get(), (machine, side) -> machine.outside);
+    }
+
+    static void sendTable(ServerPlayer player, net.minecraft.core.BlockPos table) {
+        MarsData data = MarsData.get(player.server);
+        PacketDistributor.sendToPlayer(player, new Table(table, AssemblyTable.nearRocket(player, table), data.stage, data.given[0], data.given[1], data.given[2]));
     }
 
     public static void sendRocket(ServerPlayer player, MarsData data) {

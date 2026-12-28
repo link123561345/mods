@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "cc",
+  "cc"
+ ],
+ "key": {
+  "c": {
+   "item": "pocketsun:ancient_coin"
+  }
+ },
+ "result": {
+  "id": "minecraft:gold_ingot",
+  "count": 1
+ }
+}

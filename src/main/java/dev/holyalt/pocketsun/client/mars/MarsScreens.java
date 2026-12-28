@@ -7,7 +7,6 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.CommonComponents;
@@ -24,6 +23,16 @@ public final class MarsScreens {
 
     public static void guide() {
         Minecraft.getInstance().setScreen(new GuideScreen());
+    }
+
+    public static void record(int number) {
+        Minecraft.getInstance().setScreen(new RecordScreen(number));
+    }
+
+    public static void table(MarsNetwork.Table state) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof TableScreen open) open.state = state;
+        else mc.setScreen(new TableScreen(state));
     }
 
     public static void rocket(MarsNetwork.RocketState state) {
@@ -44,7 +53,7 @@ public final class MarsScreens {
 
         @Override
         protected void init() {
-            addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(width / 2 - 50, height / 2 + 88, 100, 20).build());
+            addRenderableWidget(new dev.holyalt.pocketsun.client.SpaceButton(width / 2 - 50, height / 2 + 88, 100, 20, CommonComponents.GUI_DONE, this::onClose));
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f));
         }
 
@@ -76,12 +85,212 @@ public final class MarsScreens {
         }
     }
 
+    /** Запись с Земли: экран старого терминала с помехами. */
+    static class RecordScreen extends Screen {
+        private final int number;
+        private final long opened = System.currentTimeMillis();
+
+        RecordScreen(int number) {
+            super(Component.translatable("pocketsun.record." + number + ".title"));
+            this.number = number;
+        }
+
+        @Override
+        protected void init() {
+            addRenderableWidget(new dev.holyalt.pocketsun.client.SpaceButton(width / 2 - 50, height / 2 + 82, 100, 18, CommonComponents.GUI_DONE, this::onClose));
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BIT.value(), 0.6f));
+        }
+
+        @Override
+        public boolean isPauseScreen() {
+            return false;
+        }
+
+        @Override
+        public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
+            super.renderBackground(g, mouseX, mouseY, partial);
+            int w = Math.min(300, width - 12), x = (width - w) / 2, y = height / 2 - 100;
+            MarsUi.panel(g, x, y, w, 210);
+            g.fill(x + 8, y + 8, x + w - 8, y + 178, 0xFF05080C);
+            g.fillGradient(x + 10, y + 10, x + w - 10, y + 176, 0xFF0A2234, 0xFF061420);
+            float t = (System.currentTimeMillis() - opened) / 1000f;
+            // Земля, какой её запомнила машина
+            int ex = x + w - 42, ey = y + 34;
+            for (int j = -16; j <= 16; j++) {
+                int half = (int) Math.sqrt(256 - j * j);
+                for (int i = -half; i <= half; i += 2) {
+                    int u = i + (int) (t * 5), land = (u * u / 9 + j * j / 5 + u * j / 7) % 19;
+                    g.fill(ex + i, ey + j, ex + i + 2, ey + j + 1, Math.abs(j) > 13 ? 0xFFDCF0FA : land > 11 ? 0xFF3F9A5C : i > half / 2 ? 0xFF1A3E7C : 0xFF2F6CC0);
+                }
+            }
+            g.drawString(font, title, x + 18, y + 17, 0xFF8FE0F0, false);
+            g.drawString(font, Component.translatable("pocketsun.record.source"), x + 18, y + 29, 0xFF3F7C94, false);
+            g.fill(x + 18, y + 41, x + w - 70, y + 42, 0xFF2A5A70);
+            String text = Component.translatable("pocketsun.record." + number + ".text").getString();
+            int shown = Math.min(text.length(), (int) (t * 60)), line = y + 56;
+            for (FormattedCharSequence row : font.split(Component.literal(text.substring(0, shown) + (shown < text.length() || (int) (t * 2) % 2 == 0 ? "_" : "")), w - 40)) {
+                g.drawString(font, row, x + 18, line, 0xFFC8F0F8, false);
+                line += 10;
+            }
+            for (int k = y + 10; k < y + 176; k += 3) g.fill(x + 10, k, x + w - 10, k + 1, 0x22000000);
+            int noise = y + 10 + (int) (t * 40 % 166);
+            g.fill(x + 10, noise, x + w - 10, Math.min(y + 176, noise + 5), 0x149FE0FF);
+        }
+    }
+
+    /** Сборочный стол: слева проекты, справа модель и список деталей. */
+    static class TableScreen extends Screen {
+        MarsNetwork.Table state;
+        private static int project;
+        private dev.holyalt.pocketsun.client.SpaceButton build;
+        private final java.util.EnumMap<dev.holyalt.pocketsun.mars.Rover.Kind, dev.holyalt.pocketsun.mars.Rover> models = new java.util.EnumMap<>(dev.holyalt.pocketsun.mars.Rover.Kind.class);
+
+        TableScreen(MarsNetwork.Table state) {
+            super(Component.translatable("block.pocketsun.assembly_table"));
+            this.state = state;
+        }
+
+        private int panel() {
+            return Math.min(330, width - 6);
+        }
+
+        @Override
+        protected void init() {
+            build = addRenderableWidget(new dev.holyalt.pocketsun.client.SpaceButton(width / 2 - 84, height / 2 + 82, 130, 18, Component.translatable("pocketsun.table.build"),
+                    () -> PacketDistributor.sendToServer(new MarsNetwork.Assemble(state.pos(), project))));
+            addRenderableWidget(new dev.holyalt.pocketsun.client.SpaceButton(width / 2 + 52, height / 2 + 82, 70, 18, CommonComponents.GUI_DONE, this::onClose));
+        }
+
+        @Override
+        public boolean isPauseScreen() {
+            return false;
+        }
+
+        private int have(Rocket.Need need) {
+            int n = 0;
+            var inventory = minecraft.player.getInventory();
+            for (int i = 0; i < inventory.getContainerSize(); i++) if (need.test().test(inventory.getItem(i))) n += inventory.getItem(i).getCount();
+            return n;
+        }
+
+        private ItemStack icon(int i) {
+            return new ItemStack(i == 0 ? Mars.NOSE.get() : Mars.ROVER_ITEMS.get(dev.holyalt.pocketsun.mars.Rover.Kind.values()[i - 1]).get());
+        }
+
+        @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            int x = (width - panel()) / 2 + 8, y = height / 2 - 78;
+            for (int i = 0; i < 5; i++) {
+                if (mouseX < x || mouseX >= x + 30 || mouseY < y + i * 31 || mouseY >= y + i * 31 + 28) continue;
+                project = i;
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.3f));
+                return true;
+            }
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
+
+        @Override
+        public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
+            super.renderBackground(g, mouseX, mouseY, partial);
+            int w = panel(), x = (width - w) / 2, y = height / 2 - 100;
+            MarsUi.panel(g, x, y, w, 210);
+            g.drawString(font, title, x + 12, y + 7, 0xFFE4E4EA, false);
+            for (int i = 0; i < 5; i++) {
+                int sy = y + 22 + i * 31;
+                boolean on = i == project, hot = mouseX >= x + 8 && mouseX < x + 38 && mouseY >= sy && mouseY < sy + 28;
+                g.fill(x + 8, sy, x + 38, sy + 28, 0xFF14121A);
+                g.fill(x + 9, sy + 1, x + 37, sy + 27, on ? 0xFF3CC4E8 : hot ? 0xFF6A6875 : 0xFF3B3846);
+                g.fill(x + 10, sy + 2, x + 36, sy + 26, 0xFF211E29);
+                g.pose().pushPose();
+                g.pose().translate(x + 11, sy + 2, 0);
+                g.pose().scale(1.5f, 1.5f, 1);
+                g.renderItem(icon(i), 0, 0);
+                g.pose().popPose();
+            }
+            // чертёж
+            int bx = x + 42, by = y + 22, bw = 108, bh = 90;
+            g.fill(bx, by, bx + bw, by + bh, 0xFF14121A);
+            g.fill(bx + 1, by + 1, bx + bw - 1, by + bh - 1, 0xFF16365C);
+            for (int k = 8; k < bw - 1; k += 9) g.fill(bx + k, by + 1, bx + k + 1, by + bh - 1, 0xFF24508A);
+            for (int k = 8; k < bh - 1; k += 9) g.fill(bx + 1, by + k, bx + bw - 1, by + k + 1, 0xFF24508A);
+            boolean ready;
+            Component name;
+            List<Rocket.Need> needs;
+            if (project == 0) {
+                boolean done = state.stage() >= Rocket.STAGES.size();
+                needs = done ? List.of() : Rocket.STAGES.get(state.stage());
+                name = done ? Component.translatable("pocketsun.rocket.ready") : Component.translatable("pocketsun.table.rocket", state.stage() + 1, Component.translatable("pocketsun.rocket.stage" + (state.stage() + 1)));
+                ship(g, bx + bw / 2, by + bh - 6, state.stage());
+                ready = !done && state.near();
+            } else {
+                var kind = dev.holyalt.pocketsun.mars.Rover.Kind.values()[project - 1];
+                needs = kind.parts();
+                name = Component.translatable("entity.pocketsun." + kind.id);
+                var rover = models.computeIfAbsent(kind, k -> Mars.ROVERS.get(k).get().create(minecraft.level));
+                if (rover != null) {
+                    float turn = (System.currentTimeMillis() % 12000) / 12000f * (float) Math.PI * 2;
+                    rover.yBodyRot = rover.yBodyRotO = rover.yHeadRot = rover.yHeadRotO = 0;
+                    var pose = new org.joml.Quaternionf().rotationXYZ(0.42f, 0, (float) Math.PI).rotateY(turn);
+                    g.enableScissor(bx + 1, by + 1, bx + bw - 1, by + bh - 1);
+                    net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(g, bx + bw / 2f, by + bh - 24, 52 / Math.max(kind.width, 1.25f), new org.joml.Vector3f(0, 0, 0), pose, null, rover);
+                    g.disableScissor();
+                }
+                ready = minecraft.player.isCreative() || needs.stream().allMatch(n -> have(n) >= n.count());
+            }
+            build.active = ready;
+            build.setMessage(Component.translatable(project == 0 ? "pocketsun.rocket.load" : "pocketsun.table.build"));
+            Component about = project == 0 ? state.near() ? Component.translatable(needs.isEmpty() ? "pocketsun.rocket.ready.sub" : "pocketsun.table.rocket.tip") : Component.translatable("pocketsun.table.far", dev.holyalt.pocketsun.mars.AssemblyTable.RANGE)
+                    : Component.translatable("item.pocketsun." + dev.holyalt.pocketsun.mars.Rover.Kind.values()[project - 1].id + ".tip");
+            int ty = by + bh + 5;
+            for (FormattedCharSequence row : font.split(about, bw)) {
+                if (ty > y + 172) break;
+                g.drawString(font, row, bx, ty, project == 0 && !state.near() ? 0xFFFF7A5C : 0xFF93B6D0, false);
+                ty += 9;
+            }
+            // детали
+            int lx = x + 154, lw = w - 162;
+            MarsUi.inset(g, lx, y + 22, lw, 154);
+            g.drawString(font, font.plainSubstrByWidth(name.getString(), lw - 8), lx + 5, y + 26, 0xFFF8B456, false);
+            int[] given = {state.a(), state.b(), state.c()};
+            for (int i = 0; i < needs.size(); i++) {
+                Rocket.Need need = needs.get(i);
+                int row = y + 38 + i * 17, got = project == 0 ? given[i] : Math.min(need.count(), have(need));
+                ItemStack icon = need.icon().get();
+                g.renderItem(icon, lx + 4, row - 1);
+                boolean full = got >= need.count();
+                String count = got + "/" + need.count();
+                Component label = need.name() == null ? icon.getHoverName() : Component.translatable(need.name());
+                g.drawString(font, font.plainSubstrByWidth(label.getString(), lw - 34 - font.width(count)), lx + 23, row + 1, full ? 0xFFBFE8C8 : 0xFFDCE4EC, false);
+                g.drawString(font, count, lx + lw - 5 - font.width(count), row + 1, full ? 0xFF58FF8C : 0xFFFFD27A, false);
+                int pw = lw - 28;
+                g.fill(lx + 23, row + 11, lx + 23 + pw, row + 13, 0xFF14121A);
+                g.fill(lx + 23, row + 11, lx + 23 + pw * got / Math.max(1, need.count()), row + 13, full ? 0xFF4FC070 : 0xFFE0A040);
+            }
+        }
+
+        /** Силуэт ракеты: готовые части цветные. */
+        private static void ship(GuiGraphics g, int cx, int base, int stage) {
+            for (int h = 0; h < 78; h++) {
+                double half = h < 6 ? 4 + h * 0.6 : h < 56 ? 8 : 8 * Math.sqrt(Math.max(0, 1 - Math.pow((h - 56) / 22.0, 2)));
+                int part = h < 6 ? 3 : h < 30 ? 1 : h < 44 ? 2 : h < 56 ? 1 : 4, i = (int) half;
+                boolean built = stage >= part;
+                int c = !built ? 0xFF3C74A8 : h >= 56 || h > 28 && h < 32 ? 0xFFE8853A : h > 34 && h < 40 ? 0xFF9FE0FF : 0xFFC8CED5;
+                g.fill(cx - i, base - h - 1, cx + i, base - h, c);
+                if (built) g.fill(cx + i - 3, base - h - 1, cx + i, base - h, 0x40000000);
+                if (h < 18) {
+                    g.fill(cx - 8 - (18 - h) / 3, base - h - 1, cx - 8, base - h, stage > 0 ? 0xFFC2562A : 0xFF3C74A8);
+                    g.fill(cx + 8, base - h - 1, cx + 8 + (18 - h) / 3, base - h, stage > 0 ? 0xFF8E3524 : 0xFF3C74A8);
+                }
+            }
+        }
+    }
+
     /** Справочник: разделы слева, текст справа. */
     static class GuideScreen extends Screen {
-        private static final int PAGES = 8;
+        private static final int PAGES = 10;
         private static int page;
         private final ItemStack[] icons = {new ItemStack(Mars.HELMET.get()), new ItemStack(Mars.GENERATOR.get()), new ItemStack(Mars.HYDROPONIC.get()), new ItemStack(Mars.TITANIUM.get()),
-                new ItemStack(Mars.SOLAR.get()), new ItemStack(Mars.FIN.get()), new ItemStack(Mars.SCANNER.get()), new ItemStack(Mars.CRUST.get())};
+                new ItemStack(Mars.SOLAR.get()), new ItemStack(Mars.FIN.get()), new ItemStack(Mars.SCANNER.get()), new ItemStack(Mars.CRUST.get()), new ItemStack(Mars.ROVER_ITEMS.get(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN).get()), new ItemStack(Mars.OXYFRUIT.get())};
 
         GuideScreen() {
             super(Component.translatable("item.pocketsun.colonist_guide"));
@@ -97,7 +306,7 @@ public final class MarsScreens {
 
         @Override
         protected void init() {
-            addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(width / 2 - 50, height / 2 + 82, 100, 18).build());
+            addRenderableWidget(new dev.holyalt.pocketsun.client.SpaceButton(width / 2 - 50, height / 2 + 82, 100, 18, CommonComponents.GUI_DONE, this::onClose));
         }
 
         @Override
@@ -107,9 +316,9 @@ public final class MarsScreens {
 
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            int x = left() + 10, y = height / 2 - 78;
+            int x = left() + 10, y = height / 2 - 80;
             for (int i = 0; i < PAGES; i++) {
-                if (mouseX < x || mouseX >= x + 20 || mouseY < y + i * 19 || mouseY >= y + i * 19 + 18) continue;
+                if (mouseX < x || mouseX >= x + 20 || mouseY < y + i * 16 || mouseY >= y + i * 16 + 16) continue;
                 page = i;
                 minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
                 return true;
@@ -131,10 +340,9 @@ public final class MarsScreens {
             g.drawString(font, title, x + 12, y + 7, 0xFFE4E4EA, false);
             MarsUi.inset(g, x + 36, y + 20, w - 44, 158);
             for (int i = 0; i < PAGES; i++) {
-                int sy = y + 23 + i * 19;
-                if (i == page) g.fill(x + 9, sy - 2, x + 38, sy + 18, 0xFF3CC4E8);
-                MarsUi.slot(g, x + 12, sy);
-                g.renderItem(icons[i], x + 12, sy);
+                int sy = y + 20 + i * 16;
+                g.fill(x + 10, sy, x + 37, sy + 16, i == page ? 0xFF2A8CC0 : i % 2 == 0 ? 0xFF2B2834 : 0xFF322F3C);
+                g.renderItem(icons[i], x + 14, sy);
             }
             int tx = x + 44, ty = y + 27;
             g.drawString(font, Component.translatable("pocketsun.guide." + (page + 1) + ".title"), tx, ty, 0xFFF8B456);
@@ -149,15 +357,14 @@ public final class MarsScreens {
         @Override
         public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
             super.render(g, mouseX, mouseY, partial);
-            int x = left() + 10, y = height / 2 - 78;
-            if (mouseX >= x && mouseX < x + 20 && mouseY >= y && mouseY < y + PAGES * 19) g.renderTooltip(font, Component.translatable("pocketsun.guide." + ((mouseY - y) / 19 + 1) + ".title"), mouseX, mouseY);
+            int x = left() + 10, y = height / 2 - 80;
+            if (mouseX >= x && mouseX < x + 20 && mouseY >= y && mouseY < y + PAGES * 16) g.renderTooltip(font, Component.translatable("pocketsun.guide." + ((mouseY - y) / 16 + 1) + ".title"), mouseX, mouseY);
         }
     }
 
     /** Пульт ракеты: четыре этапа и сдача материалов. */
     static class RocketScreen extends Screen {
         MarsNetwork.RocketState state;
-        private Button load;
 
         RocketScreen(MarsNetwork.RocketState state) {
             super(Component.translatable("pocketsun.rocket.title"));
@@ -166,8 +373,7 @@ public final class MarsScreens {
 
         @Override
         protected void init() {
-            load = addRenderableWidget(Button.builder(Component.translatable("pocketsun.rocket.load"), b -> PacketDistributor.sendToServer(new MarsNetwork.Action(1))).bounds(width / 2 - 104, height / 2 + 82, 136, 18).build());
-            addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(width / 2 + 36, height / 2 + 82, 68, 18).build());
+            addRenderableWidget(new dev.holyalt.pocketsun.client.SpaceButton(width / 2 - 50, height / 2 + 82, 100, 18, CommonComponents.GUI_DONE, this::onClose));
         }
 
         @Override
@@ -179,7 +385,6 @@ public final class MarsScreens {
         public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
             super.renderBackground(g, mouseX, mouseY, partial);
             boolean ready = state.stage() >= Rocket.STAGES.size();
-            load.active = !ready;
             int w = Math.min(310, width - 8), x = (width - w) / 2, y = height / 2 - 100;
             MarsUi.panel(g, x, y, w, 210);
             g.drawString(font, title, x + 12, y + 7, 0xFFE4E4EA, false);
@@ -224,6 +429,12 @@ public final class MarsScreens {
                     ty += 19;
                 }
                 ty += 3;
+            }
+            if (!ready) {
+                for (FormattedCharSequence row : font.split(Component.translatable("pocketsun.rocket.hint"), w - 92)) {
+                    g.drawString(font, row, tx, ty + 6, 0xFF93B6D0, false);
+                    ty += 10;
+                }
             }
             if (ready) {
                 // звёздная карта: дальше Марса курс ведёт в неизвестность

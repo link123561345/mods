@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cross",
+ "textures": {
+  "cross": "pocketsun:block/oxy_bush_3"
+ },
+ "render_type": "minecraft:cutout"
+}

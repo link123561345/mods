@@ -1,0 +1,33 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "ptp",
+  "cfc",
+  "hbh"
+ ],
+ "key": {
+  "p": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "t": {
+   "item": "minecraft:crafting_table"
+  },
+  "c": {
+   "item": "pocketsun:copper_plate"
+  },
+  "f": {
+   "item": "pocketsun:machine_frame"
+  },
+  "h": {
+   "item": "pocketsun:hull_plating"
+  },
+  "b": {
+   "item": "minecraft:redstone_block"
+  }
+ },
+ "result": {
+  "id": "pocketsun:assembly_table",
+  "count": 1
+ }
+}

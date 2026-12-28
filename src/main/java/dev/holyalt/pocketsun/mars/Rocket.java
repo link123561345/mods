@@ -26,7 +26,7 @@ public final class Rocket {
     public record Need(String name, Supplier<ItemStack> icon, Predicate<ItemStack> test, int count) {
     }
 
-    private static Need need(Supplier<? extends net.minecraft.world.level.ItemLike> item, int count) {
+    static Need need(Supplier<? extends net.minecraft.world.level.ItemLike> item, int count) {
         return new Need(null, () -> new ItemStack(item.get()), stack -> stack.is(item.get().asItem()), count);
     }
 
@@ -41,25 +41,20 @@ public final class Rocket {
     private static final int OFFSET = 11;
 
     /** Забирает из инвентаря всё, что нужно текущему этапу. */
-    public static void deliver(ServerPlayer player) {
+    static void deliver(ServerPlayer player, BlockPos table) {
         MarsData data = MarsData.get(player.server);
-        if (!data.built || data.stage >= STAGES.size() || !player.blockPosition().closerThan(data.crash, 12) || player.level().dimension() != Mars.LEVEL) return;
+        if (!data.touched || data.stage >= STAGES.size()) return;
         List<Need> needs = STAGES.get(data.stage);
         boolean any = false, full = true;
         for (int i = 0; i < needs.size(); i++) {
             Need need = needs.get(i);
-            for (int slot = 0; slot < player.getInventory().getContainerSize() && data.given[i] < need.count; slot++) {
-                ItemStack stack = player.getInventory().getItem(slot);
-                if (stack.isEmpty() || !need.test.test(stack)) continue;
-                int take = Math.min(stack.getCount(), need.count - data.given[i]);
-                stack.shrink(take);
-                data.given[i] += take;
-                any = true;
-            }
+            int taken = player.isCreative() ? need.count - data.given[i] : take(player, need, need.count - data.given[i]);
+            data.given[i] += taken;
+            any |= taken > 0;
             full &= data.given[i] >= need.count;
         }
         ServerLevel level = player.serverLevel();
-        if (any) level.playSound(null, data.crash, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1, 1);
+        if (any) level.playSound(null, table, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1, 1);
         if (full) {
             data.stage++;
             data.given = new int[3];
@@ -72,14 +67,13 @@ public final class Rocket {
             }
         }
         data.setDirty();
-        MarsNetwork.sendRocket(player, data);
     }
 
     private static void set(ServerLevel level, BlockPos pos, Block block) {
         level.setBlock(pos, block.defaultBlockState(), 2);
     }
 
-    /** Ровная площадка, сломанный корпус, пульт и сундук с запасами. */
+    /** Ровная площадка, упавший грузовой отсек, пульт и сундук с запасами. */
     public static void crash(ServerLevel level, BlockPos pos) {
         RandomSource random = level.random;
         int y = pos.getY();
@@ -120,39 +114,90 @@ public final class Rocket {
             for (int h = 0; h < 3; h++) level.setBlock(pad.offset(x, h, z), Mars.GLOW_PILLAR.get().defaultBlockState(), 2);
             set(level, pad.offset(x, 3, z), Mars.HULL_SLAB.get());
         }
-        raise(level, MarsData.get(level.getServer()));
+        // неподалёку - первый замолчавший марсоход, чтобы было что искать
+        for (int i = 0; i < 12; i++) {
+            double angle = random.nextDouble() * Math.PI * 2, far = 38 + random.nextInt(22);
+            BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.offset((int) (Math.cos(angle) * far), 0, (int) (Math.sin(angle) * far)));
+            if (Math.abs(at.getY() - y) < 14 && MarsFeatures.ground(level.getBlockState(at.below())) && MarsFeatures.leave(level, random, at, Rover.Kind.TWIN)) break;
+        }
     }
 
-    /** Достраивает ракету до текущего этапа. */
-    private static void raise(ServerLevel level, MarsData data) {
-        BlockPos base = data.crash.offset(OFFSET, 0, 0);
-        int[] tops = {3, 9, 14, 18, 24};
-        int top = tops[Math.min(data.stage, 4)];
-        for (int h = 0; h < top; h++) {
-            // профиль: сопло, корпус, носовой конус
-            if (h == 0) for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (level.isEmptyBlock(base.offset(x * 1, 0, z * 1))) set(level, base.offset(x, 0, z), Mars.LAUNCH_PAD.get());
-            double r = h < 2 ? 1.6 + h * 0.5 : h < 17 ? 3.2 : 3.2 * Math.sqrt(Math.max(0, 1 - Math.pow((h - 17) / 7.0, 2)));
-            for (int x = -4; x <= 4; x++)
-                for (int z = -4; z <= 4; z++) {
-                    double d = Math.sqrt(x * x + z * z);
-                    BlockPos at = base.offset(x, h, z);
-                    boolean fin = h < 6 && (x == 0 || z == 0) && d > 3.2 && d <= 4.2 + (h < 4 ? 0.5 : 0);
-                    if (fin && data.stage > 0) level.setBlock(at, Mars.SHELL.get().defaultBlockState(), 2);
-                    if (d > r + 0.3) continue;
-                    BlockState state;
-                    if (d > r - 0.9 || h == 2 || h == 9 || h == 14) {
-                        state = h < 2 ? Mars.BASALT.get().defaultBlockState() : h >= 17 ? Mars.SHELL.get().defaultBlockState()
-                                : (h == 11 || h == 12) && (x == 0 || z == 0) ? Mars.HULL_GLASS.get().defaultBlockState()
-                                : h == 7 || h == 15 ? Mars.SHELL.get().defaultBlockState() : h == 4 ? Mars.HAZARD.get().defaultBlockState()
-                                : h == 2 || h == 9 || h == 14 ? Mars.HULL.get().defaultBlockState() : (x == 0 || z == 0) && h > 7 ? Mars.PILLAR.get().defaultBlockState() : Mars.PANEL.get().defaultBlockState();
-                        if (data.stage == 0 && level.random.nextInt(3) == 0) continue;
-                    } else state = h == 13 || h == 8 ? Mars.HULL_LIGHT.get().defaultBlockState() : Blocks.AIR.defaultBlockState();
-                    level.setBlock(at, state, 2);
+    /** Центр основания ракеты. */
+    public static BlockPos base(BlockPos crash) {
+        return crash.offset(OFFSET, 0, 0);
+    }
+
+    public static final int HEIGHT = 24;
+
+    /**
+     * Блок ракеты в точке относительно основания; null - вне корпуса. stage от 0 до 4, landed - стоит на земле:
+     * тогда открыт люк, выдвинут трап и видны повреждения.
+     */
+    public static BlockState part(int stage, int x, int h, int z, boolean landed) {
+        BlockState air = Blocks.AIR.defaultBlockState();
+        if (landed && z == 0 && h < 3 && x == h - 6) return Mars.HULL_STAIRS.get().defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.EAST);
+        if (landed && z == 0 && (x == -4 && h < 2 || x == -5 && h == 0)) return Mars.HULL.get().defaultBlockState();
+        double d = Math.sqrt(x * x + z * z);
+        double r = h < 2 ? 1.6 + h * 0.5 : h < 17 ? 3.2 : 3.2 * Math.sqrt(Math.max(0, 1 - Math.pow((h - 17) / 7.0, 2)));
+        if (h < 6 && (x > 0 && z == 0 || x == 0) && d > 3.5 && d <= 4.2 + (h < 4 ? 0.5 : 0)) return stage > 0 || !landed ? Mars.SHELL.get().defaultBlockState() : h < 3 ? Mars.CRUST.get().defaultBlockState() : null;
+        if (d > r + 0.3) return null;
+        boolean deck = h == 2 || h == 9 || h == 14;
+        if (d <= r - 0.9 && !deck) return (h == 8 || h == 13) && x == 0 && z == 0 ? Mars.HULL_LIGHT.get().defaultBlockState() : air;
+        int roll = Math.floorMod((x * 73428767 ^ h * 9122831 ^ z * 4384243) * 1274126177 >>> 9, 100);
+        if (h < 2) return (landed && stage < 3 && roll < 55 ? Mars.CRUST : Mars.BASALT).get().defaultBlockState();
+        if (z == 0 && x < -2 && (h == 3 || h == 4)) return landed ? air : Mars.HAZARD.get().defaultBlockState();
+        // обгоревшие и сорванные листы обшивки
+        if (landed && stage == 0 && !deck && h > 4 && roll < 26) return roll < 15 ? air : Mars.CRUST.get().defaultBlockState();
+        if (h >= 17) return Mars.SHELL.get().defaultBlockState();
+        if ((h == 11 || h == 12) && (x == 0 || z == 0)) return landed && stage < 2 ? air : Mars.HULL_GLASS.get().defaultBlockState();
+        if (deck) return Mars.HULL.get().defaultBlockState();
+        if (h == 7 || h == 15) return Mars.SHELL.get().defaultBlockState();
+        if (h == 5) return Mars.HAZARD.get().defaultBlockState();
+        return ((x == 0 || z == 0) && h > 7 ? Mars.PILLAR.get() : Mars.PANEL.get()).defaultBlockState();
+    }
+
+    /** Ставит ракету в состоянии текущего этапа. */
+    static void raise(ServerLevel level, MarsData data) {
+        BlockPos base = base(data.crash);
+        for (int h = 0; h < HEIGHT; h++)
+            for (int x = -6; x <= 5; x++)
+                for (int z = -5; z <= 5; z++) {
+                    BlockState state = part(data.stage, x, h, z, true);
+                    if (state != null) level.setBlock(base.offset(x, h, z), state, 2);
                 }
-        }
         if (data.stage > 0) {
             level.sendParticles(ParticleTypes.CLOUD, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, 150, 4, 3, 4, 0.05);
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, base.getX() + 0.5, base.getY() + top - 2, base.getZ() + 0.5, 120, 3, 3, 3, 0.3);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, base.getX() + 0.5, base.getY() + 12, base.getZ() + 0.5, 160, 3, 7, 3, 0.3);
         }
+    }
+
+    /** Касание: ракета становится настоящими блоками. */
+    static void touch(ServerLevel level, MarsData data) {
+        data.touchdown = 0;
+        data.touched = true;
+        data.setDirty();
+        raise(level, data);
+        BlockPos base = base(data.crash);
+        level.playSound(null, base, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 3, 0.5f);
+        level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, base.getX() + 0.5, base.getY() + 0.5, base.getZ() + 0.5, 120, 4, 0.4, 4, 0.03);
+    }
+
+    static int count(ServerPlayer player, Need need) {
+        int n = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) if (need.test().test(player.getInventory().getItem(slot))) n += player.getInventory().getItem(slot).getCount();
+        return n;
+    }
+
+    /** Забирает из инвентаря до limit предметов и возвращает, сколько взято. */
+    static int take(ServerPlayer player, Need need, int limit) {
+        int taken = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize() && taken < limit; slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (stack.isEmpty() || !need.test().test(stack)) continue;
+            int n = Math.min(stack.getCount(), limit - taken);
+            stack.shrink(n);
+            taken += n;
+        }
+        return taken;
     }
 }

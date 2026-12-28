@@ -37,7 +37,10 @@
    "pocketsun:hoodoo",
    "pocketsun:boulder"
   ],
-  [],
+  [
+   "pocketsun:ancient_garden",
+   "pocketsun:derelict_rover"
+  ],
   [],
   [],
   [
@@ -49,7 +52,12 @@
    "pocketsun:ore_cinnabar",
    "pocketsun:ore_diamond",
    "pocketsun:ore_helium",
-   "pocketsun:ore_hematite_high"
+   "pocketsun:ore_hematite_high",
+   "pocketsun:ore_coal",
+   "pocketsun:ore_gold",
+   "pocketsun:ore_lapis",
+   "pocketsun:ore_emerald",
+   "pocketsun:ore_quartz"
   ],
   [],
   [],

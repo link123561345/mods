@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:earth_record"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.earth_voice"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.earth_voice.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:earth_record"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/landing"
+}

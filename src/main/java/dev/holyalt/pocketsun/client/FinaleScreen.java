@@ -2,7 +2,6 @@ package dev.holyalt.pocketsun.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
@@ -45,7 +44,7 @@ public class FinaleScreen extends Screen {
 
     /** Закрывает катсцену и просит сервер высадить игрока на Марс. */
     private void finish() {
-        this.minecraft.setScreen(null);
+        dev.holyalt.pocketsun.client.mars.LandingScene.fade();
         net.neoforged.neoforge.network.PacketDistributor.sendToServer(new dev.holyalt.pocketsun.mars.MarsNetwork.Action(0));
     }
 
@@ -81,9 +80,7 @@ public class FinaleScreen extends Screen {
         if (!buttonAdded) {
             buttonAdded = true;
             cursor(GLFW.GLFW_CURSOR_NORMAL);
-            addRenderableWidget(Button.builder(Component.translatable("pocketsun.finale.continue"), button -> finish())
-                    .bounds(width / 2 - 100, height - 32, 200, 20)
-                    .build());
+            addRenderableWidget(new SpaceButton(width / 2 - 115, height - 48, 230, 32, Component.translatable("pocketsun.finale.continue"), true, this::finish));
         }
     }
 

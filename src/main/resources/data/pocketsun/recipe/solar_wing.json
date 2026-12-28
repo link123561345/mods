@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "sss",
+  "tct"
+ ],
+ "key": {
+  "s": {
+   "item": "pocketsun:solar_panel"
+  },
+  "t": {
+   "item": "pocketsun:titanium_rod"
+  },
+  "c": {
+   "item": "pocketsun:cable"
+  }
+ },
+ "result": {
+  "id": "pocketsun:solar_wing",
+  "count": 1
+ }
+}

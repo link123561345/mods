@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "rpr",
+  "pfp",
+  "rpr"
+ ],
+ "key": {
+  "r": {
+   "item": "pocketsun:titanium_rod"
+  },
+  "p": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "f": {
+   "item": "pocketsun:machine_frame"
+  }
+ },
+ "result": {
+  "id": "pocketsun:rover_chassis",
+  "count": 1
+ }
+}

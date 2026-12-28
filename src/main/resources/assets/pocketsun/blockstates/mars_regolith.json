@@ -3,18 +3,66 @@
   "": [
    {
     "model": "pocketsun:block/mars_regolith",
-    "y": 0
+    "weight": 2
    },
    {
     "model": "pocketsun:block/mars_regolith",
+    "weight": 2,
     "y": 90
    },
    {
     "model": "pocketsun:block/mars_regolith",
+    "weight": 2,
     "y": 180
    },
    {
     "model": "pocketsun:block/mars_regolith",
+    "weight": 2,
+    "y": 270
+   },
+   {
+    "model": "pocketsun:block/mars_regolith_1"
+   },
+   {
+    "model": "pocketsun:block/mars_regolith_1",
+    "y": 90
+   },
+   {
+    "model": "pocketsun:block/mars_regolith_1",
+    "y": 180
+   },
+   {
+    "model": "pocketsun:block/mars_regolith_1",
+    "y": 270
+   },
+   {
+    "model": "pocketsun:block/mars_regolith_2"
+   },
+   {
+    "model": "pocketsun:block/mars_regolith_2",
+    "y": 90
+   },
+   {
+    "model": "pocketsun:block/mars_regolith_2",
+    "y": 180
+   },
+   {
+    "model": "pocketsun:block/mars_regolith_2",
+    "y": 270
+   },
+   {
+    "model": "pocketsun:block/mars_regolith_3"
+   },
+   {
+    "model": "pocketsun:block/mars_regolith_3",
+    "y": 90
+   },
+   {
+    "model": "pocketsun:block/mars_regolith_3",
+    "y": 180
+   },
+   {
+    "model": "pocketsun:block/mars_regolith_3",
     "y": 270
    }
   ]

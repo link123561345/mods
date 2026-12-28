@@ -3,19 +3,16 @@
   "": [
    {
     "model": "pocketsun:block/mars_stone",
-    "y": 0
+    "weight": 3
    },
    {
-    "model": "pocketsun:block/mars_stone",
-    "y": 90
+    "model": "pocketsun:block/mars_stone_1"
    },
    {
-    "model": "pocketsun:block/mars_stone",
-    "y": 180
+    "model": "pocketsun:block/mars_stone_2"
    },
    {
-    "model": "pocketsun:block/mars_stone",
-    "y": 270
+    "model": "pocketsun:block/mars_stone_3"
    }
   ]
  }

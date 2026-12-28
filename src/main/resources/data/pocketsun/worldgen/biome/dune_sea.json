@@ -35,7 +35,9 @@
   ],
   [],
   [
-   "pocketsun:old_earth_fragment"
+   "pocketsun:old_earth_fragment",
+   "pocketsun:ancient_garden",
+   "pocketsun:derelict_rover"
   ],
   [],
   [],
@@ -47,7 +49,12 @@
    "pocketsun:ore_sulfur",
    "pocketsun:ore_cinnabar",
    "pocketsun:ore_diamond",
-   "pocketsun:ore_helium"
+   "pocketsun:ore_helium",
+   "pocketsun:ore_coal",
+   "pocketsun:ore_gold",
+   "pocketsun:ore_lapis",
+   "pocketsun:ore_emerald",
+   "pocketsun:ore_quartz"
   ],
   [],
   [],

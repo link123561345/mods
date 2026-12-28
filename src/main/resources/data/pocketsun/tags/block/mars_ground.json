@@ -20,6 +20,11 @@
   "pocketsun:sulfur_ore",
   "pocketsun:cinnabar_ore",
   "pocketsun:impact_diamond_ore",
-  "pocketsun:helium_ore"
+  "pocketsun:helium_ore",
+  "pocketsun:mars_coal_ore",
+  "pocketsun:mars_gold_ore",
+  "pocketsun:mars_lapis_ore",
+  "pocketsun:mars_emerald_ore",
+  "pocketsun:mars_quartz_ore"
  ]
 }

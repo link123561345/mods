@@ -38,7 +38,9 @@
    "pocketsun:boulder",
    "pocketsun:sulfur_vents"
   ],
-  [],
+  [
+   "pocketsun:derelict_rover"
+  ],
   [],
   [],
   [
@@ -51,7 +53,12 @@
    "pocketsun:ore_diamond",
    "pocketsun:ore_helium",
    "pocketsun:ore_hematite_high",
-   "pocketsun:ore_sulfur_rich"
+   "pocketsun:ore_sulfur_rich",
+   "pocketsun:ore_coal",
+   "pocketsun:ore_gold",
+   "pocketsun:ore_lapis",
+   "pocketsun:ore_emerald",
+   "pocketsun:ore_quartz"
   ],
   [],
   [],

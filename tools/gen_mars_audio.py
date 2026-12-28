@@ -58,3 +58,15 @@ x *= env(n, .1, .2); save("breath", x*.5/np.abs(x).max())
 t = np.arange(int(.34*SR))/SR
 x = sum(a*np.sin(2*np.pi*q*t) for q, a in ((988, 1), (1976, .25), (2964, .1)))*(((t < .11) | ((t > .16) & (t < .27))).astype(float))
 x = np.convolve(x, np.ones(90)/90, "same"); save("air_alarm", x*.5/np.abs(x).max())
+
+# посадка ракеты: рёв нарастает к касанию (8.5 с), удар, затем остывающий металл; и шипение люка
+n = int(11.5*SR); t = np.arange(n)/SR; X = np.fft.rfft(rng.standard_normal(n)); f = np.fft.rfftfreq(n, 1/SR)
+def nb(c, w): b = np.fft.irfft(X*np.exp(-((f-c)/w)**2), n); return b/b.std()
+roar = (nb(70, 45)*1.2+nb(210, 120)*.8+nb(700, 420)*.35)*np.interp(t, (0, 5, 7.6, 8.45, 8.9, 11.5), (.10, .42, .95, 1, .12, 0))*(1+.25*np.sin(2*np.pi*13*t+2*np.sin(2*np.pi*3*t)))
+hit = np.where(t > 8.5, (np.sin(2*np.pi*(38*(t-8.5)+3*(1-np.exp(-(t-8.5)*8))))*2.4+nb(120, 80)*1.1)*np.exp(-np.clip(t-8.5, 0, 9)*3.2), 0)
+x = roar+hit
+for k, q in ((9.3, 1240), (9.9, 980), (10.35, 1510), (10.8, 860)): x += np.where(t > k, .16*np.sin(2*np.pi*q*(t-k))*np.exp(-np.clip(t-k, 0, 9)*16), 0)
+x = np.tanh(x*.55); save("rocket_land", x*env(n, .4, .8)*.9)
+n = int(1.9*SR); t = np.arange(n)/SR; X = np.fft.rfft(rng.standard_normal(n)); f = np.fft.rfftfreq(n, 1/SR)
+x = nb(4200, 2200)*np.exp(-t*2.6)*.5+nb(900, 400)*np.exp(-t*4)*.3+np.where(t > .55, np.sin(2*np.pi*(150+60*t)*t)*.25*np.exp(-((t-1)/.35)**2), 0)+np.where(t > 1.5, np.sin(2*np.pi*70*t)*np.exp(-np.clip(t-1.5, 0, 1)*22), 0)
+save("hatch", x/np.abs(x).max()*.7*env(n, .01, .2))

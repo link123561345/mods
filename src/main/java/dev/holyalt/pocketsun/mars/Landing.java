@@ -30,6 +30,8 @@ public final class Landing {
             data.built = true;
             data.setDirty();
             Rocket.crash(mars, data.crash);
+            // запасной срок: если клиент не начнёт сцену, ракета всё равно появится
+            data.touchdown = 500;
         }
         player.setData(Mars.LANDED.get(), true);
         player.setGameMode(GameType.SURVIVAL);
@@ -38,14 +40,26 @@ public final class Landing {
         ItemStack guide = new ItemStack(Mars.GUIDE.get());
         if (!player.getInventory().contains(guide) && !player.getInventory().add(guide)) player.drop(guide, false);
         MarsEvents.award(player, "landing");
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 600, 4, false, false));
+        PacketDistributor.sendToPlayer(player, new MarsNetwork.Scene(Rocket.base(data.crash), !data.touched));
+    }
+
+    /** Клиент загрузил Марс и начал сцену: до касания остаётся ровно столько же, сколько на экране. */
+    static void begin(ServerPlayer player) {
+        MarsData data = MarsData.get(player.server);
+        if (data.built && !data.touched) data.touchdown = MarsNetwork.DESCENT;
+    }
+
+    static void finish(ServerPlayer player) {
+        if (!player.getData(Mars.LANDED.get()) || player.level().dimension() != Mars.LEVEL) return;
         MarsEvents.title(player, "pocketsun.chapter2", "pocketsun.chapter2.sub");
     }
 
     /** Ставит игрока рядом с пультом в шлеме и привязывает возрождение к месту крушения. */
     static void arrive(ServerPlayer player, ServerLevel mars, BlockPos crash) {
-        BlockPos spot = crash.offset(0, 0, 2);
-        player.teleportTo(mars, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 180, 0);
-        player.setRespawnPosition(Mars.LEVEL, spot, 180, true, false);
+        BlockPos spot = crash.offset(3, 0, 0);
+        player.teleportTo(mars, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 90, 0);
+        player.setRespawnPosition(Mars.LEVEL, spot, 90, true, false);
         helmet(player);
         MarsEvents.gravity(player);
         PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(player.getData(Mars.AIR.get()), Oxygen.capacity(player), true, MarsData.get(player.server).storm > 0));

@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:oxyfruit"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.old_garden"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.old_garden.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:oxyfruit"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/not_first"
+}

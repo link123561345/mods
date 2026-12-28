@@ -104,5 +104,15 @@
   "sounds": [
    "pocketsun:air_alarm"
   ]
+ },
+ "rocket_land": {
+  "sounds": [
+   "pocketsun:rocket_land"
+  ]
+ },
+ "hatch": {
+  "sounds": [
+   "pocketsun:hatch"
+  ]
  }
 }

@@ -1,7 +1,16 @@
 {
  "variants": {
-  "": {
-   "model": "pocketsun:block/mars_basalt"
-  }
+  "": [
+   {
+    "model": "pocketsun:block/mars_basalt",
+    "weight": 3
+   },
+   {
+    "model": "pocketsun:block/mars_basalt_1"
+   },
+   {
+    "model": "pocketsun:block/mars_basalt_2"
+   }
+  ]
  }
 }

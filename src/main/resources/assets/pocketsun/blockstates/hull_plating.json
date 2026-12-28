@@ -1,7 +1,19 @@
 {
  "variants": {
-  "": {
-   "model": "pocketsun:block/hull_plating"
-  }
+  "": [
+   {
+    "model": "pocketsun:block/hull_plating",
+    "weight": 9
+   },
+   {
+    "model": "pocketsun:block/hull_plating_1"
+   },
+   {
+    "model": "pocketsun:block/hull_plating_2"
+   },
+   {
+    "model": "pocketsun:block/hull_plating_3"
+   }
+  ]
  }
 }

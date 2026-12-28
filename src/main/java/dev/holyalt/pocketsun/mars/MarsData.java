@@ -12,6 +12,10 @@ public class MarsData extends SavedData {
     /** Место уже выбрано, но ещё не построено. */
     public boolean chosen;
     public BlockPos crash = BlockPos.ZERO;
+    /** Ракета уже стоит на площадке. */
+    public boolean touched;
+    /** Тиков до касания, 0 - посадки нет. */
+    public int touchdown;
     public int stage;
     public int[] given = new int[3];
     public int storm;
@@ -27,6 +31,8 @@ public class MarsData extends SavedData {
         data.built = tag.getBoolean("built");
         data.chosen = tag.getBoolean("chosen");
         data.crash = BlockPos.of(tag.getLong("crash"));
+        data.touched = tag.contains("touched") ? tag.getBoolean("touched") : data.built;
+        data.touchdown = tag.getInt("touchdown");
         data.stage = tag.getInt("stage");
         int[] given = tag.getIntArray("given");
         if (given.length == 3) data.given = given;
@@ -41,6 +47,8 @@ public class MarsData extends SavedData {
         tag.putBoolean("built", built);
         tag.putBoolean("chosen", chosen);
         tag.putLong("crash", crash.asLong());
+        tag.putBoolean("touched", touched);
+        tag.putInt("touchdown", touchdown);
         tag.putInt("stage", stage);
         tag.putIntArray("given", given);
         tag.putInt("storm", storm);

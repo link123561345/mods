@@ -3,18 +3,51 @@
   "": [
    {
     "model": "pocketsun:block/salt_crust",
-    "y": 0
+    "weight": 2
    },
    {
     "model": "pocketsun:block/salt_crust",
+    "weight": 2,
     "y": 90
    },
    {
     "model": "pocketsun:block/salt_crust",
+    "weight": 2,
     "y": 180
    },
    {
     "model": "pocketsun:block/salt_crust",
+    "weight": 2,
+    "y": 270
+   },
+   {
+    "model": "pocketsun:block/salt_crust_1"
+   },
+   {
+    "model": "pocketsun:block/salt_crust_1",
+    "y": 90
+   },
+   {
+    "model": "pocketsun:block/salt_crust_1",
+    "y": 180
+   },
+   {
+    "model": "pocketsun:block/salt_crust_1",
+    "y": 270
+   },
+   {
+    "model": "pocketsun:block/salt_crust_2"
+   },
+   {
+    "model": "pocketsun:block/salt_crust_2",
+    "y": 90
+   },
+   {
+    "model": "pocketsun:block/salt_crust_2",
+    "y": 180
+   },
+   {
+    "model": "pocketsun:block/salt_crust_2",
     "y": 270
    }
   ]
