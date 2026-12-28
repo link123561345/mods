@@ -40,6 +40,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             case REFINERY -> 0xFFB090FF;
             case SOLAR -> 0xFFF8D860;
             case LAMP -> 0xFFFF7AD8;
+            case SABATIER -> 0xFF6CB8FF;
             case DRILL -> 0xFFF0A830;
             default -> 0xFF3CC4E8;
         };
@@ -105,6 +106,25 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 MarsUi.box(g, x + 74, y + 56, 16, 10);
                 arrow(g, x + 64, y + 46, 36, done, accent);
             }
+            case SABATIER -> {
+                MarsUi.pipe(g, x + 54, y + 34, 10, true);
+                MarsUi.pipe(g, x + 54, y + 58, 10, true);
+                // реакционная колонна: синее пламя и пузыри газа
+                MarsUi.box(g, x + 64, y + 22, 16, 46);
+                int h = (int) (40 * done);
+                g.fill(x + 67, y + 65 - h, x + 77, y + 65, 0xFF2A60C8);
+                g.fill(x + 67, y + 65 - h, x + 70, y + 65, 0xFF9CD8FF);
+                if (menu.data.get(3) > 0) for (int k = 0; k < 4; k++) {
+                    int up = (int) ((minecraft.level.getGameTime() * 2 + k * 11) % 40);
+                    g.fill(x + 68 + k * 3 % 8, y + 63 - up, x + 70 + k * 3 % 8, y + 65 - up, 0xFFE8F8FF);
+                }
+                arrow(g, x + 82, y + 46, 18, done, accent);
+                // бак воды справа от колонны, под стрелкой
+                MarsUi.box(g, x + 83, y + 57, 38, 11);
+                int water = (int) (34 * MenuMotion.smooth("water", menu.data.get(4) / 8000f, 0.8f));
+                g.fill(x + 85, y + 59, x + 85 + water, y + 66, 0xFF2F74E0);
+                g.fill(x + 85, y + 59, x + 85 + water, y + 61, 0xFF8CC8FF);
+            }
             case REFINERY -> {
                 MarsUi.pipe(g, x + 54, y + 34, 10, true);
                 MarsUi.pipe(g, x + 54, y + 58, 10, true);
@@ -134,6 +154,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             String time = String.format("%d:%02d", seconds / 60, seconds % 60);
             return Component.translatable(menu.data.get(5) == 1 ? "pocketsun.generator.sealed" : "pocketsun.generator.leak", time, menu.data.get(4)).getString();
         }
+        if (kind == Machine.Kind.SABATIER && menu.data.get(5) == 0) return Component.translatable("pocketsun.sabatier.intake").getString();
         if (kind == Machine.Kind.BATTERY) return (rate > 0 ? "+" : "") + rate + " FE/t";
         return (kind.generator() ? "+" : "−") + rate + " FE/t";
     }
@@ -147,6 +168,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         super.render(g, mouseX, mouseY, partial);
         renderTooltip(g, mouseX, mouseY);
+        if (menu.machine.kind == Machine.Kind.SABATIER && isHovering(83, 57, 38, 11, mouseX, mouseY)) g.renderTooltip(font, Component.translatable("pocketsun.sabatier.water", menu.data.get(4)), mouseX, mouseY);
         if (isHovering(BAT_X, BAT_Y, BAT_W, BAT_H, mouseX, mouseY)) {
             g.renderTooltip(font, Component.literal(menu.data.get(0) * menu.machine.kind.unit() + " / " + menu.machine.kind.capacity + " FE"), mouseX, mouseY);
         } else if (menu.machine.kind == Machine.Kind.OXYGEN && isHovering(8, 68, 134, 13, mouseX, mouseY)) {

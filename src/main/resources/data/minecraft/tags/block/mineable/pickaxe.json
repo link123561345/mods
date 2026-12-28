@@ -157,6 +157,9 @@
   "pocketsun:meteorite_iron",
   "pocketsun:iridium_ore",
   "pocketsun:lava_rope",
-  "pocketsun:grounding_rod"
+  "pocketsun:grounding_rod",
+  "pocketsun:sabatier_reactor",
+  "pocketsun:maglev_rail",
+  "pocketsun:maglev_station"
  ]
 }

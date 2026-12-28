@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:maglev_engine"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.maglev"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.maglev.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:maglev_engine"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/meteorite"
+}

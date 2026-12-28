@@ -1,0 +1,41 @@
+{
+ "variants": {
+  "shape=north_south": {
+   "model": "pocketsun:block/maglev_rail"
+  },
+  "shape=east_west": {
+   "model": "pocketsun:block/maglev_rail",
+   "y": 90
+  },
+  "shape=ascending_north": {
+   "model": "pocketsun:block/maglev_rail_ne"
+  },
+  "shape=ascending_east": {
+   "model": "pocketsun:block/maglev_rail_ne",
+   "y": 90
+  },
+  "shape=ascending_south": {
+   "model": "pocketsun:block/maglev_rail_sw"
+  },
+  "shape=ascending_west": {
+   "model": "pocketsun:block/maglev_rail_sw",
+   "y": 90
+  },
+  "shape=south_east": {
+   "model": "pocketsun:block/maglev_rail_curve",
+   "y": 0
+  },
+  "shape=south_west": {
+   "model": "pocketsun:block/maglev_rail_curve",
+   "y": 90
+  },
+  "shape=north_west": {
+   "model": "pocketsun:block/maglev_rail_curve",
+   "y": 180
+  },
+  "shape=north_east": {
+   "model": "pocketsun:block/maglev_rail_curve",
+   "y": 270
+  }
+ }
+}

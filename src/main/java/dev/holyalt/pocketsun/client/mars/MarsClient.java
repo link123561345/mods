@@ -480,6 +480,8 @@ public final class MarsClient {
         @SubscribeEvent
         public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
             LifeRenderer.layers(event);
+            event.registerLayerDefinition(MaglevRenderer.ENGINE, MobShapes::maglevEngine);
+            event.registerLayerDefinition(MaglevRenderer.CARGO, MobShapes::maglevCargo);
             event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.SPARK), RoverShapes::spark);
             event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN), RoverShapes::twin);
             event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.ATLAS), RoverShapes::atlas);
@@ -490,6 +492,8 @@ public final class MarsClient {
         public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
             Mars.ROVERS.forEach((kind, type) -> event.registerEntityRenderer(type.get(), context -> new RoverRenderer(context, kind)));
             event.registerEntityRenderer(Mars.METEOR.get(), MeteorRenderer::new);
+            event.registerEntityRenderer(Mars.ENGINE_CAR.get(), MaglevRenderer::new);
+            event.registerEntityRenderer(Mars.CARGO_CAR.get(), MaglevRenderer::new);
             LifeRenderer.register(event);
             event.registerBlockEntityRenderer(Mars.TABLE_ENTITY.get(), context -> new Hologram());
             event.registerBlockEntityRenderer(Mars.MACHINE_ENTITY.get(), context -> new BaseRenderers.Drill());

@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "RLR"
+ ],
+ "key": {
+  "R": {
+   "item": "pocketsun:maglev_rail"
+  },
+  "L": {
+   "item": "pocketsun:hull_light"
+  }
+ },
+ "result": {
+  "id": "pocketsun:maglev_station",
+  "count": 2
+ }
+}

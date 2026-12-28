@@ -161,7 +161,7 @@ public final class MarsNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("6");
+        var registrar = event.registrar("7");
         registrar.playToClient(Status.TYPE, Status.CODEC, (payload, context) -> MarsClient.accept(payload));
         registrar.playToClient(RocketState.TYPE, RocketState.CODEC, (payload, context) -> MarsScreens.rocket(payload));
         registrar.playToClient(Scene.TYPE, Scene.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.LandingScene.expect(payload));
@@ -186,6 +186,7 @@ public final class MarsNetwork {
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, Mars.MACHINE_ENTITY.get(), (machine, side) -> machine.energy);
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, Mars.CABLE_ENTITY.get(), (cable, side) -> cable.energy);
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, Mars.MACHINE_ENTITY.get(), (machine, side) -> machine.outside);
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, Mars.MACHINE_ENTITY.get(), (machine, side) -> machine.kind == Machine.Kind.SABATIER ? machine.tank : null);
     }
 
     static void sendTable(ServerPlayer player, net.minecraft.core.BlockPos table) {

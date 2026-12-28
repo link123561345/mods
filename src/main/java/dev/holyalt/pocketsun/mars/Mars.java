@@ -196,6 +196,13 @@ public final class Mars {
     public static final DeferredBlock<Machine> BATTERY = machine("battery_bank", Machine.Kind.BATTERY);
     public static final DeferredBlock<Machine> GROW_LAMP = machine("grow_lamp", Machine.Kind.LAMP);
     public static final DeferredBlock<Machine> DRILL = machine("mining_drill", Machine.Kind.DRILL);
+    public static final DeferredBlock<Machine> SABATIER = machine("sabatier_reactor", Machine.Kind.SABATIER);
+    private static BlockBehaviour.Properties track() {
+        return BlockBehaviour.Properties.of().noCollission().strength(0.9f).sound(SoundType.COPPER).lightLevel(s -> 5);
+    }
+
+    public static final DeferredBlock<Maglev.Rail> MAGLEV_RAIL = block("maglev_rail", () -> new Maglev.Rail(track()));
+    public static final DeferredBlock<Maglev.Station> MAGLEV_STATION = block("maglev_station", () -> new Maglev.Station(track()));
     public static final DeferredBlock<Base.Monitor> MONITOR = block("base_monitor", () -> new Base.Monitor(metal(3).lightLevel(s -> 7)));
     public static final DeferredBlock<Seismograph> SEISMOGRAPH = block("seismograph", () -> new Seismograph(metal(2).noOcclusion().lightLevel(s -> s.getValue(Seismograph.POWERED) ? 9 : 2)));
     public static final DeferredBlock<Static.Rod> ROD = block("grounding_rod", () -> new Static.Rod(metal(2).noOcclusion()));
@@ -220,7 +227,7 @@ public final class Mars {
     public static final DeferredBlock<RocketConsole> CONSOLE = block("rocket_console", () -> new RocketConsole(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).sound(SoundType.COPPER).lightLevel(s -> 8).noLootTable()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Machine.Entity>> MACHINE_ENTITY =
-            BLOCK_ENTITIES.register("machine", () -> BlockEntityType.Builder.of(Machine.Entity::new, GENERATOR.get(), SOLAR.get(), COMBUSTION.get(), COMPRESSOR.get(), REFINERY.get(), BATTERY.get(), GROW_LAMP.get(), DRILL.get()).build(null));
+            BLOCK_ENTITIES.register("machine", () -> BlockEntityType.Builder.of(Machine.Entity::new, GENERATOR.get(), SOLAR.get(), COMBUSTION.get(), COMPRESSOR.get(), REFINERY.get(), BATTERY.get(), GROW_LAMP.get(), DRILL.get(), SABATIER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Seismograph.Entity>> SEISMOGRAPH_ENTITY =
             BLOCK_ENTITIES.register("seismograph", () -> BlockEntityType.Builder.of(Seismograph.Entity::new, SEISMOGRAPH.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Cable.Entity>> CABLE_ENTITY =
@@ -287,6 +294,8 @@ public final class Mars {
         }
     }
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Maglev.Car>> ENGINE_CAR = ENTITIES.register("maglev_engine", () -> EntityType.Builder.<Maglev.Car>of((type, level) -> new Maglev.Car(type, level, true), MobCategory.MISC).sized(1.7f, 1.0f).clientTrackingRange(12).updateInterval(1).fireImmune().build("maglev_engine"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Maglev.Car>> CARGO_CAR = ENTITIES.register("maglev_cargo", () -> EntityType.Builder.<Maglev.Car>of((type, level) -> new Maglev.Car(type, level, false), MobCategory.MISC).sized(1.7f, 1.2f).clientTrackingRange(12).updateInterval(1).fireImmune().build("maglev_cargo"));
     public static final DeferredHolder<EntityType<?>, EntityType<Meteor>> METEOR = ENTITIES.register("earth_meteor", () -> EntityType.Builder.<Meteor>of(Meteor::new, MobCategory.MISC).sized(3, 3).clientTrackingRange(16).updateInterval(2).fireImmune().noSummon().build("earth_meteor"));
 
     // ---------------------------------------------------------------- предметы
@@ -318,6 +327,10 @@ public final class Mars {
     public static final DeferredItem<Item> SILICON = ITEMS.registerSimpleItem("silicon");
     public static final DeferredItem<Item> CRYO_GEL = ITEMS.register("cryo_gel", () -> new MarsItems.CryoGel(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(1).saturationModifier(0.1f).alwaysEdible().build())));
     public static final DeferredItem<Item> STRAP = ITEMS.register("grounding_strap", () -> new MarsItems.Find(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<Item> METHANE_CELL = ITEMS.registerSimpleItem("methane_cell");
+    public static final DeferredItem<Item> SUPERCONDUCTOR = ITEMS.register("superconductor", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> MAGLEV_ENGINE = ITEMS.register("maglev_engine", () -> new Maglev.Packed(true, new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+    public static final DeferredItem<Item> MAGLEV_CARGO = ITEMS.register("maglev_cargo", () -> new Maglev.Packed(false, new Item.Properties().stacksTo(8)));
     public static final DeferredItem<Item> TITANIUM_PLATE = ITEMS.registerSimpleItem("titanium_plate");
     public static final DeferredItem<Item> IRON_PLATE = ITEMS.registerSimpleItem("iron_plate");
     public static final DeferredItem<Item> COPPER_PLATE = ITEMS.registerSimpleItem("copper_plate");

@@ -1,0 +1,33 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "NGN",
+  "TFT",
+  "CBC"
+ ],
+ "key": {
+  "N": {
+   "item": "pocketsun:nickel_ingot"
+  },
+  "G": {
+   "item": "minecraft:glass"
+  },
+  "T": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "C": {
+   "item": "pocketsun:copper_plate"
+  },
+  "B": {
+   "item": "minecraft:bucket"
+  }
+ },
+ "result": {
+  "id": "pocketsun:sabatier_reactor",
+  "count": 1
+ }
+}

@@ -81,18 +81,22 @@ MOBS = {
 "silicon_worm": [("seg0", (0, 4, -14), (0, 0, 0), [("silw", -4.5, 0, -23, 9, 8, 9), ("gem2", -1.5, 7.6, -20, 3, 3, 3), ("gem2", -3.8, 5, -23.5, 1, 1, 1), ("gem2", 2.8, 5, -23.5, 1, 1, 1), ("gem2", -2, 6, -23.5, 1, 1, 1), ("gem2", 1, 6, -23.5, 1, 1, 1)]),
   ("seg0/jaw_l", (-3, 2, -23), (0, 0, 0), [("bone", -4, 1, -28, 2, 2, 5)]), ("seg0/jaw_r", (3, 2, -23), (0, 0, 0), [("bone", 2, 1, -28, 2, 2, 5)])]
  + [("/".join(f"seg{q}" for q in range(1, k+1)), (0, 4, -14+(k-1)*8), (0, 0, 0), [("silw", -4.5+k*.35, 0, -14+(k-1)*8, 9-k*.7, 7.6-k*.7, 7), ("silb", -4+k*.35, .4, -7+(k-1)*8, 8-k*.7, 6.6-k*.7, 1)]+([("gem2", -1+(k % 2)*.6-.5, 7-k*.7, -12+(k-1)*8, 2, 3 if k % 2 else 2, 2), ("gem2", -2.6, 6.6-k*.7, -9.5+(k-1)*8, 1, 2, 1)] if k < 6 else [])) for k in range(1, 7)],
+"maglev_engine": [("body", (0, 0, 0), (0, 0, 0), [("dark", -9, 1, -16, 18, 3, 32), ("white", -9, 4, -19, 18, 5, 38), ("tang", -9.3, 6, -17, 18.6, 1, 34), ("glow", -8, 0, -14, 2, 1, 28), ("glow", 6, 0, -14, 2, 1, 28),
+   ("white", -7, 3.5, -23, 14, 4, 4), ("white", -7, 3.5, 19, 14, 4, 4), ("glow", -6, 5, -23.4, 3, 1, 1), ("glow", 3, 5, -23.4, 3, 1, 1), ("lamp", -6, 5, 22.4, 3, 1, 1), ("lamp", 3, 5, 22.4, 3, 1, 1),
+   ("dark", -7, 9, -13, 1, 3, 24), ("dark", 6, 9, -13, 1, 3, 24), ("glassb", -7, 9, -16, 14, 8, 1), ("dark", -7, 9, 10, 14, 6, 4), ("anc", -5, 8.4, 2, 10, 2, 6), ("anc", -5, 10, 7, 10, 9, 2), ("dark", -4, 9, -13, 8, 3, 3), ("glow", -3, 11.5, -12, 6, 1, 1)])],
+"maglev_cargo": [("body", (0, 0, 0), (0, 0, 0), [("dark", -9, 1, -16, 18, 3, 32), ("glow", -8, 0, -14, 2, 1, 28), ("glow", 6, 0, -14, 2, 1, 28), ("white", -8.5, 4, -18, 17, 2, 36), ("crate", -7.5, 6, -16, 15, 11, 14), ("crate", -7.5, 6, 2, 15, 11, 14), ("tang", -8, 9, -14, 16, 2, 10), ("tang", -8, 9, 4, 16, 2, 10), ("dark", -2, 4, -21, 4, 2, 4), ("dark", -2, 4, 17, 4, 2, 4)])],
 }
 MP = {"shell": ["4a1c24", "742c2c", "a04830", "c46a3c", "e09450"], "plate": ["5a2626", "8e3e30", "c2622f", "e08c44", "f8c070"], "flesh": ["3a1c26", "5a2c34", "7c4244", "a06058", "c48470"], "leg": ["2e1620", "4a2028", "6c3030", "8e4838", "b06a48"], "bone": ["8a7060", "b09880", "d4c0a4", "ece0c8", "fffaf0"],
  "anc": ["0d1418", "1c2c30", "2c4446", "3f625e", "5c8a7e"], "ancg": ["5a3a1c", "8a5c28", "b8843a", "deb058", "f8dc90"], "cloth": ["3a1420", "5c1e28", "842c30", "a84438", "c86a4c"], "blade": ["3f5078", "6382a8", "93b6d0", "c6e2ec", "ffffff"], "hide": ["8a4a34", "b06840", "d08a50", "e8ac6c", "f8d094"], "belly": ["a88870", "ccb094", "e8d4b8", "f8ecd8", "ffffff"],
- "fur": ["6a2c20", "98442a", "c4683a", "e08c50", "f4b47c"], "furw": ["b08c78", "d4b89c", "f0dcc4", "fcf0e0", "ffffff"], "ear": ["a04848", "c46a60", "e09080", "f4b4a0", "ffd0c0"], "nose": ["3a1c26"]*5, "rock": RUST[:5], "rock2": RUST[1:6], "ore": ["1f9ca8", "3cc4c8", "6cecea", "b0ffff", "ffffff"], "worm": ["5a2430", "843840", "b05850", "d08068", "eca888"], "wormb": ["6a3a2c", "9a5a34", "c8863c", "e2ac50", "f4d484"], "maw": ["1a0810", "3a1018", "601820", "8a2830", "b04040"], "tardi": ["6e5a60", "9a8086", "c0a6a4", "dcc6bc", "f2e4d8"], "tband": ["4e3e48", "6e5860", "8c7478", "a89090", "c4b0aa"], "tmaw": ["5a3a40", "844e50", "a86a64", "c88c80", "e4b4a4"], "silw": ["28303c", "445060", "687888", "94a4ae", "d0dee4"], "silb": ["1c222c", "303a48", "465464", "5e6e7e", "7e909c"], "gem2": ["0c5a6a", "1c90a0", "3cc8d0", "90f0f0", "e8ffff"], "gem": ["3a2288", "5a34b8", "7c58e0", "a88cff", "dcd0ff"]}
-GLOW = {"eye": "ffd84a", "glow": "8ff5ff", "eyeb": None}
+ "fur": ["6a2c20", "98442a", "c4683a", "e08c50", "f4b47c"], "furw": ["b08c78", "d4b89c", "f0dcc4", "fcf0e0", "ffffff"], "ear": ["a04848", "c46a60", "e09080", "f4b4a0", "ffd0c0"], "nose": ["3a1c26"]*5, "rock": RUST[:5], "rock2": RUST[1:6], "ore": ["1f9ca8", "3cc4c8", "6cecea", "b0ffff", "ffffff"], "worm": ["5a2430", "843840", "b05850", "d08068", "eca888"], "wormb": ["6a3a2c", "9a5a34", "c8863c", "e2ac50", "f4d484"], "maw": ["1a0810", "3a1018", "601820", "8a2830", "b04040"], "white": ["9a98a4", "bcbac4", "dcdce2", "f0f0f4", "ffffff"], "dark": ["17151c", "262430", "33313e", "454352", "5c5a6a"], "tang": ["8a3c18", "b85820", "e8802c", "f8a848", "ffd080"], "glassb": ["3c78a0", "5c9cc4", "84c4e4", "b4e4f8", "f0ffff"], "crate": ["3c4658", "546480", "7088a8", "94b0cc", "c0d8e8"], "tardi": ["6e5a60", "9a8086", "c0a6a4", "dcc6bc", "f2e4d8"], "tband": ["4e3e48", "6e5860", "8c7478", "a89090", "c4b0aa"], "tmaw": ["5a3a40", "844e50", "a86a64", "c88c80", "e4b4a4"], "silw": ["28303c", "445060", "687888", "94a4ae", "d0dee4"], "silb": ["1c222c", "303a48", "465464", "5e6e7e", "7e909c"], "gem2": ["0c5a6a", "1c90a0", "3cc8d0", "90f0f0", "e8ffff"], "gem": ["3a2288", "5a34b8", "7c58e0", "a88cff", "dcd0ff"]}
+GLOW = {"eye": "ffd84a", "glow": "8ff5ff", "lamp": "ff5040", "eyeb": None}
 _face = face
 def mface(mat, w, h, side, rr):
     w, h = max(1, w), max(1, h)
-    if mat in ("eye", "glow"):
+    if mat in ("eye", "glow", "lamp"):
         f = np.zeros((h, w, 3)); f[:] = rgb(GLOW[mat]); f[0, 0] = 255; return f
     if mat == "eyeb": f = np.zeros((h, w, 3)); f[:] = rgb("1a1018"); f[0, 0] = 255; return f
-    p = MP[mat]; sh = {"up": 1, "down": -1}.get(side, 0); f = np.zeros((h, w, 3)); hard = mat in ("anc", "ancg", "blade", "bone", "silw")
+    p = MP[mat]; sh = {"up": 1, "down": -1}.get(side, 0); f = np.zeros((h, w, 3)); hard = mat in ("anc", "ancg", "blade", "bone", "silw", "white", "dark", "tang", "crate", "glassb")
     for y in range(h):
         for x in range(w):
             k = 2+sh; e_ = (y == 0 or x == 0)-(y == h-1 or x == w-1)
@@ -106,6 +110,8 @@ def mface(mat, w, h, side, rr):
         for y in range(1, h-1, 3): f[y, 1+(y//3) % 2::3] = rgb("6e3a2a")
     if mat == "rock" and side != "down":
         for _ in range(w*h//30): x, y = rr.randrange(w), rr.randrange(h); f[y, x] = rgb(DARK); f[y, min(w-1, x+1)] = rgb(DARK)
+    if mat == "crate" and h > 6 and w > 6 and side not in ("up", "down"): f[:, ::4] *= .8; f[2, 2] = f[2, -3] = f[-3, 2] = f[-3, -3] = c_(p, 0)
+    if mat == "white" and w > 8 and h > 3: f[h//2, 3:-3:6] = c_(p, 0)
     if mat in ("gem", "gem2"):
         for y in range(h):
             for x in range(w): f[y, x] = c_(p, min(4, 1+((x+y)//2+(side == "up")) % 3+(x == 0)))
@@ -113,17 +119,17 @@ def mface(mat, w, h, side, rr):
     return f
 java = [l.replace("RoverShapes", "MobShapes").replace("gen_more.py: модели и текстуры марсоходов", "gen_life.py: модели и текстуры существ") for l in java[:10]]; MGEOM = {}
 for name, parts_ in MOBS.items():
-    rr = _r.Random(name); tex_ = np.zeros((128, 128, 4), "uint8"); glow_ = tex_.copy(); keys = {}
+    rr = _r.Random(name); SZ = 256 if name.startswith("maglev") else 128; tex_ = np.zeros((SZ, SZ, 4), "uint8"); glow_ = tex_.copy(); keys = {}
     for _, _, _, cs in parts_:
         for c in cs: keys.setdefault((c[0],)+dims(c), None)
     x = y = row = 0
     for k in sorted(keys, key=lambda k: -(k[2]+k[3])):
         _, w, h, d = k; nw, nh = 2*(w+d), h+d
-        if x+nw > 128: x = 0; y += row; row = 0
-        assert y+nh <= 128, (name, k, y+nh); keys[k] = (x, y); row = max(row, nh)
+        if x+nw > SZ: x = 0; y += row; row = 0
+        assert y+nh <= SZ, (name, k, y+nh); keys[k] = (x, y); row = max(row, nh)
         for nm, u, v_, fw, fh in (("up", x+d, y, w, d), ("down", x+d+w, y, w, d), ("right", x, y+d, d, h), ("front", x+d, y+d, w, h), ("left", x+d+w, y+d, d, h), ("back", x+2*d+w, y+d, w, h)):
-            tex_[v_:v_+fh, u:u+fw, :3] = np.clip(mface(k[0], fw, fh, nm, rr), 0, 255); tex_[v_:v_+fh, u:u+fw, 3] = 255
-            if k[0] in ("eye", "glow", "ore", "gem2"): glow_[v_:v_+fh, u:u+fw] = tex_[v_:v_+fh, u:u+fw]
+            tex_[v_:v_+fh, u:u+fw, :3] = np.clip(mface(k[0], fw, fh, nm, rr), 0, 255); tex_[v_:v_+fh, u:u+fw, 3] = 96 if k[0] == "glassb" else 255
+            if k[0] in ("eye", "glow", "ore", "gem2", "lamp"): glow_[v_:v_+fh, u:u+fw] = tex_[v_:v_+fh, u:u+fw]
         x += nw
     Image.fromarray(tex_).save(A+f"textures/entity/{name}.png"); Image.fromarray(glow_).save(A+f"textures/entity/{name}_glow.png")
     var_ = {"": "root"}; piv = {"": (0, 24, 0)}; MGEOM[name] = []; low = "".join(q.capitalize() if n_ else q for n_, q in enumerate(name.split("_")))
@@ -134,7 +140,7 @@ for name, parts_ in MOBS.items():
             u, v_ = keys[(c[0],)+dims(c)]; w, h, d = dims(c); gx, gy, gz = (c[4]-w)/2, (c[5]-h)/2, (c[6]-d)/2; bx, by, bz = c[1]+gx-pv[0], -(c[2]+gy+h-pv[1]), c[3]+gz-pv[2]
             s_ += f'\n                .texOffs({u}, {v_}).addBox({F_(bx)}, {F_(by)}, {F_(bz)}, {w}, {h}, {d}, new net.minecraft.client.model.geom.builders.CubeDeformation({F_(gx)}, {F_(gy)}, {F_(gz)}))'; MGEOM[name].append((pv, rot_, c, (u, v_, w, h, d)))
         java.append(f'        PartDefinition {vn} = {var_[par]}.addOrReplaceChild("{nm}", {s_},\n                PartPose.offsetAndRotation({F_(o_[0])}, {F_(o_[1])}, {F_(o_[2])}, {F_(rot_[0])}, {F_(rot_[1])}, {F_(rot_[2])}));')
-    java += ['        return LayerDefinition.create(mesh, 128, 128);', '    }']
+    java += ['        return LayerDefinition.create(mesh, '+f'{SZ}, {SZ});', '    }']
 open("src/main/java/dev/holyalt/pocketsun/client/mars/MobShapes.java", "w").write("\n".join(java)+"\n}\n")
 for n, a_, b_ in (("dust_ray", "d08a50", "8ff5ff"), ("rust_hopper", "c4683a", "fcf0e0"), ("rock_crab", "a04830", "6cecea"), ("sand_worm", "843840", "e2ac50"), ("shard_wisp", "5a34b8", "dcd0ff"), ("tardigrade", "c0a6a4", "6e5a60"), ("silicon_worm", "687888", "3cc8d0")): egg(n+"_spawn_egg", a_, b_)
 crawl_model = json.load(open(A+"models/item/dust_crawler_spawn_egg.json"))

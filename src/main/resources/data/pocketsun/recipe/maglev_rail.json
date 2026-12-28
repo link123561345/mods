@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "ICI",
+  "PSP",
+  "ICI"
+ ],
+ "key": {
+  "I": {
+   "item": "minecraft:iron_ingot"
+  },
+  "C": {
+   "item": "pocketsun:copper_plate"
+  },
+  "P": {
+   "item": "pocketsun:iron_plate"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  }
+ },
+ "result": {
+  "id": "pocketsun:maglev_rail",
+  "count": 24
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "parent": "pocketsun:block/maglev_station_load",
+ "display": {
+  "gui": {
+   "rotation": [
+    40,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.75,
+    0.75,
+    0.75
+   ]
+  }
+ }
+}

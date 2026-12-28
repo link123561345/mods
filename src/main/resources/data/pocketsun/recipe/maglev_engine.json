@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "TG ",
+  "SBS",
+  "TCT"
+ ],
+ "key": {
+  "T": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "G": {
+   "item": "pocketsun:hull_glass"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  },
+  "B": {
+   "item": "pocketsun:rover_battery"
+  },
+  "C": {
+   "item": "pocketsun:titanium_block"
+  }
+ },
+ "result": {
+  "id": "pocketsun:maglev_engine",
+  "count": 1
+ }
+}

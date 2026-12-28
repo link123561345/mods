@@ -445,4 +445,49 @@ final class MobShapes {
                 PartPose.offsetAndRotation(0f, 0f, 8f, 0f, 0f, 0f));
         return LayerDefinition.create(mesh, 128, 128);
     }
+
+    static LayerDefinition maglevEngine() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition p_body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(112, 0).addBox(-9f, -4f, -16f, 18, 3, 32, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(0, 0).addBox(-9f, -9f, -19f, 18, 5, 38, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(0, 43).addBox(-9.5f, -7f, -17f, 19, 1, 34, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0f, 0f))
+                .texOffs(106, 43).addBox(-8f, -1f, -14f, 2, 1, 28, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(106, 43).addBox(6f, -1f, -14f, 2, 1, 28, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(66, 78).addBox(-7f, -7.5f, -23f, 14, 4, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(66, 78).addBox(-7f, -7.5f, 19f, 14, 4, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(156, 78).addBox(-6f, -6f, -23.4f, 3, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(156, 78).addBox(3f, -6f, -23.4f, 3, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(164, 78).addBox(-6f, -6f, 22.4f, 3, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(164, 78).addBox(3f, -6f, 22.4f, 3, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(166, 43).addBox(-7f, -12f, -13f, 1, 3, 24, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(166, 43).addBox(6f, -12f, -13f, 1, 3, 24, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(36, 78).addBox(-7f, -17f, -16f, 14, 8, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(0, 78).addBox(-7f, -15f, 10f, 14, 6, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(102, 78).addBox(-5f, -10.4f, 2f, 10, 2, 6, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(216, 43).addBox(-5f, -19f, 7f, 10, 9, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(134, 78).addBox(-4f, -12f, -13f, 8, 3, 3, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(172, 78).addBox(-3f, -12.5f, -12f, 6, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f)),
+                PartPose.offsetAndRotation(0f, 24f, 0f, 0f, 0f, 0f));
+        return LayerDefinition.create(mesh, 256, 256);
+    }
+
+    static LayerDefinition maglevCargo() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition p_body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(106, 0).addBox(-9f, -4f, -16f, 18, 3, 32, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(0, 38).addBox(-8f, -1f, -14f, 2, 1, 28, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(0, 38).addBox(6f, -1f, -14f, 2, 1, 28, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(0, 0).addBox(-8.5f, -6f, -18f, 17, 2, 36, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(60, 38).addBox(-7.5f, -17f, -16f, 15, 11, 14, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(60, 38).addBox(-7.5f, -17f, 2f, 15, 11, 14, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(118, 38).addBox(-8f, -11f, -14f, 16, 2, 10, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(118, 38).addBox(-8f, -11f, 4f, 16, 2, 10, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(170, 38).addBox(-2f, -6f, -21f, 4, 2, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(170, 38).addBox(-2f, -6f, 17f, 4, 2, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f)),
+                PartPose.offsetAndRotation(0f, 24f, 0f, 0f, 0f, 0f));
+        return LayerDefinition.create(mesh, 256, 256);
+    }
 }

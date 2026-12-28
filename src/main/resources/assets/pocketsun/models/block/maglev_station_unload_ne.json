@@ -1,0 +1,325 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "p": "pocketsun:block/maglev_plate",
+  "m": "pocketsun:block/maglev_magnet_unload",
+  "g": "pocketsun:block/maglev_guide",
+  "particle": "pocketsun:block/maglev_plate"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    9,
+    0
+   ],
+   "to": [
+    14,
+    10,
+    16
+   ],
+   "faces": {
+    "up": {
+     "texture": "#p",
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#p",
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#p",
+     "uv": [
+      2,
+      0,
+      14,
+      1
+     ]
+    },
+    "south": {
+     "texture": "#p",
+     "uv": [
+      2,
+      0,
+      14,
+      1
+     ]
+    },
+    "east": {
+     "texture": "#p",
+     "uv": [
+      0,
+      0,
+      16,
+      1
+     ]
+    },
+    "west": {
+     "texture": "#p",
+     "uv": [
+      0,
+      0,
+      16,
+      1
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     9,
+     8
+    ],
+    "axis": "x",
+    "angle": 45,
+    "rescale": true
+   }
+  },
+  {
+   "from": [
+    3,
+    10,
+    0
+   ],
+   "to": [
+    5,
+    11.4,
+    16
+   ],
+   "faces": {
+    "up": {
+     "texture": "#m",
+     "uv": [
+      3,
+      0,
+      5,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#m",
+     "uv": [
+      3,
+      0,
+      5,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#m",
+     "uv": [
+      3,
+      0,
+      5,
+      1.4
+     ]
+    },
+    "south": {
+     "texture": "#m",
+     "uv": [
+      3,
+      0,
+      5,
+      1.4
+     ]
+    },
+    "east": {
+     "texture": "#m",
+     "uv": [
+      0,
+      0,
+      16,
+      1.4
+     ]
+    },
+    "west": {
+     "texture": "#m",
+     "uv": [
+      0,
+      0,
+      16,
+      1.4
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     9,
+     8
+    ],
+    "axis": "x",
+    "angle": 45,
+    "rescale": true
+   }
+  },
+  {
+   "from": [
+    11,
+    10,
+    0
+   ],
+   "to": [
+    13,
+    11.4,
+    16
+   ],
+   "faces": {
+    "up": {
+     "texture": "#m",
+     "uv": [
+      11,
+      0,
+      13,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#m",
+     "uv": [
+      11,
+      0,
+      13,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#m",
+     "uv": [
+      11,
+      0,
+      13,
+      1.4
+     ]
+    },
+    "south": {
+     "texture": "#m",
+     "uv": [
+      11,
+      0,
+      13,
+      1.4
+     ]
+    },
+    "east": {
+     "texture": "#m",
+     "uv": [
+      0,
+      0,
+      16,
+      1.4
+     ]
+    },
+    "west": {
+     "texture": "#m",
+     "uv": [
+      0,
+      0,
+      16,
+      1.4
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     9,
+     8
+    ],
+    "axis": "x",
+    "angle": 45,
+    "rescale": true
+   }
+  },
+  {
+   "from": [
+    7,
+    10,
+    0
+   ],
+   "to": [
+    9,
+    10.4,
+    16
+   ],
+   "faces": {
+    "up": {
+     "texture": "#g",
+     "uv": [
+      7,
+      0,
+      9,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#g",
+     "uv": [
+      7,
+      0,
+      9,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#g",
+     "uv": [
+      7,
+      0,
+      9,
+      0.5
+     ]
+    },
+    "south": {
+     "texture": "#g",
+     "uv": [
+      7,
+      0,
+      9,
+      0.5
+     ]
+    },
+    "east": {
+     "texture": "#g",
+     "uv": [
+      0,
+      0,
+      16,
+      0.5
+     ]
+    },
+    "west": {
+     "texture": "#g",
+     "uv": [
+      0,
+      0,
+      16,
+      0.5
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     9,
+     8
+    ],
+    "axis": "x",
+    "angle": 45,
+    "rescale": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+{
+ "variants": {
+  "mode=stop,shape=north_south": {
+   "model": "pocketsun:block/maglev_station_stop"
+  },
+  "mode=stop,shape=east_west": {
+   "model": "pocketsun:block/maglev_station_stop",
+   "y": 90
+  },
+  "mode=stop,shape=ascending_north": {
+   "model": "pocketsun:block/maglev_station_stop_ne"
+  },
+  "mode=stop,shape=ascending_east": {
+   "model": "pocketsun:block/maglev_station_stop_ne",
+   "y": 90
+  },
+  "mode=stop,shape=ascending_south": {
+   "model": "pocketsun:block/maglev_station_stop_sw"
+  },
+  "mode=stop,shape=ascending_west": {
+   "model": "pocketsun:block/maglev_station_stop_sw",
+   "y": 90
+  },
+  "mode=load,shape=north_south": {
+   "model": "pocketsun:block/maglev_station_load"
+  },
+  "mode=load,shape=east_west": {
+   "model": "pocketsun:block/maglev_station_load",
+   "y": 90
+  },
+  "mode=load,shape=ascending_north": {
+   "model": "pocketsun:block/maglev_station_load_ne"
+  },
+  "mode=load,shape=ascending_east": {
+   "model": "pocketsun:block/maglev_station_load_ne",
+   "y": 90
+  },
+  "mode=load,shape=ascending_south": {
+   "model": "pocketsun:block/maglev_station_load_sw"
+  },
+  "mode=load,shape=ascending_west": {
+   "model": "pocketsun:block/maglev_station_load_sw",
+   "y": 90
+  },
+  "mode=unload,shape=north_south": {
+   "model": "pocketsun:block/maglev_station_unload"
+  },
+  "mode=unload,shape=east_west": {
+   "model": "pocketsun:block/maglev_station_unload",
+   "y": 90
+  },
+  "mode=unload,shape=ascending_north": {
+   "model": "pocketsun:block/maglev_station_unload_ne"
+  },
+  "mode=unload,shape=ascending_east": {
+   "model": "pocketsun:block/maglev_station_unload_ne",
+   "y": 90
+  },
+  "mode=unload,shape=ascending_south": {
+   "model": "pocketsun:block/maglev_station_unload_sw"
+  },
+  "mode=unload,shape=ascending_west": {
+   "model": "pocketsun:block/maglev_station_unload_sw",
+   "y": 90
+  }
+ }
+}

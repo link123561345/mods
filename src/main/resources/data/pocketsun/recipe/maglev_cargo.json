@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PHP",
+  "TTT",
+  "S S"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:iron_plate"
+  },
+  "H": {
+   "item": "minecraft:chest"
+  },
+  "T": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  }
+ },
+ "result": {
+  "id": "pocketsun:maglev_cargo",
+  "count": 1
+ }
+}

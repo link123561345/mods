@@ -51,7 +51,7 @@ public class Machine extends BaseEntityBlock {
     private static final VoxelShape PANEL = Block.box(0, 0, 0, 16, 6, 16);
 
     public enum Kind {
-        SOLAR(20000), COMBUSTION(20000), COMPRESSOR(12000), OXYGEN(12000), REFINERY(20000), BATTERY(400000), LAMP(8000), DRILL(40000);
+        SOLAR(20000), COMBUSTION(20000), COMPRESSOR(12000), OXYGEN(12000), REFINERY(20000), BATTERY(400000), LAMP(8000), DRILL(40000), SABATIER(24000);
 
         public final int capacity;
 
@@ -112,6 +112,19 @@ public class Machine extends BaseEntityBlock {
         return level.isClientSide ? null : createTickerHelper(type, Mars.MACHINE_ENTITY.get(), Entity::tick);
     }
 
+    /** Воду из реактора набирают ведром. */
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        if (kind == Kind.SABATIER && level.getBlockEntity(pos) instanceof Entity entity && stack.is(Items.BUCKET)) {
+            if (!level.isClientSide) {
+                if (entity.tank.getFluidAmount() < 1000) player.displayClientMessage(Component.translatable("pocketsun.sabatier.dry", entity.tank.getFluidAmount()), true);
+                else net.neoforged.neoforge.fluids.FluidUtil.interactWithFluidHandler(player, hand, entity.tank);
+            }
+            return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof Entity entity) server.openMenu(entity, pos);
@@ -164,6 +177,11 @@ public class Machine extends BaseEntityBlock {
                 for (int i = 0; i < 4; i++) level.addParticle(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, under), pos.getX() + 0.5 + random.nextGaussian() * 0.25, pos.getY() + 0.12, pos.getZ() + 0.5 + random.nextGaussian() * 0.25, random.nextGaussian() * 0.6, 1.2, random.nextGaussian() * 0.6);
                 level.addParticle(Mars.DUST.get(), pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, random.nextGaussian() * 0.05, 0.02, random.nextGaussian() * 0.05);
                 level.playLocalSound(pos, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.22f, 0.5f, false);
+            }
+            case SABATIER -> {
+                level.addParticle(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 0, 0.05, 0);
+                level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, x, pos.getY() + 0.45 + random.nextDouble() * 0.2, z, 0, 0.004, 0);
+                if (random.nextInt(8) == 0) level.playLocalSound(pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.4f, 0.7f, false);
             }
             case REFINERY -> level.addParticle(ParticleTypes.WITCH, x, pos.getY() + 0.5, z, 0, 0.05, 0);
             default -> {
@@ -259,8 +277,8 @@ public class Machine extends BaseEntityBlock {
                     case 1 -> kind == Kind.OXYGEN ? Math.min(32000, progress / 20) : progress;
                     case 2 -> total;
                     case 3 -> rate;
-                    case 4 -> cells;
-                    default -> sealed ? 1 : 0;
+                    case 4 -> kind == Kind.SABATIER ? tank.getFluidAmount() : cells;
+                    default -> kind == Kind.SABATIER ? intake ? 1 : 0 : sealed ? 1 : 0;
                 };
             }
 
@@ -296,6 +314,7 @@ public class Machine extends BaseEntityBlock {
                 case COMPRESSOR -> slot == 0 && !pressed(stack).isEmpty();
                 case OXYGEN -> slot == 0 && ice(stack) > 0;
                 case REFINERY -> slot == 0 && stack.is(Mars.HELIUM_CRYSTAL.get()) || slot == 1 && stack.is(Mars.SULFUR_DUST.get());
+                case SABATIER -> slot == 0 && ice(stack) > 0 || slot == 1 && stack.is(Mars.NICKEL.get());
                 case SOLAR, BATTERY, LAMP, DRILL -> false;
             };
         }
@@ -327,12 +346,56 @@ public class Machine extends BaseEntityBlock {
                 case REFINERY -> entity.refine();
                 case OXYGEN -> entity.oxygen((ServerLevel) level, pos);
                 case BATTERY -> entity.store();
+                case SABATIER -> entity.react((ServerLevel) level, pos);
                 case LAMP -> entity.grow((ServerLevel) level, pos);
                 case DRILL -> entity.dig((ServerLevel) level, pos);
             };
             if (entity.kind.generator() || entity.kind == Kind.BATTERY) entity.share(level, pos);
             if (level.getGameTime() % 20 == 0) level.updateNeighbourForOutputSignal(pos, state.getBlock());
             if (state.getValue(LIT) != lit) level.setBlock(pos, state.setValue(LIT, lit), 3);
+        }
+
+        /** Вода, которую даёт реакция. Её забирают ведром или трубой. */
+        public final net.neoforged.neoforge.fluids.capability.templates.FluidTank tank = new net.neoforged.neoforge.fluids.capability.templates.FluidTank(8000) {
+            @Override
+            protected void onContentsChanged() {
+                setChanged();
+            }
+
+            @Override
+            public boolean isFluidValid(net.neoforged.neoforge.fluids.FluidStack stack) {
+                return stack.is(net.minecraft.world.level.material.Fluids.WATER);
+            }
+        };
+        private boolean intake;
+        private int wear;
+
+        /** Реакция Сабатье: CO2 + 4H2 = CH4 + 2H2O. Углекислый газ из атмосферы, водород из льда, катализатор - никель. */
+        private boolean react(ServerLevel level, BlockPos pos) {
+            if (level.getGameTime() % 20 == 0) {
+                // воздухозаборнику нужен марсианский воздух: стена купола подходит, середина комнаты нет
+                intake = false;
+                if (level.dimension() == Mars.LEVEL) for (Direction side : Direction.values()) {
+                    BlockPos next = pos.relative(side);
+                    if (level.getBlockState(next).isAir() && !Oxygen.breathable(level, next)) intake = true;
+                }
+                // вода сама уходит в кислородный распределитель рядом
+                for (Direction side : Direction.values()) if (tank.getFluidAmount() >= 250 && level.getBlockEntity(pos.relative(side)) instanceof Entity other && other.kind == Kind.OXYGEN && other.progress < 7200) {
+                    tank.drain(250, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+                    other.progress += 900;
+                }
+            }
+            boolean ready = intake && !items.getStackInSlot(0).isEmpty() && (!items.getStackInSlot(1).isEmpty() || wear > 0) && tank.getSpace() >= 500;
+            return work(ready ? new ItemStack(Mars.METHANE_CELL.get()) : ItemStack.EMPTY, 200, 50, () -> {
+                items.extractItem(0, 1, false);
+                // слитка никеля хватает на шестнадцать реакций
+                if (wear <= 0) {
+                    items.extractItem(1, 1, false);
+                    wear = 16;
+                }
+                wear--;
+                tank.fill(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 500), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+            });
         }
 
         private int before;
@@ -526,6 +589,8 @@ public class Machine extends BaseEntityBlock {
             progress = tag.contains("fuel") ? tag.getInt("fuel") : tag.getInt("progress");
             total = tag.getInt("total");
             jam = tag.getInt("jam");
+            if (tag.contains("tank")) tank.readFromNBT(registries, tag.getCompound("tank"));
+            wear = tag.getInt("wear");
             if (tag.contains("items")) items.deserializeNBT(registries, tag.getCompound("items"));
         }
 
@@ -536,6 +601,10 @@ public class Machine extends BaseEntityBlock {
             tag.putInt("progress", progress);
             tag.putInt("total", total);
             tag.putInt("jam", jam);
+            if (kind == Kind.SABATIER) {
+                tag.put("tank", tank.writeToNBT(registries, new CompoundTag()));
+                tag.putInt("wear", wear);
+            }
             tag.put("items", items.serializeNBT(registries));
         }
 

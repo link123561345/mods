@@ -33,6 +33,8 @@ public class JeiCompat implements IModPlugin {
     private static final RecipeType<Work> PRESSING = RecipeType.create("pocketsun", "pressing", Work.class);
     private static final RecipeType<Work> REFINING = RecipeType.create("pocketsun", "refining", Work.class);
 
+    private static final RecipeType<Work> SABATIER = RecipeType.create("pocketsun", "sabatier", Work.class);
+
     private static final RecipeType<Work> ASSEMBLY = RecipeType.create("pocketsun", "assembly", Work.class);
 
     @Override
@@ -43,7 +45,7 @@ public class JeiCompat implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
-        registration.addRecipeCategories(new Category(PRESSING, Mars.COMPRESSOR.get(), gui), new Category(REFINING, Mars.REFINERY.get(), gui), new Category(ASSEMBLY, Mars.ASSEMBLY_TABLE.get(), gui));
+        registration.addRecipeCategories(new Category(PRESSING, Mars.COMPRESSOR.get(), gui), new Category(REFINING, Mars.REFINERY.get(), gui), new Category(SABATIER, Mars.SABATIER.get(), gui), new Category(ASSEMBLY, Mars.ASSEMBLY_TABLE.get(), gui));
     }
 
     @Override
@@ -51,6 +53,7 @@ public class JeiCompat implements IModPlugin {
         registration.addRecipes(PRESSING, List.of(new ItemStack(Mars.INGOT.get()), new ItemStack(Items.IRON_INGOT), new ItemStack(Items.COPPER_INGOT)).stream()
                 .map(in -> new Work(List.of(in), Machine.pressed(in), 80, 20)).toList());
         registration.addRecipes(REFINING, List.of(new Work(List.of(new ItemStack(Mars.HELIUM_CRYSTAL.get()), new ItemStack(Mars.SULFUR_DUST.get(), 2)), new ItemStack(Mars.FUEL_CELL.get()), 160, 40)));
+        registration.addRecipes(SABATIER, List.of(new Work(List.of(new ItemStack(Mars.ICE.get()), new ItemStack(Mars.NICKEL.get())), new ItemStack(Mars.METHANE_CELL.get()), 200, 50)));
         registration.addRecipes(ASSEMBLY, java.util.Arrays.stream(dev.holyalt.pocketsun.mars.Rover.Kind.values()).map(kind -> new Work(kind.parts().stream().map(part -> part.icon().get().copyWithCount(part.count())).toList(),
                 new ItemStack(Mars.ROVER_ITEMS.get(kind).get()), 0, 0)).toList());
         info(registration, Mars.GENERATOR.get(), "oxygen");
@@ -73,6 +76,7 @@ public class JeiCompat implements IModPlugin {
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(Mars.COMPRESSOR.get()), PRESSING);
         registration.addRecipeCatalyst(new ItemStack(Mars.REFINERY.get()), REFINING);
+        registration.addRecipeCatalyst(new ItemStack(Mars.SABATIER.get()), SABATIER);
         registration.addRecipeCatalyst(new ItemStack(Mars.ASSEMBLY_TABLE.get()), ASSEMBLY);
     }
 

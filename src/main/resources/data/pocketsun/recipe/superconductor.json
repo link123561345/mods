@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " S ",
+  "IHI",
+  " C "
+ ],
+ "key": {
+  "S": {
+   "item": "pocketsun:silicon"
+  },
+  "I": {
+   "item": "pocketsun:iridium_ingot"
+  },
+  "H": {
+   "item": "pocketsun:helium_crystal"
+  },
+  "C": {
+   "item": "pocketsun:copper_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:superconductor",
+  "count": 4
+ }
+}

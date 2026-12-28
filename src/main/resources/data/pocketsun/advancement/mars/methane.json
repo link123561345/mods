@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:methane_cell"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.methane"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.methane.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:methane_cell"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/power"
+}
