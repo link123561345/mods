@@ -6,7 +6,7 @@ shutil.rmtree("prologue", ignore_errors=True); os.makedirs(OUT+P+"client", exist
 rd = lambda p: open(SRC+p).read()
 def wr(p, s): os.makedirs(os.path.dirname(OUT+p), exist_ok=True); open(OUT+p, "w").write(s)
 def cut(s, a, b, new=""): i = s.index(a); j = s.index(b, i); return s[:i]+new+s[j:]
-FIX = [("dev.holyalt.pocketsun.mars.Moons", "dev.holyalt.pocketsun.landing.Moons"), ("dev.holyalt.pocketsun.mars.MarsDamage.of(level, dev.holyalt.pocketsun.mars.MarsDamage.STAR, null)", "dev.holyalt.pocketsun.landing.RedLanding.starDamage(level)"), ("dev.holyalt.pocketsun.mars.Mars.LEVEL", "dev.holyalt.pocketsun.landing.RedLanding.LEVEL"), ("dev.holyalt.pocketsun.mars.Mars.LANDED", "dev.holyalt.pocketsun.landing.RedLanding.LANDED"), ("dev.holyalt.pocketsun.mars.Landing.prepare", "dev.holyalt.pocketsun.landing.RedLanding.prepare"), ("dev.holyalt.pocketsun.mars.Landing.land", "dev.holyalt.pocketsun.landing.RedLanding.land"),
+FIX = [("dev.holyalt.pocketsun.mars.Space.moon(mc.level)", "false"), ("dev.holyalt.pocketsun.mars.Space.harsh(player.level())", "player.level().dimension() == dev.holyalt.pocketsun.landing.RedLanding.LEVEL"), ("dev.holyalt.pocketsun.mars.Moons", "dev.holyalt.pocketsun.landing.Moons"), ("dev.holyalt.pocketsun.mars.MarsDamage.of(level, dev.holyalt.pocketsun.mars.MarsDamage.STAR, null)", "dev.holyalt.pocketsun.landing.RedLanding.starDamage(level)"), ("dev.holyalt.pocketsun.mars.Mars.LEVEL", "dev.holyalt.pocketsun.landing.RedLanding.LEVEL"), ("dev.holyalt.pocketsun.mars.Mars.LANDED", "dev.holyalt.pocketsun.landing.RedLanding.LANDED"), ("dev.holyalt.pocketsun.mars.Landing.prepare", "dev.holyalt.pocketsun.landing.RedLanding.prepare"), ("dev.holyalt.pocketsun.mars.Landing.land", "dev.holyalt.pocketsun.landing.RedLanding.land"),
        ("dev.holyalt.pocketsun.client.mars.LandingScene", "dev.holyalt.pocketsun.landing.LandingScene"), ("dev.holyalt.pocketsun.mars.MarsNetwork", "dev.holyalt.pocketsun.landing.RedNetwork"), ("dev.holyalt.pocketsun.mars.Mars.register", "dev.holyalt.pocketsun.landing.RedLanding.register")]
 for f in ["Countdown", "HeatFront", "ScorchedBlock", "FinalePayload", "Network", "PocketSun", "SunBlock", "SunData", "SunSyncPayload", "Timeline"]+["client/"+x[:-5] for x in sorted(os.listdir(SRC+P+"client")) if x.endswith(".java")]:
     s = rd(P+f+".java")
@@ -14,7 +14,7 @@ for f in ["Countdown", "HeatFront", "ScorchedBlock", "FinalePayload", "Network",
     if f == "PocketSun":
         s = cut(s, '        builder.push("mars");', "        CONFIG = builder.build();"); s = re.sub(r"    public static final ModConfigSpec\.(BooleanValue|DoubleValue) .*\n|    public static final ModConfigSpec\.IntValue HAZE_CHUNKS;\n", "", s)
         s = cut(s, '\n                        .then(Commands.literal("weather")', ";\n    }\n}", "))")
-    if f == "client/SunShaders": s = s.replace("marsSky, marsDust", "marsSky"); s = re.sub(r'.*"mars_dust".*\n', "", s)
+    if f == "client/SunShaders": s = s.replace("marsSky, marsDust, moonSky, voyage", "marsSky"); s = re.sub(r'.*"(mars_dust|moon_sky|voyage)".*\n', "", s)
     if f == "client/FinaleScreen": s = s.replace("        if (time > TITLE) title(g, time - TITLE);\n", ""); s = cut(s, "    /** Буквы по одной влетают", "    private static float clamp("); s = re.sub(r"    /\*\* Когда появляется .*\n    private static final float TITLE.*\n", "", s)
     assert "pocketsun.mars" not in s and "client.mars" not in s, (f, re.findall(r".*(?:pocketsun|client)\.mars.*", s))
     wr(P+f+".java", s)
@@ -362,7 +362,7 @@ public final class RedLanding {
     }
 }
 ''')
-m = rd(P+"client/mars/MarsClient.java"); sky = m[m.index("    static class Sky extends"):m.index("    static class MeteorRenderer")].replace("static class Sky", "final class RedSky", 1).replace("        Sky() {", "        RedSky() {", 1).replace(", storm)", ", 0f)")
+m = rd(P+"client/mars/MarsClient.java"); sky = m[m.index("    static class Sky extends"):m.index("    /** Небо спутника:")].replace("static class Sky", "final class RedSky", 1).replace("        Sky() {", "        RedSky() {", 1).replace(", storm)", ", 0f)")
 sky = sky.replace("dev.holyalt.pocketsun.mars.Moons", "Moons"); wr(P+"landing/Moons.java", rd(P+"mars/Moons.java").replace("package dev.holyalt.pocketsun.mars;", "package dev.holyalt.pocketsun.landing;"))
 sky = re.sub(r'.*"Air".*\n', '            shader.safeGetUniform("Air").set(0f, 0f, 0f, 0f);\n', sky)
 sky = "\n".join(l[4:] if l.startswith("    ") else l for l in sky.rstrip().split("\n"))

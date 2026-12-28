@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "pocketsun:deimos_crystal_block"
+  }
+ ],
+ "result": {
+  "id": "pocketsun:deimos_crystal",
+  "count": 4
+ }
+}

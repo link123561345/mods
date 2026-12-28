@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "pocketsun:phobosite_block"
+  }
+ ],
+ "result": {
+  "id": "pocketsun:phobosite_ingot",
+  "count": 9
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:blasting",
+ "category": "misc",
+ "ingredient": {
+  "item": "pocketsun:raw_phobosite"
+ },
+ "result": {
+  "id": "pocketsun:phobosite_ingot"
+ },
+ "experience": 1.5,
+ "cookingtime": 100
+}

@@ -31,8 +31,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** Правила Марса: кислород, слабая гравитация, пылевые бури, дождь из обломков Земли. */
 @EventBusSubscriber(modid = "pocketsun")
 public final class MarsEvents {
-    private static final AttributeModifier GRAVITY = new AttributeModifier(Mars.id("mars_gravity"), -0.45, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-    private static final AttributeModifier FALL = new AttributeModifier(Mars.id("mars_fall"), 4, AttributeModifier.Operation.ADD_VALUE);
 
     static void award(ServerPlayer player, String name) {
         AdvancementHolder holder = player.server.getAdvancements().get(Mars.id("mars/" + name));
@@ -46,15 +44,18 @@ public final class MarsEvents {
     }
 
     static void gravity(LivingEntity entity) {
-        boolean mars = entity.level().dimension() == Mars.LEVEL;
-        modify(entity.getAttribute(Attributes.GRAVITY), GRAVITY, mars);
-        modify(entity.getAttribute(Attributes.SAFE_FALL_DISTANCE), FALL, mars);
+        double less = Space.gravity(entity.level());
+        modify(entity.getAttribute(Attributes.GRAVITY), new AttributeModifier(Mars.id("mars_gravity"), less, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        modify(entity.getAttribute(Attributes.SAFE_FALL_DISTANCE), new AttributeModifier(Mars.id("mars_fall"), less < -0.7 ? 30 : less < -0.3 ? 4 : 0, AttributeModifier.Operation.ADD_VALUE));
     }
 
-    private static void modify(AttributeInstance attribute, AttributeModifier modifier, boolean on) {
-        if (attribute == null || attribute.hasModifier(modifier.id()) == on) return;
-        if (on) attribute.addTransientModifier(modifier);
-        else attribute.removeModifier(modifier.id());
+    /** Меняет поправку, только если она другая: у каждого тела своё притяжение. */
+    private static void modify(AttributeInstance attribute, AttributeModifier modifier) {
+        if (attribute == null) return;
+        AttributeModifier old = attribute.getModifier(modifier.id());
+        if (old == null ? modifier.amount() == 0 : old.amount() == modifier.amount()) return;
+        attribute.removeModifier(modifier.id());
+        if (modifier.amount() != 0) attribute.addTransientModifier(modifier);
     }
 
     @SubscribeEvent
@@ -67,23 +68,23 @@ public final class MarsEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (player.tickCount % 20 == 0) gravity(player);
         Base.doors(player);
-        if (player.level().dimension() != Mars.LEVEL) return;
+        if (!Space.harsh(player.level())) return;
+        boolean mars = player.level().dimension() == Mars.LEVEL;
         MarsData data = MarsData.get(player.server);
         int air = player.getData(Mars.AIR.get()), max = Oxygen.capacity(player);
-        boolean safe = Oxygen.breathable(player.level(), BlockPos.containing(player.getEyePosition())) || player.getVehicle() instanceof Rover rover && rover.givesAir();
+        boolean safe = Oxygen.breathable(player.level(), BlockPos.containing(player.getEyePosition())) || player.getVehicle() instanceof Rover rover && rover.givesAir() || player.getVehicle() instanceof Flight.Ship;
         if (player.isAlive() && !player.isCreative() && !player.isSpectator()) {
             if (safe) air += 40;
             else {
-                double use = (Oxygen.hasHelmet(player) ? data.storm > 0 ? 1.5 : 1 : 40) * PocketSun.OXYGEN_USE.get() * Terra.thin(data.terra);
-                if (player.getInventory().hasAnyMatching(stack -> stack.is(Mars.BREATH_AMULET.get()))) use *= 0.5;
+                double use = (Oxygen.hasHelmet(player) ? mars && data.storm > 0 ? 1.5 : 1 : 40) * PocketSun.OXYGEN_USE.get() * (mars ? Terra.thin(data.terra) : 1);
                 air -= (int) use + (player.getRandom().nextDouble() < use % 1 ? 1 : 0);
             }
             air = Math.max(0, Math.min(max, air));
             if (air == 0 && player.tickCount % 20 == 0) player.hurt(MarsDamage.of(player.level(), MarsDamage.NO_AIR, null), 3);
         } else air = max;
         player.setData(Mars.AIR.get(), air);
-        Static.player(player, data.storm > 0, safe && !(player.getVehicle() instanceof Rover));
-        if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.storm > 0, data.weather, player.getData(Mars.CHARGE.get()), Math.round(data.terra * 10), data.aim > 0 ? data.mirrors : 0));
+        Static.player(player, mars && data.storm > 0, safe && !(player.getVehicle() instanceof Rover));
+        if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, mars && data.storm > 0, mars ? data.weather : 0, player.getData(Mars.CHARGE.get()), Math.round(data.terra * 10), data.aim > 0 ? data.mirrors : 0));
     }
 
     /** Водитель чинит и заправляет марсоход, не выходя из него. */
@@ -114,6 +115,11 @@ public final class MarsEvents {
     }
 
     @SubscribeEvent
+    public static void moons(LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel level && Space.moon(level)) Base.tick(level);
+    }
+
+    @SubscribeEvent
     public static void level(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Mars.LEVEL || level.players().isEmpty()) return;
         MarsData data = MarsData.get(level.getServer());
@@ -121,7 +127,6 @@ public final class MarsEvents {
         Base.tick(level);
         Quake.tick(level, data);
         Terra.tick(level, data);
-        if (data.raising > 0 && --data.raising == 0) Rocket.complete(level, data);
         if (data.touchdown > 0 && --data.touchdown == 0 && !data.touched) Rocket.touch(level, data);
         // влажная почва больше не поднимается в воздух
         if (!PocketSun.STORMS.get() || data.terra >= Terra.RAIN) data.storm = 0;
@@ -190,19 +195,19 @@ public final class MarsEvents {
     /** Растения растут только там, где есть воздух. */
     @SubscribeEvent
     public static void grow(CropGrowEvent.Pre event) {
-        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Mars.LEVEL && !Oxygen.breathable(level, event.getPos()) && !Terra.fertile(level, event.getPos())) event.setResult(CropGrowEvent.Pre.Result.DO_NOT_GROW);
+        if (event.getLevel() instanceof ServerLevel level && Space.harsh(level) && !Oxygen.breathable(level, event.getPos()) && !Terra.fertile(level, event.getPos())) event.setResult(CropGrowEvent.Pre.Result.DO_NOT_GROW);
     }
 
     /** Саженцы ждут того же воздуха, что и посевы. */
     @SubscribeEvent
     public static void tree(net.neoforged.neoforge.event.level.BlockGrowFeatureEvent event) {
-        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Mars.LEVEL && !Oxygen.breathable(level, event.getPos()) && !Terra.fertile(level, event.getPos())) event.setCanceled(true);
+        if (event.getLevel() instanceof ServerLevel level && Space.harsh(level) && !Oxygen.breathable(level, event.getPos()) && !Terra.fertile(level, event.getPos())) event.setCanceled(true);
     }
 
     /** Сон на Марсе переводит общие часы. */
     @SubscribeEvent
     public static void sleep(SleepFinishedTimeEvent event) {
-        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Mars.LEVEL) level.getServer().overworld().setDayTime(event.getNewTime());
+        if (event.getLevel() instanceof ServerLevel level && Space.harsh(level)) level.getServer().overworld().setDayTime(event.getNewTime());
     }
 
     @SubscribeEvent
@@ -212,6 +217,7 @@ public final class MarsEvents {
         ServerLevel mars = player.server.getLevel(Mars.LEVEL);
         if (mars == null || !data.built) return;
         player.setData(Mars.AIR.get(), Oxygen.BASE);
+        if (Flight.home(player)) return;
         // Земли больше нет: если кровать потеряна, возвращаемся к ракете
         if (player.level().dimension() == Mars.LEVEL) Landing.helmet(player);
         else if (SunData.get(player.server).isDestroyed()) Landing.arrive(player, mars, data.crash);
@@ -238,5 +244,6 @@ public final class MarsEvents {
         Oxygen.clear();
         Static.clear();
         Terra.clear();
+        Flight.clear();
     }
 }

@@ -1,0 +1,9 @@
+{
+ "values": [
+  "pocketsun:phobos_stone",
+  "pocketsun:phobos_regolith",
+  "pocketsun:deimos_stone",
+  "pocketsun:deimos_slate",
+  "pocketsun:deimos_chondrite"
+ ]
+}

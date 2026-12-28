@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "P",
+  "P",
+  "S"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:phobosite_ingot"
+  },
+  "S": {
+   "item": "pocketsun:titanium_rod"
+  }
+ },
+ "result": {
+  "id": "pocketsun:phobosite_sword",
+  "count": 1
+ }
+}

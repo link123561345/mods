@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:deimos_crystal"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.deimos"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.deimos.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/phobos"
+}

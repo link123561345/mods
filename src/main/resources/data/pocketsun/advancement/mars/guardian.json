@@ -13,14 +13,7 @@
  },
  "criteria": {
   "done": {
-   "trigger": "minecraft:inventory_changed",
-   "conditions": {
-    "items": [
-     {
-      "items": "pocketsun:breath_amulet"
-     }
-    ]
-   }
+   "trigger": "minecraft:impossible"
   }
  },
  "parent": "pocketsun:mars/sun_temple"

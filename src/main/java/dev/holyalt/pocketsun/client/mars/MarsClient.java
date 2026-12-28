@@ -66,11 +66,28 @@ public final class MarsClient {
         return mc.level != null && mc.level.dimension() == Mars.LEVEL;
     }
 
+    /** Марс и его спутники: здесь работают скафандр и приборы. */
+    private static boolean inSpace() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level != null && dev.holyalt.pocketsun.mars.Space.harsh(mc.level);
+    }
+
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         Haze.tick(mc, onMars() && mc.player != null);
         ItemMotion.tick(mc);
+        if (inSpace() && !onMars() && mc.player != null) {
+            Tracks.clear();
+            storm = 0;
+            terra = -1;
+            wet = 0;
+            if (mc.isPaused()) return;
+            if (status != null) shown = shown < 0 || Math.abs(status.air() - shown) < 60 ? status.air() : shown + (status.air() - shown) * 0.12f;
+            SuitSound.tick(mc, status);
+            alarm(mc);
+            return;
+        }
         if (!onMars() || mc.player == null) {
             Tracks.clear();
             shown = -1;
@@ -169,6 +186,13 @@ public final class MarsClient {
         }
     }
 
+    /** Уровень скафандра, топлива и ракеты в подсказке предмета. */
+    @SubscribeEvent
+    public static void tier(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) {
+        int tier = event.getItemStack().is(Mars.TIER_1) ? 1 : event.getItemStack().is(Mars.TIER_2) ? 2 : 0;
+        if (tier > 0) event.getToolTip().add(1, Component.translatable("pocketsun.tier", tier).withStyle(tier == 1 ? net.minecraft.ChatFormatting.GOLD : net.minecraft.ChatFormatting.LIGHT_PURPLE));
+    }
+
     private static boolean dark;
 
     private static float random(Minecraft mc) {
@@ -238,11 +262,19 @@ public final class MarsClient {
 
     private static void ambience(Minecraft mc) {
         RandomSource random = mc.level.random;
+        alarm(mc);
+        devil(mc, random);
+    }
+
+    private static void alarm(Minecraft mc) {
         if (status != null && !status.safe() && !mc.player.isCreative() && !mc.player.isSpectator()) {
             long time = mc.level.getGameTime();
             if (status.air() < 1200 && time % (status.air() < 400 ? 12 : 30) == 0) Sounds.play("air_alarm", SoundSource.PLAYERS, 0.35f);
             if (!PocketSun.SUIT_SOUND.get() && status.air() < 2400 && time % 70 == 0 && dev.holyalt.pocketsun.mars.Oxygen.hasHelmet(mc.player)) Sounds.play("breath", SoundSource.PLAYERS, 0.6f);
         }
+    }
+
+    private static void devil(Minecraft mc, RandomSource random) {
         if (!PocketSun.DUST_DEVILS.get()) return;
         if (devil <= 0) {
             if (random.nextInt(900) != 0 || !mc.level.isDay() || storm > 0.1f || blue() > 0.4f) return;
@@ -271,7 +303,7 @@ public final class MarsClient {
     @SubscribeEvent
     public static void visor(RenderGuiEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
-        if (!onMars() || mc.player == null || !PocketSun.VISOR.get() || mc.options.hideGui || !mc.options.getCameraType().isFirstPerson() || !dev.holyalt.pocketsun.mars.Oxygen.hasHelmet(mc.player)) return;
+        if (!inSpace() || mc.player == null || !PocketSun.VISOR.get() || mc.options.hideGui || !mc.options.getCameraType().isFirstPerson() || !dev.holyalt.pocketsun.mars.Oxygen.hasHelmet(mc.player)) return;
         GuiGraphics g = event.getGuiGraphics();
         RenderSystem.enableBlend();
         g.blit(VISOR, 0, 0, g.guiWidth(), g.guiHeight(), 0, 0, 256, 144, 256, 144);
@@ -323,7 +355,7 @@ public final class MarsClient {
     @SubscribeEvent
     public static void hud(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (!onMars() || status == null || mc.options.hideGui || mc.player == null || mc.player.isCreative() || mc.player.isSpectator()) return;
+        if (!inSpace() || status == null || mc.options.hideGui || mc.player == null || mc.player.isCreative() || mc.player.isSpectator()) return;
         GuiGraphics g = event.getGuiGraphics();
         // пара баллонов слева: пустые, поверх них заполненная часть
         int x = 6, y = 22, w = 44, h = 26;
@@ -410,6 +442,12 @@ public final class MarsClient {
             shader.safeGetUniform("Air").set(air(3), air(4), Math.max(air(1), air(2) * 0.5f), flash);
             shader.safeGetUniform("Terra").set(blue(), step(0.40f, 0.95f), wet, status == null ? 0f : (float) status.mirrors());
             RenderSystem.setShader(() -> shader);
+            cube(r, gr, bl);
+            return true;
+        }
+
+        /** Куб вокруг камеры, на котором шейдер рисует небо. */
+        static void cube(int r, int gr, int bl) {
             RenderSystem.depthMask(false);
             RenderSystem.disableDepthTest();
             RenderSystem.disableCull();
@@ -424,7 +462,6 @@ public final class MarsClient {
             RenderSystem.depthMask(true);
             RenderSystem.disableBlend();
             RenderSystem.defaultBlendFunc();
-            return true;
         }
 
         private static float clamp(float v) {
@@ -438,6 +475,63 @@ public final class MarsClient {
             float red = 1 - blue();
             left *= 1 - 0.22f * wet * y / 15f;
             colors.set(Math.min(1, colors.x * (1 + 0.04f * red)) * left, colors.y * (1 - 0.015f * red) * left, colors.z * (1 - 0.07f * red) * left);
+        }
+    }
+
+    /** Небо спутника: воздуха нет, поэтому звёзды видны и днём, а полнеба занимает Марс. */
+    static class MoonSky extends DimensionSpecialEffects {
+        MoonSky() {
+            super(Float.NaN, true, SkyType.NORMAL, false, false);
+        }
+
+        @Override
+        public Vec3 getBrightnessDependentFogColor(Vec3 color, float brightness) {
+            return Vec3.ZERO;
+        }
+
+        @Override
+        public boolean isFoggyAt(int x, int z) {
+            return false;
+        }
+
+        @Override
+        public float[] getSunriseColor(float time, float partial) {
+            return null;
+        }
+
+        @Override
+        public boolean renderClouds(ClientLevel level, int ticks, float partial, PoseStack pose, double x, double y, double z, Matrix4f view, Matrix4f projection) {
+            return true;
+        }
+
+        @Override
+        public boolean renderSnowAndRain(ClientLevel level, int ticks, float partial, LightTexture light, double x, double y, double z) {
+            return true;
+        }
+
+        @Override
+        public boolean tickRain(ClientLevel level, int ticks, Camera camera) {
+            return true;
+        }
+
+        @Override
+        public boolean renderSky(ClientLevel level, int ticks, float partial, Matrix4f view, Camera camera, Matrix4f projection, boolean foggy, Runnable setupFog) {
+            ShaderInstance shader = SunShaders.moonSky;
+            if (shader == null || foggy) return true;
+            shader.safeGetUniform("ViewMat").set(view);
+            shader.safeGetUniform("Time").set((level.getGameTime() % 240000 + partial) / 20);
+            // время суток, какой это спутник, насколько ожил Марс
+            shader.safeGetUniform("Look").set(level.getTimeOfDay(partial), level.dimension() == dev.holyalt.pocketsun.mars.Space.PHOBOS ? 0f : 1f, status == null ? 0f : status.terra() / 1000f, 0f);
+            RenderSystem.setShader(() -> shader);
+            Sky.cube(255, 255, 255);
+            return true;
+        }
+
+        @Override
+        public void adjustLightmapColors(ClientLevel level, float partial, float darken, float flicker, float sky, int x, int y, Vector3f colors) {
+            // ночью поверхность подсвечивает Марс
+            float glow = 0.13f * y / 15f * (1 - Math.min(1, darken));
+            colors.set(Math.min(1, colors.x + glow), Math.min(1, colors.y + glow * 0.62f), Math.min(1, colors.z + glow * 0.45f));
         }
     }
 
@@ -483,6 +577,7 @@ public final class MarsClient {
         @SubscribeEvent
         public static void effects(RegisterDimensionSpecialEffectsEvent event) {
             event.register(Mars.id("mars"), new Sky());
+            event.register(Mars.id("moon"), new MoonSky());
         }
 
         /** Если стоит Ad Astra, марсианские блоки берут текстуры прямо из него. */
@@ -531,6 +626,7 @@ public final class MarsClient {
         public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
             Mars.ROVERS.forEach((kind, type) -> event.registerEntityRenderer(type.get(), context -> new RoverRenderer(context, kind)));
             event.registerEntityRenderer(Mars.METEOR.get(), MeteorRenderer::new);
+            event.registerEntityRenderer(Mars.SHIP.get(), ShipRenderer::new);
             event.registerEntityRenderer(Mars.ENGINE_CAR.get(), MaglevRenderer::new);
             event.registerEntityRenderer(Mars.CARGO_CAR.get(), MaglevRenderer::new);
             LifeRenderer.register(event);

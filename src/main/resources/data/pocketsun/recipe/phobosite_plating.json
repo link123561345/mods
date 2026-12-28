@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PP",
+  "PP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:phobosite_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:phobosite_plating",
+  "count": 4
+ }
+}

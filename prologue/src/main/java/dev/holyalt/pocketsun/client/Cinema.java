@@ -102,7 +102,7 @@ public final class Cinema {
         // до воды, частиц и погоды: тени ложатся только на твёрдое
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
         Minecraft mc = Minecraft.getInstance();
-        active = PocketSun.CINEMA.get() && SunShaders.cinemaFinal != null && mc.level != null && (mars(mc) || ClientSun.busy()) && !shaderpack();
+        active = PocketSun.CINEMA.get() && SunShaders.cinemaFinal != null && mc.level != null && (mars(mc) || false || ClientSun.busy()) && !shaderpack();
         if (!active) return;
         RenderTarget main = mc.getMainRenderTarget();
         scene = fit(scene, main.width, main.height, true, main.isStencilEnabled());

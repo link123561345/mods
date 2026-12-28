@@ -66,13 +66,14 @@ public final class MarsMobs {
         @Override
         public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
             super.readAdditionalSaveData(tag);
-            sleep(tag.getBoolean("dormant"));
+            // стражи из миров до версии 2.9 ещё не умели спать
+            sleep(tag.getBoolean("dormant") || crowned() && !tag.contains("dormant") && getHealth() >= getMaxHealth());
         }
 
         private void sleep(boolean value) {
             entityData.set(DORMANT, value);
             // спящего не выдаёт ни полоса здоровья, ни музыка боя
-            if (value) bar.setVisible(false);
+            if (value) bar.removeAllPlayers();
             if (crowned()) setNoAi(value);
         }
 
@@ -87,6 +88,7 @@ public final class MarsMobs {
                 return;
             }
             if (waking > 0 && --waking == 0) setNoAi(false);
+            if (tickCount % 5 == 0) announce();
             if (!dormant() || tickCount % 5 != 0) return;
             net.minecraft.world.entity.player.Player player = level().getNearestPlayer(getX(), getY(), getZ(), 11, p -> !p.isSpectator() && !((net.minecraft.world.entity.player.Player) p).isCreative());
             if (player == null || !hasLineOfSight(player)) return;
@@ -145,7 +147,6 @@ public final class MarsMobs {
             super.customServerAiStep();
             if (!crowned()) return;
             bar.setProgress(getHealth() / getMaxHealth());
-            bar.setVisible(getTarget() != null);
             // удар о землю отбрасывает тех, кто стоит вплотную
             if (getTarget() != null && tickCount % 110 == 0 && distanceTo(getTarget()) < 5 && level() instanceof net.minecraft.server.level.ServerLevel server) {
                 playSound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, 0.7f);
@@ -157,10 +158,18 @@ public final class MarsMobs {
             }
         }
 
+        /** Полоса появляется у того, кто сам подошёл к проснувшемуся стражу и видит его, и пропадает, если он ушёл далеко. */
+        private void announce() {
+            for (net.minecraft.server.level.ServerPlayer player : java.util.List.copyOf(bar.getPlayers())) if (dormant() || waking > 0 || !player.isAlive() || player.level() != level() || player.distanceTo(this) > 36) bar.removePlayer(player);
+            if (!crowned() || dormant() || waking > 0) return;
+            for (net.minecraft.world.entity.player.Player near : level().players()) if (near instanceof net.minecraft.server.level.ServerPlayer player && !player.isSpectator() && player.isAlive() && player.distanceTo(this) < 15 && hasLineOfSight(player)) bar.addPlayer(player);
+        }
+
         @Override
-        public void startSeenByPlayer(net.minecraft.server.level.ServerPlayer player) {
-            super.startSeenByPlayer(player);
-            if (crowned()) bar.addPlayer(player);
+        public void die(net.minecraft.world.damagesource.DamageSource source) {
+            super.die(source);
+            if (crowned()) for (net.minecraft.server.level.ServerPlayer player : bar.getPlayers()) MarsEvents.award(player, "guardian");
+            bar.removeAllPlayers();
         }
 
         @Override

@@ -13,6 +13,13 @@
   "pocketsun:mars_emerald_ore",
   "pocketsun:mars_quartz_ore",
   "pocketsun:nickel_ore",
-  "pocketsun:iridium_ore"
+  "pocketsun:iridium_ore",
+  "pocketsun:phobosite_ore",
+  "pocketsun:phobos_titanium_ore",
+  "pocketsun:deimos_gold_ore",
+  "pocketsun:deimos_diamond_ore",
+  "pocketsun:deimos_titanium_ore",
+  "pocketsun:deimos_helium_ore",
+  "pocketsun:deimos_crystal_ore"
  ]
 }

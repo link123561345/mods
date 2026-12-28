@@ -2,6 +2,10 @@
  "values": [
   "pocketsun:helium_ore",
   "pocketsun:depth_crystal_ore",
-  "pocketsun:iridium_ore"
+  "pocketsun:iridium_ore",
+  "pocketsun:phobosite_ore",
+  "pocketsun:deimos_crystal_ore",
+  "pocketsun:phobosite_block",
+  "pocketsun:phobosite_plating"
  ]
 }

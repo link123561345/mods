@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:phobosite_ingot"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.phobosite"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.phobosite.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:phobosite_ingot"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/phobos"
+}

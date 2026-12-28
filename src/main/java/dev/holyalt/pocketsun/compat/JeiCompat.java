@@ -50,7 +50,7 @@ public class JeiCompat implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        registration.addRecipes(PRESSING, List.of(new ItemStack(Mars.INGOT.get()), new ItemStack(Items.IRON_INGOT), new ItemStack(Items.COPPER_INGOT)).stream()
+        registration.addRecipes(PRESSING, List.of(new ItemStack(Mars.INGOT.get()), new ItemStack(Items.IRON_INGOT), new ItemStack(Items.COPPER_INGOT), new ItemStack(Mars.PHOBOSITE.get())).stream()
                 .map(in -> new Work(List.of(in), Machine.pressed(in), 80, 20)).toList());
         registration.addRecipes(REFINING, List.of(new Work(List.of(new ItemStack(Mars.HELIUM_CRYSTAL.get()), new ItemStack(Mars.SULFUR_DUST.get(), 2)), new ItemStack(Mars.FUEL_CELL.get()), 160, 40)));
         registration.addRecipes(SABATIER, List.of(new Work(List.of(new ItemStack(Mars.ICE.get()), new ItemStack(Mars.NICKEL.get())), new ItemStack(Mars.METHANE_CELL.get()), 200, 90)));

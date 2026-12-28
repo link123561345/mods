@@ -58,7 +58,7 @@ public final class Terra {
 
     /** Земные растения уже живут под открытым небом. */
     static boolean fertile(Level level, BlockPos pos) {
-        return level.getServer() != null && MarsData.get(level.getServer()).terra >= TREES && level.getBrightness(LightLayer.SKY, pos) > 0;
+        return level.getServer() != null && level.dimension() == Mars.LEVEL && MarsData.get(level.getServer()).terra >= TREES && level.getBrightness(LightLayer.SKY, pos) > 0;
     }
 
     /** Во сколько раз медленнее тратится воздух в скафандре и без него. */

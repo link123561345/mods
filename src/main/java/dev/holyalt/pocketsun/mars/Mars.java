@@ -50,6 +50,8 @@ public final class Mars {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, id("mars"));
     public static final TagKey<Block> GROUND = TagKey.create(Registries.BLOCK, id("mars_ground"));
     public static final TagKey<Block> LOOSE = TagKey.create(Registries.BLOCK, id("storm_loose"));
+    /** Уровень снаряжения показывает подсказка предмета. */
+    public static final TagKey<Item> TIER_1 = TagKey.create(Registries.ITEM, id("tier_1")), TIER_2 = TagKey.create(Registries.ITEM, id("tier_2"));
     public static final TagKey<Item> RATIONS = TagKey.create(Registries.ITEM, id("rations"));
     public static final TagKey<Structure> RUINS = TagKey.create(Registries.STRUCTURE, id("ruins"));
     public static final TagKey<Structure> BASES = TagKey.create(Registries.STRUCTURE, id("ancient_base"));
@@ -205,6 +207,24 @@ public final class Mars {
     public static final DeferredBlock<Maglev.Station> MAGLEV_STATION = block("maglev_station", () -> new Maglev.Station(track()));
     public static final DeferredBlock<Titan> GREENHOUSE_CORE = block("greenhouse_core", () -> new Titan(false, metal(4).lightLevel(s -> s.getValue(Titan.LIT) ? 12 : 3)));
     public static final DeferredBlock<Titan> MIRROR_STATION = block("mirror_station", () -> new Titan(true, metal(4).lightLevel(s -> s.getValue(Titan.LIT) ? 12 : 3)));
+    // ---------------------------------------------------------------- спутники
+    public static final DeferredBlock<Block> PHOBOS_STONE = plain("phobos_stone", () -> stone(MapColor.STONE, 1.6f).sound(SoundType.TUFF));
+    public static final DeferredBlock<Block> PHOBOS_REGOLITH = plain("phobos_regolith", () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.6f).sound(SoundType.GRAVEL));
+    public static final DeferredBlock<Block> PHOBOSITE_ORE = ore("phobosite_ore", SoundType.TUFF, 0, 2, 5);
+    public static final DeferredBlock<Block> PHOBOS_TITANIUM = ore("phobos_titanium_ore", SoundType.TUFF, 0, 1, 3);
+    public static final DeferredBlock<Block> DEIMOS_STONE = plain("deimos_stone", () -> stone(MapColor.TERRACOTTA_BROWN, 1.6f).sound(SoundType.TUFF));
+    public static final DeferredBlock<Block> DEIMOS_REGOLITH = plain("deimos_regolith", () -> BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.6f).sound(SoundType.SAND));
+    public static final DeferredBlock<Block> DEIMOS_SLATE = plain("deimos_slate", () -> stone(MapColor.TERRACOTTA_BLACK, 2.2f).sound(SoundType.DEEPSLATE));
+    public static final DeferredBlock<Block> CHONDRITE = plain("deimos_chondrite", () -> stone(MapColor.TERRACOTTA_GRAY, 1.8f).sound(SoundType.TUFF));
+    public static final DeferredBlock<Block> DEIMOS_GOLD = ore("deimos_gold_ore", SoundType.TUFF, 0, 0, 1);
+    public static final DeferredBlock<Block> DEIMOS_DIAMOND = ore("deimos_diamond_ore", SoundType.TUFF, 0, 3, 7);
+    public static final DeferredBlock<Block> DEIMOS_TITANIUM = ore("deimos_titanium_ore", SoundType.TUFF, 0, 1, 3);
+    public static final DeferredBlock<Block> DEIMOS_HELIUM = ore("deimos_helium_ore", SoundType.TUFF, 6, 4, 9);
+    public static final DeferredBlock<Block> DEIMOS_CRYSTAL_ORE = ore("deimos_crystal_ore", SoundType.AMETHYST, 8, 5, 10);
+    public static final DeferredBlock<Block> PHOBOSITE_BLOCK = plain("phobosite_block", () -> metal(6));
+    public static final DeferredBlock<Block> PHOBOSITE_PLATING = plain("phobosite_plating", () -> metal(5));
+    public static final DeferredBlock<Block> CRYSTAL_BLOCK = plain("deimos_crystal_block", () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).requiresCorrectToolForDrops().strength(3, 9).sound(SoundType.AMETHYST).lightLevel(s -> 13));
+    public static final DeferredBlock<Flight.Cockpit> COCKPIT = block("flight_console", () -> new Flight.Cockpit(metal(4).noOcclusion().lightLevel(s -> 9).noLootTable()));
     public static final DeferredBlock<Base.Monitor> MONITOR = block("base_monitor", () -> new Base.Monitor(metal(3).lightLevel(s -> 7)));
     public static final DeferredBlock<Seismograph> SEISMOGRAPH = block("seismograph", () -> new Seismograph(metal(2).noOcclusion().lightLevel(s -> s.getValue(Seismograph.POWERED) ? 9 : 2)));
     public static final DeferredBlock<Static.Rod> ROD = block("grounding_rod", () -> new Static.Rod(metal(2).noOcclusion()));
@@ -300,6 +320,7 @@ public final class Mars {
 
     public static final DeferredHolder<EntityType<?>, EntityType<Maglev.Car>> ENGINE_CAR = ENTITIES.register("maglev_engine", () -> EntityType.Builder.<Maglev.Car>of((type, level) -> new Maglev.Car(type, level, true), MobCategory.MISC).sized(1.7f, 1.0f).clientTrackingRange(12).updateInterval(1).fireImmune().build("maglev_engine"));
     public static final DeferredHolder<EntityType<?>, EntityType<Maglev.Car>> CARGO_CAR = ENTITIES.register("maglev_cargo", () -> EntityType.Builder.<Maglev.Car>of((type, level) -> new Maglev.Car(type, level, false), MobCategory.MISC).sized(1.7f, 1.2f).clientTrackingRange(12).updateInterval(1).fireImmune().build("maglev_cargo"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Flight.Ship>> SHIP = ENTITIES.register("rocket_ship", () -> EntityType.Builder.<Flight.Ship>of(Flight.Ship::new, MobCategory.MISC).sized(6, 24).clientTrackingRange(20).updateInterval(1).fireImmune().noSave().noSummon().build("rocket_ship"));
     public static final DeferredHolder<EntityType<?>, EntityType<Meteor>> METEOR = ENTITIES.register("earth_meteor", () -> EntityType.Builder.<Meteor>of(Meteor::new, MobCategory.MISC).sized(3, 3).clientTrackingRange(16).updateInterval(2).fireImmune().noSummon().build("earth_meteor"));
 
     // ---------------------------------------------------------------- предметы
@@ -336,6 +357,10 @@ public final class Mars {
     public static final DeferredItem<Item> ORBITAL_MIRROR = ITEMS.register("orbital_mirror", () -> new MarsItems.Find(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     public static final DeferredItem<Item> MAGLEV_ENGINE = ITEMS.register("maglev_engine", () -> new Maglev.Packed(true, new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final DeferredItem<Item> MAGLEV_CARGO = ITEMS.register("maglev_cargo", () -> new Maglev.Packed(false, new Item.Properties().stacksTo(8)));
+    public static final DeferredItem<Item> RAW_PHOBOSITE = ITEMS.register("raw_phobosite", () -> new Item(new Item.Properties().fireResistant()));
+    public static final DeferredItem<Item> PHOBOSITE = ITEMS.register("phobosite_ingot", () -> new Item(new Item.Properties().fireResistant()));
+    public static final DeferredItem<Item> PHOBOSITE_PLATE = ITEMS.register("phobosite_plate", () -> new Item(new Item.Properties().fireResistant()));
+    public static final DeferredItem<Item> DEIMOS_CRYSTAL = ITEMS.register("deimos_crystal", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
     public static final DeferredItem<Item> TITANIUM_PLATE = ITEMS.registerSimpleItem("titanium_plate");
     public static final DeferredItem<Item> IRON_PLATE = ITEMS.registerSimpleItem("iron_plate");
     public static final DeferredItem<Item> COPPER_PLATE = ITEMS.registerSimpleItem("copper_plate");
@@ -356,11 +381,11 @@ public final class Mars {
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SUIT = ARMOR.register("spacesuit", () -> {
         EnumMap<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
         defense.put(ArmorItem.Type.BOOTS, 3);
-        defense.put(ArmorItem.Type.LEGGINGS, 5);
-        defense.put(ArmorItem.Type.CHESTPLATE, 7);
+        defense.put(ArmorItem.Type.LEGGINGS, 6);
+        defense.put(ArmorItem.Type.CHESTPLATE, 8);
         defense.put(ArmorItem.Type.HELMET, 3);
-        defense.put(ArmorItem.Type.BODY, 7);
-        return new ArmorMaterial(defense, 12, SoundEvents.ARMOR_EQUIP_IRON, REPAIR, List.of(new ArmorMaterial.Layer(id("spacesuit"))), 1, 0);
+        defense.put(ArmorItem.Type.BODY, 11);
+        return new ArmorMaterial(defense, 10, SoundEvents.ARMOR_EQUIP_IRON, REPAIR, List.of(new ArmorMaterial.Layer(id("spacesuit"))), 2, 0);
     });
     public static final DeferredItem<Item> HELMET = suit("spacesuit_helmet", ArmorItem.Type.HELMET);
     public static final DeferredItem<Item> CHESTPLATE = suit("spacesuit_chestplate", ArmorItem.Type.CHESTPLATE);
@@ -368,7 +393,7 @@ public final class Mars {
     public static final DeferredItem<Item> BOOTS = suit("spacesuit_boots", ArmorItem.Type.BOOTS);
 
     private static DeferredItem<Item> suit(String name, ArmorItem.Type type) {
-        return ITEMS.register(name, () -> new ArmorItem(SUIT, type, new Item.Properties().durability(type.getDurability(26))));
+        return ITEMS.register(name, () -> new ArmorItem(SUIT, type, new Item.Properties().durability(type.getDurability(33))));
     }
 
     private static final Tier TIER = new SimpleTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1100, 7.5f, 2.5f, 14, REPAIR);
@@ -378,6 +403,11 @@ public final class Mars {
         ITEMS.register("titanium_axe", () -> new AxeItem(TIER, new Item.Properties().attributes(AxeItem.createAttributes(TIER, 5.5f, -3))));
         ITEMS.register("titanium_shovel", () -> new ShovelItem(TIER, new Item.Properties().attributes(ShovelItem.createAttributes(TIER, 1.5f, -3))));
         ITEMS.register("titanium_sword", () -> new SwordItem(TIER, new Item.Properties().attributes(SwordItem.createAttributes(TIER, 3, -2.4f))));
+        Tier grey = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2100, 9.5f, 4, 15, () -> Ingredient.of(PHOBOSITE.get()));
+        ITEMS.register("phobosite_pickaxe", () -> new PickaxeItem(grey, new Item.Properties().fireResistant().attributes(PickaxeItem.createAttributes(grey, 1, -2.8f))));
+        ITEMS.register("phobosite_axe", () -> new AxeItem(grey, new Item.Properties().fireResistant().attributes(AxeItem.createAttributes(grey, 5, -3))));
+        ITEMS.register("phobosite_shovel", () -> new ShovelItem(grey, new Item.Properties().fireResistant().attributes(ShovelItem.createAttributes(grey, 1.5f, -3))));
+        ITEMS.register("phobosite_sword", () -> new SwordItem(grey, new Item.Properties().fireResistant().attributes(SwordItem.createAttributes(grey, 3, -2.4f))));
         ITEMS.register("dust_crawler_spawn_egg", () -> new DeferredSpawnEggItem(CRAWLER, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
         for (var entry : List.<java.util.Map.Entry<String, java.util.function.Supplier<? extends EntityType<? extends net.minecraft.world.entity.Mob>>>>of(java.util.Map.entry("dust_ray", RAY), java.util.Map.entry("tardigrade", TARDIGRADE), java.util.Map.entry("silicon_worm", SILICON_WORM), java.util.Map.entry("rust_hopper", HOPPER), java.util.Map.entry("rock_crab", CRAB), java.util.Map.entry("sand_worm", WORM), java.util.Map.entry("shard_wisp", WISP)))
             ITEMS.register(entry.getKey() + "_spawn_egg", () -> new DeferredSpawnEggItem(entry.getValue(), 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
@@ -427,12 +457,14 @@ public final class Mars {
         feature("fumaroles", MarsFeatures::fumaroles);
         feature("crystal_cluster", MarsFeatures::crystals);
         feature("frost_cluster", MarsFeatures::frost);
+        feature("moon_boulder", MarsFeatures::moonRock);
     }
 
     private static final DeferredRegister<MapCodec<? extends net.minecraft.world.level.levelgen.DensityFunction>> DENSITY = DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, PocketSun.ID);
 
     static {
         DENSITY.register("volcano", () -> Volcano.CODEC);
+        DENSITY.register("moon_relief", () -> Space.Relief.CODEC);
     }
 
     private static final DeferredRegister<net.minecraft.core.particles.ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, "pocketsun");

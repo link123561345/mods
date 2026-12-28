@@ -30,6 +30,19 @@
   "pocketsun:nickel_ore",
   "pocketsun:meteorite_iron",
   "pocketsun:iridium_ore",
-  "pocketsun:lava_rope"
+  "pocketsun:lava_rope",
+  "pocketsun:phobos_stone",
+  "pocketsun:phobos_regolith",
+  "pocketsun:deimos_stone",
+  "pocketsun:deimos_regolith",
+  "pocketsun:deimos_slate",
+  "pocketsun:deimos_chondrite",
+  "pocketsun:phobosite_ore",
+  "pocketsun:phobos_titanium_ore",
+  "pocketsun:deimos_gold_ore",
+  "pocketsun:deimos_diamond_ore",
+  "pocketsun:deimos_titanium_ore",
+  "pocketsun:deimos_helium_ore",
+  "pocketsun:deimos_crystal_ore"
  ]
 }

@@ -70,6 +70,12 @@ final class RedSky extends DimensionSpecialEffects {
         shader.safeGetUniform("Moons").set(moons[0], moons[1], moons[2], moons[3]);
         shader.safeGetUniform("Air").set(0f, 0f, 0f, 0f);
         RenderSystem.setShader(() -> shader);
+        cube(r, gr, bl);
+        return true;
+    }
+
+    /** Куб вокруг камеры, на котором шейдер рисует небо. */
+    static void cube(int r, int gr, int bl) {
         RenderSystem.depthMask(false);
         RenderSystem.disableDepthTest();
         RenderSystem.disableCull();
@@ -84,7 +90,6 @@ final class RedSky extends DimensionSpecialEffects {
         RenderSystem.depthMask(true);
         RenderSystem.disableBlend();
         RenderSystem.defaultBlendFunc();
-        return true;
     }
 
     private static float clamp(float v) {

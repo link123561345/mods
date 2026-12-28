@@ -1,0 +1,503 @@
+package dev.holyalt.pocketsun.mars;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Clearable;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityMountEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * Полёты. Ракета из блоков превращается в сущность, взлетает, переносит экипаж к другому телу и снова становится блоками.
+ * Всё, что стояло внутри, летит вместе с ней.
+ */
+@EventBusSubscriber(modid = "pocketsun")
+public final class Flight {
+    /** Длина взлёта, перелёта и посадки в тиках. */
+    public static final int UP = 176, VOYAGE = 230, DOWN = 170, TOTAL = UP + VOYAGE + DOWN;
+    private static final int IGNITE = 46, HIGH = 130;
+
+    /** Дорога в одну сторону в десятых процента. */
+    public static int cost(int place) {
+        return place == 1 ? 100 : place == 2 ? 150 : 0;
+    }
+
+    /** Сколько уйдёт на перелёт. */
+    public static int spend(int from, int to) {
+        return to == 0 ? cost(from) : cost(to);
+    }
+
+    /** С каким запасом пульт выпускает: туда и обратно на Марс. */
+    public static int need(int from, int to) {
+        return spend(from, to) + cost(to);
+    }
+
+    private static Ship ship;
+
+    static void clear() {
+        ship = null;
+    }
+
+    // ------------------------------------------------------------------ где ракета
+
+    static ServerLevel level(MinecraftServer server, int place) {
+        return server.getLevel(Space.PLACES.get(place));
+    }
+
+    /** Основание ракеты там, где она стоит, или null. */
+    static BlockPos base(MarsData data) {
+        return data.place == 0 ? data.built ? Rocket.base(data.crash) : null : data.pads[data.place];
+    }
+
+    private static boolean room(int x, int h, int z) {
+        double d = Math.sqrt(x * x + z * z), r = h < 17 ? 3.2 : 3.2 * Math.sqrt(Math.max(0, 1 - Math.pow((h - 17) / 7.0, 2)));
+        return h >= 3 && h < 23 && d <= r - 0.9;
+    }
+
+    /** Место внутри корпуса ракеты. */
+    public static boolean aboard(Level level, BlockPos pos) {
+        if (level.getServer() == null) return false;
+        MarsData data = MarsData.get(level.getServer());
+        if (!data.touched || data.flight > 0 || level.dimension() != Space.PLACES.get(data.place)) return false;
+        BlockPos base = base(data);
+        return base != null && room(pos.getX() - base.getX(), pos.getY() - base.getY(), pos.getZ() - base.getZ());
+    }
+
+    /** Ставит в готовую ракету пульт управления и лестницы. */
+    static void fit(ServerLevel level, BlockPos base, int stage) {
+        if (stage >= 2) for (int h = 3; h < 16; h++) {
+            BlockPos at = base.offset(0, h, 2);
+            BlockState old = level.getBlockState(at);
+            if ((old.isAir() || old.is(Mars.HULL.get())) && level.getBlockState(at.south()).isSolid()) level.setBlock(at, Blocks.LADDER.defaultBlockState(), 18);
+        }
+        BlockPos panel = base.offset(2, 3, 0);
+        if (stage >= 4 && !level.getBlockState(panel).is(Mars.COCKPIT.get())) {
+            if (!level.getBlockState(panel).isAir()) level.destroyBlock(panel, true);
+            level.setBlock(panel, Mars.COCKPIT.get().defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.WEST), 3);
+        }
+    }
+
+    // ------------------------------------------------------------------ груз
+
+    /** Запоминает всё, что игроки поставили внутри, и убирает ракету. */
+    private static ListTag lift(ServerLevel level, BlockPos base, int stage) {
+        ListTag cargo = new ListTag();
+        for (int h = Rocket.HEIGHT - 1; h >= 0; h--) for (int x = -6; x <= 5; x++) for (int z = -5; z <= 5; z++) {
+            BlockPos at = base.offset(x, h, z);
+            BlockState state = level.getBlockState(at);
+            if (room(x, h, z) && !state.isAir() && !state.is(Mars.HULL_LIGHT.get()) && !state.is(Blocks.LADDER) && !state.is(Mars.COCKPIT.get()) && !state.is(Mars.HULL.get())) {
+                CompoundTag tag = new CompoundTag();
+                tag.put("state", NbtUtils.writeBlockState(state));
+                tag.putIntArray("at", new int[]{x, h, z});
+                BlockEntity entity = level.getBlockEntity(at);
+                if (entity != null) {
+                    tag.put("data", entity.saveWithoutMetadata(level.registryAccess()));
+                    Clearable.tryClear(entity);
+                    level.removeBlockEntity(at);
+                }
+                cargo.add(tag);
+                level.setBlock(at, Blocks.AIR.defaultBlockState(), 18);
+            } else if (Rocket.part(stage, x, h, z, true) != null) level.setBlock(at, Blocks.AIR.defaultBlockState(), 18);
+        }
+        // лестница и пульт убраны, выпавших предметов быть не должно
+        return cargo;
+    }
+
+    private static void unload(ServerLevel level, BlockPos base, ListTag cargo) {
+        for (int i = 0; i < cargo.size(); i++) {
+            CompoundTag tag = cargo.getCompound(i);
+            int[] p = tag.getIntArray("at");
+            BlockPos at = base.offset(p[0], p[1], p[2]);
+            BlockState state = NbtUtils.readBlockState(level.holderLookup(net.minecraft.core.registries.Registries.BLOCK), tag.getCompound("state"));
+            level.setBlock(at, state, 18);
+            BlockEntity entity = level.getBlockEntity(at);
+            if (entity != null && tag.contains("data")) {
+                entity.loadWithComponents(tag.getCompound("data"), level.registryAccess());
+                entity.setChanged();
+                level.sendBlockUpdated(at, state, state, 2);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ команды с пульта
+
+    static void send(ServerPlayer player, boolean open) {
+        MarsData data = MarsData.get(player.server);
+        PacketDistributor.sendToPlayer(player, new MarsNetwork.ShipState(open, new int[]{data.stage, data.place, data.air, data.food, data.fuel, Math.round(data.terra * 10), Math.round(data.warmth * 10)}));
+    }
+
+    /** Пополняет запасы из инвентаря: 0 - воздух, 1 - пища, 2 - топливо. */
+    static void refill(ServerPlayer player, int kind) {
+        MarsData data = MarsData.get(player.server);
+        if (data.stage < 4 || data.flight > 0 || !aboard(player.level(), player.blockPosition().above())) return;
+        int have = kind == 0 ? data.air : kind == 1 ? data.food : data.fuel, worth = kind == 1 ? 16 : 63, limit = (1000 - have + worth - 1) / worth;
+        int taken = player.isCreative() ? limit : Rocket.take(player, SUPPLIES.get(kind), limit);
+        if (taken > 0) {
+            have = Math.min(1000, have + taken * worth);
+            if (kind == 0) data.air = have;
+            else if (kind == 1) data.food = have;
+            else data.fuel = have;
+            data.setDirty();
+            player.level().playSound(null, player.blockPosition(), kind == 1 ? SoundEvents.ITEM_PICKUP : SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.8f, 0.8f);
+        } else player.level().playSound(null, player.blockPosition(), SoundEvents.DISPENSER_FAIL, SoundSource.BLOCKS, 0.6f, 1.2f);
+        send(player, false);
+    }
+
+    /** Баллоны, любая еда, топливо первого уровня. */
+    public static final List<Rocket.Need> SUPPLIES = List.of(Rocket.need(Mars.CANISTER, 1), new Rocket.Need("pocketsun.rocket.rations", () -> new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BAKED_POTATO), s -> s.is(Mars.RATIONS), 1),
+            new Rocket.Need("pocketsun.rocket.fuel", () -> new net.minecraft.world.item.ItemStack(Mars.METHANE_CELL.get()), s -> s.is(Mars.METHANE_CELL.get()) || s.is(Mars.FUEL_CELL.get()), 1));
+
+    static void launch(ServerPlayer pilot, int to) {
+        MinecraftServer server = pilot.server;
+        MarsData data = MarsData.get(server);
+        if (to < 0 || to >= Space.PLACES.size() || to == data.place || data.stage < 4 || data.flight > 0 || data.raising > 0 || !aboard(pilot.level(), pilot.blockPosition().above())) return;
+        int need = need(data.place, to), spend = spend(data.place, to);
+        if (Math.min(data.air, Math.min(data.food, data.fuel)) < need) {
+            pilot.displayClientMessage(Component.translatable("pocketsun.flight.short"), true);
+            return;
+        }
+        ServerLevel from = level(server, data.place), target = level(server, to);
+        if (from == null || target == null) return;
+        BlockPos base = base(data);
+        List<ServerPlayer> crew = new ArrayList<>();
+        for (ServerPlayer player : from.players()) if (player.isAlive() && !player.isSpectator() && aboard(from, player.blockPosition().above())) crew.add(player);
+        data.air -= spend;
+        data.food -= spend;
+        data.fuel -= spend;
+        data.flightTo = to;
+        data.riders.clear();
+        for (ServerPlayer player : crew) data.riders.add(player.getUUID());
+        if (data.pads[to] == null && to > 0) data.pads[to] = site(target);
+        ship = spawn(from, base, 0, data.stage);
+        for (ServerPlayer player : crew) board(player, ship);
+        data.cargo = lift(from, base, data.stage);
+        data.flight = 1;
+        data.setDirty();
+        BlockPos pad = to == 0 ? Rocket.base(data.crash) : data.pads[to];
+        target.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(pad), 4, pad);
+        for (ServerPlayer player : crew) PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(7, base, ship.getId() * 10 + to, ""));
+    }
+
+    private static Ship spawn(ServerLevel level, BlockPos base, double up, int stage) {
+        Ship made = Mars.SHIP.get().create(level);
+        made.moveTo(base.getX() + 0.5, base.getY() + up, base.getZ() + 0.5, 0, 0);
+        made.getEntityData().set(Ship.STAGE, stage);
+        level.addFreshEntity(made);
+        return made;
+    }
+
+    private static void board(ServerPlayer player, Ship to) {
+        player.closeContainer();
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, TOTAL + 60, 4, false, false));
+        player.startRiding(to, true);
+    }
+
+    // ------------------------------------------------------------------ полёт
+
+    /** Высота ракеты над площадкой. */
+    private static double height(int t) {
+        if (t < UP) return t < IGNITE ? 0 : HIGH * 1.25 * Math.pow((t - IGNITE) / (double) (UP - IGNITE), 2.3);
+        double left = Math.max(0, 1 - (t - UP - VOYAGE) / (double) (DOWN - 6));
+        return t < UP + VOYAGE ? HIGH : HIGH * Math.pow(left, 2.2);
+    }
+
+    @SubscribeEvent
+    public static void tick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        MarsData data = MarsData.get(server);
+        if (data.raising > 0 && --data.raising == 0) Rocket.complete(level(server, data.place), data);
+        if (data.flight <= 0) {
+            // ракеты из прежних версий получают пульт, когда рядом есть игрок
+            if (data.stage >= 4 && data.touched && data.raising == 0 && server.getTickCount() % 60 == 0) {
+                ServerLevel level = level(server, data.place);
+                BlockPos base = base(data);
+                if (level != null && base != null && level.isLoaded(base) && !level.getBlockState(base.offset(2, 3, 0)).is(Mars.COCKPIT.get()) && level.getBlockState(base.offset(2, 2, 0)).is(Mars.HULL.get())) fit(level, base, data.stage);
+            }
+            return;
+        }
+        int t = data.flight++;
+        data.setDirty();
+        boolean leaving = t < UP;
+        ServerLevel level = level(server, leaving ? data.place : data.flightTo);
+        BlockPos pad = leaving ? base(data) : data.flightTo == 0 ? Rocket.base(data.crash) : data.pads[data.flightTo];
+        if (t == UP) {
+            if (ship != null) ship.done();
+            ship = null;
+            pave(level, pad, data.flightTo);
+        }
+        if (ship == null || ship.isRemoved() || ship.level() != level) {
+            level.getChunk(pad);
+            ship = spawn(level, pad, height(t), data.stage);
+        }
+        ship.setPos(pad.getX() + 0.5, pad.getY() + height(t), pad.getZ() + 0.5);
+        ship.getEntityData().set(Ship.BURN, leaving ? t > IGNITE - 14 : t > UP + VOYAGE + 24);
+        // кто отстал или только что вошёл в игру, садится снова
+        if (t == UP || t % 20 == 0) for (ServerPlayer player : crew(server, data)) if (player.getVehicle() != ship) {
+            if (player.getVehicle() != null) player.stopRiding();
+            if (player.level() != level || player.distanceToSqr(ship) > 40 * 40) player.teleportTo(level, ship.getX(), ship.getY() + 3, ship.getZ(), 90, 0);
+            board(player, ship);
+        }
+        if (t == UP + VOYAGE) for (ServerPlayer player : crew(server, data)) PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(8, pad, ship.getId() * 10 + data.flightTo, ""));
+        if (leaving && t == IGNITE - 14) level.playSound(null, pad, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 4, 0.5f);
+        if (leaving && t == IGNITE) level.playSound(null, pad, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 4, 0.5f);
+        if (t >= TOTAL) land(server, data, level, pad);
+    }
+
+    private static List<ServerPlayer> crew(MinecraftServer server, MarsData data) {
+        List<ServerPlayer> found = new ArrayList<>();
+        for (UUID id : data.riders) {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (player != null && player.isAlive()) found.add(player);
+        }
+        return found;
+    }
+
+    private static void land(MinecraftServer server, MarsData data, ServerLevel level, BlockPos pad) {
+        int to = data.flightTo;
+        List<ServerPlayer> crew = crew(server, data);
+        data.place = to;
+        data.flight = 0;
+        Rocket.raise(level, pad, data.stage, true);
+        unload(level, pad, data.cargo);
+        data.cargo = new ListTag();
+        fit(level, pad, data.stage);
+        ship.done();
+        ship = null;
+        for (ServerPlayer player : crew) {
+            seat(player, level, pad);
+            data.riders.remove(player.getUUID());
+            if (to > 0) MarsEvents.award(player, Space.NAMES.get(to));
+        }
+        data.setDirty();
+        level.playSound(null, pad, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 2, 0.5f);
+        level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, pad.getX() + 0.5, pad.getY() + 0.5, pad.getZ() + 0.5, 90, 4, 0.3, 4, 0.03);
+    }
+
+    /** Ставит игрока внутрь ракеты. */
+    private static void seat(ServerPlayer player, ServerLevel level, BlockPos pad) {
+        if (player.isPassenger()) player.stopRiding();
+        BlockPos spot = pad.offset(-1, 3, 0);
+        for (int[] p : new int[][]{{-1, 0}, {0, 0}, {-1, -1}, {-1, 1}, {0, -1}, {0, 1}, {1, 0}, {1, 1}, {1, -1}}) {
+            BlockPos at = pad.offset(p[0], 3, p[1]);
+            if (level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir()) {
+                spot = at;
+                break;
+            }
+        }
+        player.teleportTo(level, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 90, 0);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.fallDistance = 0;
+        MarsEvents.gravity(player);
+    }
+
+    /** Возрождение и вход: если ракета улетела с Марса, экипаж оказывается в ней, иначе вернуться было бы не на чем. */
+    static boolean home(ServerPlayer player) {
+        MarsData data = MarsData.get(player.server);
+        if (data.flight > 0 || data.place == 0 || base(data) == null) return false;
+        ServerLevel level = level(player.server, data.place);
+        level.getChunk(base(data));
+        seat(player, level, base(data));
+        Landing.helmet(player);
+        return true;
+    }
+
+    @SubscribeEvent
+    public static void login(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        MarsData data = MarsData.get(player.server);
+        // пока игрока не было, ракета долетела
+        if (data.flight == 0 && data.riders.remove(player.getUUID()) && base(data) != null) {
+            ServerLevel level = level(player.server, data.place);
+            level.getChunk(base(data));
+            seat(player, level, base(data));
+            data.setDirty();
+        }
+    }
+
+    @SubscribeEvent
+    public static void mount(EntityMountEvent event) {
+        if (event.isDismounting() && event.getEntityBeingMounted() instanceof Ship seat && !seat.level().isClientSide && seat.busy && !seat.isRemoved()) event.setCanceled(true);
+    }
+
+    // ------------------------------------------------------------------ площадка
+
+    private static final int[][] PROBES = {{0, 0}, {-7, 0}, {7, 0}, {0, 7}, {0, -7}};
+
+    /** Ровное место недалеко от начала координат. */
+    private static BlockPos site(ServerLevel level) {
+        var generator = level.getChunkSource().getGenerator();
+        BlockPos best = new BlockPos(0, 80, 0);
+        int score = Integer.MAX_VALUE;
+        for (int i = 0; i < 60 && score > 1; i++) {
+            int x = (int) (Math.cos(i * 2.4) * i * 9), z = (int) (Math.sin(i * 2.4) * i * 9), low = 999, high = -999;
+            for (int[] d : PROBES) {
+                int y = generator.getBaseHeight(x + d[0], z + d[1], Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
+                low = Math.min(low, y);
+                high = Math.max(high, y);
+            }
+            if (high - low < score) {
+                score = high - low;
+                best = new BlockPos(x, (low + high + 1) / 2, z);
+            }
+        }
+        return best;
+    }
+
+    /** Первая посадка выравнивает круг под ракетой, следующие находят его готовым. */
+    private static void pave(ServerLevel level, BlockPos pad, int place) {
+        if (place == 0) return;
+        BlockState soil = (place == 1 ? Mars.PHOBOS_REGOLITH : Mars.DEIMOS_REGOLITH).get().defaultBlockState();
+        for (int x = -9; x <= 9; x++) for (int z = -9; z <= 9; z++) {
+            double d = Math.sqrt(x * x + z * z);
+            if (d > 9) continue;
+            int slope = (int) Math.max(0, d - 6.5);
+            level.getChunk((pad.getX() + x) >> 4, (pad.getZ() + z) >> 4);
+            for (int h = slope; h < 26; h++) if (!level.isEmptyBlock(pad.offset(x, h, z)) && MarsFeatures.ground(level.getBlockState(pad.offset(x, h, z)))) level.setBlock(pad.offset(x, h, z), Blocks.AIR.defaultBlockState(), 2);
+            for (int h = -1; h > -9; h--) {
+                BlockPos at = pad.offset(x, h, z);
+                if (level.getBlockState(at).isSolid()) break;
+                if (d < 7.2) level.setBlock(at, soil, 2);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ ракета в полёте
+
+    /** Ракета, пока она не стоит на земле. Рисуется теми же блоками. */
+    public static class Ship extends Entity {
+        public static final EntityDataAccessor<Integer> STAGE = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.INT);
+        public static final EntityDataAccessor<Boolean> BURN = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.BOOLEAN);
+        private boolean busy = true;
+        private int steps;
+        private double lx, ly, lz;
+
+        public Ship(EntityType<?> type, Level level) {
+            super(type, level);
+            noPhysics = true;
+            noCulling = true;
+            setNoGravity(true);
+        }
+
+        void done() {
+            busy = false;
+            ejectPassengers();
+            discard();
+        }
+
+        @Override
+        protected void defineSynchedData(SynchedEntityData.Builder builder) {
+            builder.define(STAGE, 4);
+            builder.define(BURN, false);
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (level().isClientSide && steps > 0) {
+                double k = 1.0 / steps--;
+                setPos(getX() + (lx - getX()) * k, getY() + (ly - getY()) * k, getZ() + (lz - getZ()) * k);
+            }
+            // брошенная после сбоя ракета исчезает сама
+            if (!level().isClientSide && ship != this && tickCount > 5) done();
+        }
+
+        @Override
+        public void lerpTo(double x, double y, double z, float yaw, float pitch, int count) {
+            lx = x;
+            ly = y;
+            lz = z;
+            steps = 3;
+        }
+
+        @Override
+        protected boolean canAddPassenger(Entity passenger) {
+            return true;
+        }
+
+        @Override
+        protected Vec3 getPassengerAttachmentPoint(Entity passenger, net.minecraft.world.entity.EntityDimensions size, float scale) {
+            return new Vec3(0, 3, 0);
+        }
+
+        @Override
+        public boolean isPickable() {
+            return false;
+        }
+
+        @Override
+        public boolean shouldRenderAtSqrDistance(double distance) {
+            return true;
+        }
+
+        @Override
+        protected void readAdditionalSaveData(CompoundTag tag) {
+        }
+
+        @Override
+        protected void addAdditionalSaveData(CompoundTag tag) {
+        }
+    }
+
+    /** Пульт управления внутри ракеты. */
+    public static class Cockpit extends net.minecraft.world.level.block.HorizontalDirectionalBlock {
+        public static final com.mojang.serialization.MapCodec<Cockpit> CODEC = simpleCodec(Cockpit::new);
+
+        public Cockpit(Properties properties) {
+            super(properties);
+            registerDefaultState(defaultBlockState().setValue(FACING, net.minecraft.core.Direction.NORTH));
+        }
+
+        @Override
+        protected com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.HorizontalDirectionalBlock> codec() {
+            return CODEC;
+        }
+
+        @Override
+        protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
+            builder.add(FACING);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
+            return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        }
+
+        @Override
+        protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+            if (player instanceof ServerPlayer server) {
+                if (aboard(level, pos)) send(server, true);
+                else server.displayClientMessage(Component.translatable("pocketsun.flight.outside"), true);
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+        }
+    }
+}

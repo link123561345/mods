@@ -83,6 +83,16 @@ public final class MarsFeatures {
         return true;
     }
 
+    /** Валун из той породы, на которой лежит. */
+    static boolean moonRock(WorldGenLevel level, RandomSource random, BlockPos pos) {
+        if (!ground(level.getBlockState(pos.below()))) return false;
+        boolean phobos = level.getBlockState(pos.below()).is(Mars.PHOBOS_REGOLITH.get()) || level.getBlockState(pos.below()).is(Mars.PHOBOS_STONE.get());
+        int r = random.nextInt(9) == 0 ? 3 : 1 + random.nextInt(2);
+        BlockState main = (phobos ? Mars.PHOBOS_STONE : random.nextInt(3) == 0 ? Mars.DEIMOS_SLATE : Mars.CHONDRITE).get().defaultBlockState();
+        blob(level, random, pos.above(random.nextInt(2) - 1), r, main, (phobos ? Mars.PHOBOS_REGOLITH : Mars.DEIMOS_STONE).get().defaultBlockState());
+        return true;
+    }
+
     private static void blob(WorldGenLevel level, RandomSource random, BlockPos pos, int r, BlockState main, BlockState rare) {
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-r, -r, -r), pos.offset(r, r, r))) {
             if (p.distSqr(pos) <= r * r + random.nextInt(2)) set(level, p, random.nextInt(6) == 0 ? rare : main);

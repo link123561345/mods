@@ -35,9 +35,6 @@ public class AssemblyTable extends HorizontalDirectionalBlock implements net.min
     }
 
     public static final MapCodec<AssemblyTable> CODEC = simpleCodec(AssemblyTable::new);
-    /** Как далеко от ракеты может стоять стол. */
-    public static final int RANGE = 48;
-
     public AssemblyTable(Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
@@ -64,18 +61,20 @@ public class AssemblyTable extends HorizontalDirectionalBlock implements net.min
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    /** Стол работает только внутри ракеты: от неё он берёт ток и чертежи. */
     static boolean nearRocket(ServerPlayer player, BlockPos table) {
-        MarsData data = MarsData.get(player.server);
-        return data.built && player.level().dimension() == Mars.LEVEL && data.crash.closerThan(table, RANGE);
+        return Flight.aboard(player.level(), table);
     }
 
     /** project: 0 - ракета, 1..4 - марсоходы. */
     static void assemble(ServerPlayer player, BlockPos table, int project) {
         if (!player.level().isLoaded(table) || !player.level().getBlockState(table).is(Mars.ASSEMBLY_TABLE.get()) || !player.blockPosition().closerThan(table, 8)) return;
-        if (project == 0) {
-            if (nearRocket(player, table)) Rocket.deliver(player, table);
-            else player.displayClientMessage(Component.translatable("pocketsun.table.far", RANGE), true);
-        } else if (project <= Rover.Kind.values().length && project > 0) {
+        if (!nearRocket(player, table)) {
+            player.displayClientMessage(Component.translatable("pocketsun.table.far"), true);
+            return;
+        }
+        if (project == 0) Rocket.deliver(player, table);
+        else if (project <= Rover.Kind.values().length && project > 0) {
             Rover.Kind kind = Rover.Kind.values()[project - 1];
             List<Rocket.Need> parts = kind.parts();
             if (!player.isCreative()) {

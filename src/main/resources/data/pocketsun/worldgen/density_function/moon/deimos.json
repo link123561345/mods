@@ -1,0 +1,11 @@
+{
+ "type": "minecraft:flat_cache",
+ "argument": {
+  "type": "minecraft:cache_2d",
+  "argument": {
+   "type": "pocketsun:moon_relief",
+   "noise": "pocketsun:moon",
+   "phobos": false
+  }
+ }
+}

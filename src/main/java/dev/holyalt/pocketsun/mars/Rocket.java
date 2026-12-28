@@ -62,7 +62,7 @@ public final class Rocket {
             if (PocketSun.SCENES.get()) {
                 // детали прилетают по воздуху, блоки встанут на место в конце сцены
                 data.raising = BUILD;
-                MarsNetwork.cut(level, 1, base(data.crash), data.stage, 96);
+                MarsNetwork.cut(level, 1, Flight.base(data), data.stage, 96);
             } else complete(level, data);
         }
         data.setDirty();
@@ -156,15 +156,24 @@ public final class Rocket {
     }
 
     /** Ставит ракету в состоянии текущего этапа. */
-    static void raise(ServerLevel level, MarsData data) {
-        BlockPos base = base(data.crash);
+    static void raise(ServerLevel level, MarsData data, boolean fresh) {
+        raise(level, Flight.base(data), data.stage, fresh);
+        Flight.fit(level, Flight.base(data), data.stage);
+    }
+
+    /** fresh - площадка пуста, внутри ничего нет. Иначе то, что игроки поставили внутрь, остаётся на месте. */
+    static void raise(ServerLevel level, BlockPos base, int stage, boolean fresh) {
         for (int h = 0; h < HEIGHT; h++)
             for (int x = -6; x <= 5; x++)
                 for (int z = -5; z <= 5; z++) {
-                    BlockState state = part(data.stage, x, h, z, true);
-                    if (state != null) level.setBlock(base.offset(x, h, z), state, 2);
+                    BlockState state = part(stage, x, h, z, true);
+                    if (state == null) continue;
+                    BlockPos at = base.offset(x, h, z);
+                    if (!fresh && state.isAir() && !level.getBlockState(at).equals(part(stage - 1, x, h, z, true))) continue;
+                    if (!fresh && level.getBlockState(at).is(Blocks.LADDER)) continue;
+                    level.setBlock(at, state, 2);
                 }
-        if (data.stage > 0) {
+        if (!fresh) {
             level.sendParticles(ParticleTypes.CLOUD, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, 150, 4, 3, 4, 0.05);
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, base.getX() + 0.5, base.getY() + 12, base.getZ() + 0.5, 160, 3, 7, 3, 0.3);
         }
@@ -175,8 +184,9 @@ public final class Rocket {
 
     static void complete(ServerLevel level, MarsData data) {
         data.raising = 0;
-        raise(level, data);
-        level.playSound(null, data.crash, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 2, 0.8f);
+        raise(level, data, false);
+        if (data.stage >= STAGES.size()) data.air = data.food = data.fuel = 1000;
+        level.playSound(null, Flight.base(data), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 2, 0.8f);
         for (ServerPlayer other : level.players()) {
             MarsEvents.award(other, "hull");
             if (data.stage >= STAGES.size()) MarsEvents.award(other, "ready");
@@ -190,7 +200,7 @@ public final class Rocket {
         data.touchdown = 0;
         data.touched = true;
         data.setDirty();
-        raise(level, data);
+        raise(level, data, true);
         BlockPos base = base(data.crash);
         level.playSound(null, base, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 3, 0.5f);
         level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, base.getX() + 0.5, base.getY() + 0.5, base.getZ() + 0.5, 120, 4, 0.4, 4, 0.03);

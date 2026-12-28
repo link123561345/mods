@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:phobosite_ore"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.phobos"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.phobos.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/ready"
+}

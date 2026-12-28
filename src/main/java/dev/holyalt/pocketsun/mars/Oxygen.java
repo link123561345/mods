@@ -37,10 +37,12 @@ public final class Oxygen {
     }
 
     public static boolean breathable(Level level, BlockPos pos) {
-        if (level.dimension() != Mars.LEVEL) return true;
-        MarsData data = MarsData.get(level.getServer());
-        if (data.built && data.crash.closerThan(pos, 7)) return true;
-        if (Terra.air(level, pos)) return true;
+        if (!Space.harsh(level)) return true;
+        if (level.dimension() == Mars.LEVEL) {
+            MarsData data = MarsData.get(level.getServer());
+            if (data.built && data.crash.closerThan(pos, 7) || Terra.air(level, pos)) return true;
+        }
+        if (Flight.aboard(level, pos)) return true;
         long cell = pos.asLong(), now = level.getGameTime();
         for (Room room : ROOMS.values()) if (room.until >= now && room.cells.contains(cell)) return true;
         return false;
@@ -100,6 +102,6 @@ public final class Oxygen {
     }
 
     public static int capacity(Player player) {
-        return BASE + (player.getItemBySlot(EquipmentSlot.CHEST).is(Mars.CHESTPLATE.get()) ? 6000 : 0);
+        return BASE + (player.getItemBySlot(EquipmentSlot.CHEST).is(Mars.CHESTPLATE.get()) ? 6000 : 0) + (player.getInventory().hasAnyMatching(stack -> stack.is(Mars.BREATH_AMULET.get())) ? 1200 : 0);
     }
 }

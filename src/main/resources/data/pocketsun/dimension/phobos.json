@@ -1,0 +1,11 @@
+{
+ "type": "pocketsun:moon",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "pocketsun:phobos",
+  "biome_source": {
+   "type": "minecraft:fixed",
+   "biome": "pocketsun:phobos_plains"
+  }
+ }
+}

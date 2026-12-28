@@ -314,7 +314,7 @@ public final class Countdown {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             player.setGameMode(GameType.SURVIVAL);
             player.setData(dev.holyalt.pocketsun.mars.Mars.LANDED.get(), false);
-            if (player.level().dimension() == dev.holyalt.pocketsun.mars.Mars.LEVEL) {
+            if (dev.holyalt.pocketsun.mars.Space.harsh(player.level())) {
                 BlockPos home = server.overworld().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, server.overworld().getSharedSpawnPos());
                 player.teleportTo(server.overworld(), home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0, 0);
                 player.setRespawnPosition(null, null, 0, false, false);

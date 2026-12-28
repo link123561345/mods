@@ -36,6 +36,14 @@ public class MarsData extends SavedData {
     public float warmth, gas, terra;
     public int mirrors, aim, green;
 
+    /** Ракета: где стоит (0 - Марс, 1 - Фобос, 2 - Деймос), площадки на спутниках, запасы в десятых процента. */
+    public int place, air = 1000, food = 1000, fuel = 1000;
+    public final BlockPos[] pads = new BlockPos[Space.PLACES.size()];
+    /** Полёт: сколько тиков прошло (0 - стоит), куда, кто внутри и что стояло внутри. */
+    public int flight, flightTo;
+    public final java.util.Set<java.util.UUID> riders = new java.util.HashSet<>();
+    public net.minecraft.nbt.ListTag cargo = new net.minecraft.nbt.ListTag();
+
     public static MarsData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(MarsData::new, MarsData::load), "pocketsun_mars");
     }
@@ -69,6 +77,17 @@ public class MarsData extends SavedData {
         data.terra = tag.getFloat("terra");
         data.mirrors = tag.getInt("mirrors");
         data.green = tag.getInt("green");
+        data.place = tag.getInt("place");
+        if (tag.contains("air")) {
+            data.air = tag.getInt("air");
+            data.food = tag.getInt("food");
+            data.fuel = tag.getInt("fuel");
+        }
+        for (int i = 0; i < data.pads.length; i++) if (tag.contains("pad" + i)) data.pads[i] = BlockPos.of(tag.getLong("pad" + i));
+        data.flight = tag.getInt("flight");
+        data.flightTo = tag.getInt("flightTo");
+        for (var id : tag.getList("riders", net.minecraft.nbt.Tag.TAG_INT_ARRAY)) data.riders.add(net.minecraft.nbt.NbtUtils.loadUUID(id));
+        data.cargo = tag.getList("cargo", net.minecraft.nbt.Tag.TAG_COMPOUND);
         return data;
     }
 
@@ -100,6 +119,17 @@ public class MarsData extends SavedData {
         tag.putFloat("terra", terra);
         tag.putInt("mirrors", mirrors);
         tag.putInt("green", green);
+        tag.putInt("place", place);
+        tag.putInt("air", air);
+        tag.putInt("food", food);
+        tag.putInt("fuel", fuel);
+        for (int i = 0; i < pads.length; i++) if (pads[i] != null) tag.putLong("pad" + i, pads[i].asLong());
+        tag.putInt("flight", flight);
+        tag.putInt("flightTo", flightTo);
+        net.minecraft.nbt.ListTag crew = new net.minecraft.nbt.ListTag();
+        for (java.util.UUID id : riders) crew.add(net.minecraft.nbt.NbtUtils.createUUID(id));
+        tag.put("riders", crew);
+        tag.put("cargo", cargo);
         return tag;
     }
 }

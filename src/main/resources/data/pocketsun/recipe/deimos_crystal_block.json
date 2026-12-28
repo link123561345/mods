@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "CC",
+  "CC"
+ ],
+ "key": {
+  "C": {
+   "item": "pocketsun:deimos_crystal"
+  }
+ },
+ "result": {
+  "id": "pocketsun:deimos_crystal_block",
+  "count": 1
+ }
+}

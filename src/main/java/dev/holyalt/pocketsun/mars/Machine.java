@@ -204,6 +204,7 @@ public class Machine extends BaseEntityBlock {
         if (in.is(Mars.INGOT.get())) return new ItemStack(Mars.TITANIUM_PLATE.get());
         if (in.is(Items.IRON_INGOT)) return new ItemStack(Mars.IRON_PLATE.get());
         if (in.is(Items.COPPER_INGOT)) return new ItemStack(Mars.COPPER_PLATE.get());
+        if (in.is(Mars.PHOBOSITE.get())) return new ItemStack(Mars.PHOBOSITE_PLATE.get());
         return ItemStack.EMPTY;
     }
 
@@ -527,7 +528,7 @@ public class Machine extends BaseEntityBlock {
 
         /** Без энергии распределитель работает аварийно и тратит лёд втрое быстрее. */
         private boolean oxygen(ServerLevel level, BlockPos pos) {
-            if (level.dimension() != Mars.LEVEL) return false;
+            if (!Space.harsh(level)) return false;
             int worth = ice(items.getStackInSlot(0));
             if (progress <= 40 && worth > 0) {
                 items.extractItem(0, 1, false);

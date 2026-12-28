@@ -9,6 +9,11 @@
   "pocketsun:mars_gold_ore",
   "pocketsun:mars_emerald_ore",
   "pocketsun:nickel_ore",
-  "pocketsun:meteorite_iron"
+  "pocketsun:meteorite_iron",
+  "pocketsun:phobos_titanium_ore",
+  "pocketsun:deimos_titanium_ore",
+  "pocketsun:deimos_gold_ore",
+  "pocketsun:deimos_diamond_ore",
+  "pocketsun:deimos_helium_ore"
  ]
 }

@@ -1,0 +1,41 @@
+{
+ "has_precipitation": false,
+ "temperature": 0.5,
+ "downfall": 0.0,
+ "effects": {
+  "fog_color": 0,
+  "sky_color": 0,
+  "water_color": 4161480,
+  "water_fog_color": 797776,
+  "music": {
+   "sound": {
+    "sound_id": "pocketsun:music_caves"
+   },
+   "min_delay": 1500,
+   "max_delay": 6000,
+   "replace_current_music": true
+  }
+ },
+ "spawners": {},
+ "spawn_costs": {},
+ "carvers": {},
+ "features": [
+  [],
+  [],
+  [
+   "pocketsun:moon_boulder"
+  ],
+  [],
+  [],
+  [],
+  [
+   "pocketsun:ore_phobosite",
+   "pocketsun:ore_phobos_titanium",
+   "pocketsun:ore_phobos_ice"
+  ],
+  [],
+  [],
+  [],
+  []
+ ]
+}

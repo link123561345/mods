@@ -27,13 +27,13 @@ public final class PlayerMotion {
     private static final Map<AbstractClientPlayer, State> states = new WeakHashMap<>();
 
     private static boolean on(AbstractClientPlayer player) {
-        return PocketSun.MOTION.get() && player.level().dimension() == Mars.LEVEL;
+        return PocketSun.MOTION.get() && dev.holyalt.pocketsun.mars.Space.harsh(player.level());
     }
 
     @SubscribeEvent
     static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || mc.isPaused() || mc.level.dimension() != Mars.LEVEL) return;
+        if (mc.level == null || mc.isPaused() || !dev.holyalt.pocketsun.mars.Space.harsh(mc.level)) return;
         for (AbstractClientPlayer player : mc.level.players()) {
             State s = states.computeIfAbsent(player, p -> new State());
             s.airOld = s.air;

@@ -246,16 +246,16 @@ public final class MarsScreens {
                     net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(g, bx + bw / 2f, by + bh - 24, 52 / Math.max(kind.width, 1.25f), new org.joml.Vector3f(0, 0, 0), pose, null, rover);
                     g.disableScissor();
                 }
-                ready = minecraft.player.isCreative() || needs.stream().allMatch(n -> have(n) >= n.count());
+                ready = state.near() && (minecraft.player.isCreative() || needs.stream().allMatch(n -> have(n) >= n.count()));
             }
             build.active = ready;
             build.setMessage(Component.translatable(project == 0 ? "pocketsun.rocket.load" : "pocketsun.table.build"));
-            Component about = project == 0 ? state.near() ? Component.translatable(needs.isEmpty() ? "pocketsun.rocket.ready.sub" : "pocketsun.table.rocket.tip") : Component.translatable("pocketsun.table.far", dev.holyalt.pocketsun.mars.AssemblyTable.RANGE)
-                    : Component.translatable("item.pocketsun." + dev.holyalt.pocketsun.mars.Rover.Kind.values()[project - 1].id + ".tip");
+            Component about = project == 0 ? state.near() ? Component.translatable(needs.isEmpty() ? "pocketsun.rocket.ready.sub" : "pocketsun.table.rocket.tip") : Component.translatable("pocketsun.table.far")
+                    : !state.near() ? Component.translatable("pocketsun.table.far") : Component.translatable("item.pocketsun." + dev.holyalt.pocketsun.mars.Rover.Kind.values()[project - 1].id + ".tip");
             int ty = by + bh + 5;
             for (FormattedCharSequence row : font.split(about, bw)) {
                 if (ty > y + 172) break;
-                g.drawString(font, row, bx, ty, project == 0 && !state.near() ? 0xFFFF7A5C : 0xFF93B6D0, false);
+                g.drawString(font, row, bx, ty, !state.near() ? 0xFFFF7A5C : 0xFF93B6D0, false);
                 ty += 9;
             }
             // детали
@@ -298,11 +298,11 @@ public final class MarsScreens {
 
     /** Справочник: разделы слева, текст справа. */
     static class GuideScreen extends Screen implements Held {
-        private static final int PAGES = 20, TAB = 9;
+        private static final int PAGES = 21, TAB = 8;
         private static int page;
         private long turned = System.currentTimeMillis();
         private final ItemStack[] icons = {new ItemStack(Mars.HELMET.get()), new ItemStack(Mars.GENERATOR.get()), new ItemStack(Mars.HYDROPONIC.get()), new ItemStack(Mars.TITANIUM.get()),
-                new ItemStack(Mars.SOLAR.get()), new ItemStack(Mars.FIN.get()), new ItemStack(Mars.SCANNER.get()), new ItemStack(Mars.CRUST.get()), new ItemStack(Mars.ROVER_ITEMS.get(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN).get()), new ItemStack(Mars.OXYFRUIT.get()), new ItemStack(Mars.CARVED_SUN_BRICK.get()), new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Mars.id("rust_hopper_spawn_egg"))), new ItemStack(Mars.DOME_KIT.get()), new ItemStack(Mars.SEISMOGRAPH.get()), new ItemStack(Mars.IRIDIUM_ORE.get()), new ItemStack(Mars.ROD.get()), new ItemStack(Mars.METHANE_CELL.get()), new ItemStack(Mars.MAGLEV_ENGINE.get()), new ItemStack(Mars.GREENHOUSE_CORE.get()), new ItemStack(Mars.ORBITAL_MIRROR.get())};
+                new ItemStack(Mars.SOLAR.get()), new ItemStack(Mars.FIN.get()), new ItemStack(Mars.SCANNER.get()), new ItemStack(Mars.CRUST.get()), new ItemStack(Mars.ROVER_ITEMS.get(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN).get()), new ItemStack(Mars.OXYFRUIT.get()), new ItemStack(Mars.CARVED_SUN_BRICK.get()), new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Mars.id("rust_hopper_spawn_egg"))), new ItemStack(Mars.DOME_KIT.get()), new ItemStack(Mars.SEISMOGRAPH.get()), new ItemStack(Mars.IRIDIUM_ORE.get()), new ItemStack(Mars.ROD.get()), new ItemStack(Mars.METHANE_CELL.get()), new ItemStack(Mars.MAGLEV_ENGINE.get()), new ItemStack(Mars.GREENHOUSE_CORE.get()), new ItemStack(Mars.ORBITAL_MIRROR.get()), new ItemStack(Mars.PHOBOSITE_ORE.get())};
 
         GuideScreen() {
             super(Component.translatable("item.pocketsun.colonist_guide"));
@@ -363,7 +363,7 @@ public final class MarsScreens {
                 boolean hot = mouseX >= x + 10 && mouseX < x + 30 && mouseY >= sy && mouseY < sy + TAB;
                 g.pose().pushPose();
                 g.pose().translate(x + 23 + 2 * MenuMotion.smooth("icon" + i, hot || i == page ? 1 : 0, 0.9f), sy + TAB / 2f, 0);
-                float zoom = 0.60f + 0.34f * MenuMotion.smooth("zoom" + i, hot ? 1 : 0, 0.9f);
+                float zoom = 0.54f + 0.40f * MenuMotion.smooth("zoom" + i, hot ? 1 : 0, 0.9f);
                 g.pose().scale(zoom, zoom, 1);
                 g.renderItem(icons[i], -8, -8);
                 g.pose().popPose();

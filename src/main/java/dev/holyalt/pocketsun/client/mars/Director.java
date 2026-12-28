@@ -3,6 +3,7 @@ package dev.holyalt.pocketsun.client.mars;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.holyalt.pocketsun.PocketSun;
+import dev.holyalt.pocketsun.mars.Flight;
 import dev.holyalt.pocketsun.mars.Mars;
 import dev.holyalt.pocketsun.mars.MarsMobs;
 import dev.holyalt.pocketsun.mars.MarsNetwork;
@@ -74,6 +75,11 @@ public final class Director {
             return;
         }
         if (cut.kind() == 1) launch(mc, cut);
+        boolean flight = cut.kind() == 7 || cut.kind() == 8;
+        if (flight) {
+            fly(mc, cut);
+            return;
+        }
         if (!PocketSun.SCENES.get() || running() || LandingScene.running() || mc.player.isSpectator() || cut.kind() == 1 && !mc.player.blockPosition().closerThan(cut.pos(), 40)) return;
         if (cut.kind() == 3 && !loaded(mc, cut)) {
             if (later != cut) patience = 200;
@@ -106,6 +112,33 @@ public final class Director {
         mc.setCameraEntity(camera);
     }
 
+    /** Взлёт и посадка показываются всегда: внутри закрытой ракеты смотреть не на что. */
+    private static void fly(Minecraft mc, MarsNetwork.Cut cut) {
+        // посадка ждёт, пока появятся земля и сама ракета
+        if (cut.kind() == 8 && (!loaded(mc, new MarsNetwork.Cut(8, cut.pos(), 30, "")) || !(mc.level.getEntity(cut.a() / 10) instanceof Flight.Ship))) {
+            if (later != cut) patience = 160;
+            later = cut;
+            return;
+        }
+        later = null;
+        if (running()) stop();
+        scene = cut;
+        time = 0;
+        length = cut.kind() == 7 ? Flight.UP - 6 : Flight.DOWN + 4;
+        center = Vec3.atBottomCenterOf(cut.pos());
+        double[] sides = {2.5, 3.1, 1.9, 3.7, 1.3, 4.3, 0.7, 5.5};
+        angle = Shots.pick(sides, a -> new Vec3[]{Shots.around(center, a, 30, 2), center.add(0, 9, 0), Shots.around(center, a + 0.2, 27, 3), center.add(0, 40, 0), Shots.around(center, a + 0.4, 22, 5), center.add(0, 12, 0)});
+        camera = new Marker(EntityType.MARKER, mc.level);
+        if (!Voyage.running()) hidden = mc.options.hideGui;
+        Voyage.end();
+        mc.options.hideGui = true;
+        mc.setScreen(new Frame());
+        aim(mc, true);
+        mc.setCameraEntity(camera);
+        if (cut.kind() == 8) dev.holyalt.pocketsun.client.Sounds.play("rocket_land", SoundSource.MASTER, 0.9f);
+        else dev.holyalt.pocketsun.client.Sounds.play("hatch", SoundSource.MASTER, 0.9f);
+    }
+
     private static boolean loaded(Minecraft mc, MarsNetwork.Cut cut) {
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (!mc.level.hasChunkAt(cut.pos().offset(x * cut.a(), 0, z * cut.a()))) return false;
         return true;
@@ -113,12 +146,15 @@ public final class Director {
 
     private static void stop() {
         Minecraft mc = Minecraft.getInstance();
+        MarsNetwork.Cut was = scene;
         scene = null;
         camera = null;
         Shots.clear();
         mc.options.hideGui = hidden;
         if (mc.screen instanceof Frame) mc.setScreen(null);
         if (mc.player != null) mc.setCameraEntity(mc.player);
+        // после взлёта сразу космос, и так до самой посадки
+        if (was != null && was.kind() == 7 && mc.level != null && mc.player != null) Voyage.begin(was.a() % 10);
     }
 
     // ------------------------------------------------------------------ сборка ракеты
@@ -199,8 +235,9 @@ public final class Director {
         }
         if (mc.isPaused()) return;
         assembly(mc);
+        ShipRenderer.smoke(mc);
         if (later != null && --patience <= 0) later = null;
-        if (later != null && patience % 5 == 0 && mc.screen == null) play(later);
+        if (later != null && patience % 5 == 0 && (mc.screen == null || later.kind() == 8)) play(later);
         seals.replaceAll((pos, age) -> age + 1);
         for (var seal : seals.entrySet()) {
             BlockPos at = seal.getKey();
@@ -256,6 +293,37 @@ public final class Director {
             Shots.place(camera, Shots.around(center, angle + 0.45 * k, far * (1 - 0.42 * k), 12 + 13 * k), center.add(0, -3 - 5 * k, 0), cut);
             Shots.lens(64 - 6 * k, (float) far, 0.25f, cut);
             Shots.body(0.35f, 0, 0, cut);
+        } else if (scene.kind() == 7) {
+            var ship = mc.level.getEntity(scene.a() / 10);
+            double up = ship == null ? 0 : ship.getY() - center.y;
+            float k = Shots.ease(time / (float) length), roar = Mth.clamp((time - 30) / 16f, 0, 1) * Math.max(0.12f, 1 - (float) up / 70);
+            if (time < 84) {
+                // с земли: двигатель разгорается, ракета отрывается
+                Shots.place(camera, Shots.around(center, angle + 0.18 * k, 27 - 4 * k, 1.7), center.add(0, 9 + up * 0.92, 0), cut);
+                Shots.lens(62 - 6 * k, 27, 0.35f, cut);
+                Shots.body(0.45f, 0.95f * roar, 0, cut);
+            } else {
+                // рядом с набирающей высоту ракетой, внизу уходит поверхность
+                float m = Shots.ease((time - 84) / (float) (length - 84));
+                Vec3 at = center.add(0, up, 0);
+                Shots.point(camera, Shots.around(at, angle + 1.3 + 0.5 * m, 17 + 9 * m, 27 - 10 * m), at.add(0, 9, 0), time == 84);
+                Shots.lens(66, 22, 0.25f, time == 84);
+                Shots.body(0.5f, 0.55f, 5 - 5 * m, time == 84);
+            }
+        } else if (scene.kind() == 8) {
+            var ship = mc.level.getEntity(scene.a() / 10);
+            double up = ship == null ? 0 : ship.getY() - center.y;
+            float k = Shots.ease(time / (float) length), hit = time < Flight.DOWN - 6 ? 0 : 1 - (time - Flight.DOWN + 6) / 10f;
+            if (time < 62) {
+                Vec3 at = center.add(0, up, 0);
+                Shots.point(camera, Shots.around(at, angle - 0.9 + 0.5 * k, 24, 24 - 8 * k), at.add(0, 8, 0), cut);
+                Shots.lens(70, 24, 0.25f, cut);
+                Shots.body(0.45f, time > 24 ? 0.4f : 0.05f, 4, cut);
+            } else {
+                Shots.place(camera, Shots.around(center, angle + 0.35 * k, 25 - 5 * k, 1.8), center.add(0, 7 + up * 0.9, 0), time == 62);
+                Shots.lens(52 + 10 * k, 24, 0.35f, time == 62);
+                Shots.body(0.4f, (float) (0.8 * Math.max(0, 1 - up / 40)) + 1.4f * Math.max(0, hit), 0, time == 62);
+            }
         } else if (scene.kind() == 6) {
             float k = Shots.glide(time / (float) length);
             double turn = angle + 0.9 * k;
@@ -320,11 +388,17 @@ public final class Director {
 
         @Override
         public boolean keyPressed(int key, int scan, int modifiers) {
+            if (scene != null && scene.kind() >= 7) return true;
             if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE && time > 8) {
                 stop();
                 return true;
             }
             return super.keyPressed(key, scan, modifiers);
+        }
+
+        @Override
+        public boolean shouldCloseOnEsc() {
+            return scene == null || scene.kind() < 7;
         }
 
         @Override
