@@ -112,15 +112,12 @@ public final class Oxygen {
     }
 
     public static boolean hasHelmet(Player player) {
-        return player.getItemBySlot(EquipmentSlot.HEAD).is(Mars.HELMET.get()) || makesAir(player);
+        return player.getItemBySlot(EquipmentSlot.HEAD).is(Mars.HELMET.get()) || player.getItemBySlot(EquipmentSlot.HEAD).is(Mars.HELMET_2.get()) || player.getItemBySlot(EquipmentSlot.HEAD).is(Mars.HELMET_3.get());
     }
 
-    /** Шлем второго уровня сам добывает кислород. */
-    public static boolean makesAir(Player player) {
-        return player.getItemBySlot(EquipmentSlot.HEAD).is(Mars.HELMET_2.get()) || player.getItemBySlot(EquipmentSlot.HEAD).is(Mars.HELMET_3.get());
-    }
-
+    /** Баллоны в нагруднике: первый скафандр держит десять минут, второй двадцать, третий тридцать. */
     public static int capacity(Player player) {
-        return BASE + (player.getItemBySlot(EquipmentSlot.CHEST).is(Mars.CHESTPLATE_3.get()) ? 12000 : player.getItemBySlot(EquipmentSlot.CHEST).is(Mars.CHESTPLATE.get()) || player.getItemBySlot(EquipmentSlot.CHEST).is(Mars.CHESTPLATE_2.get()) ? 6000 : 0) + (player.getInventory().hasAnyMatching(stack -> stack.is(Mars.BREATH_AMULET.get())) ? 1200 : 0);
+        var chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        return BASE + (chest.is(Mars.CHESTPLATE_3.get()) ? 30000 : chest.is(Mars.CHESTPLATE_2.get()) ? 18000 : chest.is(Mars.CHESTPLATE.get()) ? 6000 : 0) + (player.getInventory().hasAnyMatching(stack -> stack.is(Mars.BREATH_AMULET.get())) ? 1200 : 0);
     }
 }

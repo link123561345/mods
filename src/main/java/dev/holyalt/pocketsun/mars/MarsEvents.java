@@ -75,7 +75,6 @@ public final class MarsEvents {
         boolean safe = Oxygen.breathable(player.level(), BlockPos.containing(player.getEyePosition())) || player.getVehicle() instanceof Rover rover && rover.givesAir() || player.getVehicle() instanceof Flight.Ship;
         if (player.isAlive() && !player.isCreative() && !player.isSpectator()) {
             if (safe) air += 40;
-            else if (Oxygen.makesAir(player)) air += 4;
             else {
                 double use = (Oxygen.hasHelmet(player) ? mars && data.storm > 0 ? 1.5 : 1 : 40) * PocketSun.OXYGEN_USE.get() * (mars ? Terra.thin(data.terra) : 1);
                 air -= (int) use + (player.getRandom().nextDouble() < use % 1 ? 1 : 0);

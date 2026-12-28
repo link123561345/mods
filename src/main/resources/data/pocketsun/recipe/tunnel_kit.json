@@ -2,16 +2,13 @@
  "type": "minecraft:crafting_shaped",
  "category": "misc",
  "pattern": [
-  "PGP",
-  "GDG",
-  "PGP"
+  "S",
+  "D",
+  "S"
  ],
  "key": {
-  "P": {
-   "item": "pocketsun:hull_plating"
-  },
-  "G": {
-   "item": "pocketsun:hull_glass"
+  "S": {
+   "item": "pocketsun:hull_section"
   },
   "D": {
    "item": "pocketsun:pressure_door"
@@ -19,6 +16,6 @@
  },
  "result": {
   "id": "pocketsun:tunnel_kit",
-  "count": 2
+  "count": 1
  }
 }

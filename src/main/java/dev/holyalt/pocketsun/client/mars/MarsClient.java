@@ -634,6 +634,7 @@ public final class MarsClient {
         @SubscribeEvent
         public static void motions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
             ItemMotion.register(event);
+            SuitModels.register(event);
         }
 
         @SubscribeEvent
@@ -647,6 +648,7 @@ public final class MarsClient {
             LifeRenderer.layers(event);
             event.registerLayerDefinition(MaglevRenderer.ENGINE, MobShapes::maglevEngine);
             event.registerLayerDefinition(MaglevRenderer.CARGO, MobShapes::maglevCargo);
+            SuitModels.layers(event);
             event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.SPARK), RoverShapes::spark);
             event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN), RoverShapes::twin);
             event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.ATLAS), RoverShapes::atlas);

@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GBG",
+  "BPB",
+  "GBG"
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:tungsten_glass"
+  },
+  "B": {
+   "item": "pocketsun:tungsten_block"
+  },
+  "P": {
+   "item": "pocketsun:bismuth_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:tungsten_section",
+  "count": 1
+ }
+}

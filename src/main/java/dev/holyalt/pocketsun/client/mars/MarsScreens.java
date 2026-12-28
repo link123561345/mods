@@ -32,7 +32,7 @@ public final class MarsScreens {
     }
 
     public static void guide() {
-        Minecraft.getInstance().setScreen(new GuideScreen());
+        Minecraft.getInstance().setScreen(new Handbook());
     }
 
     public static void record(int number) {
@@ -63,7 +63,7 @@ public final class MarsScreens {
 
         @Override
         protected void init() {
-            addRenderableWidget(new dev.holyalt.pocketsun.client.SpaceButton(width / 2 - 50, height / 2 + 88, 100, 20, CommonComponents.GUI_DONE, this::onClose));
+            addRenderableWidget(new Glass.Button(width / 2 - 50, height / 2 + 88, 100, 19, CommonComponents.GUI_DONE, 0xFF6FE0C4, this::onClose));
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f));
         }
 
@@ -107,7 +107,7 @@ public final class MarsScreens {
 
         @Override
         protected void init() {
-            addRenderableWidget(new dev.holyalt.pocketsun.client.SpaceButton(width / 2 - 50, height / 2 + 82, 100, 18, CommonComponents.GUI_DONE, this::onClose));
+            addRenderableWidget(new Glass.Button(width / 2 - 50, height / 2 + 82, 100, 18, CommonComponents.GUI_DONE, Glass.CYAN, this::onClose));
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BIT.value(), 0.6f));
         }
 
@@ -292,106 +292,6 @@ public final class MarsScreens {
                     g.fill(cx + 8, base - h - 1, cx + 8 + (18 - h) / 3, base - h, stage > 6 ? 0xFF63626A : stage > 0 ? 0xFF8E3524 : 0xFF3C74A8);
                 }
             }
-        }
-    }
-
-    /** Справочник: разделы слева, текст справа. */
-    static class GuideScreen extends Screen implements Held {
-        private static final int PAGES = 30, ROWS = 15, TALL = 11, WIDE = 13;
-        private static int page;
-        private long turned = System.currentTimeMillis();
-        private final ItemStack[] icons = {new ItemStack(Mars.HELMET.get()), new ItemStack(Mars.GENERATOR.get()), new ItemStack(Mars.HYDROPONIC.get()), new ItemStack(Mars.TITANIUM.get()),
-                new ItemStack(Mars.SOLAR.get()), new ItemStack(Mars.FIN.get()), new ItemStack(Mars.SCANNER.get()), new ItemStack(Mars.CRUST.get()), new ItemStack(Mars.ROVER_ITEMS.get(dev.holyalt.pocketsun.mars.Rover.Kind.TWIN).get()), new ItemStack(Mars.OXYFRUIT.get()), new ItemStack(Mars.CARVED_SUN_BRICK.get()), new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Mars.id("rust_hopper_spawn_egg"))), new ItemStack(Mars.DOME_KIT.get()), new ItemStack(Mars.SEISMOGRAPH.get()), new ItemStack(Mars.IRIDIUM_ORE.get()), new ItemStack(Mars.ROD.get()), new ItemStack(Mars.METHANE_CELL.get()), new ItemStack(Mars.MAGLEV_ENGINE.get()), new ItemStack(Mars.GREENHOUSE_CORE.get()), new ItemStack(Mars.ORBITAL_MIRROR.get()), new ItemStack(Mars.PHOBOSITE_ORE.get()), new ItemStack(Mars.CRYSTAL_ROD.get()), new ItemStack(Mars.FRIEND.get()), new ItemStack(Mars.VENUS_CRYSTAL.get()), new ItemStack(Mars.EMBER_CLUSTER.get()), new ItemStack(Mars.TUNGSTEN_GLASS.get()), new ItemStack(Mars.THERMO.get()), new ItemStack(Mars.STATION.get()), new ItemStack(Mars.CARGO_ROCKET.get()), new ItemStack(Mars.EXPEDITION_JOURNAL.get())};
-
-        /** Какой раздел под курсором, -1 - никакой. */
-        private int tab(double mouseX, double mouseY) {
-            int col = Mth.floor((mouseX - left() - 10) / WIDE), row = Mth.floor((mouseY - height / 2f + 80) / TALL), i = col * ROWS + row;
-            return col < 0 || col > 1 || row < 0 || row >= ROWS || i >= PAGES ? -1 : i;
-        }
-
-        GuideScreen() {
-            super(Component.translatable("item.pocketsun.colonist_guide"));
-        }
-
-        private int left() {
-            return (width - panel()) / 2;
-        }
-
-        private int panel() {
-            return Math.min(310, width - 8);
-        }
-
-        @Override
-        protected void init() {
-            addRenderableWidget(new dev.holyalt.pocketsun.client.SpaceButton(width / 2 - 50, height / 2 + 82, 100, 18, CommonComponents.GUI_DONE, this::onClose));
-        }
-
-        @Override
-        public boolean isPauseScreen() {
-            return false;
-        }
-
-        @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            int i = tab(mouseX, mouseY);
-            if (i >= 0) {
-                if (page != i) turned = System.currentTimeMillis();
-                page = i;
-                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
-                return true;
-            }
-            return super.mouseClicked(mouseX, mouseY, button);
-        }
-
-        @Override
-        public boolean mouseScrolled(double mouseX, double mouseY, double dx, double dy) {
-            turned = System.currentTimeMillis();
-            page = Math.floorMod(page - (int) Math.signum(dy), PAGES);
-            return true;
-        }
-
-        @Override
-        public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
-            super.renderBackground(g, mouseX, mouseY, partial);
-            int w = panel(), x = left(), y = height / 2 - 100;
-            MarsUi.panel(g, x, y, w, 210);
-            g.drawString(font, title, x + 12, y + 7, 0xFFE4E4EA, false);
-            MarsUi.inset(g, x + 36, y + 20, w - 44, 158);
-            for (int i = 0; i < ROWS * 2; i++) {
-                int px = x + 10 + i / ROWS * WIDE, py = y + 20 + i % ROWS * TALL;
-                g.fill(px, py, px + WIDE, py + TALL, (i % ROWS + i / ROWS) % 2 == 0 ? 0xFF2B2834 : 0xFF322F3C);
-            }
-            // выделение скользит к выбранному разделу
-            int mx = x + 10 + Math.round(MenuMotion.smooth("guide_x", page / ROWS, 0.93f) * WIDE), my = y + 20 + Math.round(MenuMotion.smooth("guide_y", page % ROWS, 0.93f) * TALL);
-            g.fill(mx, my, mx + WIDE, my + TALL, 0xFF2A8CC0);
-            g.fill(mx, my, mx + WIDE, my + 1, 0xFF7CE8FF);
-            int hover = tab(mouseX, mouseY);
-            for (int i = 0; i < PAGES; i++) {
-                g.pose().pushPose();
-                g.pose().translate(x + 10 + i / ROWS * WIDE + WIDE / 2f, y + 20 + i % ROWS * TALL + TALL / 2f, 0);
-                float zoom = 0.66f + 0.34f * MenuMotion.smooth("zoom" + i, hover == i ? 1 : 0, 0.9f);
-                g.pose().scale(zoom, zoom, 1);
-                g.renderItem(icons[i], -8, -8);
-                g.pose().popPose();
-            }
-            // новый текст выезжает справа и проявляется
-            float turn = Math.min(1, (System.currentTimeMillis() - turned) / 220f), rest = (1 - turn) * (1 - turn);
-            int alpha = Math.max(16, (int) (255 * (1 - rest))) << 24;
-            int tx = x + 44 + (int) (rest * 14), ty = y + 27;
-            g.drawString(font, Component.translatable("pocketsun.guide." + (page + 1) + ".title"), tx, ty, alpha | 0xF8B456);
-            g.fill(tx, ty + 11, x + 44 + (int) ((w - 60) * (1 - rest)), ty + 12, 0xFF6A6875);
-            ty += 17;
-            for (FormattedCharSequence row : font.split(Component.translatable("pocketsun.guide." + (page + 1) + ".text"), w - 62)) {
-                g.drawString(font, row, tx, ty, alpha | 0xDCE4EC, false);
-                ty += 10;
-            }
-        }
-
-        @Override
-        public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-            super.render(g, mouseX, mouseY, partial);
-            int i = tab(mouseX, mouseY);
-            if (i >= 0) g.renderTooltip(font, Component.translatable("pocketsun.guide." + (i + 1) + ".title"), mouseX, mouseY);
         }
     }
 

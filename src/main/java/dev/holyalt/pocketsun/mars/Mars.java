@@ -282,6 +282,20 @@ public final class Mars {
         }
     });
     public static final DeferredItem<Item> EXPEDITION_JOURNAL = ITEMS.register("expedition_journal", () -> new Journal.Book(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant()));
+    /** Сложенный кусок купола: из таких собирают складные купола. */
+    public static final DeferredItem<Item> HULL_SECTION = told("hull_section", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> TUNGSTEN_SECTION = told("tungsten_section", new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON).fireResistant());
+
+    /** Предмет без поведения, но с пояснением. */
+    private static DeferredItem<Item> told(String name, Item.Properties properties) {
+        return ITEMS.register(name, () -> new Item(properties) {
+            @Override
+            public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+                lines.add(Component.translatable("item.pocketsun." + name + ".tip").withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+        });
+    }
+
     public static final DeferredItem<Item> DOME_KIT = ITEMS.register("dome_kit", () -> new Base.Packed(Base.Kit.HABITAT, new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> GREENHOUSE_KIT = ITEMS.register("greenhouse_kit", () -> new Base.Packed(Base.Kit.GREENHOUSE, new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> TUNNEL_KIT = ITEMS.register("tunnel_kit", () -> new Base.Packed(Base.Kit.TUNNEL, new Item.Properties().stacksTo(16)));
@@ -469,7 +483,7 @@ public final class Mars {
         defense.put(ArmorItem.Type.BODY, 11);
         return new ArmorMaterial(defense, 10, SoundEvents.ARMOR_EQUIP_IRON, REPAIR, List.of(new ArmorMaterial.Layer(id("spacesuit"))), 2, 0);
     });
-    /** Скафандр второго уровня: прочнее незеритового, сам делает кислород и держит радиацию. */
+    /** Скафандр второго уровня: прочнее незеритового, вдвое больше воздуха и держит радиацию. */
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SUIT_2 = ARMOR.register("phobosite_suit", () -> {
         EnumMap<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
         defense.put(ArmorItem.Type.BOOTS, 3);
@@ -484,7 +498,7 @@ public final class Mars {
         return ITEMS.register(name, () -> new ArmorItem(SUIT_2, type, new Item.Properties().rarity(Rarity.RARE).fireResistant().durability(type.getDurability(40))) {
             @Override
             public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-                lines.add(Component.translatable(type == ArmorItem.Type.HELMET ? "pocketsun.suit2.air" : "pocketsun.suit2.shield").withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
+                lines.add(Component.translatable(type == ArmorItem.Type.CHESTPLATE ? "pocketsun.suit2.air" : "pocketsun.suit2.shield").withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
             }
         });
     }
@@ -504,7 +518,7 @@ public final class Mars {
         return ITEMS.register(name, () -> new ArmorItem(SUIT_3, type, new Item.Properties().rarity(Rarity.EPIC).fireResistant().durability(type.getDurability(55))) {
             @Override
             public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-                lines.add(Component.translatable(type == ArmorItem.Type.HELMET ? "pocketsun.suit2.air" : type == ArmorItem.Type.CHESTPLATE ? "pocketsun.suit3.air" : "pocketsun.suit3.shield").withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
+                lines.add(Component.translatable(type == ArmorItem.Type.CHESTPLATE ? "pocketsun.suit3.air" : "pocketsun.suit3.shield").withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
             }
         });
     }

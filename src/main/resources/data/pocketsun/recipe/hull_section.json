@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GTG",
+  "IRI",
+  "GTG"
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:hull_glass"
+  },
+  "T": {
+   "item": "pocketsun:titanium_block"
+  },
+  "I": {
+   "item": "minecraft:iron_block"
+  },
+  "R": {
+   "item": "pocketsun:titanium_rod"
+  }
+ },
+ "result": {
+  "id": "pocketsun:hull_section",
+  "count": 1
+ }
+}

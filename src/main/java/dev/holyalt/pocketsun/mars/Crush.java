@@ -197,7 +197,18 @@ public final class Crush {
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
         if (!(event.getLevel() instanceof ServerLevel level) || !event.getEntity().mayUseItemAt(event.getPos(), event.getFace() == null ? Direction.UP : event.getFace(), held)) return;
-        level.setBlock(event.getPos(), next, 3);
+        // одной пластины хватает на четыре одинаковых блока рядом
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>(java.util.List.of(event.getPos().immutable()));
+        for (int left = 4; left > 0 && !queue.isEmpty(); left--) {
+            BlockPos at = queue.poll();
+            BlockState old = level.getBlockState(at), twin = strong(old);
+            if (twin == null) {
+                left++;
+                continue;
+            }
+            level.setBlock(at, twin, 3);
+            for (Direction side : Direction.values()) if (level.getBlockState(at.relative(side)).is(old.getBlock())) queue.add(at.relative(side));
+        }
         held.consume(1, event.getEntity());
         level.playSound(null, event.getPos(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.7f, 1.2f);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, event.getPos().getX() + 0.5, event.getPos().getY() + 0.5, event.getPos().getZ() + 0.5, 10, 0.55, 0.55, 0.55, 0.05);

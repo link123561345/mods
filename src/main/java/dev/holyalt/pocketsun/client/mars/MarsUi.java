@@ -1,71 +1,68 @@
 package dev.holyalt.pocketsun.client.mars;
 
+import dev.holyalt.pocketsun.client.Glass;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.Mth;
 
-/** Общие элементы интерфейсов: листовая сталь, болты, трубы. */
+/** Общие элементы окон: те же стекло и свет, что у пульта ракеты. */
 final class MarsUi {
+    static final int EDGE = 0xFF2F5468;
+
     static void panel(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x + 2, y, x + w - 2, y + h, 0xFF14121A);
-        g.fill(x, y + 2, x + w, y + h - 2, 0xFF14121A);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFF6A6875);
-        g.fill(x + 2, y + 2, x + w - 1, y + h - 1, 0xFF2B2834);
-        g.fill(x + 2, y + 2, x + w - 2, y + h - 2, 0xFF3B3846);
-        for (int i : new int[]{x + 4, x + w - 6}) for (int j : new int[]{y + 4, y + h - 6}) {
-            g.fill(i, j, i + 2, j + 2, 0xFF1D1A24);
-            g.fill(i, j, i + 1, j + 1, 0xFF8B8994);
-        }
-        // полоса опасности по нижней кромке
-        for (int i = x + 10; i < x + w - 10; i += 8) g.fill(i, y + h - 5, i + 4, y + h - 3, 0xFFF0A830);
+        Glass.panel(g, x, y, w, h, 10, 0.3f);
     }
 
     static void inset(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, 0xFF1D1A24);
-        g.fill(x + 1, y + 1, x + w, y + h, 0xFF504D5B);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFF2B2834);
-        for (int k = 4; k < h - 3; k += 4) g.fill(x + 2, y + k, x + w - 2, y + k + 1, 0xFF272430);
+        Glass.panel(g, x, y, w, h, 7, 0, 0x90101A26, EDGE);
     }
 
     static void box(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, 0xFF14121A);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFF6A6875);
-        g.fill(x + 2, y + 2, x + w - 1, y + h - 1, 0xFF3B3846);
-        g.fill(x + 2, y + 2, x + w - 2, y + h - 2, 0xFF1D1A24);
+        Glass.panel(g, x, y, w, h, 4, 0, 0xD0060C14, EDGE);
     }
 
     static void slot(GuiGraphics g, int x, int y) {
-        g.fill(x - 1, y - 1, x + 17, y + 17, 0xFF14121A);
-        g.fill(x, y, x + 17, y + 17, 0xFF6A6875);
-        g.fill(x, y, x + 16, y + 16, 0xFF211E29);
+        g.fill(x - 1, y - 1, x + 17, y + 17, 0xFF2A4458);
+        g.fill(x, y, x + 16, y + 16, 0xFF0C141E);
     }
 
-    static void pipe(GuiGraphics g, int x, int y, int w, boolean arrow) {
-        g.fill(x, y - 1, x + w, y + 6, 0xFF14121A);
-        g.fill(x, y, x + w, y + 5, 0xFF504D5B);
-        g.fill(x, y, x + w, y + 1, 0xFF8B8994);
-        g.fill(x, y + 4, x + w, y + 5, 0xFF3B3846);
-        if (!arrow) for (int k = x + 3; k < x + w - 2; k += 8) g.fill(k, y - 1, k + 2, y + 6, 0xFF2B2834);
-    }
-
+    /** Стоячая батарея: столбик света за стеклом. */
     static void battery(GuiGraphics g, int x, int y, int w, int h, float level) {
-        g.fill(x + 4, y - 3, x + w - 4, y, 0xFF8B8994);
-        box(g, x, y, w, h);
-        int full = (int) ((h - 4) * Math.max(0, Math.min(1, level)));
-        int top = y + h - 2 - full;
-        g.fill(x + 2, top, x + w - 2, y + h - 2, 0xFF2A8CC0);
-        g.fill(x + 2, top, x + 5, y + h - 2, 0xFF7CE8FF);
-        for (int k = y + 6; k < y + h - 2; k += 5) g.fill(x + 2, k, x + w - 2, k + 1, 0x9014121A);
+        int full = Math.round((h - 6) * Mth.clamp(level, 0, 1)), top = y + h - 3 - full;
+        Glass.panel(g, x + w / 2f - 3, y - 4, 6, 5, 2, 0, 0xFF1A2C3A, EDGE);
+        Glass.panel(g, x, y, w, h, 5, 0.2f, 0xE0060C14, 0xFF3E7896);
+        g.fillGradient(x + 3, top, x + w - 3, y + h - 3, 0xFF7CE8FF, 0xFF1E78B4);
+        for (int k = y + 9; k < y + h - 4; k += 7) g.fill(x + 3, k, x + w - 3, k + 1, 0x90060C14);
+        if (full > 2) Glass.glow(g, x + w / 2f, top, w * 0.8f, 0x907CE8FF);
     }
 
-    /** Квадратная пиксельная планета. */
-    static void planet(GuiGraphics g, int x, int y, int size, int[] tones, int seed) {
-        int n = 8, cell = Math.max(1, size / n);
-        for (int i = 0; i < n; i++)
-            for (int j = 0; j < n; j++) {
-                int h = (i * 73428767 ^ j * 9122831 ^ seed * 4384243) * 1274126177;
-                h = (h ^ h >>> 15) >>> 4;
-                int light = i + j < 5 ? 1 : i + j > 10 ? -1 : 0;
-                int tone = Math.max(0, Math.min(tones.length - 1, tones.length / 2 + light + (h % 5 == 0 ? 1 : h % 5 == 1 ? -1 : 0)));
-                g.fill(x + i * cell, y + j * cell, x + (i + 1) * cell, y + (j + 1) * cell, tones[tone]);
-            }
+    /** Кольцо с заполнением и сиянием в цвет станка. */
+    static void gauge(GuiGraphics g, float cx, float cy, float r, float value, int tone, boolean on) {
+        if (on) Glass.glow(g, cx, cy, r * 1.35f, 0x48000000 | tone & 0xFFFFFF);
+        Glass.ring(g, cx - r, cy - r, r * 2, 4, Mth.clamp(value, 0, 1), 0, tone);
+    }
+
+    /** Труба: тонкая линия, по которой бегут огоньки. */
+    static void flow(GuiGraphics g, float x0, float y0, float x1, float y1, int tone, boolean on, float t) {
+        int n = (int) (Math.hypot(x1 - x0, y1 - y0) / 1.5) + 1;
+        for (int k = 0; k <= n; k++) {
+            float x = Mth.lerp(k / (float) n, x0, x1), y = Mth.lerp(k / (float) n, y0, y1);
+            g.fill((int) x, (int) y, (int) x + 1, (int) y + 1, on ? 0xFF4C88A4 : 0xFF24404F);
+        }
+        if (on) for (int k = 0; k < 2; k++) {
+            float p = (t * 0.035f + k * 0.5f) % 1;
+            Glass.glow(g, Mth.lerp(p, x0, x1), Mth.lerp(p, y0, y1), 3.5f, 0xE0000000 | tone & 0xFFFFFF);
+        }
+    }
+
+    /** Огоньки внутри кольца: летят в одну сторону и гаснут на краю. */
+    static void motes(GuiGraphics g, float cx, float cy, float r, float vx, float vy, int tone, int n, float t) {
+        for (int k = 0; k < n; k++) {
+            float p = (t * 0.022f * (1 + k % 3 * 0.3f) + k * 0.618f) % 1, side = ((k * 7919 & 255) / 255f - 0.5f) * r * 1.1f;
+            float x = cx + side * Math.abs(vy) + vx * (p - 0.5f) * r * 1.7f, y = cy + side * Math.abs(vx) + vy * (p - 0.5f) * r * 1.7f;
+            Glass.glow(g, x, y, 2.2f + k % 3 * 0.7f, (int) (0xD0 * Mth.sin(p * Mth.PI)) << 24 | tone & 0xFFFFFF);
+        }
+    }
+
+    private MarsUi() {
     }
 }

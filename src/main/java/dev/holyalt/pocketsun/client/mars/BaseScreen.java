@@ -1,5 +1,6 @@
 package dev.holyalt.pocketsun.client.mars;
 
+import dev.holyalt.pocketsun.client.Glass;
 import dev.holyalt.pocketsun.mars.Base;
 import dev.holyalt.pocketsun.mars.MarsNetwork;
 import net.minecraft.client.Minecraft;
@@ -55,14 +56,13 @@ public class BaseScreen extends Screen {
         int x = (width - W) / 2, y = (height - H) / 2;
         int[] v = state.values();
         MarsUi.panel(g, x, y, W, H);
-        g.drawString(font, title, x + 12, y + 8, 0xFFE4E4EA, false);
+        Glass.write(g, Glass.text(title), x + 13, y + 7, 0xFFFFE9CC);
         // план базы
         int mx = x + 10, my = y + 22, size = Base.MAP * CELL;
-        g.fill(mx - 1, my - 1, mx + size + 1, my + size + 1, 0xFF14121A);
-        g.fill(mx, my, mx + size, my + size, 0xFF0C2430);
+        Glass.panel(g, mx - 3, my - 3, size + 6, size + 6, 6, 0.3f, 0xE0081824, 0xFF3E7896);
         for (int k = 0; k < Base.MAP; k += 8) {
-            g.fill(mx + k * CELL, my, mx + k * CELL + 1, my + size, 0xFF123848);
-            g.fill(mx, my + k * CELL, mx + size, my + k * CELL + 1, 0xFF123848);
+            g.fill(mx + k * CELL, my, mx + k * CELL + 1, my + size, 0x60205068);
+            g.fill(mx, my + k * CELL, mx + size, my + k * CELL + 1, 0x60205068);
         }
         // план проявляется сверху вниз лучом, дальше луч медленно ходит по кругу
         float t = age + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
@@ -87,11 +87,8 @@ public class BaseScreen extends Screen {
         if (state.sealed()) ty = line(g, tx, ty, "space", Component.literal(v[0] + " м³"), 0xFFE4E4EA);
         ty = line(g, tx, ty, "ice", Component.literal(v[1] > 0 ? clock(v[1]) : "0:00"), v[1] > 600 ? 0xFFC0FBFF : 0xFFFF7A5C);
         float full = v[3] == 0 ? 0 : v[2] / (float) v[3];
-        g.drawString(font, Component.translatable("pocketsun.base.power"), tx, ty, 0xFF8B8994, false);
-        MarsUi.box(g, tx + 48, ty - 1, 72, 10);
-        int bar = (int) (68 * MenuMotion.smooth("base_power", full, 0.85f));
-        g.fill(tx + 50, ty + 1, tx + 50 + bar, ty + 7, 0xFF2A8CC0);
-        g.fill(tx + 50, ty + 1, tx + 50 + bar, ty + 3, 0xFF7CE8FF);
+        Glass.write(g, Glass.small(Component.translatable("pocketsun.base.power")), tx, ty, Glass.DIM);
+        Glass.bar(g, tx + 50, ty + 1, 70, 6, MenuMotion.smooth("base_power", full, 0.85f), Glass.CYAN);
         ty += 12;
         int flow = v[4] - v[5];
         ty = line(g, tx, ty, "flow", Component.literal("+" + v[4] + " / -" + v[5]), flow >= 0 ? 0xFF58FF8C : 0xFFF8B456);
@@ -105,11 +102,15 @@ public class BaseScreen extends Screen {
     }
 
     private int line(GuiGraphics g, int x, int y, String key, Component value, int color) {
-        Component name = Component.translatable("pocketsun.base." + key);
-        g.drawString(font, name, x, y, 0xFF8B8994, false);
-        int room = W - 176 - font.width(name);
-        String text = font.plainSubstrByWidth(value.getString(), room);
-        g.drawString(font, text, x + W - 172 - font.width(text), y, color, false);
+        Component name = Glass.small(Component.translatable("pocketsun.base." + key)), text = Glass.text(value);
+        Glass.write(g, name, x, y, Glass.DIM);
+        // длинное значение сжимается, а не обрезается
+        float wide = font.width(text), fit = Math.min(1, (W - 176 - font.width(name)) / wide);
+        g.pose().pushPose();
+        g.pose().translate(x + W - 172 - wide * fit, y - 1 + 4 * (1 - fit), 0);
+        g.pose().scale(fit, fit, 1);
+        Glass.write(g, text, 0, 0, color);
+        g.pose().popPose();
         return y + 12;
     }
 }

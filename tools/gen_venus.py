@@ -5,13 +5,13 @@ V_ZONES = ("lava_plains", "volcanic_domes", "folded_plateau", "deep_chasm", "met
 for n in V_ZONES:
     if os.path.exists(f"src/main/resources/data/pocketsun/worldgen/biome/{n}.json"): os.remove(f"src/main/resources/data/pocketsun/worldgen/biome/{n}.json")
 exec(open("tools/gen_awake.py").read())
-VB = ["1a1412", "281d19", "382a24", "4c3a31", "645044"]; VR = ["5c3318", "7c4a24", "9c6432", "b87e44", "d09a5c", "e6b87c"]; VG = ["6c4426", "8a5a32", "a67442", "c08e56", "d8aa72"]; TE = ["4c403a", "685850", "85746a", "a29086", "beaea2", "d8cabe"]
-MF = ["6c7682", "909ca8", "b6c2cc", "d6e0e8", "f0f6fa", "ffffff"]; SU = ["8a7238", "a48a46", "bba05a", "d0b974", "e4d298"]; WO = ["2c3038", "434a55", "5e6874", "808c99", "a8b4c0", "d2dce4"]
+VB = ["1a1412", "281d19", "382a24", "4c3a31", "645044"]; VR = ["2c2622", "433a34", "5a4f47", "726559", "8c7d6e", "a89886"]; VG = ["4a1e14", "6c2c1c", "8c4028", "a85838", "c4744c"]; TE = ["5a5444", "7c745e", "9c937a", "b8b096", "d2cbb2", "e8e3d0"]
+MF = ["6c7682", "909ca8", "b6c2cc", "d6e0e8", "f0f6fa", "ffffff"]; SU = ["8c7c34", "ac9a40", "c4b254", "d8c878", "ecdfa4"]; WO = ["2c3038", "434a55", "5e6874", "808c99", "a8b4c0", "d2dce4"]
 def plates(p, seed):                                            # плоские каменные плиты, как на снимках «Венер»: трещины без направления, чтобы на равнине не было полос
     a = soft(p[1:5], seed, 0, .55)
     for k in range(2): a = np.rot90(crack(a, seed+7*k, p[0], p[4], 6), 1+k).copy()
     return pits(a, seed+3, 2, .93, 1.04)
-vb = {"venus_basalt": pits(soft(VB, 1001, .1, .9), 1002, 7, .72, 1.12), "venus_rock": plates(VR, 1005), "venus_regolith": pits(soft(VG, 1011, 0, .8), 1012, 6, .82, 1.10), "tessera_rock": crack(soft(TE[:5], 1015, .45, .60), 1016, "5c4e46", "b8a698", 6),
+vb = {"venus_basalt": pits(soft(VB, 1001, .1, .9), 1002, 7, .72, 1.12), "venus_rock": plates(VR, 1005), "venus_regolith": pits(soft(VG, 1011, 0, .8), 1012, 6, .82, 1.10), "tessera_rock": crack(soft(TE[:5], 1015, .45, .60), 1016, "6a634e", "d8d2ba", 6),
       "sulfur_crust": pits(soft(SU, 1021, 0, .7), 1022, 5, .86, 1.06)}
 a = soft(MF[1:5], 1025, 0, .8); r = _r.Random(1026)
 for _ in range(16): x, y = r.randrange(16), r.randrange(16); a[y, x] = rgb("ffffff"); a[(y+1) % 16, x] = rgb(r.choice(("c8d4ff", "ffe0c4", "d0ffe8")))
@@ -30,7 +30,7 @@ OV = {"tungsten_ore": (["e8f0f4", "8c9ca8", "3a4650"], "lump", "venus_basalt"), 
       "venus_titanium_ore": (["f2ffff", "93b6d0", "3f5078"], "lump", "venus_rock"), "venus_iron_ore": (["f8dcc4", "d8a080", "8c5438"], "lump", "venus_rock")}
 for n, (p, s_, b_) in OV.items(): save("block", n, ore3(p, s_, b_))
 def bricks_(p, dark, seed): return grain(brick(p, dark), seed, .03)
-save("block", "venus_bricks", bricks_(VR, "40220e", 1051)); save("block", "tessera_bricks", bricks_(TE, "38302c", 1052)); save("block", "polished_venus_basalt", grain((lambda a: (bevel(a, 0, 0, 15, 15, VB, 3), a)[1])(canvas(VB, 2)), 1053, .05))
+save("block", "venus_bricks", bricks_(VR, "1e1916", 1051)); save("block", "tessera_bricks", bricks_(TE, "3c3628", 1052)); save("block", "polished_venus_basalt", grain((lambda a: (bevel(a, 0, 0, 15, 15, VB, 3), a)[1])(canvas(VB, 2)), 1053, .05))
 a = canvas(WO, 3); bevel(a, 0, 0, 15, 15, WO, 4); bevel(a, 3, 3, 12, 12, WO, 3); [a.__setitem__((y, x), c_(WO, 5)) for x, y in ((2, 2), (13, 2), (2, 13), (13, 13))]; save("block", "tungsten_block", grain(a, 1055, .05))
 a = canvas(WO, 2); bevel(a, 0, 0, 7, 15, WO, 3); bevel(a, 8, 0, 15, 15, WO, 2); rect(a, 2, 3, 5, 3, c_(WO, 1)); rect(a, 10, 12, 13, 12, c_(WO, 1)); [a.__setitem__((y, x), c_(WO, 5)) for x, y in ((1, 1), (6, 14), (9, 1), (14, 14))]; save("block", "tungsten_plating", grain(a, 1056, .05))
 HT_ = ["15161a", "22242a", "32353d", "484c56", "646a76"]; a = canvas(HT_, 2)
@@ -127,7 +127,7 @@ def vore(n, block, size, count, lo, hi, disc=0.0):
 vore("tungsten", "tungsten_ore", 7, 13, 6, 120); vore("rhenium", "rhenium_ore", 4, 6, 6, 40); vore("bismuth", "bismuth_ore", 7, 15, 60, 190); vore("venus_crystal", "venus_crystal_ore", 5, 7, 6, 46); vore("venus_titanium", "venus_titanium_ore", 6, 9, 6, 130); vore("venus_iron", "venus_iron_ore", 8, 9, 6, 130); vore("sulfur_pocket", "sulfur_crust", 26, 3, 24, 110)
 vf = {"venus_lake": [], "venus_slabs": surf(2), "venus_fumarole": surf(5), "venus_columns": surf(7), "venus_probe": surf(420)}
 for n, pl in vf.items(): dump(D+f"worldgen/configured_feature/{n}.json", {"type": i(n), "config": {}}); pf(n, n, pl)
-FG = {"lava_plains": ("c8823c", "b87434"), "volcanic_domes": ("a86430", "9c5c2c"), "folded_plateau": ("d09c5c", "c08c4c"), "deep_chasm": ("a04c1c", "8c4018"), "metal_peaks": ("d8bc8c", "c8ac7c")}
+FG = {"lava_plains": ("d8944a", "c88440"), "volcanic_domes": ("8a4030", "7c382a"), "folded_plateau": ("ccc288", "bcb278"), "deep_chasm": ("5c2036", "4c1a2c"), "metal_peaks": ("b0b8c6", "a0a8b8")}
 EX = {"lava_plains": ["venus_slabs", "venus_probe"], "volcanic_domes": ["venus_slabs", "venus_fumarole"], "folded_plateau": ["venus_slabs", "venus_probe"], "deep_chasm": ["venus_columns", "venus_fumarole"], "metal_peaks": ["venus_slabs"]}
 ent = []
 for k, n in enumerate(V_ZONES):

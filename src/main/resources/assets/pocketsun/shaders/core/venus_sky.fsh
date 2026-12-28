@@ -49,6 +49,10 @@ void main() {
     float torn = smoothstep(0.46, 0.70, low), rim = smoothstep(0.40, 0.50, low) - smoothstep(0.50, 0.62, low);
     c = mix(c, mix(vec3(0.42, 0.24, 0.10), vec3(0.66, 0.42, 0.20), high), torn * 0.75);
     c += vec3(1.0, 0.78, 0.46) * rim * 0.10 * (0.4 + spot);
+    // облака перенимают оттенок дымки: над плато они желтее, над разломом багровые, в горах почти серые
+    vec3 hue = horizon / max(0.12, dot(horizon, vec3(0.30, 0.59, 0.11)));
+    float grey = dot(c, vec3(0.30, 0.59, 0.11)), warm = 0.42 + 0.58 * smoothstep(0.10, 0.62, dot(horizon, vec3(0.30, 0.59, 0.11)));
+    c = mix(c, grey * hue * warm * 1.14, 0.72);
     c *= Look.x;
     // гроза: тучи свинцовеют и подсвечиваются изнутри
     c = mix(c, c * vec3(0.40, 0.38, 0.42), Look.y * (0.55 + 0.45 * torn));

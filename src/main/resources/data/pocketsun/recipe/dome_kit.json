@@ -2,15 +2,15 @@
  "type": "minecraft:crafting_shaped",
  "category": "misc",
  "pattern": [
-  "GGG",
+  "SPS",
   "SFS",
   "DBO"
  ],
  "key": {
-  "G": {
-   "item": "pocketsun:hull_glass"
-  },
   "S": {
+   "item": "pocketsun:hull_section"
+  },
+  "P": {
    "item": "pocketsun:solar_panel"
   },
   "F": {

@@ -2,22 +2,25 @@
  "type": "minecraft:crafting_shaped",
  "category": "misc",
  "pattern": [
-  "GGG",
-  "PKP",
-  "PCP"
+  "SCS",
+  "WKW",
+  "SRS"
  ],
  "key": {
-  "G": {
-   "item": "pocketsun:tungsten_glass"
+  "S": {
+   "item": "pocketsun:tungsten_section"
   },
-  "P": {
-   "item": "pocketsun:tungsten_plating"
+  "C": {
+   "item": "pocketsun:cooler"
+  },
+  "W": {
+   "item": "pocketsun:wind_turbine"
   },
   "K": {
    "item": "pocketsun:dome_kit"
   },
-  "C": {
-   "item": "pocketsun:cooler"
+  "R": {
+   "item": "pocketsun:refractory_ingot"
   }
  },
  "result": {

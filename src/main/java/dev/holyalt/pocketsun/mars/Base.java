@@ -204,7 +204,7 @@ public final class Base {
         if (drop > 3) return null;
         int length = 9;
         boolean link = false;
-        for (int k = 3; k <= 18 && !link; k++) {
+        for (int k = 3; k <= 14 && !link; k++) {
             BlockPos far = floor.relative(out, k);
             if (hull(level.getBlockState(far.above())) && hull(level.getBlockState(far.above(2))) && level.getBlockState(far.relative(out).above()).isAir()) {
                 link = true;

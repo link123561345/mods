@@ -249,7 +249,7 @@ public final class VenusClient {
         public void adjustLightmapColors(ClientLevel level, float partial, float darken, float flicker, float sky, int x, int y, Vector3f colors) {
             // свет приходит рассеянным и рыжим; в грозу темнеет, молния на миг возвращает белый
             float k = y / 15f, dark = 1 - k * (0.12f + 0.32f * storm + 0.16f * acid + 0.22f * fire) * (1 - flash);
-            colors.set(Math.min(1, colors.x * dark * (1 + 0.03f * k)), colors.y * dark * (1 - k * (0.13f + 0.08f * fire) * (1 - flash)), colors.z * dark * (1 - k * (0.36f + 0.10f * fire) * (1 - flash)));
+            colors.set(Math.min(1, colors.x * dark * (1 + 0.03f * k)), colors.y * dark * (1 - k * (0.06f + 0.10f * fire) * (1 - flash)), colors.z * dark * (1 - k * (0.17f + 0.18f * fire) * (1 - flash)));
         }
     }
 }

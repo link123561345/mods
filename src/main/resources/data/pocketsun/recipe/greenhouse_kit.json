@@ -2,18 +2,16 @@
  "type": "minecraft:crafting_shaped",
  "category": "misc",
  "pattern": [
-  "GLG",
-  "HKH"
+  "HLH",
+  "HKH",
+  "HHH"
  ],
  "key": {
-  "G": {
-   "item": "pocketsun:hull_glass"
+  "H": {
+   "item": "pocketsun:hydroponic_bed"
   },
   "L": {
    "item": "pocketsun:grow_lamp"
-  },
-  "H": {
-   "item": "pocketsun:hydroponic_bed"
   },
   "K": {
    "item": "pocketsun:dome_kit"

@@ -1,5 +1,6 @@
 package dev.holyalt.pocketsun.client.mars;
 
+import dev.holyalt.pocketsun.client.Glass;
 import dev.holyalt.pocketsun.client.Sounds;
 import dev.holyalt.pocketsun.mars.Mars;
 import dev.holyalt.pocketsun.mars.Rover;
@@ -92,12 +93,7 @@ final class RoverPanel {
 
         // окошко с машиной на чертёжной сетке
         int ix = x + 7, iy = y + 7, is = 34;
-        g.fill(ix - 1, iy - 1, ix + is + 1, iy + is + 1, 0xFF14121A);
-        g.fill(ix, iy, ix + is, iy + is, 0xFF16365C);
-        for (int k = 4; k < is; k += 6) {
-            g.fill(ix + k, iy, ix + k + 1, iy + is, 0xFF24508A);
-            g.fill(ix, iy + k, ix + is, iy + k + 1, 0xFF24508A);
-        }
+        Glass.panel(g, ix, iy, is, is, 6, 0.2f, 0xE0122E50, 0xFF4C90C0);
         g.pose().pushPose();
         g.pose().translate(ix + 1, iy + 1 + (speed > 1 && time % 4 < 2 ? 1 : 0), 0);
         g.pose().scale(2, 2, 1);
@@ -106,8 +102,8 @@ final class RoverPanel {
         int lamp = !driving && !rover.working() ? 0xFF6A6875 : charge < 0.1f ? time / 6 % 2 == 0 ? 0xFFFF5040 : 0xFF5A1F24 : 0xFF58FF8C;
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
-        g.fill(ix + is - 5, iy + 1, ix + is - 1, iy + 5, 0xFF14121A);
-        g.fill(ix + is - 4, iy + 2, ix + is - 2, iy + 4, lamp);
+        Glass.glow(g, ix + is - 4, iy + 4, 5, lamp);
+        Glass.glow(g, ix + is - 4, iy + 4, 2.4f, lamp);
         g.pose().popPose();
 
         int bx = x + 58, bw = W - 65;
@@ -115,63 +111,39 @@ final class RoverPanel {
         String name = rover.getDisplayName().getString();
         int from = name.indexOf('«'), to = name.indexOf('»');
         if (from >= 0 && to > from) name = name.substring(from + 1, to);
-        g.drawString(mc.font, mc.font.plainSubstrByWidth(name, W - 54), x + 47, y + 6, 0xFFF8B456, false);
-        heart(g, x + 47, y + 18, hull < 0.3f && time / 6 % 2 == 0);
+        Glass.write(g, Glass.text(name), x + 47, y + 5, Glass.AMBER);
+        Glass.glow(g, x + 51, y + 22, 5, hull < 0.3f && time / 6 % 2 == 0 ? 0xFF5A1F24 : Glass.RED);
         bar(g, mc, bx, y + 17, bw, hull, hull > 0.6f ? 0xFF4FC070 : hull > 0.3f ? 0xFFE0A040 : 0xFFD04030, Mth.ceil(rover.getHealth()) + " / " + Mth.ceil(rover.getMaxHealth()));
-        bolt(g, x + 47, y + 30, charge < 0.1f && time / 6 % 2 == 0);
+        Glass.glow(g, x + 51, y + 34, 5, charge < 0.1f && time / 6 % 2 == 0 ? 0xFF5A1F24 : 0xFFFFE08C);
         String left = Math.round(charge * 100) + "%";
         if (rate < -1) {
             int seconds = (int) (rover.energy() / -rate);
             left += String.format("  %d:%02d", seconds / 60, seconds % 60);
         }
         bar(g, mc, bx, y + 29, bw, charge, charge > 0.1f ? 0xFF2FA4DC : 0xFFD04030, left);
-        // бегущие метки: заряд растёт или тратится
+        // бегущий огонёк: заряд растёт или тратится
         if (rate > 1 || rate < -1) {
-            int shift = (int) (time / 2 % 8);
-            for (int k = 0; k < 3; k++) {
-                int px = bx + 4 + (rate > 0 ? k * 8 + shift : 24 - k * 8 - shift);
-                if (px > bx + 1 && px < bx + bw * charge - 4) for (int j = 0; j < 3; j++) g.fill(px + (rate > 0 ? j : 2 - j), y + 31 + j, px + (rate > 0 ? j : 2 - j) + 1, y + 36 - j, 0x90FFFFFF);
-            }
+            float k = time % 24 / 24f;
+            Glass.glow(g, bx + (rate > 0 ? k : 1 - k) * bw * charge, y + 34, 5, 0x90FFFFFF);
         }
         // нижняя строка: скорость и состояние
         String key = hull < 0.3f ? "hull_low" : charge < 0.1f ? "charge_low" : rate > 1 ? "sun" : driving ? "drive" : rover.working() ? "search" : "idle";
         int color = hull < 0.3f || charge < 0.1f ? 0xFFFF7A5C : rate > 1 ? 0xFFFFD27A : 0xFF93B6D0;
         if (driving) {
             String v = Component.translatable("pocketsun.rover.hud.speed", Math.round(speed)).getString();
-            g.drawString(mc.font, v, ix + (is - mc.font.width(v)) / 2, y + 43, 0xFFC0FBFF, false);
+            Glass.centre(g, Glass.small(Component.literal(v)), ix + is / 2f, y + 44, Glass.CYAN);
         }
-        g.drawString(mc.font, mc.font.plainSubstrByWidth(Component.translatable("pocketsun.rover.hud." + key).getString(), W - 54), x + 47, y + 42, color, false);
+        Glass.write(g, Glass.small(Component.translatable("pocketsun.rover.hud." + key)), x + 47, y + 44, color);
         g.pose().popPose();
     }
 
-    /** Полоса из десяти делений со значением поверх. */
+    /** Полоса со значением поверх. */
     private static void bar(GuiGraphics g, Minecraft mc, int x, int y, int w, float level, int color, String text) {
-        g.fill(x - 1, y - 1, x + w + 1, y + 11, 0xFF14121A);
-        g.fill(x, y, x + w, y + 10, 0xFF211E29);
-        int full = Math.round(w * Mth.clamp(level, 0, 1));
-        g.fill(x, y, x + full, y + 10, color);
-        g.fill(x, y, x + full, y + 2, 0x50FFFFFF);
-        g.fill(x, y + 8, x + full, y + 10, 0x40000000);
-        for (int k = 1; k < 10; k++) g.fill(x + w * k / 10, y, x + w * k / 10 + 1, y + 10, 0x7014121A);
-        if (full > 1 && full < w) g.fill(x + full - 1, y, x + full, y + 10, 0xC0FFFFFF);
-        g.drawString(mc.font, text, x + (w - mc.font.width(text)) / 2, y + 1, 0xFFFFFFFF, true);
-    }
-
-    private static final String[] WRENCH = {".##.##..", "#..#..#.", "#.....#.", ".#...#..", "..#.#...", "...#...."};
-
-    private static void heart(GuiGraphics g, int x, int y, boolean dim) {
-        for (int j = 0; j < WRENCH.length; j++)
-            for (int i = 0; i < 7; i++) {
-                int a = WRENCH[j].indexOf('#'), b = WRENCH[j].lastIndexOf('#');
-                if (i < a || i > b || j == 0 && i == 3) continue;
-                g.fill(x + i, y + j + 1, x + i + 1, y + j + 2, dim ? 0xFF5A1F24 : WRENCH[j].charAt(i) == '#' ? 0xFF8E2A24 : i < 3 && j < 3 ? 0xFFFF9A80 : 0xFFE0483A);
-            }
-    }
-
-    private static final String[] BOLT = {"...##", "..##.", ".##..", "#####", "..##.", ".##..", "##..."};
-
-    private static void bolt(GuiGraphics g, int x, int y, boolean dim) {
-        for (int j = 0; j < BOLT.length; j++)
-            for (int i = 0; i < 5; i++) if (BOLT[j].charAt(i) == '#') g.fill(x + i + 1, y + j, x + i + 2, y + j + 1, dim ? 0xFF5A1F24 : j < 4 ? 0xFFFFE08C : 0xFFF0A830);
+        Glass.panel(g, x, y, w, 10, 4, 0, 0xE0060C14, MarsUi.EDGE);
+        int full = Math.round((w - 2) * Mth.clamp(level, 0, 1));
+        g.fillGradient(x + 1, y + 1, x + 1 + full, y + 9, color, color & 0xFFFFFF | 0x90000000);
+        Component c = Glass.small(Component.literal(text));
+        Glass.centre(g, c, x + w / 2f + 0.5f, y + 1.5f, 0xB0000000);
+        Glass.centre(g, c, x + w / 2f, y + 1, 0xFFFFFFFF);
     }
 }
