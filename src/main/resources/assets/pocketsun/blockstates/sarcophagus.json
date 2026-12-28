@@ -1,18 +1,33 @@
 {
  "variants": {
-  "facing=north": {
+  "facing=north,open=false": {
    "model": "pocketsun:block/sarcophagus"
   },
-  "facing=east": {
+  "facing=north,open=true": {
+   "model": "pocketsun:block/sarcophagus_open"
+  },
+  "facing=east,open=false": {
    "model": "pocketsun:block/sarcophagus",
    "y": 90
   },
-  "facing=south": {
+  "facing=east,open=true": {
+   "model": "pocketsun:block/sarcophagus_open",
+   "y": 90
+  },
+  "facing=south,open=false": {
    "model": "pocketsun:block/sarcophagus",
    "y": 180
   },
-  "facing=west": {
+  "facing=south,open=true": {
+   "model": "pocketsun:block/sarcophagus_open",
+   "y": 180
+  },
+  "facing=west,open=false": {
    "model": "pocketsun:block/sarcophagus",
+   "y": 270
+  },
+  "facing=west,open=true": {
+   "model": "pocketsun:block/sarcophagus_open",
    "y": 270
   }
  }

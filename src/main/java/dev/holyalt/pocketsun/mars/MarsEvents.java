@@ -129,6 +129,7 @@ public final class MarsEvents {
         Base.tick(level);
         Quake.tick(level, data);
         Terra.tick(level, data);
+        Awake.tick(level, data);
         if (data.touchdown > 0 && --data.touchdown == 0 && !data.touched) Rocket.touch(level, data);
         // влажная почва больше не поднимается в воздух
         if (!PocketSun.STORMS.get() || data.terra >= Terra.RAIN) data.storm = 0;
@@ -246,6 +247,7 @@ public final class MarsEvents {
         Oxygen.clear();
         Static.clear();
         Terra.clear();
+        Awake.clear();
         Flight.clear();
     }
 }

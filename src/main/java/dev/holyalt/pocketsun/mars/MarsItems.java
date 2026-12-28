@@ -153,6 +153,12 @@ public final class MarsItems {
         }
     }
 
+    /** Сторона света, в которой лежит точка. */
+    static Component side(Player player, BlockPos to) {
+        double x = to.getX() - player.getX(), z = to.getZ() - player.getZ();
+        return Component.translatable("pocketsun.side." + Scanner.SIDES[Mth.floor(Mth.positiveModulo(Math.toDegrees(Math.atan2(-x, z)) + 22.5, 360) / 45) % 8]);
+    }
+
     /** Ищет ближайшую базу предшественников. */
     public static class Scanner extends Item {
         private static final String[] SIDES = {"south", "south_west", "west", "north_west", "north", "north_east", "east", "south_east"};
@@ -176,6 +182,12 @@ public final class MarsItems {
                     player.displayClientMessage(distance < 24 ? Component.translatable("pocketsun.scanner.here")
                             : Component.translatable("pocketsun.scanner.found", distance, Component.translatable("pocketsun.side." + SIDES[side])), true);
                 }
+                // к тем, кто стучит подо льдом, а потом к их посёлку
+                MarsData data = MarsData.get(server.getServer());
+                if (level.dimension() == Mars.LEVEL && data.wake == Awake.KNOCK) {
+                    BlockPos crypt = Awake.findCrypt(server, player.blockPosition());
+                    if (crypt != null) player.sendSystemMessage(Component.translatable("pocketsun.wake.crypt", (int) Math.hypot(crypt.getX() - player.getX(), crypt.getZ() - player.getZ()), side(player, crypt)));
+                } else if (level.dimension() == Mars.LEVEL && data.wake == Awake.SETTLED && data.village != null) player.sendSystemMessage(Awake.where(player, data));
                 // второй строкой - направление на вулкан
                 BlockPos fire = level.dimension() == Mars.LEVEL ? Volcano.nearest(server, player.blockPosition()) : null;
                 if (fire != null) {

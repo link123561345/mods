@@ -93,7 +93,7 @@ public final class Director {
         later = null;
         scene = cut;
         time = 0;
-        length = cut.kind() == 1 ? Rocket.BUILD + 34 : cut.kind() == 2 ? MarsMobs.Sentinel.WAKE + 16 : cut.kind() == 5 ? 150 : cut.kind() == 6 ? 190 : 120;
+        length = cut.kind() == 1 ? Rocket.BUILD + 34 : cut.kind() == 2 ? MarsMobs.Sentinel.WAKE + 16 : cut.kind() == 5 ? 150 : cut.kind() == 6 ? 190 : cut.kind() == 10 ? dev.holyalt.pocketsun.mars.Awake.SCENE - 6 : 120;
         center = Vec3.atBottomCenterOf(cut.pos());
         if (cut.kind() == 3) center = new Vec3(center.x, mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, cut.pos().getX(), cut.pos().getZ()), center.z);
         angle = Math.atan2(mc.player.getZ() - center.z, mc.player.getX() - center.x);
@@ -146,6 +146,11 @@ public final class Director {
     private static boolean loaded(Minecraft mc, MarsNetwork.Cut cut) {
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (!mc.level.hasChunkAt(cut.pos().offset(x * cut.a(), 0, z * cut.a()))) return false;
         return true;
+    }
+
+    /** Взлёт и посадку пропустить нельзя: за это время меняется мир. */
+    private static boolean forced() {
+        return scene.kind() >= 7 && scene.kind() < 10;
     }
 
     private static void stop() {
@@ -297,6 +302,32 @@ public final class Director {
             Shots.place(camera, Shots.around(center, angle + 0.45 * k, far * (1 - 0.42 * k), 12 + 13 * k), center.add(0, -3 - 5 * k, 0), cut);
             Shots.lens(64 - 6 * k, (float) far, 0.25f, cut);
             Shots.body(0.35f, 0, 0, cut);
+        } else if (scene.kind() == 10) {
+            // вперёд от саркофагов - это угол a, вбок - поперёк ряда
+            double front = Math.toRadians(scene.a() + 90), side = front + Math.PI / 2;
+            Vec3 ahead = new Vec3(Math.cos(front), 0, Math.sin(front)), along = new Vec3(Math.cos(side), 0, Math.sin(side));
+            if (time < 62) {
+                // вдоль крышек: внутри кто-то стучит
+                float k = Shots.glide(time / 62f);
+                Vec3 look = center.add(along.scale(-3.4 + 6.4 * k)).add(0, 0.7, 0);
+                Shots.point(camera, clear(mc, look, center.add(along.scale(-4.6 + 6.6 * k)).add(ahead.scale(2.5 - 0.4 * k)).add(0, 1.9 - 0.3 * k, 0)), look, cut);
+                Shots.lens(54, 3, 0.8f, cut);
+                Shots.body(0.3f, time % 14 > 4 && time % 14 < 9 ? 0.25f : 0.05f, 3 - 6 * k, cut);
+            } else if (time < 146) {
+                // лёд трескается, пятеро поднимаются
+                float k = Shots.ease((time - 62) / 84f);
+                Vec3 look = center.add(0, 0.9 + 0.5 * k, 0);
+                Shots.point(camera, clear(mc, look, center.add(ahead.scale(6.6 - 1.4 * k)).add(along.scale(2.2 - 3.4 * k)).add(0, 0.8 + 0.5 * k, 0)), look, time == 62);
+                Shots.lens(62 - 4 * k, 6, 0.35f, time == 62);
+                Shots.body(0.3f, Math.max(0, 0.6f - Math.abs(time - 74) / 40f), 0, time == 62);
+            } else {
+                // лицо хранителя: загораются глаза
+                float k = Shots.glide((time - 146) / (float) (length - 146));
+                Vec3 look = center.add(0, 2.0, 0);
+                Shots.point(camera, clear(mc, look, center.add(ahead.scale(2.7 - 0.7 * k)).add(along.scale(0.9 - 0.5 * k)).add(0, 1.75 + 0.25 * k, 0)), look, time == 146);
+                Shots.lens(50 - 5 * k, 2.2f, 1, time == 146);
+                Shots.body(0.25f, 0, -2 + 2 * k, time == 146);
+            }
         } else if (scene.kind() == 7) {
             var ship = mc.level.getEntity(scene.a() / 10);
             double up = ship == null ? 0 : ship.getY() - center.y;
@@ -392,7 +423,7 @@ public final class Director {
 
         @Override
         public boolean keyPressed(int key, int scan, int modifiers) {
-            if (scene != null && scene.kind() >= 7) return true;
+            if (scene != null && forced()) return true;
             if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE && time > 8) {
                 stop();
                 return true;
@@ -402,7 +433,7 @@ public final class Director {
 
         @Override
         public boolean shouldCloseOnEsc() {
-            return scene == null || scene.kind() < 7;
+            return scene == null || !forced();
         }
 
         @Override
@@ -420,7 +451,7 @@ public final class Director {
             if (dark > 0.02f) g.fill(0, 0, width, height, (int) (255 * Math.min(1, dark)) << 24);
             if (scene.text().isEmpty()) return;
             String name = Component.translatable(scene.text()).getString(), under = scene.kind() != 2 ? Component.translatable(scene.text() + ".sub").getString() : "";
-            float from = scene.kind() == 2 ? 1.9f : scene.kind() == 5 ? 3.2f : scene.kind() == 6 ? 2.2f : 1;
+            float from = scene.kind() == 2 ? 1.9f : scene.kind() == 5 ? 3.2f : scene.kind() == 6 ? 2.2f : scene.kind() == 10 ? 7.4f : 1;
             Shots.name(g, font, width, height * 7 / 10, name, under, t / 20 - from, left / 20);
         }
     }

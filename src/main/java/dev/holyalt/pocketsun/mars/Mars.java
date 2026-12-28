@@ -310,6 +310,9 @@ public final class Mars {
     public static final DeferredHolder<EntityType<?>, EntityType<Wild.SiliconWorm>> SILICON_WORM = ENTITIES.register("silicon_worm", () -> EntityType.Builder.<Wild.SiliconWorm>of(Wild.SiliconWorm::new, MobCategory.MONSTER).sized(1.1f, 0.8f).fireImmune().clientTrackingRange(8).build("silicon_worm"));
     public static final DeferredHolder<EntityType<?>, EntityType<MarsMobs.Crawler>> CRAWLER = ENTITIES.register("dust_crawler", () -> EntityType.Builder.<MarsMobs.Crawler>of(MarsMobs.Crawler::new, MobCategory.MONSTER).sized(1.4f, 0.9f).eyeHeight(0.65f).clientTrackingRange(8).build("dust_crawler"));
     public static final DeferredHolder<EntityType<?>, EntityType<MarsMobs.Sentinel>> SENTINEL = ENTITIES.register("sentinel", () -> EntityType.Builder.<MarsMobs.Sentinel>of(MarsMobs.Sentinel::new, MobCategory.MONSTER).sized(0.6f, 1.95f).eyeHeight(1.74f).clientTrackingRange(8).build("sentinel"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Martian>> MARTIAN = ENTITIES.register("martian", () -> EntityType.Builder.<Martian>of(Martian::new, MobCategory.MISC).sized(0.6f, 2.05f).eyeHeight(1.75f).clientTrackingRange(10).build("martian"));
+    public static final DeferredItem<Item> MARTIAN_EGG = ITEMS.register("martian_spawn_egg", () -> new DeferredSpawnEggItem(MARTIAN, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
+    public static final DeferredItem<Item> FRIEND = ITEMS.register("friend_seal", () -> new MarsItems.Find(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     public static final EnumMap<Rover.Kind, DeferredHolder<EntityType<?>, EntityType<Rover>>> ROVERS = new EnumMap<>(Rover.Kind.class);
     public static final EnumMap<Rover.Kind, DeferredItem<Item>> ROVER_ITEMS = new EnumMap<>(Rover.Kind.class);
 

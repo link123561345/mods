@@ -254,6 +254,16 @@ public final class MarsClient {
     @SubscribeEvent
     public static void music(net.neoforged.neoforge.client.event.SelectMusicEvent event) {
         if (System.currentTimeMillis() - guardian < 3000) event.setMusic(BATTLE);
+        else if (System.currentTimeMillis() - folk < 4000) event.setMusic(SHORE);
+    }
+
+    private static long folk;
+    private static final net.minecraft.sounds.Music SHORE = new net.minecraft.sounds.Music(net.minecraft.core.Holder.direct(net.minecraft.sounds.SoundEvent.createVariableRangeEvent(Mars.id("music_shore"))), 200, 1200, true);
+
+    /** В посёлке у реки играет своя мелодия. */
+    private static void shore(Minecraft mc) {
+        if (mc.level.getGameTime() % 20 != 0) return;
+        for (var martian : mc.level.getEntitiesOfClass(dev.holyalt.pocketsun.mars.Martian.class, mc.player.getBoundingBox().inflate(34, 16, 34))) if (martian.act() != dev.holyalt.pocketsun.mars.Martian.FROZEN && !Director.running()) folk = System.currentTimeMillis();
     }
 
     // пылевой смерч: положение, направление, остаток жизни
@@ -263,6 +273,7 @@ public final class MarsClient {
     private static void ambience(Minecraft mc) {
         RandomSource random = mc.level.random;
         alarm(mc);
+        shore(mc);
         devil(mc, random);
     }
 

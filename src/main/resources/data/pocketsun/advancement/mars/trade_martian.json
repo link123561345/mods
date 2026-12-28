@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:ancient_coin"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.trade_martian"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.trade_martian.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/river_folk"
+}

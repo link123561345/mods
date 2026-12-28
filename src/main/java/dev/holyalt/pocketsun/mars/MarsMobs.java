@@ -90,7 +90,7 @@ public final class MarsMobs {
             if (waking > 0 && --waking == 0) setNoAi(false);
             if (tickCount % 5 == 0) announce();
             if (!dormant() || tickCount % 5 != 0) return;
-            net.minecraft.world.entity.player.Player player = level().getNearestPlayer(getX(), getY(), getZ(), 11, p -> !p.isSpectator() && !((net.minecraft.world.entity.player.Player) p).isCreative());
+            net.minecraft.world.entity.player.Player player = level().getNearestPlayer(getX(), getY(), getZ(), 11, p -> !p.isSpectator() && p instanceof net.minecraft.world.entity.player.Player near && !near.isCreative() && (crowned() || !Awake.friend(near)));
             if (player == null || !hasLineOfSight(player)) return;
             float turn = (float) Math.toDegrees(Math.atan2(player.getZ() - getZ(), player.getX() - getX())) - 90;
             setYRot(turn);
@@ -133,7 +133,7 @@ public final class MarsMobs {
             sleep(true);
         }
 
-        private boolean crowned() {
+        boolean crowned() {
             return getTags().contains(CROWN);
         }
 
@@ -231,6 +231,7 @@ public final class MarsMobs {
         event.put(Mars.RAY.get(), MarsLife.Ray.attributes().build());
         event.put(Mars.CRAB.get(), MarsLife.Crab.attributes().build());
         event.put(Mars.WORM.get(), MarsLife.Worm.attributes().build());
+        event.put(Mars.MARTIAN.get(), Martian.attributes().build());
         event.put(Mars.TARDIGRADE.get(), Wild.Tardigrade.attributes().build());
         event.put(Mars.SILICON_WORM.get(), Wild.SiliconWorm.attributes().build());
         event.put(Mars.WISP.get(), net.minecraft.world.entity.monster.Vex.createAttributes().build());

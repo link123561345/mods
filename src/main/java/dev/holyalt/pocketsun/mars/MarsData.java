@@ -46,6 +46,12 @@ public class MarsData extends SavedData {
     public final java.util.Set<java.util.UUID> riders = new java.util.HashSet<>();
     public net.minecraft.nbt.ListTag cargo = new net.minecraft.nbt.ListTag();
 
+    /** Марсиане: ступень пробуждения, её время, фонарь в склепе, посёлок, вода рядом, что построено и сколько блоков текущей части. */
+    public int wake, wakeTime, villageStage, villageAt;
+    public BlockPos lantern, village, water;
+    public int[] grounds = new int[8], away = new int[7];
+    public final java.util.UUID[] folk = new java.util.UUID[7];
+
     /** Проверка защиты: радиация во всех мирах без воздуха. */
     public boolean radiation;
 
@@ -93,6 +99,15 @@ public class MarsData extends SavedData {
         data.flightTo = tag.getInt("flightTo");
         for (var id : tag.getList("riders", net.minecraft.nbt.Tag.TAG_INT_ARRAY)) data.riders.add(net.minecraft.nbt.NbtUtils.loadUUID(id));
         data.cargo = tag.getList("cargo", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        data.wake = tag.getInt("wake");
+        data.wakeTime = tag.getInt("wakeTime");
+        data.villageStage = tag.getInt("villageStage");
+        if (tag.contains("lantern")) data.lantern = BlockPos.of(tag.getLong("lantern"));
+        if (tag.contains("village")) data.village = BlockPos.of(tag.getLong("village"));
+        if (tag.contains("water")) data.water = BlockPos.of(tag.getLong("water"));
+        if (tag.getIntArray("grounds").length == data.grounds.length) data.grounds = tag.getIntArray("grounds");
+        if (tag.getIntArray("away").length == data.away.length) data.away = tag.getIntArray("away");
+        for (int i = 0; i < data.folk.length; i++) if (tag.hasUUID("folk" + i)) data.folk[i] = tag.getUUID("folk" + i);
         data.radiation = tag.getBoolean("radiation");
         return data;
     }
@@ -136,6 +151,15 @@ public class MarsData extends SavedData {
         for (java.util.UUID id : riders) crew.add(net.minecraft.nbt.NbtUtils.createUUID(id));
         tag.put("riders", crew);
         tag.put("cargo", cargo);
+        tag.putInt("wake", wake);
+        tag.putInt("wakeTime", wakeTime);
+        tag.putInt("villageStage", villageStage);
+        if (lantern != null) tag.putLong("lantern", lantern.asLong());
+        if (village != null) tag.putLong("village", village.asLong());
+        if (water != null) tag.putLong("water", water.asLong());
+        tag.putIntArray("grounds", grounds);
+        tag.putIntArray("away", away);
+        for (int i = 0; i < folk.length; i++) if (folk[i] != null) tag.putUUID("folk" + i, folk[i]);
         tag.putBoolean("radiation", radiation);
         return tag;
     }

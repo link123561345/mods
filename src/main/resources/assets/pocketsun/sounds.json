@@ -202,5 +202,32 @@
     "volume": 0.9
    }
   ]
+ },
+ "martian_voice": {
+  "sounds": [
+   "pocketsun:martian_1",
+   "pocketsun:martian_2",
+   "pocketsun:martian_3",
+   "pocketsun:martian_4",
+   "pocketsun:martian_5"
+  ],
+  "subtitle": "subtitles.pocketsun.martian_voice"
+ },
+ "ice_wake": {
+  "sounds": [
+   {
+    "name": "pocketsun:ice_wake",
+    "stream": true
+   }
+  ]
+ },
+ "music_shore": {
+  "sounds": [
+   {
+    "name": "pocketsun:music_shore",
+    "stream": true,
+    "volume": 0.8
+   }
+  ]
  }
 }

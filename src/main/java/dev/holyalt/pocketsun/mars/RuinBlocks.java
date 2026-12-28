@@ -133,11 +133,14 @@ public final class RuinBlocks {
 
     public static class Sarcophagus extends HorizontalDirectionalBlock {
         public static final MapCodec<Sarcophagus> CODEC = simpleCodec(Sarcophagus::new);
+        /** Крышка сдвинута: тот, кто здесь спал, проснулся. */
+        public static final net.minecraft.world.level.block.state.properties.BooleanProperty OPEN = net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN;
+        private static final VoxelShape EMPTY = net.minecraft.world.phys.shapes.Shapes.join(Block.box(0, 0, 0, 16, 9, 16), Block.box(2, 2, 2, 14, 9, 14), net.minecraft.world.phys.shapes.BooleanOp.ONLY_FIRST);
         private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 13, 16);
 
         public Sarcophagus(Properties properties) {
             super(properties);
-            registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
+            registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(OPEN, false));
         }
 
         @Override
@@ -147,7 +150,7 @@ public final class RuinBlocks {
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-            builder.add(FACING);
+            builder.add(FACING, OPEN);
         }
 
         @Override
@@ -157,7 +160,7 @@ public final class RuinBlocks {
 
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-            return SHAPE;
+            return state.getValue(OPEN) ? EMPTY : SHAPE;
         }
     }
 }

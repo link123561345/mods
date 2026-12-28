@@ -196,7 +196,7 @@ public final class Terra {
     }
 
     /** Высота равнины по задумке генератора: от неё, а не от построек, зависит уровень реки. */
-    private static int plain(ServerLevel level, int gx, int gz) {
+    static int plain(ServerLevel level, int gx, int gz) {
         long key = (long) gx << 32 | gz & 0xFFFFFFFFL;
         Integer known = HEIGHTS.get(key);
         if (known != null) return known;
@@ -211,7 +211,7 @@ public final class Terra {
     }
 
     /** Уровень воды в русле или -999, если склон слишком крутой. */
-    private static int bed(ServerLevel level, int x, int z) {
+    static int bed(ServerLevel level, int x, int z) {
         int gx = Math.floorDiv(x, 16), gz = Math.floorDiv(z, 16);
         int a = low(level, gx, gz), b = low(level, gx + 1, gz), c = low(level, gx, gz + 1), d = low(level, gx + 1, gz + 1);
         if (Math.max(Math.max(a, b), Math.max(c, d)) - Math.min(Math.min(a, b), Math.min(c, d)) > 12) return -999;
@@ -222,7 +222,7 @@ public final class Terra {
     /** База рядом: воду и русла туда не пускаем. */
     private static boolean home(ServerLevel level, ChunkPos at, MarsData data) {
         BlockPos mid = at.getMiddleBlockPosition(60);
-        if (Oxygen.nearRoom(level, mid, 40) || data.built && Math.hypot(data.crash.getX() - mid.getX(), data.crash.getZ() - mid.getZ()) < 44) return true;
+        if (Awake.near(data, mid, 24) || Oxygen.nearRoom(level, mid, 40) || data.built && Math.hypot(data.crash.getX() - mid.getX(), data.crash.getZ() - mid.getZ()) < 44) return true;
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
             LevelChunk chunk = level.getChunkSource().getChunkNow(at.x + x, at.z + z);
             if (chunk != null) for (var entity : chunk.getBlockEntities().values()) if (entity instanceof Machine.Entity || entity instanceof Titan.Entity || entity instanceof Cable.Entity) return true;

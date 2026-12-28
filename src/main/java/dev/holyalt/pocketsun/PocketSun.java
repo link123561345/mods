@@ -123,6 +123,7 @@ public class PocketSun {
                                     data.setDirty();
                                     return 1;
                                 })))
+                        .then(Commands.literal("awaken").requires(ADMIN).executes(context -> dev.holyalt.pocketsun.mars.Awake.force(context.getSource().getPlayerOrException()) ? 1 : 0))
                         .then(Commands.literal("terra").requires(ADMIN).then(Commands.argument("percent", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 100))
                                 .executes(context -> dev.holyalt.pocketsun.mars.Terra.set(context.getSource().getServer(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "percent")) ? 1 : 0)))));
     }

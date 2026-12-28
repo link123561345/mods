@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:ancient_lantern"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.river_folk"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.river_folk.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/awakening"
+}

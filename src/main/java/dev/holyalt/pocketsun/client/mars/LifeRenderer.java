@@ -2,9 +2,11 @@ package dev.holyalt.pocketsun.client.mars;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.holyalt.pocketsun.mars.Awake;
 import dev.holyalt.pocketsun.mars.Mars;
 import dev.holyalt.pocketsun.mars.MarsLife;
 import dev.holyalt.pocketsun.mars.MarsMobs;
+import dev.holyalt.pocketsun.mars.Martian;
 import dev.holyalt.pocketsun.mars.Wild;
 import java.util.HashMap;
 import java.util.Map;
@@ -48,18 +50,27 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
         });
     }
 
+    /** У каждой роли марсианина своя одежда. */
+    private static final ResourceLocation[] DRESS = new ResourceLocation[Martian.ROLES.length];
+
+    static {
+        for (int i = 0; i < DRESS.length; i++) DRESS[i] = Mars.id("textures/entity/martian_" + i + ".png");
+    }
+
     private static ModelLayerLocation layer(String name) {
         return new ModelLayerLocation(Mars.id(name), "main");
     }
 
     @Override
     public ResourceLocation getTextureLocation(T mob) {
-        return texture;
+        return mob instanceof Martian martian ? DRESS[martian.role()] : texture;
     }
 
     @Override
     protected void scale(T mob, PoseStack pose, float partial) {
         if (mob.isBaby()) pose.scale(0.5f, 0.5f, 0.5f);
+        // марсианин поднимается из саркофага
+        if (mob instanceof Martian martian) pose.translate(0, 2.05f * (1 - rising(martian, partial)), 0);
         // червь поднимается из песка вместе с моделью
         if (mob instanceof MarsLife.Worm worm) pose.translate(0, 2.7f * (1 - Mth.lerp(partial, worm.riseOld, worm.rise)) + 2.9f * dying(mob, mob.tickCount + partial), 0);
     }
@@ -101,6 +112,11 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
                 root.zRot += sin(left * 19) * 0.08f * jerk;
             }
         }
+    }
+
+    private static float rising(Martian martian, float partial) {
+        float k = Mth.lerp(partial, martian.riseOld, martian.rise);
+        return k * k * (3 - 2 * k);
     }
 
     /** Смерть: от 0 до 1 за двадцать тиков. */
@@ -467,7 +483,113 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
         return m.root();
     }
 
-    private static final Map<String, Supplier<LayerDefinition>> SHAPES = Map.of("dust_crawler", MobShapes::dustCrawler, "sentinel", MobShapes::sentinel, "dust_ray", MobShapes::dustRay, "rust_hopper", MobShapes::rustHopper,
+    private static final Motion<Martian> MARTIAN = (m, mob, walk, power, time, yaw, pitch) -> {
+        int role = mob.role();
+        float part = time - mob.tickCount, up = rising(mob, part), sit = Mth.lerp(part, mob.sitOld, mob.sit), work = Mth.lerp(part, mob.workOld, mob.work), beat = time + mob.getId() * 31;
+        boolean kid = role >= Awake.FOLK, asleep = mob.isSleeping();
+        for (String prop : new String[]{"p0", "p1", "p2", "p2b", "p2c", "p3", "p3b", "p4"}) m.get(prop).visible = prop.charAt(1) - '0' == role;
+        m.get("orb").visible = role == 4;
+        ModelPart body = m.get("body"), head = m.get("head"), left = m.get("arm_l"), right = m.get("arm_r"), eyes = m.get("eyes");
+        float swing = Mth.cos(walk * 0.62f) * power, breath = sin(beat * 0.07f);
+        m.get("leg_r").xRot += swing * 0.85f;
+        m.get("leg_l").xRot -= swing * 0.85f;
+        body.y -= Math.abs(sin(walk * 0.62f)) * power * 0.8f - breath * 0.12f;
+        body.zRot += swing * 0.035f;
+        right.xRot -= swing * 0.6f;
+        left.xRot += swing * 0.6f;
+        right.zRot += 0.07f + breath * 0.025f;
+        left.zRot -= 0.07f + breath * 0.025f;
+        m.get("tabard").xRot -= 0.04f + Math.abs(swing) * 0.6f;
+        m.get("cape").xRot += 0.07f + power * 0.5f + breath * 0.03f;
+        head.yRot += yaw;
+        head.xRot += pitch + breath * 0.015f;
+        // уши живут своей жизнью, глаза моргают
+        float twitch = Math.max(0, sin(beat * 0.31f) * sin(beat * 0.047f) - 0.55f);
+        m.get("ear_l").yRot += 0.12f * breath + twitch;
+        m.get("ear_r").yRot -= 0.12f * breath + twitch * 0.6f;
+        boolean blink = beat % 83 < 3 || beat % 217 < 3;
+        eyes.visible = !asleep && mob.deathTime == 0 && up > 0.72f;
+        eyes.yScale = blink ? 0.12f : 1;
+        if (kid) head.xScale = head.yScale = head.zScale = 1.42f;
+        // посох держат прямо
+        if (role == 0) {
+            right.xRot = -0.42f + swing * 0.12f - 0.25f * Math.max(0, sin(walk * 0.62f)) * power;
+            m.get("p0").xRot -= right.xRot;
+            m.get("p0").zRot -= right.zRot;
+        }
+        if (role == 2) right.xRot -= 0.25f * (1 - work);
+        if (role == 4) {
+            left.xRot -= 0.9f * (1 - sit);
+            m.get("orb").y += sin(beat * 0.11f) * 0.8f;
+            m.get("orb").yRot += beat * 0.08f;
+        }
+        if (work > 0.02f) {
+            float hit = sin(beat * 0.38f);
+            if (kid) {
+                // прыгает и машет обеими руками
+                m.root().y -= Math.abs(sin(beat * 0.33f)) * 4 * work;
+                left.xRot -= 2.5f * work;
+                right.xRot -= 2.5f * work;
+                left.zRot -= (0.3f + hit * 0.3f) * work;
+                right.zRot += (0.3f + hit * 0.3f) * work;
+            } else if (role == 0) {
+                head.xRot += (0.18f + hit * 0.04f) * work;
+                left.xRot -= (0.75f + sin(beat * 0.09f) * 0.15f) * work;
+            } else if (role == 1) {
+                body.xRot += 0.32f * work;
+                head.xRot -= 0.12f * work;
+                left.xRot -= (0.95f + hit * 0.22f) * work;
+                right.xRot -= (0.95f - hit * 0.22f) * work;
+            } else if (role == 2) {
+                body.xRot += (0.10f + 0.05f * hit) * work;
+                right.xRot -= (1.25f + hit * 0.65f) * work;
+                left.xRot -= 0.7f * work;
+            } else if (role == 3) {
+                left.xRot -= 1.05f * work;
+                right.xRot -= (1.05f + sin(beat * 0.27f) * 0.12f) * work;
+                right.yRot -= (0.35f + Mth.cos(beat * 0.27f) * 0.18f) * work;
+                left.yRot += 0.35f * work;
+                head.xRot += 0.2f * work;
+            } else {
+                head.xRot -= 0.55f * work;
+                left.xRot -= (1.35f + breath * 0.1f) * work;
+                right.xRot -= (0.5f + breath * 0.1f) * work;
+            }
+        }
+        if (sit > 0.02f) {
+            m.root().y += 10 * sit;
+            m.get("leg_r").xRot = Mth.lerp(sit, m.get("leg_r").xRot, -1.42f);
+            m.get("leg_l").xRot = Mth.lerp(sit, m.get("leg_l").xRot, -1.42f);
+            m.get("leg_r").yRot += 0.16f * sit;
+            m.get("leg_l").yRot -= 0.16f * sit;
+            m.get("tabard").xRot -= 1.25f * sit;
+            m.get("cape").xRot += 0.25f * sit;
+            left.xRot -= 0.55f * sit;
+            if (role != 0) right.xRot -= 0.55f * sit;
+            body.xRot += (0.06f + breath * 0.02f) * sit;
+        }
+        if (mob.wave > 0 && up >= 1) {
+            float k = hold(1 - (mob.wave - part) / 46);
+            ModelPart arm = role == 0 ? left : right;
+            int s = role == 0 ? -1 : 1;
+            arm.xRot = Mth.lerp(k, arm.xRot, -2.75f);
+            arm.zRot = Mth.lerp(k, arm.zRot, s * (0.25f + sin(time * 0.75f) * 0.32f));
+            head.zRot += 0.10f * s * k;
+        }
+        if (up < 1) {
+            // спит, скрестив руки; просыпаясь, распрямляется
+            float still = 1 - up;
+            head.xRot += 0.6f * still;
+            for (int s : new int[]{1, -1}) {
+                ModelPart arm = s > 0 ? left : right;
+                arm.xRot = Mth.lerp(still, arm.xRot, -1.0f);
+                arm.yRot += s * 0.75f * still;
+            }
+            body.xRot += 0.12f * still;
+        }
+    };
+
+    private static final Map<String, Supplier<LayerDefinition>> SHAPES = Map.of("martian", MobShapes::martian, "dust_crawler", MobShapes::dustCrawler, "sentinel", MobShapes::sentinel, "dust_ray", MobShapes::dustRay, "rust_hopper", MobShapes::rustHopper,
             "rock_crab", MobShapes::rockCrab, "sand_worm", MobShapes::sandWorm, "shard_wisp", MobShapes::shardWisp, "tardigrade", MobShapes::tardigrade, "silicon_worm", MobShapes::siliconWorm);
 
     static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
@@ -479,6 +601,7 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
     }
 
     static void register(EntityRenderersEvent.RegisterRenderers event) {
+        LifeRenderer.<Martian>add(event, Mars.MARTIAN.get(), "martian", 0.45f, MARTIAN);
         LifeRenderer.<MarsMobs.Crawler>add(event, Mars.CRAWLER.get(), "dust_crawler", 0.7f, CRAWLER);
         LifeRenderer.<MarsMobs.Sentinel>add(event, Mars.SENTINEL.get(), "sentinel", 0.5f, SENTINEL);
         LifeRenderer.<MarsLife.Ray>add(event, Mars.RAY.get(), "dust_ray", 0.6f, RAY);
