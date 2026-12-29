@@ -23,7 +23,7 @@ def liquid(n, frames, flow, t):
         q = np.sin(u+1.3*np.sin(v+ph))+np.sin(2*v-u+ph+(2*ph if flow else 0))+.7*np.sin(2*u+v-ph)+.5*np.sin(3*u-2*v+2*ph)
         q = (q-q.min())/(q.max()-q.min()); im_ = np.zeros((S_, S_, 4))
         for y in range(S_):
-            for x in range(S_): im_[y, x] = (*rgb(["5c2c0c", "7a3c10", "965016", "b46a24", "dc9a4c", "ffd89c"][int(min(5, q[y, x]**1.5*6))]), 200 if q[y, x] < .9 else 230)
+            for x in range(S_): v_ = q[y, x]; im_[y, x] = (*(rgb("80441a")*(1-v_)+rgb("a4642a")*v_+(rgb("5c3814")*max(0, v_-.80)*1.6)), 196)          # почти гладкий: большое озеро не должно рябить клеткой
         fr.append(im_)
     Image.fromarray(np.vstack(fr).clip(0, 255).astype("uint8"), "RGBA").save(A+f"textures/block/{n}.png"); dump(A+f"textures/block/{n}.png.mcmeta", {"animation": {"frametime": t, "interpolate": True}})
 liquid("liquid_methane_still", 16, False, 4); liquid("liquid_methane_flow", 16, True, 2)
