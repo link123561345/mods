@@ -1,5 +1,6 @@
 {
  "parent": "minecraft:block/block",
+ "ambientocclusion": false,
  "textures": {
   "all": "pocketsun:block/dawn_block",
   "particle": "pocketsun:block/dawn_block"
@@ -16,6 +17,7 @@
     16,
     16
    ],
+   "shade": false,
    "faces": {
     "up": {
      "texture": "#all",

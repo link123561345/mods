@@ -68,6 +68,8 @@ public final class Radiation {
         if (open && !cooled && !player.isCreative() && !player.isSpectator()) {
             // без полного комплекта защита выгорает за пятнадцать секунд
             double worn = (shielded(player) ? 1 : 20) * (venus ? Venus.drain(player) : harm) * Rules.share(Rules.SUIT);
+            // без шлема успеваешь добежать до ракеты даже за Нептуном
+            if (wanted > 0) worn = Math.min(worn, 30);
             int next = Math.max(0, left - (int) worn - (player.getRandom().nextDouble() < worn % 1 ? 1 : 0));
             // предупреждаем за минуту до конца
             int minute = (venus || mercury) && tier(player) >= 3 ? 300 : 1200;

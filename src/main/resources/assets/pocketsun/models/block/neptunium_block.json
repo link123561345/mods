@@ -1,5 +1,6 @@
 {
  "parent": "minecraft:block/block",
+ "ambientocclusion": false,
  "textures": {
   "all": "pocketsun:block/neptunium_block",
   "particle": "pocketsun:block/neptunium_block"
@@ -16,6 +17,7 @@
     16,
     16
    ],
+   "shade": false,
    "faces": {
     "up": {
      "texture": "#all",
