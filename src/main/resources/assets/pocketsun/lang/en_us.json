@@ -1923,5 +1923,6 @@
  "pocketsun.guide.56.title": "Saturn probe",
  "pocketsun.guide.56.text": "The pad goes in the belt or beyond, under open sky. Use the probe on it; one plasma rod is spent as fuel.\nIn 20 minutes the probe returns by itself with three to five crystals. No need to wait nearby.\nThe probe is reusable, and you can have several pads.",
  "pocketsun.guide.57.title": "Tier 5 rocket",
- "pocketsun.guide.57.text": "With a Saturn crystal the synthesizer makes a fusion rod. The rocket needs eight.\nIt is assembled where the others were: at the console on Mars.\nFlights cost a third of what the first rocket paid. Saturn opens in the next chapter."
+ "pocketsun.guide.57.text": "With a Saturn crystal the synthesizer makes a fusion rod. The rocket needs eight.\nIt is assembled where the others were: at the console on Mars.\nFlights cost a third of what the first rocket paid. Saturn opens in the next chapter.",
+ "block.pocketsun.yellow_sulfur": "Yellow Sulfur"
 }

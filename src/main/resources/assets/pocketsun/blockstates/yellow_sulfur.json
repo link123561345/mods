@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "pocketsun:block/yellow_sulfur",
+    "y": 0
+   },
+   {
+    "model": "pocketsun:block/yellow_sulfur",
+    "y": 90
+   },
+   {
+    "model": "pocketsun:block/yellow_sulfur",
+    "y": 180
+   },
+   {
+    "model": "pocketsun:block/yellow_sulfur",
+    "y": 270
+   }
+  ]
+ }
+}

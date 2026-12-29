@@ -263,7 +263,7 @@
           "then_run": {
            "type": "minecraft:block",
            "result_state": {
-            "Name": "pocketsun:sulfur_crust"
+            "Name": "pocketsun:yellow_sulfur"
            }
           }
          },
@@ -365,7 +365,7 @@
           "then_run": {
            "type": "minecraft:block",
            "result_state": {
-            "Name": "pocketsun:sulfur_crust"
+            "Name": "pocketsun:yellow_sulfur"
            }
           }
          },
@@ -467,7 +467,7 @@
           "then_run": {
            "type": "minecraft:block",
            "result_state": {
-            "Name": "pocketsun:sulfur_crust"
+            "Name": "pocketsun:yellow_sulfur"
            }
           }
          },
@@ -569,7 +569,7 @@
           "then_run": {
            "type": "minecraft:block",
            "result_state": {
-            "Name": "pocketsun:sulfur_crust"
+            "Name": "pocketsun:yellow_sulfur"
            }
           }
          },
@@ -671,7 +671,7 @@
           "then_run": {
            "type": "minecraft:block",
            "result_state": {
-            "Name": "pocketsun:sulfur_crust"
+            "Name": "pocketsun:yellow_sulfur"
            }
           }
          },
@@ -743,7 +743,7 @@
            "then_run": {
             "type": "minecraft:block",
             "result_state": {
-             "Name": "pocketsun:sulfur_crust"
+             "Name": "pocketsun:yellow_sulfur"
             }
            }
           },
@@ -788,7 +788,7 @@
            "then_run": {
             "type": "minecraft:block",
             "result_state": {
-             "Name": "pocketsun:sulfur_crust"
+             "Name": "pocketsun:yellow_sulfur"
             }
            }
           },
@@ -847,7 +847,7 @@
          {
           "type": "minecraft:block",
           "result_state": {
-           "Name": "pocketsun:sulfur_crust"
+           "Name": "pocketsun:yellow_sulfur"
           }
          }
         ]

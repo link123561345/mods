@@ -5,7 +5,7 @@ for l in """block.pocketsun.ceres_rock|Порода Цереры|Ceres Rock|По
 block.pocketsun.ceres_regolith|Реголит Цереры|Ceres Regolith|Реголіт Церери
 block.pocketsun.bright_salt|Яркая соль|Bright Salt|Яскрава сіль
 block.pocketsun.io_rock|Лава Ио|Io Lava Rock|Лава Іо
-block.pocketsun.sulfur_crust|Серная корка|Sulfur Crust|Сірчана кірка
+block.pocketsun.yellow_sulfur|Жёлтая сера|Yellow Sulfur|Жовта сірка
 block.pocketsun.red_sulfur|Красная сера|Red Sulfur|Червона сірка
 block.pocketsun.sulfur_frost|Сернистый иней|Sulfur Frost|Сірчистий іній
 block.pocketsun.europa_ice|Лёд Европы|Europa Ice|Лід Європи
