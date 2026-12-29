@@ -1,0 +1,16 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:plasma_rod"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.plasma_rod"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.plasma_rod.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": false,
+ "parent": "pocketsun:mars/metallic"
+}

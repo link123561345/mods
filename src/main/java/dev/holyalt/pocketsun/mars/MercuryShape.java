@@ -53,7 +53,7 @@ final class MercuryShape {
         return best;
     }
 
-    private static double craters(Field f, double x, double z, int cell, double small, double large, double depth, double often, int salt) {
+    static double craters(Field f, double x, double z, int cell, double small, double large, double depth, double often, int salt) {
         double sum = 0;
         int cx = (int) Math.floor(x / cell), cz = (int) Math.floor(z / cell);
         for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) {

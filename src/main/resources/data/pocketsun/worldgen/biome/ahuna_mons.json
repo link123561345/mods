@@ -1,0 +1,41 @@
+{
+ "has_precipitation": false,
+ "temperature": 0.8,
+ "downfall": 0.0,
+ "effects": {
+  "fog_color": 0,
+  "sky_color": 0,
+  "water_color": 4161480,
+  "water_fog_color": 797776,
+  "music": {
+   "sound": {
+    "sound_id": "pocketsun:music_belt"
+   },
+   "min_delay": 1500,
+   "max_delay": 4600,
+   "replace_current_music": true
+  }
+ },
+ "spawners": {},
+ "spawn_costs": {},
+ "carvers": {},
+ "features": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+   "pocketsun:ore_ceres_salt",
+   "pocketsun:ore_ceres_nickel",
+   "pocketsun:ore_ceres_ice"
+  ],
+  [
+   "pocketsun:galilean_decor"
+  ],
+  [],
+  [],
+  []
+ ]
+}

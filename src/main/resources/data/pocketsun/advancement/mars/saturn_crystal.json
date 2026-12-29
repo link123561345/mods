@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:saturn_crystal"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.saturn_crystal"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.saturn_crystal.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/saturn_probe"
+}

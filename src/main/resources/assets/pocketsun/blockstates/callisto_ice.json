@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "pocketsun:block/callisto_ice",
+    "y": 0
+   },
+   {
+    "model": "pocketsun:block/callisto_ice",
+    "y": 90
+   },
+   {
+    "model": "pocketsun:block/callisto_ice",
+    "y": 180
+   },
+   {
+    "model": "pocketsun:block/callisto_ice",
+    "y": 270
+   }
+  ]
+ }
+}

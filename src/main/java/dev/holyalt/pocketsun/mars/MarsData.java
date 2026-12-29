@@ -64,6 +64,10 @@ public class MarsData extends SavedData {
     public BlockPos coreVein;
     /** В ракете стоит магнитный экран: без него к Юпитеру не подойти. */
     public boolean shielded;
+    /** Красный смерч на Юпитере: сколько до следующего и сколько идёт этот. */
+    public int jupiterNext = 14000, jupiterLeft;
+    /** Телескоп: сколько наблюдений Сатурна сделано из четырёх. */
+    public int saturn;
     /** Правила сложности в процентах. */
     public final int[] rules = Rules.VALUES[1].clone();
     /** Сеть баз и контракты. */
@@ -155,6 +159,9 @@ public class MarsData extends SavedData {
         }
         if (tag.contains("coreVein")) data.coreVein = BlockPos.of(tag.getLong("coreVein"));
         data.shielded = tag.getBoolean("shielded");
+        if (tag.contains("jupiterNext")) data.jupiterNext = tag.getInt("jupiterNext");
+        data.jupiterLeft = tag.getInt("jupiterLeft");
+        data.saturn = tag.getInt("saturn");
         int[] rules = tag.getIntArray("rules");
         if (rules.length == data.rules.length) System.arraycopy(rules, 0, data.rules, 0, rules.length);
         if (tag.contains("hub")) Hub.load(data, tag.getCompound("hub"));
@@ -227,6 +234,9 @@ public class MarsData extends SavedData {
         tag.putInt("coreLeft", coreLeft);
         if (coreVein != null) tag.putLong("coreVein", coreVein.asLong());
         tag.putBoolean("shielded", shielded);
+        tag.putInt("jupiterNext", jupiterNext);
+        tag.putInt("jupiterLeft", jupiterLeft);
+        tag.putInt("saturn", saturn);
         tag.putIntArray("rules", rules.clone());
         tag.put("hub", Hub.save(this));
         tag.putBoolean("radiation", radiation);

@@ -336,13 +336,14 @@ public final class MarsScreens {
             net.minecraft.world.item.Item[] icons2 = {m2[0], m2[1], Mars.CANISTER.get(), m2[2], m2[2], m2[3], m2[4], m2[3], m2[5]};
             var m3 = new net.minecraft.world.item.Item[]{Mars.NOSE_3.get(), Mars.FILTER_3.get(), Mars.CANISTER.get(), Mars.REFRACTORY_PLATE.get(), Mars.REFRACTORY_PLATE.get(), Mars.FIN_3.get(), Mars.TANK_3.get(), Mars.FIN_3.get(), Mars.ENGINE_3.get()};
             var m4 = new net.minecraft.world.item.Item[]{Mars.NOSE_4.get(), Mars.FILTER_4.get(), Mars.CANISTER.get(), Mars.SOLAR_PLATE.get(), Mars.SOLAR_PLATE.get(), Mars.FIN_4.get(), Mars.TANK_4.get(), Mars.FIN_4.get(), Mars.ENGINE_4.get()};
+            var m5 = new net.minecraft.world.item.Item[]{Mars.NOSE_5.get(), Mars.FILTER_5.get(), Mars.CANISTER.get(), Mars.GALILEAN_PLATE.get(), Mars.GALILEAN_PLATE.get(), Mars.FIN_5.get(), Mars.TANK_5.get(), Mars.FIN_5.get(), Mars.ENGINE_5.get()};
             int first = Rocket.first(state.stage());
             cells[0][2] = 0;
             for (int i = 0; i < cells.length; i++) {
                 int px = cx - 8 + cells[i][0], py = y + cells[i][1];
                 boolean built = cells[i][2] < state.stage() - first;
                 Glass.panel(g, px - 1, py - 1, 18, 18, 4, 0, 0xA0162230, 0xFF3A6480);
-                g.renderItem(new ItemStack(first >= Rocket.THIRD ? m4[i] : first >= Rocket.SECOND ? m3[i] : first >= Rocket.FIRST ? icons2[i] : icons[i]), px, py);
+                g.renderItem(new ItemStack(first >= Rocket.FOURTH ? m5[i] : first >= Rocket.THIRD ? m4[i] : first >= Rocket.SECOND ? m3[i] : first >= Rocket.FIRST ? icons2[i] : icons[i]), px, py);
                 if (!built) g.fill(net.minecraft.client.renderer.RenderType.guiOverlay(), px, py, px + 16, py + 16, 0xB0211E29);
                 else g.fill(px, py + 15, px + 16, py + 16, 0xFF58FF8C);
             }

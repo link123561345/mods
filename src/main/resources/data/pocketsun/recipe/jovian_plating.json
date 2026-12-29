@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PP",
+  "PP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:galilean_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:jovian_plating",
+  "count": 16
+ }
+}

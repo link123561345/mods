@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:cryo_sprout"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.simple_life"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.simple_life.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/ganymede"
+}

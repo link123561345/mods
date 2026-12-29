@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PPP",
+  "PPP",
+  "PPP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:jovium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:jovium_block",
+  "count": 1
+ }
+}

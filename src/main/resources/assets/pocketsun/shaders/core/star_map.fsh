@@ -138,13 +138,18 @@ vec3 jupiter(vec3 n, vec3 sun) {
     vec3 c = mix(vec3(0.55, 0.33, 0.21), vec3(0.95, 0.88, 0.76), smoothstep(0.22, 0.82, band * 0.75 + fine * 0.3));
     c = mix(c, vec3(0.78, 0.52, 0.32), smoothstep(0.55, 0.75, fine) * 0.5);
     c = mix(c, vec3(0.80, 0.30, 0.16), smoothstep(0.34, 0.16, eye) * 0.85);
+    // Малое Красное Пятно догоняет Большое чуть южнее
+    vec2 jr = vec2((mod(lon - 3.95 + 3.14159, 6.28318) - 3.14159) * 0.9, (lat + 0.55) * 1.9);
+    float small = length(jr) + 0.03 * sin(atan(jr.y, jr.x) * 2.0 + length(jr) * 40.0 - Time * 0.3);
+    c = mix(c, vec3(0.97, 0.90, 0.80), smoothstep(0.24, 0.17, small) * 0.7);
+    c = mix(c, vec3(0.84, 0.33, 0.18), smoothstep(0.16, 0.09, small) * 0.9);
     c = mix(c, vec3(0.52, 0.50, 0.50), smoothstep(0.62, 0.95, abs(lat)) * 0.6);
     return c * (0.015 + 1.25 * smoothstep(-0.08, 0.9, dot(n, sun)));
 }
 
 
 // тела: x, y, радиус, номер вида
-uniform vec4 Body0; uniform vec4 Body1; uniform vec4 Body2; uniform vec4 Body3; uniform vec4 Body4; uniform vec4 Body5; uniform vec4 Body6; uniform vec4 Body7; uniform vec4 Body8; uniform vec4 Body9;
+uniform vec4 Body0; uniform vec4 Body1; uniform vec4 Body2; uniform vec4 Body3; uniform vec4 Body4; uniform vec4 Body5; uniform vec4 Body6; uniform vec4 Body7; uniform vec4 Body8; uniform vec4 Body9; uniform vec4 Body10;
 // пояс астероидов: внутренний и внешний край, выбран ли
 uniform vec4 Belt;
 // середина орбит, их сплющенность, подсвеченная орбита
@@ -157,6 +162,54 @@ uniform vec4 Star;
 uniform vec4 Pick;
 // путь ракеты: откуда, куда
 uniform vec4 Path;
+
+// лунки с валами: по одной в клетке, соседей проверять не надо. x - дно, y - вал
+vec2 pock(vec3 p, float seed) {
+    vec3 c = floor(p), r = hash3(c + seed);
+    float size = 0.12 + 0.20 * r.y, d = length(p - c - 0.5 - 0.30 * (hash3(c + seed + 5.0) - 0.5)) / size;
+    return r.x > 0.6 ? vec2(0.0) : vec2(smoothstep(1.0, 0.6, d), exp(-pow((d - 1.0) * 6.0, 2.0)));
+}
+
+// поверхность тел: 0 - Церера, 1 - Ио, 2 - Европа, 3 - Ганимед, 4 - Каллисто
+vec3 moon(vec3 n, vec3 sun, float kind) {
+    float a = fbm(n * 2.6 + kind * 7.0, 5), b = fbm(n * 9.0 + kind * 3.0, 4);
+    vec2 big = pock(n * 3.4 + kind, 3.0), small = pock(n * 9.0 + kind, 8.0);
+    vec3 c;
+    if (kind < 0.5) {
+        c = mix(vec3(0.24, 0.23, 0.22), vec3(0.40, 0.38, 0.36), a) * (1.0 - 0.30 * big.x + 0.35 * big.y - 0.2 * small.x + 0.25 * small.y);
+        float spot = length(n - normalize(vec3(0.35, 0.33, 0.88)));
+        c = mix(c, vec3(1.25), smoothstep(0.075, 0.035, spot) + 0.7 * smoothstep(0.040, 0.020, length(n - normalize(vec3(0.46, 0.31, 0.84)))));
+    } else if (kind < 1.5) {
+        c = mix(vec3(0.90, 0.74, 0.28), vec3(0.96, 0.90, 0.62), smoothstep(0.35, 0.62, a));
+        c = mix(c, vec3(0.72, 0.36, 0.12), smoothstep(0.55, 0.75, b) * 0.6 + smoothstep(0.55, 1.0, abs(n.y)) * 0.5);
+        c = mix(c, vec3(0.95, 0.95, 0.90), smoothstep(0.62, 0.72, fbm(n * 4.0 + 31.0, 4)) * 0.7);
+        vec2 hot = pock(n * 4.6, 21.0);
+        c = mix(c, vec3(0.78, 0.22, 0.08), hot.y * 0.8);
+        c = mix(c, vec3(0.10, 0.07, 0.05), smoothstep(0.55, 1.0, hot.x));
+        c += vec3(1.0, 0.35, 0.05) * smoothstep(0.96, 1.0, hot.x) * 0.5;
+    } else if (kind < 2.5) {
+        c = mix(vec3(0.76, 0.74, 0.70), vec3(0.94, 0.95, 0.97), a);
+        float w = 0.0;
+        for (int i = 0; i < 3; i++) {
+            vec3 q = n * (2.2 + 1.7 * float(i)) + 13.0 * float(i);
+            w += smoothstep(0.022, 0.004, abs(fbm(q, 2) - 0.5)) * (0.9 - 0.2 * float(i));
+        }
+        c = mix(c, vec3(0.50, 0.26, 0.16), min(1.0, w) * 0.85);
+        c = mix(c, vec3(0.58, 0.40, 0.30), smoothstep(0.58, 0.70, b) * 0.45);
+    } else if (kind < 3.5) {
+        float dark = smoothstep(0.47, 0.53, a);
+        c = mix(vec3(0.60, 0.57, 0.53), vec3(0.30, 0.26, 0.23), dark) * (0.85 + 0.3 * b);
+        c += (1.0 - dark) * 0.07 * sin(dot(n, normalize(vec3(floor(a * 14.0) - 5.0, 3.0, 2.0))) * 90.0);
+        c = mix(c, vec3(0.92, 0.93, 0.95), smoothstep(0.80, 0.96, abs(n.y)) * 0.6 + small.y * 0.4 + big.y * 0.2);
+    } else {
+        c = mix(vec3(0.17, 0.14, 0.12), vec3(0.32, 0.27, 0.23), a) * (1.0 - 0.3 * small.x);
+        vec2 tiny = pock(n * 19.0, 30.0);
+        c += vec3(0.62, 0.60, 0.56) * (small.y * 0.5 + tiny.x * 0.35 + big.y * 0.25);
+        float ring = length(n - normalize(vec3(-0.42, 0.28, 0.86)));
+        c += vec3(0.5, 0.48, 0.44) * (exp(-ring * ring * 90.0) + 0.35 * smoothstep(0.62, 0.1, ring) * smoothstep(0.55, 1.0, sin(ring * 90.0)));
+    }
+    return c * (0.02 + 1.25 * smoothstep(-0.04, 0.85, dot(n, sun)));
+}
 
 vec3 rocky(vec3 n, vec3 sun, float kind) {
     vec3 a = normalize(cross(n, vec3(0.2, 1.0, 0.1))), b = cross(n, a), q = n * 0.62 + kind;
@@ -189,7 +242,7 @@ vec3 light(vec4 b) {
 
 // край тела: планеты круглые, спутники Марса угловатые
 float edge(vec2 o, vec4 b) {
-    if (b.w < 8.5) return b.z;
+    if (b.w < 8.5 || b.w > 10.5) return b.z;
     float a = atan(o.y, o.x);
     return b.z * (0.86 + 0.20 * fbm(vec3(cos(a) * 1.3 + b.w, sin(a) * 1.3, 2.0), 3)) * (1.0 - 0.10 * abs(sin(a)));
 }
@@ -210,6 +263,7 @@ vec3 surface(vec2 o, vec4 b, float shape) {
     else if (kind < 4.5) c = mars(n, s, Star.w, Time * 0.03 + 1.2);
     else if (kind < 5.5) c = jupiter(n, s);
     else if (kind < 8.5) c = giant(n, s, kind);
+    else if (kind > 10.5) c = moon(n, s, kind - 11.0);
     else c = rocky(n, s, kind);
     return c + breath(kind) * pow(1.0 - n.z, 2.6) * 0.65 * smoothstep(-0.2, 0.6, dot(n, s));
 }
@@ -267,12 +321,12 @@ void main() {
         float run = smoothstep(0.55, 1.0, fract(at * 9.0 - Time * 0.9));
         color += vec3(1.0, 0.72, 0.34) * (line(best, px * 1.3) * (0.35 + 0.9 * run) + line(best, px * 6.0) * 0.14);
     }
-    vec4 all[10] = vec4[10](Body0, Body1, Body2, Body3, Body4, Body5, Body6, Body7, Body8, Body9);
+    vec4 all[11] = vec4[11](Body0, Body1, Body2, Body3, Body4, Body5, Body6, Body7, Body8, Body9, Body10);
     // кто в этой точке ближе всех: тела идут от дальних к ближним
     int hit = -1;
     vec4 near = vec4(0.0);
     float rim = 1.0;
-    for (int i = 0; i < 10; i++) {
+    for (int i = 0; i < 11; i++) {
         vec4 q = all[i];
         vec2 o = p - q.xy;
         if (q.z <= 0.0 || length(o) > q.z * 1.1 + px) continue;
@@ -280,7 +334,7 @@ void main() {
         if (length(o) < shape + px) { hit = i; near = q; rim = shape; }
     }
     vec3 skin = hit < 0 ? vec3(0.0) : surface(p - near.xy, near, rim);
-    for (int i = 0; i < 10; i++) {
+    for (int i = 0; i < 11; i++) {
         vec4 q = all[i];
         if (q.z <= 0.0) continue;
         vec2 o = p - q.xy;

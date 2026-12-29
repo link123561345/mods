@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "pocketsun:block/bright_salt",
+    "y": 0
+   },
+   {
+    "model": "pocketsun:block/bright_salt",
+    "y": 90
+   },
+   {
+    "model": "pocketsun:block/bright_salt",
+    "y": 180
+   },
+   {
+    "model": "pocketsun:block/bright_salt",
+    "y": 270
+   }
+  ]
+ }
+}

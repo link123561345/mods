@@ -1,0 +1,39 @@
+{
+ "has_precipitation": false,
+ "temperature": 0.8,
+ "downfall": 0.0,
+ "effects": {
+  "fog_color": 263690,
+  "sky_color": 0,
+  "water_color": 1858700,
+  "water_fog_color": 269364,
+  "music": {
+   "sound": {
+    "sound_id": "pocketsun:music_moons"
+   },
+   "min_delay": 1500,
+   "max_delay": 4600,
+   "replace_current_music": true
+  }
+ },
+ "spawners": {},
+ "spawn_costs": {},
+ "carvers": {},
+ "features": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+   "pocketsun:ore_rhodium"
+  ],
+  [
+   "pocketsun:galilean_decor"
+  ],
+  [],
+  [],
+  []
+ ]
+}

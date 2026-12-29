@@ -152,17 +152,23 @@ public final class Hub {
             List.of(lot("pocketsun:tungsten_ingot", 14), lot("pocketsun:bismuth_ingot", 16), lot("pocketsun:acid_flask", 6), lot("pocketsun:rhenium_ingot", 6)),
             List.of(lot("pocketsun:magnesium_ingot", 18), lot("pocketsun:chromium_ingot", 12), lot("pocketsun:graphite", 28), lot("pocketsun:raw_core", 5), lot("pocketsun:ancient_ice", 24)),
             List.of(lot("pocketsun:platinum_ingot", 8), lot("pocketsun:raw_nickel", 24)),
-            List.of());
+            List.of(lot("pocketsun:helium3_cell", 6), lot("pocketsun:metallic_hydrogen", 5), lot("pocketsun:ammonia_cell", 8)),
+            List.of(lot("pocketsun:bright_salt", 32)),
+            List.of(lot("pocketsun:osmium_ingot", 10), lot("pocketsun:sulfur_frost", 32)),
+            List.of(lot("pocketsun:rhodium_ingot", 10)),
+            List.of(lot("pocketsun:neodymium_ingot", 10), lot("pocketsun:cryo_sprout", 24)),
+            List.of(lot("pocketsun:palladium_ingot", 10), lot("pocketsun:spore_bulb", 8)));
     /** Награды по ступеням: чем дальше планета, тем ценнее. */
     private static final List<List<Lot>> PRIZES = List.of(
             List.of(lot("pocketsun:star_shard", 2), lot("pocketsun:fuel_cell", 10), lot("pocketsun:oxygen_canister", 10), lot("minecraft:diamond", 5), lot("pocketsun:copper_plate", 20), lot("pocketsun:superconductor", 3), lot("minecraft:golden_carrot", 24)),
             List.of(lot("pocketsun:deimos_fuel_rod", 3), lot("pocketsun:superconductor", 6), lot("pocketsun:iridium_ingot", 4), lot("pocketsun:star_shard", 4), lot("pocketsun:phobosite_plate", 8)),
             List.of(lot("pocketsun:ember_fuel_rod", 3), lot("pocketsun:refractory_ingot", 4), lot("pocketsun:coolant_cell", 6), lot("pocketsun:rhenium_ingot", 5), lot("minecraft:diamond", 14)),
             List.of(lot("pocketsun:magnesium_fuel_rod", 3), lot("pocketsun:solar_steel_ingot", 4), lot("pocketsun:refractory_plate", 10), lot("pocketsun:raw_core", 4)),
-            List.of(lot("pocketsun:stellar_alloy", 2), lot("pocketsun:solar_steel_plate", 10), lot("pocketsun:living_iron", 2), lot("pocketsun:magnesium_fuel_rod", 6)));
+            List.of(lot("pocketsun:stellar_alloy", 2), lot("pocketsun:solar_steel_plate", 10), lot("pocketsun:living_iron", 2), lot("pocketsun:magnesium_fuel_rod", 6)),
+            List.of(lot("pocketsun:plasma_rod", 2), lot("pocketsun:galilean_ingot", 5), lot("pocketsun:cryofluid_cell", 8), lot("pocketsun:core_fragment", 2)));
 
     private static int grade(int place) {
-        return new int[]{0, 1, 1, 2, 3, 4, 4}[place];
+        return new int[]{0, 1, 1, 2, 3, 4, 4, 4, 5, 5, 5, 5}[place];
     }
 
     private static Item item(String id) {
@@ -358,6 +364,10 @@ public final class Hub {
 
     /** Кнопки экрана: 0 - обновить, 1 - следующая цель площадки, 2 - расписание, 3 - отправить, 4 - контракт, 5 - отказ, 6 - набор правил, 7 - одно правило, 8 - открыть с пульта базы. */
     static void act(ServerPlayer player, int kind, int a, int b) {
+        if (kind == 30) {
+            Observatory.observe(player, a);
+            return;
+        }
         if (kind == 8) {
             BlockPos pos = Base.watching(player);
             if (pos != null) open(player, pos);

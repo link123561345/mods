@@ -1,0 +1,16 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:jovian_pickaxe"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.jovian_tools"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.jovian_tools.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": false,
+ "parent": "pocketsun:mars/galilean"
+}

@@ -1,0 +1,33 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GTG",
+  "SCS",
+  "PMP"
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:platinum_ingot"
+  },
+  "T": {
+   "item": "pocketsun:signal_scanner"
+  },
+  "S": {
+   "item": "pocketsun:bismuth_solar_panel"
+  },
+  "C": {
+   "item": "pocketsun:metallic_hydrogen"
+  },
+  "P": {
+   "item": "pocketsun:palladium_ingot"
+  },
+  "M": {
+   "item": "pocketsun:magnet_coil"
+  }
+ },
+ "result": {
+  "id": "pocketsun:saturn_probe",
+  "count": 1
+ }
+}

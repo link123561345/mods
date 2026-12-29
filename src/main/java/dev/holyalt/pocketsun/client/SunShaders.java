@@ -15,7 +15,7 @@ public final class SunShaders {
     static ShaderInstance cinemaLight, cinemaApply, cinemaBright, cinemaBlur, cinemaFinal;
     static ShaderInstance corona, flare, pulse, fireball, finale, space, hudSun, bar, plasma;
     public static ShaderInstance marsSky, marsDust, moonSky, voyage, beyond, entry;
-    public static ShaderInstance venusSky, mercurySky, farSky, starMap, glass;
+    public static ShaderInstance venusSky, mercurySky, farSky, starMap, glass, telescope;
 
     @SubscribeEvent
     public static void register(RegisterShadersEvent event) throws IOException {
@@ -43,6 +43,7 @@ public final class SunShaders {
         load(event, "far_sky", s -> farSky = s);
         load(event, "star_map", s -> starMap = s);
         load(event, "glass", s -> glass = s);
+        load(event, "telescope", s -> telescope = s);
         load(event, "mars_sky", s -> marsSky = s);
     }
 

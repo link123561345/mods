@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:callisto_rock"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.valhalla"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.valhalla.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/callisto"
+}

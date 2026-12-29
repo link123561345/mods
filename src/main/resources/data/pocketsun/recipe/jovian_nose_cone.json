@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " P ",
+  "PGP",
+  "PJP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:galilean_plate"
+  },
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  },
+  "J": {
+   "item": "pocketsun:jovium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:jovian_nose_cone",
+  "count": 1
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "type": "pocketsun:ganymede",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "pocketsun:ganymede",
+  "biome_source": {
+   "type": "minecraft:multi_noise",
+   "biomes": [
+    {
+     "biome": "pocketsun:ganymede_dark",
+     "parameters": {
+      "temperature": 0.0,
+      "humidity": 0.0,
+      "continentalness": [
+       -1.0,
+       -0.6
+      ],
+      "erosion": 0.0,
+      "weirdness": 0.0,
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "pocketsun:ganymede_grooves",
+     "parameters": {
+      "temperature": 0.0,
+      "humidity": 0.0,
+      "continentalness": [
+       -0.6,
+       -0.2
+      ],
+      "erosion": 0.0,
+      "weirdness": 0.0,
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "pocketsun:ganymede_peaks",
+     "parameters": {
+      "temperature": 0.0,
+      "humidity": 0.0,
+      "continentalness": [
+       -0.2,
+       0.2
+      ],
+      "erosion": 0.0,
+      "weirdness": 0.0,
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    }
+   ]
+  }
+ }
+}

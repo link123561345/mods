@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PGP",
+  "GFG",
+  "PCP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:solar_steel_plate"
+  },
+  "G": {
+   "item": "pocketsun:tungsten_glass"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "C": {
+   "item": "pocketsun:coolant_cell"
+  }
+ },
+ "result": {
+  "id": "pocketsun:gas_separator",
+  "count": 1
+ }
+}

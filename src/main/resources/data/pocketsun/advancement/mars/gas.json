@@ -1,0 +1,16 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:gas_scoop"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.gas"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.gas.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": false,
+ "parent": "pocketsun:mars/jupiter"
+}

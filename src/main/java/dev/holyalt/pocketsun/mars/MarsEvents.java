@@ -102,7 +102,12 @@ public final class MarsEvents {
         if (Belt.here(player.level())) Belt.player(player);
         if (Jupiter.here(player.level())) {
             Jupiter.player(player);
-            if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, false, 0, 0, Jupiter.celsius(player.getY()), Math.max(0, Jupiter.pressure(player.getY())), shield));
+            if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.jupiterLeft > 0, data.jupiterLeft > 0 ? 2 : data.jupiterNext <= Jupiter.WARN ? 1 : 0, 0, Jupiter.celsius(player.getY()), Math.max(0, Jupiter.pressure(player.getY())), shield));
+            return;
+        }
+        if (Galilean.here(player.level())) {
+            Galilean.player(player);
+            if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, false, 0, 0, Galilean.celsius(player.level(), BlockPos.containing(player.getEyePosition())), 0, shield));
             return;
         }
         Static.player(player, mars && data.storm > 0, safe && !(player.getVehicle() instanceof Rover));

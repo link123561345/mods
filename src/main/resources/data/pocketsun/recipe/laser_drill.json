@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PSP",
+  "MFM",
+  "PLP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:galilean_plate"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  },
+  "M": {
+   "item": "pocketsun:magnet_ingot"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "L": {
+   "item": "pocketsun:focus_lens"
+  }
+ },
+ "result": {
+  "id": "pocketsun:laser_drill",
+  "count": 1
+ }
+}

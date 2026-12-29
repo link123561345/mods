@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "RGR",
+  "GDG",
+  "RGR"
+ ],
+ "key": {
+  "R": {
+   "item": "pocketsun:rhodium_ingot"
+  },
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  },
+  "D": {
+   "item": "minecraft:diamond"
+  }
+ },
+ "result": {
+  "id": "pocketsun:focus_lens",
+  "count": 2
+ }
+}

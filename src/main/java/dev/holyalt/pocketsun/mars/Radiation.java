@@ -13,15 +13,15 @@ public final class Radiation {
 
     /** Есть ли здесь радиация. Команда /pocketsun radiation включает её для проверки в любом мире без воздуха. */
     static boolean here(Level level) {
-        return Venus.here(level) || Mercury.here(level) || Jupiter.here(level) || Space.harsh(level) && MarsData.get(level.getServer()).radiation;
+        return Venus.here(level) || Mercury.here(level) || Jupiter.here(level) || Galilean.harm(level) > 0 || Space.harsh(level) && MarsData.get(level.getServer()).radiation;
     }
 
-    /** Уровень скафандра, если он надет целиком: 0, 2 или 3. Детали разных уровней считаются по слабейшей. */
+    /** Уровень скафандра, если он надет целиком: 0, 2, 3 или 4. Детали разных уровней считаются по слабейшей. */
     public static int tier(Player player) {
-        int least = 3;
+        int least = 4;
         for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             var worn = player.getItemBySlot(slot);
-            least = Math.min(least, worn.is(Mars.HELMET_3.get()) || worn.is(Mars.CHESTPLATE_3.get()) || worn.is(Mars.LEGGINGS_3.get()) || worn.is(Mars.BOOTS_3.get()) ? 3
+            least = Math.min(least, worn.is(Mars.HELMET_4.get()) || worn.is(Mars.CHESTPLATE_4.get()) || worn.is(Mars.LEGGINGS_4.get()) || worn.is(Mars.BOOTS_4.get()) ? 4 : worn.is(Mars.HELMET_3.get()) || worn.is(Mars.CHESTPLATE_3.get()) || worn.is(Mars.LEGGINGS_3.get()) || worn.is(Mars.BOOTS_3.get()) ? 3
                     : worn.is(Mars.HELMET_2.get()) || worn.is(Mars.CHESTPLATE_2.get()) || worn.is(Mars.LEGGINGS_2.get()) || worn.is(Mars.BOOTS_2.get()) ? 2 : 0);
         }
         return least;
@@ -42,7 +42,10 @@ public final class Radiation {
         BlockPos eye = BlockPos.containing(player.getEyePosition());
         boolean venus = Venus.here(player.level()), mercury = Mercury.here(player.level());
         int celsius = mercury ? Mercury.celsius(player.serverLevel(), eye) : 0;
-        double harm = mercury ? Mercury.drain(player, eye, celsius) : Jupiter.here(player.level()) && tier(player) < 3 ? 6 : 1;
+        double harm = mercury ? Mercury.drain(player, eye, celsius) : (Jupiter.here(player.level()) || Galilean.here(player.level())) && tier(player) < 3 ? 6 : 1;
+        if (Galilean.harm(player.level()) > 0) harm *= Galilean.harm(player.level());
+        // свинцово-йовиевая ткань четвёртого скафандра держит вчетверо дольше
+        if (tier(player) >= 4 && !venus) harm *= 0.25;
         // от радиации прикроет и скала, а жара Венеры стоит везде, где нет герметичных стен
         boolean open = (venus || mercury ? harm > 0 : player.level().canSeeSky(eye)) && (mercury || !Oxygen.sealed(player.level(), eye)) && !Flight.aboard(player.level(), eye) && !(player.getVehicle() instanceof Flight.Ship) && (mercury || !(player.getVehicle() instanceof Rover rover && rover.cools()));
         boolean cooled = venus && Heat.cooled(player.level(), eye);

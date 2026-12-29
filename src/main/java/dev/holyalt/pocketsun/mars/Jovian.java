@@ -1,0 +1,89 @@
+package dev.holyalt.pocketsun.mars;
+
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ItemLike;
+
+/** Промышленность Юпитера: что из чего делают газовые станки и что поднимает лазерный бур. */
+public final class Jovian {
+    /** Рецепт станка: до трёх входов, выход, время и расход тока за тик. */
+    public record Process(Machine.Kind kind, Supplier<? extends ItemLike> a, int na, Supplier<? extends ItemLike> b, int nb, Supplier<? extends ItemLike> c, int nc, Supplier<? extends ItemLike> out, int count, int time, int cost) {
+        boolean fits(ItemStack x, ItemStack y, ItemStack z) {
+            return take(a, na, x) && take(b, nb, y) && take(c, nc, z);
+        }
+
+        private static boolean take(Supplier<? extends ItemLike> item, int n, ItemStack stack) {
+            return item == null || stack.is(item.get().asItem()) && stack.getCount() >= n;
+        }
+
+        Supplier<? extends ItemLike> input(int slot) {
+            return slot == 0 ? a : slot == 1 ? b : slot == 3 ? c : null;
+        }
+    }
+
+    /** Рецепты с третьей частью стоят раньше: они точнее. */
+    public static final List<Process> PROCESSES = List.of(
+            new Process(Machine.Kind.CRYOSTAT, Mars.AMMONIA, 1, Mars.CRYO_SPROUT, 2, null, 0, Mars.CRYOFLUID, 2, 200, 80),
+            new Process(Machine.Kind.CRYOSTAT, Mars.AMMONIA, 1, Mars.BRIGHT_SALT, 2, null, 0, Mars.CRYOFLUID, 1, 200, 80),
+            new Process(Machine.Kind.PLASMA, Mars.OSMIUM, 1, Mars.RHODIUM, 1, Mars.HYDROGEN, 1, Mars.GALILEAN, 2, 240, 160),
+            new Process(Machine.Kind.PLASMA, Mars.NEODYMIUM, 1, Mars.PALLADIUM, 1, Mars.HYDROGEN, 1, Mars.MAGNET_ALLOY, 2, 240, 160),
+            new Process(Machine.Kind.PLASMA, Mars.CORE_FRAGMENT, 1, Mars.GALILEAN, 1, Mars.HYDROGEN, 2, Mars.JOVIUM, 1, 400, 240),
+            new Process(Machine.Kind.SYNTH, Mars.METALLIC_HYDROGEN, 1, Mars.HELIUM3, 2, Mars.SATURN_CRYSTAL, 1, Mars.FUSION_ROD, 1, 600, 300),
+            new Process(Machine.Kind.SYNTH, Mars.METALLIC_HYDROGEN, 1, Mars.HELIUM3, 1, null, 0, Mars.PLASMA_ROD, 1, 400, 200));
+
+    static Process find(Machine.Kind kind, ItemStack a, ItemStack b, ItemStack c) {
+        for (Process process : PROCESSES) if (process.kind == kind && process.fits(a, b, c)) return process;
+        return null;
+    }
+
+    static boolean uses(Machine.Kind kind, int slot, ItemStack stack) {
+        for (Process process : PROCESSES) if (process.kind == kind && process.input(slot) != null && stack.is(process.input(slot).get().asItem())) return true;
+        return false;
+    }
+
+    // ------------------------------------------------------------------ лазерный бур
+
+    /** Сколько линз вешают под буром и с какой длины хватает мощности на само ядро. */
+    public static final int LENSES = 6, CORE = 3;
+
+    /** Линзы подряд под буром. */
+    public static int lenses(BlockGetter level, BlockPos pos) {
+        int n = 0;
+        while (n < LENSES && level.getBlockState(pos.below(n + 1)).is(Mars.LENS.get())) n++;
+        return n;
+    }
+
+    /** Лучу ничего не должно мешать до самого низа мира. */
+    static boolean clear(Level level, BlockPos pos) {
+        for (int y = pos.getY() - 1; y > level.getMinBuildHeight(); y--) if (!level.getBlockState(pos.atY(y)).isAir()) return false;
+        return true;
+    }
+
+    /** Добыча: чем больше линз, тем глубже луч и тем чаще осколки самого ядра. */
+    static ItemStack loot(RandomSource random, int lenses) {
+        int roll = random.nextInt(100), core = lenses < CORE ? 0 : 16 + 10 * (lenses - CORE);
+        if (roll < core) return new ItemStack(Mars.CORE_FRAGMENT.get());
+        roll = random.nextInt(100);
+        // алмазы идут дождём в средних слоях, глубже металлический водород
+        if (roll < 34) return new ItemStack(Items.DIAMOND, 1 + random.nextInt(2));
+        if (roll < 56) return new ItemStack(Mars.RAW_TUNGSTEN.get(), 1 + random.nextInt(3));
+        if (roll < 74) return new ItemStack(Mars.RAW_PLATINUM.get(), 1 + random.nextInt(2));
+        if (roll < 88) return new ItemStack(Items.RAW_IRON, 2 + random.nextInt(4));
+        return new ItemStack(Mars.METALLIC_HYDROGEN.get());
+    }
+
+    /** Ветер на платформе: ровный и сильный, в смерч втрое сильнее. */
+    static double breeze(ServerLevel level) {
+        return MarsData.get(level.getServer()).jupiterLeft > 0 ? 120 : 42;
+    }
+
+    private Jovian() {
+    }
+}

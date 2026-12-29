@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " P",
+  "PP",
+  "PJ"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:galilean_plate"
+  },
+  "J": {
+   "item": "pocketsun:jovium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:jovian_fin",
+  "count": 4
+ }
+}

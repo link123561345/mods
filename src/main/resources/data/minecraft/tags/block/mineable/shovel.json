@@ -8,6 +8,11 @@
   "pocketsun:venus_regolith",
   "pocketsun:metal_frost",
   "pocketsun:sulfur_crust",
-  "pocketsun:mercury_regolith"
+  "pocketsun:mercury_regolith",
+  "pocketsun:ceres_regolith",
+  "pocketsun:red_sulfur",
+  "pocketsun:sulfur_frost",
+  "pocketsun:ganymede_dust",
+  "pocketsun:callisto_dust"
  ]
 }

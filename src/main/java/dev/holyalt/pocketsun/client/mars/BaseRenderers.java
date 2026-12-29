@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 final class BaseRenderers {
     static final ModelResourceLocation BIT = ModelResourceLocation.standalone(Mars.id("block/drill_bit")), ROTOR = ModelResourceLocation.standalone(Mars.id("block/wind_rotor")),
             CUPS = ModelResourceLocation.standalone(Mars.id("block/station_cups")), VANE = ModelResourceLocation.standalone(Mars.id("block/station_vane")),
-            DRONE = ModelResourceLocation.standalone(Mars.id("block/cargo_drone")), NOSE = ModelResourceLocation.standalone(Mars.id("block/cargo_nose"));
+            DRONE = ModelResourceLocation.standalone(Mars.id("block/cargo_drone")), NOSE = ModelResourceLocation.standalone(Mars.id("block/cargo_nose")), PROBE = ModelResourceLocation.standalone(Mars.id("block/probe_flying")), TUBE = ModelResourceLocation.standalone(Mars.id("block/telescope_tube"));
 
     /** Рисует отдельную модель, повёрнутую вокруг оси блока. */
     private static void spin(ModelResourceLocation model, float angle, PoseStack pose, MultiBufferSource buffers, int light) {
@@ -41,6 +41,18 @@ final class BaseRenderers {
             if (machine.getLevel() == null) return;
             if (machine.kind == Machine.Kind.WIND) spin(ROTOR, machine.getBlockState().getValue(Machine.LIT) ? Breeze.angle(partial) + machine.getBlockPos().getX() * 37 : machine.getBlockPos().getX() * 37, pose, buffers, light);
             if (machine.kind == Machine.Kind.FORGE && machine.getBlockState().getValue(Machine.LIT)) beams(machine, partial, pose, buffers);
+            if (machine.kind == Machine.Kind.LASER && machine.getBlockState().getValue(Machine.LIT)) laser(machine, partial, pose, buffers);
+            if (machine.kind == Machine.Kind.SCOPE) {
+                // труба медленно ведёт небо, когда телескоп готов наблюдать
+                float sky = Math.floorMod(machine.getLevel().getGameTime(), 72000L) + partial;
+                pose.pushPose();
+                pose.translate(0.5, 0.95, 0.5);
+                pose.mulPose(Axis.YP.rotationDegrees(machine.getBlockState().getValue(Machine.LIT) ? 25 * Mth.sin(sky * 0.01f) : 0));
+                pose.mulPose(Axis.XP.rotationDegrees(machine.getBlockState().getValue(Machine.LIT) ? 42 + 8 * Mth.sin(sky * 0.007f) : 20));
+                pose.translate(-0.5, -0.5, -0.5);
+                spin(TUBE, 0, pose, buffers, light);
+                pose.popPose();
+            }
             if (machine.kind != Machine.Kind.DRILL) return;
             boolean on = machine.getBlockState().getValue(Machine.LIT);
             float t = Math.floorMod(machine.getLevel().getGameTime(), 72000L) + partial;
@@ -51,6 +63,31 @@ final class BaseRenderers {
             pose.translate(-0.5, 0, -0.5);
             Minecraft mc = Minecraft.getInstance();
             mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(RenderType.cutout()), null, mc.getModelManager().getModel(BIT), 1, 1, 1, light, OverlayTexture.NO_OVERLAY, net.neoforged.neoforge.client.model.data.ModelData.EMPTY, RenderType.cutout());
+            pose.popPose();
+        }
+
+        /** Луч бура: тонкая белая нить в красном ореоле уходит в облака. С каждой линзой толще. */
+        private static void laser(Machine.Entity drill, float partial, PoseStack pose, MultiBufferSource buffers) {
+            int n = dev.holyalt.pocketsun.mars.Jovian.lenses(drill.getLevel(), drill.getBlockPos());
+            if (n == 0) return;
+            float t = drill.getLevel().getGameTime() % 72000 + partial, beat = 0.80f + 0.20f * Mth.sin(t * 0.9f) * Mth.sin(t * 0.37f), low = -(drill.getBlockPos().getY() + 60);
+            var out = buffers.getBuffer(RenderType.lightning());
+            pose.pushPose();
+            pose.translate(0.5, 0, 0.5);
+            pose.mulPose(Axis.YP.rotationDegrees(t * 3 % 360));
+            var m = pose.last().pose();
+            for (int k = 0; k < 3; k++) {
+                float a = (k == 0 ? 0.05f : k == 1 ? 0.13f : 0.26f) * (0.6f + 0.12f * n), top = -n;
+                int r = 255, g = k == 0 ? 235 : k == 1 ? 90 : 40, b = k == 0 ? 225 : k == 1 ? 80 : 60, alpha = (int) ((k == 0 ? 230 : k == 1 ? 95 : 40) * beat);
+                float[][] c = {{-a, -a}, {a, -a}, {a, a}, {-a, a}};
+                for (int s = 0; s < 4; s++) {
+                    float[] from = c[s], to = c[(s + 1) % 4];
+                    out.addVertex(m, from[0], top, from[1]).setColor(r, g, b, alpha);
+                    out.addVertex(m, to[0], top, to[1]).setColor(r, g, b, alpha);
+                    out.addVertex(m, to[0] * 1.6f, low, to[1] * 1.6f).setColor(r, g, b, alpha / 3);
+                    out.addVertex(m, from[0] * 1.6f, low, from[1] * 1.6f).setColor(r, g, b, alpha / 3);
+                }
+            }
             pose.popPose();
         }
 
@@ -89,11 +126,16 @@ final class BaseRenderers {
             }
         }
 
+        @Override
+        public boolean shouldRenderOffScreen(Machine.Entity machine) {
+            return machine.kind == Machine.Kind.LASER;
+        }
+
         /** Ротор ветряка выше самого блока. */
         @Override
         public net.minecraft.world.phys.AABB getRenderBoundingBox(Machine.Entity machine) {
             net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(machine.getBlockPos());
-            return machine.kind == Machine.Kind.FORGE ? box.inflate(Machine.MIRRORS) : machine.kind == Machine.Kind.WIND ? box.expandTowards(0, 1.1, 0).inflate(0.3) : box;
+            return machine.kind == Machine.Kind.FORGE ? box.inflate(Machine.MIRRORS) : machine.kind == Machine.Kind.WIND ? box.expandTowards(0, 1.1, 0).inflate(0.3) : machine.kind == Machine.Kind.LASER ? box.expandTowards(0, -200, 0) : machine.kind == Machine.Kind.SCOPE ? box.inflate(1.2) : box;
         }
     }
 
@@ -145,6 +187,34 @@ final class BaseRenderers {
         @Override
         public net.minecraft.world.phys.AABB getRenderBoundingBox(dev.holyalt.pocketsun.mars.Cargo.Entity dock) {
             return new net.minecraft.world.phys.AABB(dock.getBlockPos()).expandTowards(0, dock.phase == 0 ? 3 : 70, 0).inflate(1);
+        }
+    }
+
+    /** Зонд на площадке, на взлёте и на посадке. */
+    static class Probe implements BlockEntityRenderer<dev.holyalt.pocketsun.mars.Observatory.Entity> {
+        @Override
+        public void render(dev.holyalt.pocketsun.mars.Observatory.Entity pad, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+            double h = pad.height(partial);
+            if (h < 0) return;
+            pose.pushPose();
+            pose.translate(0, 0.375 + h, 0);
+            spin(PROBE, (float) (h * 9 % 360), pose, buffers, h > 2 ? LightTexture.FULL_SKY : light);
+            pose.popPose();
+        }
+
+        @Override
+        public boolean shouldRenderOffScreen(dev.holyalt.pocketsun.mars.Observatory.Entity pad) {
+            return pad.back != 0;
+        }
+
+        @Override
+        public int getViewDistance() {
+            return 160;
+        }
+
+        @Override
+        public net.minecraft.world.phys.AABB getRenderBoundingBox(dev.holyalt.pocketsun.mars.Observatory.Entity pad) {
+            return new net.minecraft.world.phys.AABB(pad.getBlockPos()).expandTowards(0, pad.back == 0 ? 2 : 115, 0).inflate(1);
         }
     }
 

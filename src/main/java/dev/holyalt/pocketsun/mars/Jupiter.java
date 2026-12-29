@@ -43,6 +43,7 @@ public final class Jupiter {
     public static void level(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !here(level) || level.players().isEmpty()) return;
         Base.tick(level);
+        storm(level);
         // молнии бьют между облаками вокруг платформы, но не в неё
         if (level.random.nextInt(Math.max(30, Rules.gap(160))) == 0) {
             ServerPlayer near = level.players().get(level.random.nextInt(level.players().size()));
@@ -53,6 +54,33 @@ public final class Jupiter {
             bolt.setVisualOnly(true);
             level.addFreshEntity(bolt);
         }
+    }
+
+    /** За сколько тиков предупреждают о красном смерче и сколько он идёт. */
+    public static final int WARN = 1200, LONG = 2400;
+
+    /** Большое Красное Пятно задевает платформу краем: ветер сносит всех, кто не держится, зато газозаборники и ветряки работают втрое сильнее. */
+    private static void storm(ServerLevel level) {
+        MarsData data = MarsData.get(level.getServer());
+        if (data.jupiterLeft > 0) {
+            if (--data.jupiterLeft == 0) {
+                data.jupiterNext = Rules.gap(20000 + level.random.nextInt(12000));
+                for (ServerPlayer player : level.players()) player.displayClientMessage(net.minecraft.network.chat.Component.translatable("pocketsun.jupiter.storm.over"), true);
+            }
+            double turn = level.getGameTime() * 0.004, gust = 0.55 + 0.45 * Math.sin(level.getGameTime() * 0.05);
+            for (ServerPlayer player : level.players()) {
+                MarsEvents.award(player, "red_storm");
+                if (player.isCreative() || player.isSpectator() || player.isPassenger() || !level.canSeeSky(BlockPos.containing(player.getEyePosition())) || Flight.aboard(level, player.blockPosition().above())) continue;
+                // пригнувшись, на палубе можно устоять
+                double force = (player.isShiftKeyDown() && player.onGround() ? 0 : player.onGround() ? 0.045 : 0.020) * gust;
+                if (force == 0) continue;
+                player.push(Math.cos(turn) * force, 0, Math.sin(turn) * force);
+                player.hurtMarked = true;
+            }
+        } else if (data.jupiterNext-- == WARN) {
+            for (ServerPlayer player : level.players()) MarsEvents.title(player, "pocketsun.jupiter.storm", "pocketsun.jupiter.storm.sub");
+        } else if (data.jupiterNext <= 0) data.jupiterLeft = LONG;
+        if (level.getGameTime() % 100 == 0) data.setDirty();
     }
 
     private static void put(ServerLevel level, BlockPos pos, Block block) {

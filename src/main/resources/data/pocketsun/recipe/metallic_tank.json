@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PHP",
+  "PGP",
+  "PHP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:galilean_plate"
+  },
+  "H": {
+   "item": "pocketsun:palladium_ingot"
+  },
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  }
+ },
+ "result": {
+  "id": "pocketsun:metallic_tank",
+  "count": 1
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:metallic_hydrogen"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.metallic"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.metallic.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": false,
+ "parent": "pocketsun:mars/gas"
+}

@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GJG",
+  "PLP",
+  "G G"
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:galilean_ingot"
+  },
+  "J": {
+   "item": "pocketsun:jovium_ingot"
+  },
+  "P": {
+   "item": "pocketsun:palladium_ingot"
+  },
+  "L": {
+   "item": "pocketsun:refractory_suit_leggings"
+  }
+ },
+ "result": {
+  "id": "pocketsun:jovian_suit_leggings",
+  "count": 1
+ }
+}

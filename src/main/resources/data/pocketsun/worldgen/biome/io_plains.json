@@ -1,0 +1,39 @@
+{
+ "has_precipitation": false,
+ "temperature": 0.8,
+ "downfall": 0.0,
+ "effects": {
+  "fog_color": 2760716,
+  "sky_color": 0,
+  "water_color": 9210928,
+  "water_fog_color": 2894860,
+  "music": {
+   "sound": {
+    "sound_id": "pocketsun:music_moons"
+   },
+   "min_delay": 1500,
+   "max_delay": 4600,
+   "replace_current_music": true
+  }
+ },
+ "spawners": {},
+ "spawn_costs": {},
+ "carvers": {},
+ "features": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+   "pocketsun:ore_osmium"
+  ],
+  [
+   "pocketsun:galilean_decor"
+  ],
+  [],
+  [],
+  []
+ ]
+}

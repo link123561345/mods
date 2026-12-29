@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:telescope"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.saturn_window"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.saturn_window.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/telescope"
+}

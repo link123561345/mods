@@ -1,0 +1,36 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:jovian_suit_helmet"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.suit4"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.suit4.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:jovian_suit_helmet"
+     },
+     {
+      "items": "pocketsun:jovian_suit_chestplate"
+     },
+     {
+      "items": "pocketsun:jovian_suit_leggings"
+     },
+     {
+      "items": "pocketsun:jovian_suit_boots"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/core_fragment"
+}

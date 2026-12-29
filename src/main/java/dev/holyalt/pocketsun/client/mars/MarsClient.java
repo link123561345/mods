@@ -199,8 +199,8 @@ public final class MarsClient {
     /** Уровень скафандра, топлива и ракеты в подсказке предмета. */
     @SubscribeEvent
     public static void tier(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) {
-        int tier = event.getItemStack().is(Mars.TIER_1) ? 1 : event.getItemStack().is(Mars.TIER_2) ? 2 : event.getItemStack().is(Mars.TIER_3) ? 3 : event.getItemStack().is(Mars.TIER_4) ? 4 : 0;
-        if (tier > 0) event.getToolTip().add(1, Component.translatable("pocketsun.tier", tier).withStyle(tier == 1 ? net.minecraft.ChatFormatting.GOLD : tier == 2 ? net.minecraft.ChatFormatting.LIGHT_PURPLE : tier == 3 ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.YELLOW));
+        int tier = event.getItemStack().is(Mars.TIER_1) ? 1 : event.getItemStack().is(Mars.TIER_2) ? 2 : event.getItemStack().is(Mars.TIER_3) ? 3 : event.getItemStack().is(Mars.TIER_4) ? 4 : event.getItemStack().is(Mars.TIER_5) ? 5 : 0;
+        if (tier > 0) event.getToolTip().add(1, Component.translatable("pocketsun.tier", tier).withStyle(tier == 1 ? net.minecraft.ChatFormatting.GOLD : tier == 2 ? net.minecraft.ChatFormatting.LIGHT_PURPLE : tier == 3 ? net.minecraft.ChatFormatting.RED : tier == 4 ? net.minecraft.ChatFormatting.YELLOW : net.minecraft.ChatFormatting.AQUA));
     }
 
     private static boolean dark;
@@ -615,8 +615,9 @@ public final class MarsClient {
             event.register(Mars.id("moon"), new MoonSky());
             event.register(Mars.id("venus"), new VenusClient.Sky());
             event.register(Mars.id("mercury"), new MercuryClient.Sky());
-            event.register(Mars.id("belt"), new FarClient.Sky(false));
-            event.register(Mars.id("jupiter"), new FarClient.Sky(true));
+            event.register(Mars.id("belt"), new FarClient.Sky(0));
+            event.register(Mars.id("jupiter"), new FarClient.Sky(1));
+            for (int i = 0; i < dev.holyalt.pocketsun.mars.Galilean.NAMES.size(); i++) event.register(Mars.id(dev.holyalt.pocketsun.mars.Galilean.NAMES.get(i)), new FarClient.Sky(2 + i));
         }
 
         /** Если стоит Ad Astra, марсианские блоки берут текстуры прямо из него. */
@@ -684,6 +685,7 @@ public final class MarsClient {
             event.registerBlockEntityRenderer(Mars.SEISMOGRAPH_ENTITY.get(), context -> new BaseRenderers.Needle());
             event.registerBlockEntityRenderer(Mars.STATION_ENTITY.get(), context -> new BaseRenderers.Station());
             event.registerBlockEntityRenderer(Mars.CARGO_ENTITY.get(), context -> new BaseRenderers.Port());
+            event.registerBlockEntityRenderer(Mars.PROBE_ENTITY.get(), context -> new BaseRenderers.Probe());
         }
 
         @SubscribeEvent
@@ -693,6 +695,8 @@ public final class MarsClient {
             event.register(BaseRenderers.CUPS);
             event.register(BaseRenderers.VANE);
             event.register(BaseRenderers.DRONE);
+            event.register(BaseRenderers.PROBE);
+            event.register(BaseRenderers.TUBE);
             event.register(BaseRenderers.NOSE);
         }
     }

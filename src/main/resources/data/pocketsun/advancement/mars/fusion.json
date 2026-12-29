@@ -1,0 +1,16 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:fusion_reactor"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.fusion"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.fusion.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": false,
+ "parent": "pocketsun:mars/galilean"
+}

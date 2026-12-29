@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PBP",
+  "DFD",
+  "PBP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:solar_steel_plate"
+  },
+  "B": {
+   "item": "minecraft:piston"
+  },
+  "D": {
+   "item": "minecraft:diamond"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  }
+ },
+ "result": {
+  "id": "pocketsun:diamond_press",
+  "count": 1
+ }
+}

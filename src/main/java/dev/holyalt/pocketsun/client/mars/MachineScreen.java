@@ -40,6 +40,13 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             case WIND -> 0xFFD8ECF8;
             case FORGE -> 0xFFFFC040;
             case CLIMATE -> 0xFF70F0B8;
+            case SCOOP, SEPARATOR -> 0xFFE8B070;
+            case HPRESS -> 0xFFB8C8FF;
+            case CRYOSTAT -> 0xFF90E8FF;
+            case PLASMA -> 0xFFC070FF;
+            case SYNTH, FUSION -> 0xFF70FFE0;
+            case LASER -> 0xFFFF5068;
+            case SCOPE -> 0xFFFFE0A0;
             default -> 0xFF58D0F4;
         };
     }
@@ -60,14 +67,14 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         float cx = x + 74, cy = y + 44, r = 21, value = done;
         String centre = Math.round(done * 100) + "%";
         switch (kind) {
-            case COMPRESSOR, ACID -> {
+            case COMPRESSOR, ACID, SCOOP -> {
                 cx = x + 82;
                 cy = y + 48;
                 r = 17;
                 MarsUi.flow(g, x + 61, cy, x + 65, cy, tone, on, t);
                 MarsUi.flow(g, x + 99, cy, x + 103, cy, tone, on, t);
             }
-            case REFINERY, SABATIER, PACKER, FORGE -> {
+            case REFINERY, SABATIER, PACKER, FORGE, HPRESS, CRYOSTAT -> {
                 cx = x + 79;
                 cy = y + 48;
                 r = 18;
@@ -88,6 +95,40 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 MarsUi.flow(g, x + 69, y + 54, x + 82, y + 50, tone, on, t);
                 value = MenuMotion.smooth("air", Math.min(1, progress / 3600f), 0.8f);
                 centre = menu.data.get(4) > 0 && on ? menu.data.get(5) == 1 ? "O₂" : "!" : "0";
+            }
+            case SEPARATOR -> {
+                cx = x + 79;
+                cy = y + 48;
+                r = 17;
+                MarsUi.flow(g, x + 53, cy, x + 61, cy, tone, on, t);
+                for (int i = -1; i < 2; i++) MarsUi.flow(g, x + 97, cy + i * 6, x + 103, cy + i * 18, tone, on, t);
+            }
+            case PLASMA, SYNTH -> {
+                cx = x + 76;
+                cy = y + 46;
+                for (int i = -1; i < 2; i++) MarsUi.flow(g, x + 43, y + 48 + i * 18, x + 54, cy + i * 7, tone, on, t);
+                MarsUi.flow(g, x + 98, cy, x + 107, cy, tone, on, t);
+            }
+            case FUSION -> {
+                cx = x + 96;
+                cy = y + 46;
+                MarsUi.flow(g, x + 47, y + 37, x + 74, y + 43, tone, on, t);
+                MarsUi.flow(g, x + 47, y + 58, x + 74, y + 51, tone, on, t);
+                centre = on ? "+" + rate : "0";
+            }
+            case LASER -> {
+                cx = x + 76;
+                cy = y + 46;
+                MarsUi.flow(g, x + 47, cy, x + 54, cy, tone, on, t);
+                MarsUi.flow(g, x + 98, cy, x + 107, cy, tone, on, t);
+            }
+            case SCOPE -> {
+                cx = x + 100;
+                cy = y + 42;
+                r = 18;
+                on = menu.data.get(5) == 1;
+                value = MenuMotion.smooth("saturn", menu.data.get(4) / 4f, 0.85f);
+                centre = menu.data.get(4) + "/4";
             }
             case DRILL -> {
                 cx = x + 62;
@@ -122,6 +163,9 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         if (on) switch (kind) {
             case COMBUSTION, SABATIER, REFINERY, SOLAR -> MarsUi.motes(g, cx, cy, r * 0.8f, 0, -1, tone, 7, t);
             case ACID, LAMP, PACKER, COMPRESSOR, DRILL -> MarsUi.motes(g, cx, cy, r * 0.8f, 0, 1, tone, 6, t);
+            case SCOOP -> MarsUi.motes(g, cx, cy, r, 0, -1, tone, 9, t);
+            case PLASMA, SYNTH, FUSION -> MarsUi.motes(g, cx, cy, r * 1.2f, 0, -1, tone, 12, t * 1.6f);
+            case LASER -> MarsUi.motes(g, cx, cy, r, 0, 1, tone, 14, t * 2.4f);
             case WIND -> MarsUi.motes(g, cx, cy, 44, 1, 0, tone, 11, t * (1 + rate / 30f));
             case COOLER -> MarsUi.motes(g, cx, cy, r * 1.6f, 0, 1, 0xFFE4FBFF, 10, t * 0.6f);
             default -> MarsUi.motes(g, cx, cy, r * 0.8f, 1, 0, tone, 5, t);
@@ -130,6 +174,20 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         if (kind == Machine.Kind.SABATIER) Glass.bar(g, x + 101, y + 62, 24, 4, MenuMotion.smooth("water", menu.data.get(4) / 8000f, 0.8f), 0xFF4C9CF0);
         for (Slot slot : menu.slots) MarsUi.slot(g, x + slot.x, y + slot.y);
         Glass.write(g, Glass.small(Component.literal(font.plainSubstrByWidth(status(kind), 150))), x + 14, y + 71, kind == Machine.Kind.OXYGEN && menu.data.get(4) > 0 ? menu.data.get(5) == 1 ? Glass.GREEN : Glass.RED : 0xFFB4C4D2);
+    }
+
+    private dev.holyalt.pocketsun.client.Glass.Button look;
+
+    @Override
+    protected void init() {
+        super.init();
+        if (menu.machine.kind == Machine.Kind.SCOPE) look = addRenderableWidget(new dev.holyalt.pocketsun.client.Glass.Button(leftPos + 50, topPos + 62, 86, 15, Component.translatable("pocketsun.scope.look"), 0xFFFFE0A0, () -> minecraft.setScreen(new TelescopeScreen(menu))));
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (look != null) look.active = menu.data.get(5) == 1 && menu.data.get(4) < 4;
     }
 
     private String status(Machine.Kind kind) {
@@ -147,6 +205,9 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         if (kind == Machine.Kind.COOLER) return rate == 0 ? Component.translatable("pocketsun.cooler.off").getString() : Component.translatable("pocketsun.cooler.on", rate, dev.holyalt.pocketsun.mars.Heat.REACH).getString();
         if (kind == Machine.Kind.FORGE) return Component.translatable(menu.data.get(5) > rate ? "pocketsun.forge.cold" : "pocketsun.forge.heat", rate, menu.data.get(5) > rate ? menu.data.get(5) : menu.data.get(4)).getString();
         if (kind == Machine.Kind.CLIMATE) return Component.translatable("pocketsun.climate." + (rate > 0 ? 0 : menu.data.get(5) == 1 ? 6 : menu.data.get(5)), menu.data.get(4)).getString();
+        if (kind == Machine.Kind.SCOOP && menu.data.get(5) > 1) return Component.translatable("pocketsun.scoop." + menu.data.get(5)).getString();
+        if (kind == Machine.Kind.LASER) return Component.translatable("pocketsun.laser." + Math.max(1, menu.data.get(5)), menu.data.get(4), rate).getString();
+        if (kind == Machine.Kind.SCOPE) return Component.translatable("pocketsun.scope." + (menu.data.get(4) >= 4 ? 0 : Math.max(1, menu.data.get(5)))).getString();
         if (kind == Machine.Kind.BATTERY) return (rate > 0 ? "+" : "") + rate + " FE/t";
         return (kind.generator() ? "+" : "−") + rate + " FE/t";
     }

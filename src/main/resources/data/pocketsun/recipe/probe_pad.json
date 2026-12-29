@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "MRM",
+  "PLP"
+ ],
+ "key": {
+  "M": {
+   "item": "pocketsun:magnet_ingot"
+  },
+  "R": {
+   "item": "minecraft:redstone_block"
+  },
+  "P": {
+   "item": "pocketsun:galilean_plate"
+  },
+  "L": {
+   "item": "pocketsun:launch_pad"
+  }
+ },
+ "result": {
+  "id": "pocketsun:probe_pad",
+  "count": 1
+ }
+}

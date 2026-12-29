@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PGP",
+  "CFC",
+  "PLP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:solar_steel_plate"
+  },
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  },
+  "C": {
+   "item": "pocketsun:cooler"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "L": {
+   "item": "pocketsun:platinum_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:cryostat",
+  "count": 1
+ }
+}

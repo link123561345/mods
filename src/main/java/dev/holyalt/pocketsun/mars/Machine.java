@@ -57,7 +57,23 @@ public class Machine extends BaseEntityBlock {
         /** Солнечная кузница: вместо заряда у неё жар в градусах. */
         FORGE(3500),
         /** Климат-модуль: греет или студит подземную комнату на Меркурии. */
-        CLIMATE(40000);
+        CLIMATE(40000),
+        /** Газозаборник: качает атмосферу Юпитера в баллоны. */
+        SCOOP(20000),
+        /** Разделитель: водород, аммиак и гелий-3 из одного баллона. */
+        SEPARATOR(20000),
+        /** Алмазный пресс: водород под миллионами атмосфер становится металлом. */
+        HPRESS(30000),
+        CRYOSTAT(20000),
+        /** Плазменная печь: сплавы спутников, вместо угля водород. */
+        PLASMA(80000),
+        /** Синтезатор топлива нового поколения. */
+        SYNTH(80000),
+        /** Термоядерный реактор на гелии-3. */
+        FUSION(400000),
+        LASER(120000),
+        /** Телескоп: энергия и криожидкость уходят на наблюдения. */
+        SCOPE(80000);
 
         public final int capacity;
 
@@ -67,11 +83,11 @@ public class Machine extends BaseEntityBlock {
 
         /** Меню передаёт числа до 32767, поэтому заряд аккумулятора идёт в крупных единицах. */
         public int unit() {
-            return this == BATTERY ? 20 : 1;
+            return this == BATTERY || capacity > 32000 ? 20 : 1;
         }
 
         public boolean generator() {
-            return this == SOLAR || this == COMBUSTION || this == WIND || this == THERMO;
+            return this == SOLAR || this == COMBUSTION || this == WIND || this == THERMO || this == FUSION;
         }
     }
 
@@ -200,6 +216,27 @@ public class Machine extends BaseEntityBlock {
                 if (random.nextInt(8) == 0) level.playLocalSound(pos, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS, 0.5f, 0.7f, false);
             }
             case THERMO -> level.addParticle(ParticleTypes.ELECTRIC_SPARK, pos.getX() + random.nextDouble(), pos.getY() + 1.02, pos.getZ() + random.nextDouble(), 0, 0.02, 0);
+            case SCOOP -> {
+                for (int i = 0; i < 2; i++) level.addParticle(ParticleTypes.CLOUD, pos.getX() + 0.5 + random.nextGaussian() * 1.4, pos.getY() - 0.3 - random.nextDouble(), pos.getZ() + 0.5 + random.nextGaussian() * 1.4, 0, 0.09, 0);
+                if (random.nextInt(9) == 0) level.playLocalSound(pos, SoundEvents.ELYTRA_FLYING, SoundSource.BLOCKS, 0.10f, 1.5f, false);
+            }
+            case SEPARATOR -> level.addParticle(random.nextBoolean() ? ParticleTypes.SNOWFLAKE : ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 0, 0.05, 0);
+            case HPRESS -> {
+                level.addParticle(ParticleTypes.ELECTRIC_SPARK, x, pos.getY() + 0.5, z, 0, 0.06, 0);
+                if (random.nextInt(5) == 0) level.playLocalSound(pos, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.35f, 0.4f, false);
+            }
+            case CRYOSTAT -> level.addParticle(ParticleTypes.SNOWFLAKE, x, pos.getY() + 0.6, z, front.getStepX() * 0.03, -0.02, front.getStepZ() * 0.03);
+            case PLASMA, SYNTH -> {
+                level.addParticle(kind == Kind.PLASMA ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.END_ROD, x, pos.getY() + 0.45 + random.nextDouble() * 0.2, z, 0, 0.02, 0);
+                if (random.nextInt(8) == 0) level.playLocalSound(pos, SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS, 0.6f, 1.5f, false);
+            }
+            case FUSION -> {
+                for (int i = 0; i < 3; i++) {
+                    double a = random.nextDouble() * Math.PI * 2;
+                    level.addParticle(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5 + Math.cos(a) * 0.75, pos.getY() + 0.5, pos.getZ() + 0.5 + Math.sin(a) * 0.75, -Math.sin(a) * 0.4, 0, Math.cos(a) * 0.4);
+                }
+                if (random.nextInt(10) == 0) level.playLocalSound(pos, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.8f, 0.6f, false);
+            }
             case REFINERY -> level.addParticle(ParticleTypes.WITCH, x, pos.getY() + 0.5, z, 0, 0.05, 0);
             default -> {
             }
@@ -233,6 +270,7 @@ public class Machine extends BaseEntityBlock {
         if (in.is(Mars.TUNGSTEN.get())) return new ItemStack(Mars.TUNGSTEN_PLATE.get());
         if (in.is(Mars.REFRACTORY.get())) return new ItemStack(Mars.REFRACTORY_PLATE.get());
         if (in.is(Mars.SOLAR_STEEL.get())) return new ItemStack(Mars.SOLAR_PLATE.get());
+        if (in.is(Mars.GALILEAN.get())) return new ItemStack(Mars.GALILEAN_PLATE.get());
         return ItemStack.EMPTY;
     }
 
@@ -249,8 +287,8 @@ public class Machine extends BaseEntityBlock {
         public static final int DATA = 6;
         public final Kind kind;
         public final Cell energy;
-        /** 0 и 1 - вход, 2 - выход. */
-        public final ItemStackHandler items = new ItemStackHandler(3) {
+        /** 0 и 1 - вход, 2 - выход. 3 и 4: третий вход или ещё два выхода у газовых станков. */
+        public final ItemStackHandler items = new ItemStackHandler(5) {
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
@@ -280,7 +318,7 @@ public class Machine extends BaseEntityBlock {
 
             @Override
             public ItemStack extractItem(int slot, int amount, boolean simulate) {
-                return slot == 2 || !accepts(slot, items.getStackInSlot(slot)) ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
+                return slot < items.getSlots() && (slot == 2 || !accepts(slot, items.getStackInSlot(slot))) ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
             }
 
             @Override
@@ -309,7 +347,7 @@ public class Machine extends BaseEntityBlock {
                     case 2 -> kind == Kind.THERMO ? sides[1] : total;
                     case 3 -> rate;
                     case 4 -> kind == Kind.SABATIER ? tank.getFluidAmount() : cells;
-                    default -> kind == Kind.FORGE || kind == Kind.CLIMATE ? need : kind == Kind.SABATIER || kind == Kind.ACID ? intake ? 1 : 0 : sealed ? 1 : 0;
+                    default -> kind == Kind.FORGE || kind == Kind.CLIMATE || kind == Kind.SCOOP || kind == Kind.LASER || kind == Kind.SCOPE ? need : kind == Kind.SABATIER || kind == Kind.ACID ? intake ? 1 : 0 : sealed ? 1 : 0;
                 };
             }
 
@@ -326,7 +364,7 @@ public class Machine extends BaseEntityBlock {
         public Entity(BlockPos pos, BlockState state) {
             super(Mars.MACHINE_ENTITY.get(), pos, state);
             kind = state.getBlock() instanceof Machine machine ? machine.kind : Kind.OXYGEN;
-            energy = new Cell(kind.capacity, kind.generator() ? 0 : 400, kind.generator() || kind == Kind.BATTERY ? 200 : 0);
+            energy = new Cell(kind.capacity, kind.generator() ? 0 : kind.capacity > 60000 ? 1000 : 400, kind == Kind.FUSION ? 1000 : kind.generator() || kind == Kind.BATTERY ? 200 : 0);
         }
 
         /** Сколько энергии станок даёт или берёт за тик. */
@@ -349,6 +387,12 @@ public class Machine extends BaseEntityBlock {
                 case PACKER -> slot == 0 && (stack.is(Mars.DEIMOS_CRYSTAL.get()) || stack.is(Mars.VENUS_CRYSTAL.get()) || stack.is(Mars.MAGNESIUM.get())) || slot == 1 && stack.is(Mars.EMPTY_ROD.get());
                 case ACID -> slot == 0 && stack.is(Items.GLASS_BOTTLE);
                 case FORGE -> slot < 2 && MELTS.stream().anyMatch(m -> stack.is((slot == 0 ? m.a : m.b).get().asItem()));
+                case SCOOP -> slot == 0 && stack.is(Mars.CYLINDER.get());
+                case SEPARATOR -> slot == 0 && stack.is(Mars.JOVIAN_GAS.get());
+                case HPRESS -> slot == 0 && stack.is(Mars.HYDROGEN.get()) || slot == 1 && stack.is(Items.DIAMOND);
+                case CRYOSTAT, PLASMA, SYNTH -> Jovian.uses(kind, slot, stack);
+                case FUSION -> slot == 0 && stack.is(Mars.HELIUM3.get()) || slot == 1 && stack.is(Mars.HYDROGEN.get());
+                case LASER, SCOPE -> slot == 0 && stack.is(Mars.CRYOFLUID.get());
                 case SOLAR, BATTERY, LAMP, DRILL, WIND, THERMO, COOLER, CLIMATE -> false;
             };
         }
@@ -392,6 +436,13 @@ public class Machine extends BaseEntityBlock {
                 case ACID -> entity.condense((ServerLevel) level, pos);
                 case FORGE -> entity.melt((ServerLevel) level, pos);
                 case CLIMATE -> entity.condition((ServerLevel) level, pos);
+                case SCOOP -> entity.scoop((ServerLevel) level, pos);
+                case SEPARATOR -> entity.separate();
+                case HPRESS -> entity.squeeze();
+                case CRYOSTAT, PLASMA, SYNTH -> entity.process();
+                case FUSION -> entity.fuse();
+                case LASER -> entity.lase((ServerLevel) level, pos);
+                case SCOPE -> entity.watch((ServerLevel) level, pos);
             };
             if (entity.kind.generator() || entity.kind == Kind.BATTERY) entity.share(level, pos);
             if (level.getGameTime() % 20 == 0) level.updateNeighbourForOutputSignal(pos, state.getBlock());
@@ -464,6 +515,7 @@ public class Machine extends BaseEntityBlock {
             MarsData data = MarsData.get(level.getServer());
             if (Venus.here(level)) return new double[]{15, 20, 36, 72, 24}[Math.max(0, Math.min(4, data.venusWeather - Venus.CALM))] * (1 + Math.max(-0.35, Math.min(0.9, (y - 68) / 65.0)));
             if (level.dimension() == Mars.LEVEL) return data.storm > 0 ? 34 : 3 + data.terra * 0.07;
+            if (Jupiter.here(level)) return Jovian.breeze(level);
             if (Space.harsh(level)) return 0;
             return level.isThundering() ? 26 : level.isRaining() ? 16 : 9;
         }
@@ -591,7 +643,7 @@ public class Machine extends BaseEntityBlock {
                 if (Venus.here(level)) rate /= third ? 2 : 4;
                 // дальше от Солнца света меньше
                 if (Belt.here(level)) rate /= 2;
-                if (Jupiter.here(level)) rate /= 5;
+                if (Jupiter.here(level) || Galilean.here(level)) rate /= Galilean.world(level) == 0 ? 2 : 5;
             }
             energy.set(energy.getEnergyStored() + rate);
             return rate > 0;
@@ -670,6 +722,139 @@ public class Machine extends BaseEntityBlock {
             return true;
         }
 
+        // ------------------------------------------------------------------ станки Юпитера
+
+        /** Газозаборник: рядом должен быть открытый воздух Юпитера. В смерч качает втрое быстрее. need: 1 - работает, 2 - не Юпитер, 3 - нет воздуха рядом. */
+        private boolean scoop(ServerLevel level, BlockPos pos) {
+            if (level.getGameTime() % 20 == 0 || need == 0) {
+                need = Jupiter.here(level) ? 3 : 2;
+                if (need == 3) for (Direction side : Direction.values()) if (level.getBlockState(pos.relative(side)).isAir() && !Oxygen.sealed(level, pos.relative(side))) need = 1;
+            }
+            boolean storm = MarsData.get(level.getServer()).jupiterLeft > 0, lit = false;
+            for (int i = 0; i < (storm ? 3 : 1); i++) lit = work(need == 1 && !items.getStackInSlot(0).isEmpty() ? new ItemStack(Mars.JOVIAN_GAS.get()) : ItemStack.EMPTY, 160, 40, () -> items.extractItem(0, 1, false));
+            return lit;
+        }
+
+        /** Из каждого баллона выходит водород, из каждого второго ещё аммиак, из каждого третьего гелий-3. */
+        private boolean separate() {
+            ItemStack[] made = {new ItemStack(Mars.HYDROGEN.get(), 2), wear % 2 == 1 ? new ItemStack(Mars.AMMONIA.get()) : ItemStack.EMPTY, wear % 3 == 2 ? new ItemStack(Mars.HELIUM3.get()) : ItemStack.EMPTY};
+            boolean ready = !items.getStackInSlot(0).isEmpty();
+            for (int i = 0; i < 3; i++) if (!made[i].isEmpty()) {
+                ItemStack there = items.getStackInSlot(2 + i);
+                ready &= there.isEmpty() || there.is(made[i].getItem()) && there.getCount() + made[i].getCount() <= there.getMaxStackSize();
+            }
+            return spend(ready, 160, 80, () -> {
+                items.extractItem(0, 1, false);
+                for (int i = 0; i < 3; i++) if (!made[i].isEmpty()) items.setStackInSlot(2 + i, made[i].copyWithCount(made[i].getCount() + items.getStackInSlot(2 + i).getCount()));
+                wear = (wear + 1) % 6;
+            });
+        }
+
+        /** Четыре баллона водорода сжимаются в каплю металла. Алмазных наковален хватает на восемь раз. */
+        private boolean squeeze() {
+            ItemStack there = items.getStackInSlot(2);
+            boolean ready = items.getStackInSlot(0).getCount() >= 4 && (wear > 0 || !items.getStackInSlot(1).isEmpty()) && there.getCount() < 64;
+            return spend(ready, 320, 120, () -> {
+                items.extractItem(0, 4, false);
+                if (wear <= 0) {
+                    items.extractItem(1, 1, false);
+                    wear = 8;
+                }
+                wear--;
+                items.setStackInSlot(2, new ItemStack(Mars.METALLIC_HYDROGEN.get(), items.getStackInSlot(2).getCount() + 1));
+            });
+        }
+
+        /** Станки с рецептами из общего списка. */
+        private boolean process() {
+            Jovian.Process made = Jovian.find(kind, items.getStackInSlot(0), items.getStackInSlot(1), items.getStackInSlot(3));
+            ItemStack there = items.getStackInSlot(2);
+            boolean ready = made != null && (there.isEmpty() || there.is(made.out().get().asItem()) && there.getCount() + made.count() <= there.getMaxStackSize());
+            return spend(ready, made == null ? 200 : made.time(), made == null ? 0 : made.cost(), () -> {
+                items.extractItem(0, made.na(), false);
+                if (made.b() != null) items.extractItem(1, made.nb(), false);
+                if (made.c() != null) items.extractItem(3, made.nc(), false);
+                items.setStackInSlot(2, new ItemStack(made.out().get(), items.getStackInSlot(2).getCount() + made.count()));
+            });
+        }
+
+        /** Один шаг работы: ток, полоса, в конце результат. */
+        private boolean spend(boolean ready, int time, int cost, Runnable done) {
+            total = time;
+            rate = ready ? cost : 0;
+            if (!ready) {
+                progress = 0;
+                return false;
+            }
+            if (energy.getEnergyStored() < cost) return false;
+            energy.set(energy.getEnergyStored() - cost);
+            if (++progress >= time) {
+                progress = 0;
+                done.run();
+            }
+            return true;
+        }
+
+        /** Реактор: баллон гелия-3 и баллон водорода горят две минуты. */
+        private boolean fuse() {
+            rate = 0;
+            if (progress <= 0 && energy.getEnergyStored() < kind.capacity && !items.getStackInSlot(0).isEmpty() && !items.getStackInSlot(1).isEmpty()) {
+                items.extractItem(0, 1, false);
+                items.extractItem(1, 1, false);
+                total = progress = 2400;
+            }
+            if (progress <= 0) return false;
+            progress--;
+            rate = 480;
+            energy.set(energy.getEnergyStored() + rate);
+            return true;
+        }
+
+        /** Лазерный бур: need 1 - работает, 2 - не Юпитер, 3 - нет линз, 4 - луч упирается, 5 - нет криожидкости. */
+        private boolean lase(ServerLevel level, BlockPos pos) {
+            if (level.getGameTime() % 20 == 0 || need == 0) {
+                cells = Jovian.lenses(level, pos);
+                need = !Jupiter.here(level) ? 2 : cells == 0 ? 3 : !Jovian.clear(level, pos.below(cells)) ? 4 : 1;
+            }
+            // готовое сам кладёт в соседний сундук
+            ItemStack out = items.getStackInSlot(2);
+            if (!out.isEmpty() && level.getGameTime() % 10 == 0) for (Direction side : Direction.values()) {
+                var chest = level.getCapability(Capabilities.ItemHandler.BLOCK, pos.relative(side), side.getOpposite());
+                if (chest != null && !(level.getBlockEntity(pos.relative(side)) instanceof Entity)) out = net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(chest, out.copy(), false);
+                items.setStackInSlot(2, out);
+            }
+            boolean cold = wear > 0 || !items.getStackInSlot(0).isEmpty();
+            if (need == 1 && !cold) need = 5;
+            else if (need == 5 && cold) need = 1;
+            boolean lit = spend(need == 1 && items.getStackInSlot(2).isEmpty(), 760 - 80 * cells, 100 + 50 * cells, () -> {
+                if (wear <= 0) {
+                    items.extractItem(0, 1, false);
+                    wear = 6;
+                }
+                wear--;
+                items.setStackInSlot(2, Jovian.loot(level.random, cells));
+                for (Player player : level.players()) if (player.blockPosition().closerThan(pos, 24) && player instanceof ServerPlayer near) MarsEvents.award(near, items.getStackInSlot(2).is(Mars.CORE_FRAGMENT.get()) ? "core_fragment" : "laser");
+            });
+            if (lit && level.getGameTime() % 40 == 0) level.playSound(null, pos, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 1.4f, 0.5f);
+            return lit;
+        }
+
+        /** Тратит всё нужное на наблюдение, если можно наблюдать прямо сейчас. */
+        boolean observe(ServerLevel level) {
+            if (Observatory.ready(level, worldPosition, energy.getEnergyStored(), !items.getStackInSlot(0).isEmpty()) != 1) return false;
+            energy.set(energy.getEnergyStored() - Observatory.POWER);
+            items.extractItem(0, 1, false);
+            return true;
+        }
+
+        /** Телескоп: need говорит, что мешает наблюдать (1 - всё готово). */
+        private boolean watch(ServerLevel level, BlockPos pos) {
+            rate = 0;
+            if (level.getGameTime() % 20 == 0 || need == 0) need = Observatory.ready(level, pos, energy.getEnergyStored(), !items.getStackInSlot(0).isEmpty());
+            cells = MarsData.get(level.getServer()).saturn;
+            return need == 1;
+        }
+
         /** Какой жар нужен тому, что лежит в кузнице; у климат-модуля - почему он стоит. */
         private int need;
 
@@ -745,7 +930,7 @@ public class Machine extends BaseEntityBlock {
                     continue;
                 }
                 IEnergyStorage other = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos.relative(side), side.getOpposite());
-                if (other != null && other.canReceive()) energy.set(energy.getEnergyStored() - other.receiveEnergy(Math.min(200, energy.getEnergyStored()), false));
+                if (other != null && other.canReceive()) energy.set(energy.getEnergyStored() - other.receiveEnergy(Math.min(kind == Kind.FUSION ? 1000 : 200, energy.getEnergyStored()), false));
             }
             if (level.getGameTime() % 40 == 0) setChanged();
         }
@@ -775,10 +960,8 @@ public class Machine extends BaseEntityBlock {
             tag.putInt("progress", progress);
             tag.putInt("total", total);
             tag.putInt("jam", jam);
-            if (kind == Kind.SABATIER) {
-                tag.put("tank", tank.writeToNBT(registries, new CompoundTag()));
-                tag.putInt("wear", wear);
-            }
+            if (kind == Kind.SABATIER) tag.put("tank", tank.writeToNBT(registries, new CompoundTag()));
+            tag.putInt("wear", wear);
             tag.put("items", items.serializeNBT(registries));
         }
 

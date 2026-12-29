@@ -1,0 +1,16 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:galilean_ingot"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.galilean"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.galilean.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": false,
+ "parent": "pocketsun:mars/io"
+}

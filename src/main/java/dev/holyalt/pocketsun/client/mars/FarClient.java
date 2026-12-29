@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.holyalt.pocketsun.client.SunShaders;
 import dev.holyalt.pocketsun.mars.Belt;
+import dev.holyalt.pocketsun.mars.Galilean;
 import dev.holyalt.pocketsun.mars.Jupiter;
 import dev.holyalt.pocketsun.mars.MarsNetwork;
 import dev.holyalt.pocketsun.mars.Radiation;
@@ -23,7 +24,7 @@ import org.joml.Vector3f;
 /** Пояс астероидов и Юпитер глазами игрока. */
 final class FarClient {
     static boolean here(Minecraft mc) {
-        return mc.level != null && (Belt.here(mc.level) || Jupiter.here(mc.level));
+        return mc.level != null && (Belt.here(mc.level) || Jupiter.here(mc.level) || Galilean.here(mc.level));
     }
 
     /** Приборы Юпитера: защита, температура и давление. В поясе радиации нет, поэтому прибор один - расстояние до ракеты. */
@@ -41,6 +42,12 @@ final class FarClient {
             return;
         }
         long tick = mc.level.getGameTime();
+        // без радиации, на Церере и Каллисто, остаётся один термометр
+        boolean solid = Galilean.here(mc.level);
+        if (solid && status.shield() < 0) {
+            g.drawString(mc.font, status.terra() + " °C", x, y, 0xFFB8D8F0);
+            return;
+        }
         int left = Math.max(0, status.shield()) / 20, pressure = status.mirrors();
         float k = MenuMotion.smooth("jupiter_suit", status.shield() / (float) Radiation.FULL, 0.92f);
         boolean deep = mc.player.getY() < Jupiter.DEEP + 20;
@@ -50,15 +57,19 @@ final class FarClient {
         String time = String.format("%d:%02d", left / 60, left % 60);
         g.drawString(mc.font, time, x + (44 - mc.font.width(time)) / 2, y + 8, tone);
         g.drawString(mc.font, (status.terra() > 0 ? "+" : "") + status.terra() + " °C", x, y + 20, 0xFFB8D8F0);
-        g.drawString(mc.font, pressure + " " + I18n.get("pocketsun.jupiter.atm"), x, y + 31, deep && tick / 5 % 2 == 0 ? 0xFFFF5040 : pressure > 4 ? 0xFFFFB060 : 0xFF9CF0B0);
+        if (!solid) g.drawString(mc.font, pressure + " " + I18n.get("pocketsun.jupiter.atm"), x, y + 31, deep && tick / 5 % 2 == 0 ? 0xFFFF5040 : pressure > 4 ? 0xFFFFB060 : 0xFF9CF0B0);
     }
 
     static class Sky extends DimensionSpecialEffects {
         private final boolean jupiter;
+        private final int world;
+        private float near;
 
-        Sky(boolean jupiter) {
+        /** 0 - пояс, 1 - Юпитер, дальше Церера и четыре спутника. */
+        Sky(int world) {
             super(Float.NaN, true, SkyType.NORMAL, false, false);
-            this.jupiter = jupiter;
+            jupiter = world == 1;
+            this.world = world;
         }
 
         @Override
@@ -99,7 +110,10 @@ final class FarClient {
             shader.safeGetUniform("ViewMat").set(view);
             shader.safeGetUniform("Time").set((level.getGameTime() % 240000 + partial) / 20);
             // куда смотрим, вспышка молнии; место камеры сдвигает облака под ногами
-            shader.safeGetUniform("Look").set(jupiter ? 1f : 0f, Math.max(0, level.getSkyFlashTime() - partial) > 0 ? 1f : 0f, 0f, 0f);
+            // красная буря подходит и отступает плавно
+            float aim = jupiter && MarsClient.status() != null ? MarsClient.status().storm() ? 1 : MarsClient.status().weather() == 1 ? 0.35f : 0 : 0;
+            near += (aim - near) * 0.004f;
+            shader.safeGetUniform("Look").set((float) world, Math.max(0, level.getSkyFlashTime() - partial) > 0 ? 1f : 0f, near, level.getTimeOfDay(partial));
             shader.safeGetUniform("Fire").set((float) at.x, (float) at.y, (float) at.z, 0f);
             RenderSystem.setShader(() -> shader);
             MarsClient.Sky.cube(255, 255, 255);
@@ -109,9 +123,10 @@ final class FarClient {
         @Override
         public void adjustLightmapColors(ClientLevel level, float partial, float darken, float flicker, float sky, int x, int y, Vector3f colors) {
             // Солнце здесь слабое: в поясе свет холодный и резкий, у Юпитера тёплый, отражённый облаками
-            float k = y / 15f, dim = jupiter ? 0.30f : 0.12f;
+            float k = y / 15f, dim = jupiter ? 0.30f : world > 1 ? 0.22f : 0.12f;
             float lamp = x / 15f, keep = 1 - k * dim * (1 - lamp);
             if (jupiter) colors.set(Math.min(1, colors.x * keep), colors.y * keep * (1 - 0.07f * k), colors.z * keep * (1 - 0.20f * k));
+            else if (world == 3) colors.set(Math.min(1, colors.x * keep * (1 + 0.05f * k)), colors.y * keep, colors.z * keep * (1 - 0.12f * k));
             else colors.set(colors.x * keep * (1 - 0.05f * k), colors.y * keep, Math.min(1, colors.z * keep * (1 + 0.04f * k)));
         }
     }

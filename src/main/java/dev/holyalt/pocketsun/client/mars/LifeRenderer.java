@@ -69,6 +69,7 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
     @Override
     protected void scale(T mob, PoseStack pose, float partial) {
         if (mob.isBaby()) pose.scale(0.5f, 0.5f, 0.5f);
+        if (name.equals("ice_tardigrade")) pose.scale(0.58f, 0.58f, 0.58f);
         // марсианин поднимается из саркофага
         if (mob instanceof Martian martian) pose.translate(0, 2.05f * (1 - rising(martian, partial)), 0);
         // червь поднимается из песка вместе с моделью
@@ -78,7 +79,7 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
     @Override
     protected float getFlipDegrees(T mob) {
         // эти умирают по-своему и на бок не падают
-        return name.equals("sand_worm") || name.equals("sentinel") || name.equals("shard_wisp") || name.equals("dust_ray") || name.equals("tardigrade") || name.equals("silicon_worm") ? 0 : name.equals("dust_crawler") || name.equals("rock_crab") ? 180 : 90;
+        return name.equals("sand_worm") || name.equals("sentinel") || name.equals("shard_wisp") || name.equals("dust_ray") || name.endsWith("tardigrade") || name.equals("silicon_worm") ? 0 : name.equals("dust_crawler") || name.equals("rock_crab") ? 180 : 90;
     }
 
     static class Model<T extends Mob> extends HierarchicalModel<T> {
@@ -591,8 +592,12 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
         }
     };
 
-    private static final Map<String, Supplier<LayerDefinition>> SHAPES = Map.of("martian", MobShapes::martian, "dust_crawler", MobShapes::dustCrawler, "sentinel", MobShapes::sentinel, "dust_ray", MobShapes::dustRay, "rust_hopper", MobShapes::rustHopper,
-            "rock_crab", MobShapes::rockCrab, "sand_worm", MobShapes::sandWorm, "shard_wisp", MobShapes::shardWisp, "tardigrade", MobShapes::tardigrade, "silicon_worm", MobShapes::siliconWorm);
+    private static final Map<String, Supplier<LayerDefinition>> SHAPES = new java.util.HashMap<>(Map.of("martian", MobShapes::martian, "dust_crawler", MobShapes::dustCrawler, "sentinel", MobShapes::sentinel, "dust_ray", MobShapes::dustRay, "rust_hopper", MobShapes::rustHopper,
+            "rock_crab", MobShapes::rockCrab, "sand_worm", MobShapes::sandWorm, "shard_wisp", MobShapes::shardWisp, "tardigrade", MobShapes::tardigrade, "silicon_worm", MobShapes::siliconWorm));
+
+    static {
+        SHAPES.put("ice_tardigrade", MobShapes::tardigrade);
+    }
 
     static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         SHAPES.forEach((name, shape) -> event.registerLayerDefinition(layer(name), shape));
@@ -611,6 +616,7 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
         LifeRenderer.<MarsLife.Crab>add(event, Mars.CRAB.get(), "rock_crab", 0.6f, CRAB);
         LifeRenderer.<MarsLife.Worm>add(event, Mars.WORM.get(), "sand_worm", 0, WORM);
         LifeRenderer.<Wild.Tardigrade>add(event, Mars.TARDIGRADE.get(), "tardigrade", 0.8f, TARDIGRADE);
+        LifeRenderer.<Wild.Tardigrade>add(event, Mars.ICE_TARDIGRADE.get(), "ice_tardigrade", 0.45f, TARDIGRADE);
         LifeRenderer.<Wild.SiliconWorm>add(event, Mars.SILICON_WORM.get(), "silicon_worm", 0.6f, SILICON);
         LifeRenderer.<MarsLife.Wisp>add(event, Mars.WISP.get(), "shard_wisp", 0.2f, WISP);
     }

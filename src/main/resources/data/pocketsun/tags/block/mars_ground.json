@@ -75,6 +75,26 @@
   "pocketsun:asteroid_metal",
   "pocketsun:platinum_ore",
   "pocketsun:belt_nickel_ore",
-  "pocketsun:belt_diamond_ore"
+  "pocketsun:belt_diamond_ore",
+  "pocketsun:ceres_rock",
+  "pocketsun:ceres_regolith",
+  "pocketsun:bright_salt",
+  "pocketsun:io_rock",
+  "pocketsun:red_sulfur",
+  "pocketsun:sulfur_frost",
+  "pocketsun:europa_ice",
+  "pocketsun:europa_red_ice",
+  "pocketsun:europa_rock",
+  "pocketsun:ganymede_rock",
+  "pocketsun:ganymede_dust",
+  "pocketsun:ganymede_ice",
+  "pocketsun:callisto_rock",
+  "pocketsun:callisto_dust",
+  "pocketsun:callisto_ice",
+  "pocketsun:osmium_ore",
+  "pocketsun:rhodium_ore",
+  "pocketsun:neodymium_ore",
+  "pocketsun:palladium_ore",
+  "pocketsun:cryo_moss"
  ]
 }

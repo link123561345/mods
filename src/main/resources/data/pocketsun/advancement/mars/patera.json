@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:io_rock"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.patera"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.patera.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/io"
+}

@@ -256,6 +256,17 @@
    ]
   },
   {
+   "name": "Body10",
+   "type": "float",
+   "count": 4,
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
    "name": "Belt",
    "type": "float",
    "count": 4,

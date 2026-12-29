@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:blasting",
+ "category": "misc",
+ "ingredient": {
+  "item": "pocketsun:raw_rhodium"
+ },
+ "result": {
+  "id": "pocketsun:rhodium_ingot"
+ },
+ "experience": 3,
+ "cookingtime": 100
+}

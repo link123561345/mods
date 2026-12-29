@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:rhodium_ore"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.europa_ocean"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.europa_ocean.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/europa"
+}

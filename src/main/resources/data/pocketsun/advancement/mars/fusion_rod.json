@@ -1,0 +1,16 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:fusion_rod"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.fusion_rod"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.fusion_rod.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": false,
+ "parent": "pocketsun:mars/saturn_crystal"
+}

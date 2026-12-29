@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "P P",
+  "PSP",
+  "CFC"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:solar_steel_plate"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  },
+  "C": {
+   "item": "pocketsun:copper_plate"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  }
+ },
+ "result": {
+  "id": "pocketsun:gas_scoop",
+  "count": 1
+ }
+}

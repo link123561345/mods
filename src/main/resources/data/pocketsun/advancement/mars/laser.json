@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:laser_drill"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.laser"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.laser.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/galilean"
+}

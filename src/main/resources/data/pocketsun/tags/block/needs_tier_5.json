@@ -6,6 +6,10 @@
   "pocketsun:stellar_block",
   "pocketsun:platinum_ore",
   "pocketsun:platinum_block",
-  "pocketsun:living_iron_ore"
+  "pocketsun:living_iron_ore",
+  "pocketsun:osmium_ore",
+  "pocketsun:rhodium_ore",
+  "pocketsun:neodymium_ore",
+  "pocketsun:palladium_ore"
  ]
 }

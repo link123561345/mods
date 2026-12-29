@@ -37,6 +37,15 @@
   "pocketsun:belt_nickel_ore",
   "pocketsun:belt_diamond_ore",
   "pocketsun:living_iron_ore",
-  "pocketsun:platinum_block"
+  "pocketsun:platinum_block",
+  "pocketsun:osmium_ore",
+  "pocketsun:rhodium_ore",
+  "pocketsun:neodymium_ore",
+  "pocketsun:palladium_ore",
+  "pocketsun:galilean_block",
+  "pocketsun:jovium_block",
+  "pocketsun:jovian_plating",
+  "pocketsun:jovian_panel",
+  "pocketsun:focus_lens"
  ]
 }

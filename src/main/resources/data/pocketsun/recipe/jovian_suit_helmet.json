@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GJG",
+  "PHP",
+  " C "
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:galilean_ingot"
+  },
+  "J": {
+   "item": "pocketsun:jovium_ingot"
+  },
+  "P": {
+   "item": "pocketsun:palladium_ingot"
+  },
+  "H": {
+   "item": "pocketsun:refractory_suit_helmet"
+  },
+  "C": {
+   "item": "pocketsun:cryofluid_cell"
+  }
+ },
+ "result": {
+  "id": "pocketsun:jovian_suit_helmet",
+  "count": 1
+ }
+}

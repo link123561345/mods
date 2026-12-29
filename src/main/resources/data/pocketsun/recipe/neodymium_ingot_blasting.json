@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:blasting",
+ "category": "misc",
+ "ingredient": {
+  "item": "pocketsun:raw_neodymium"
+ },
+ "result": {
+  "id": "pocketsun:neodymium_ingot"
+ },
+ "experience": 3,
+ "cookingtime": 100
+}

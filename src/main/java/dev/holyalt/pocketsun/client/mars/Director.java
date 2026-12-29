@@ -123,7 +123,7 @@ public final class Director {
     /** Взлёт и посадка показываются всегда: внутри закрытой ракеты смотреть не на что. */
     private static void fly(Minecraft mc, MarsNetwork.Cut cut) {
         // посадка ждёт, пока появятся земля и сама ракета
-        if (cut.kind() == 8 && (!loaded(mc, new MarsNetwork.Cut(8, cut.pos(), 30, "")) || !(mc.level.getEntity(cut.a() / 10) instanceof Flight.Ship))) {
+        if (cut.kind() == 8 && (!loaded(mc, new MarsNetwork.Cut(8, cut.pos(), 30, "")) || !(mc.level.getEntity(cut.a() / 100) instanceof Flight.Ship))) {
             if (later != cut) patience = 160;
             later = cut;
             return;
@@ -167,7 +167,7 @@ public final class Director {
         if (mc.screen instanceof Frame) mc.setScreen(null);
         if (mc.player != null) mc.setCameraEntity(mc.player);
         // после взлёта сразу космос, и так до самой посадки
-        if (was != null && was.kind() == 7 && mc.level != null && mc.player != null) Voyage.begin(was.a() % 10);
+        if (was != null && was.kind() == 7 && mc.level != null && mc.player != null) Voyage.begin(was.a() % 100);
     }
 
     // ------------------------------------------------------------------ сборка ракеты
@@ -333,7 +333,7 @@ public final class Director {
                 Shots.body(0.25f, 0, -2 + 2 * k, time == 146);
             }
         } else if (scene.kind() == 7) {
-            var ship = mc.level.getEntity(scene.a() / 10);
+            var ship = mc.level.getEntity(scene.a() / 100);
             double up = ship == null ? 0 : ship.getY() - center.y;
             float k = Shots.ease(time / (float) length), roar = Mth.clamp((time - 30) / 16f, 0, 1) * Math.max(0.12f, 1 - (float) up / 70);
             if (time < 84) {
@@ -350,7 +350,7 @@ public final class Director {
                 Shots.body(0.5f, 0.55f, 5 - 5 * m, time == 84);
             }
         } else if (scene.kind() == 8) {
-            var ship = mc.level.getEntity(scene.a() / 10);
+            var ship = mc.level.getEntity(scene.a() / 100);
             double up = ship == null ? 0 : ship.getY() - center.y;
             float k = Shots.ease(time / (float) length), hit = time < Flight.DOWN - 6 ? 0 : 1 - (time - Flight.DOWN + 6) / 10f;
             if (time < 62) {

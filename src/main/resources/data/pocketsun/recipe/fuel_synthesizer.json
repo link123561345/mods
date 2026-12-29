@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PEP",
+  "SFS",
+  "PLP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:solar_steel_plate"
+  },
+  "E": {
+   "item": "pocketsun:empty_fuel_rod"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "L": {
+   "item": "pocketsun:platinum_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:fuel_synthesizer",
+  "count": 1
+ }
+}

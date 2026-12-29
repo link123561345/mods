@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "MCM",
+  "C C",
+  "MCM"
+ ],
+ "key": {
+  "M": {
+   "item": "pocketsun:magnet_ingot"
+  },
+  "C": {
+   "item": "pocketsun:copper_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:magnet_coil",
+  "count": 1
+ }
+}

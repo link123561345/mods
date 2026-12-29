@@ -56,15 +56,20 @@ public final class Rocket {
             List.of(need(Mars.SOLAR_PLATE, 24), need(Mars.FIN_4, 4), need(Mars.NOSE_4, 1)),
             List.of(need(Mars.CANISTER, 16), new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 32), need(Mars.FILTER_4, 4)),
             List.of(need(Mars.ENGINE_4, 2), need(Mars.TANK_4, 2), need(Mars.MAGNESIUM_ROD, 8)),
-            List.of(need(Mars.CORE_4, 1), need(Mars.STELLAR, 4), need(Mars.SOLAR_PLATING, 16)));
+            List.of(need(Mars.CORE_4, 1), need(Mars.STELLAR, 4), need(Mars.SOLAR_PLATING, 16)),
+            // пятый уровень: металлы спутников и термоядерные стержни с кристаллами Сатурна
+            List.of(need(Mars.GALILEAN_PLATE, 24), need(Mars.FIN_5, 4), need(Mars.NOSE_5, 1)),
+            List.of(need(Mars.CANISTER, 16), new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 32), need(Mars.FILTER_5, 4)),
+            List.of(need(Mars.ENGINE_5, 2), need(Mars.TANK_5, 2), need(Mars.FUSION_ROD, 8)),
+            List.of(need(Mars.CORE_5, 1), need(Mars.JOVIUM, 4), need(Mars.JOVIAN_PLATING, 16)));
     /** Сколько этапов занимает ракета первого уровня. */
     public static final int FIRST = 4;
     /** С какого этапа ракета второго и третьего уровня готова. */
-    public static final int SECOND = 8, THIRD = 12, FOURTH = 16;
+    public static final int SECOND = 8, THIRD = 12, FOURTH = 16, FIFTH = 20;
 
     /** Уровень готовой ракеты: недоделанное улучшение летать не мешает. */
     public static int tier(int stage) {
-        return stage >= FOURTH ? 4 : stage >= THIRD ? 3 : stage >= SECOND ? 2 : 1;
+        return stage >= FIFTH ? 5 : stage >= FOURTH ? 4 : stage >= THIRD ? 3 : stage >= SECOND ? 2 : 1;
     }
 
     /** Первый этап того уровня, который сейчас собирают (или последнего готового). */
@@ -234,6 +239,7 @@ public final class Rocket {
 
     /** Четвёртый уровень: светлая солнечная сталь, золотые пояса, ускорители во всю высоту и кольцо стёкол под носом. */
     private static BlockState fourth(int stage, int x, int h, int z, boolean landed) {
+        if (stage > FOURTH) return fifth(stage, x, h, z, landed);
         BlockState was = part(THIRD, x, h, z, landed), plate = Mars.SOLAR_PLATING.get().defaultBlockState(), star = Mars.STELLAR_BLOCK.get().defaultBlockState();
         double d = Math.sqrt(x * x + z * z);
         if (stage > 14 && Math.abs(x) == 3 && Math.abs(z) == 3 && h < 15) return h == 0 ? Mars.HEAT_TILES.get().defaultBlockState() : h == 1 || h == 14 || h == 8 ? star : plate;
@@ -245,6 +251,21 @@ public final class Rocket {
         if (was.is(Mars.HULL_GLASS.get())) return stage > 13 ? Mars.DIAMOND_GLASS.get().defaultBlockState() : was;
         if (was.is(Mars.REFRACTORY_BLOCK.get())) return Mars.SOLAR_BLOCK.get().defaultBlockState();
         return was.is(Mars.REFRACTORY_PLATING.get()) ? h % 4 == 0 ? Mars.SOLAR_PANEL_BLOCK.get().defaultBlockState() : plate : was;
+    }
+
+    /** Пятый уровень: тёмно-синий йовиевый корпус, бирюзовые жилы, кольцевой магнит у двигателей и острые кили. */
+    private static BlockState fifth(int stage, int x, int h, int z, boolean landed) {
+        BlockState was = part(FOURTH, x, h, z, landed), plate = Mars.JOVIAN_PLATING.get().defaultBlockState(), panel = Mars.JOVIAN_PANEL.get().defaultBlockState(), glow = Mars.JOVIUM_BLOCK.get().defaultBlockState();
+        double d = Math.sqrt(x * x + z * z);
+        // кольцо магнита стоит на киле между ускорителями
+        if (stage > 18 && (h == 5 || h == 6) && d > 4.2 && d <= 5.2 && !(x < 0 && Math.abs(z) < 3)) return h == 5 ? glow : panel;
+        if (was == null || was.isAir()) return was;
+        if (was.is(Mars.STELLAR_BLOCK.get())) return glow;
+        if (was.is(Mars.SOLAR_BLOCK.get())) return Mars.GALILEAN_BLOCK.get().defaultBlockState();
+        if (was.is(Mars.SOLAR_PANEL_BLOCK.get())) return panel;
+        if (h >= 17) return stage < FIFTH || was.is(Mars.DIAMOND_GLASS.get()) ? was : h == 20 ? panel : plate;
+        if (was.is(Mars.SOLAR_PLATING.get())) return Math.abs(x) == 3 && Math.abs(z) == 3 ? stage > 18 ? plate : was : (x == 0 || z == 0) && h % 3 == 0 && stage > 17 ? panel : plate;
+        return was;
     }
 
     /** Длина сцены сборки до последней детали. */

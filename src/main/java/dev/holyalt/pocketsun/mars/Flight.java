@@ -43,17 +43,28 @@ import net.neoforged.neoforge.network.PacketDistributor;
 @EventBusSubscriber(modid = "pocketsun")
 public final class Flight {
     /** Длина взлёта, перелёта и посадки в тиках. */
-    public static final int UP = 176, DOWN = 170, VENUS = 3, MERCURY = 4, BELT = 5, JUPITER = 6;
+    public static final int UP = 176, DOWN = 170, VENUS = 3, MERCURY = 4, BELT = 5, JUPITER = 6, CERES = 7, IO = 8, EUROPA = 9, GANYMEDE = 10, CALLISTO = 11;
     private static final int IGNITE = 46, HIGH = 130;
 
     /** Сколько тиков длится перелёт: до Венеры дорога дольше. */
     public static int way(int from, int to) {
-        return from == JUPITER || to == JUPITER ? 640 : from == BELT || to == BELT ? 560 : from >= VENUS || to >= VENUS ? 430 : 230;
+        if (orbit(from) || orbit(to) || asteroid(from) && asteroid(to)) return 340;
+        return from == JUPITER || to == JUPITER ? 640 : asteroid(from) || asteroid(to) ? 560 : from >= VENUS || to >= VENUS ? 430 : 230;
+    }
+
+    /** Спутники Юпитера: туда летают только с платформы и друг с друга. */
+    public static boolean orbit(int place) {
+        return place >= IO;
+    }
+
+    /** Камень в поясе или Церера, самый большой из них. */
+    public static boolean asteroid(int place) {
+        return place == BELT || place == CERES;
     }
 
     /** Дорога через пояс: пилот сам уводит ракету от камней. */
     public static boolean rocks(int from, int to) {
-        return from >= BELT || to >= BELT;
+        return asteroid(from) || asteroid(to);
     }
 
     /**
@@ -62,10 +73,14 @@ public final class Flight {
      */
     public static boolean route(int from, int to, int stage) {
         if (from == to) return false;
-        if (to == JUPITER) return from == BELT && stage >= Rocket.FOURTH;
-        if (from == JUPITER) return to == BELT;
-        if (from == BELT) return to == 0;
-        if (to == BELT) return from == 0 && stage >= Rocket.FOURTH;
+        if (from >= BELT || to >= BELT) {
+            if (stage < Rocket.FOURTH) return false;
+            // спутники и платформа - одна система, из неё домой ведёт только пояс
+            if (from >= JUPITER && from != CERES && to >= JUPITER && to != CERES) return true;
+            if (orbit(from) || orbit(to)) return false;
+            if (from == JUPITER || to == JUPITER) return asteroid(from) || asteroid(to);
+            return (from == 0 || asteroid(from)) && (to == 0 || asteroid(to));
+        }
         if (from == MERCURY || to == MERCURY) return from == VENUS && stage >= Rocket.THIRD || to == VENUS;
         return from != to && (to == VENUS ? from == 0 && stage >= Rocket.SECOND : from != VENUS || to == 0);
     }
@@ -78,24 +93,30 @@ public final class Flight {
     /** Сколько уйдёт на перелёт. Ракета третьего уровня тратит на треть меньше. */
     public static int spend(int from, int to, int stage) {
         // от Юпитера сразу на Марс летит только пустая ракета по вызову: дорога из двух частей
-        if (from >= BELT || to >= BELT) return spare(HOP, stage) * (Math.abs(from - to) > 1 && Math.max(from, to) == JUPITER ? 2 : 1);
+        if (orbit(from) || orbit(to)) return spare(NEAR, stage) + (to == 0 ? spare(HOP, stage) * 2 : 0);
+        if (asteroid(from) && asteroid(to)) return spare(NEAR, stage);
+        if (from >= BELT || to >= BELT) return spare(HOP, stage) * (from == JUPITER && to == 0 ? 2 : 1);
         if (from == MERCURY || to == MERCURY) return spare(300, stage) + (from == 0 || to == 0 ? spare(cost(VENUS), stage) : 0);
         return spare(to == 0 ? cost(from) : cost(to), stage);
     }
 
     /** Дорога от Марса до пояса и от пояса до Юпитера. */
     private static final int HOP = 400;
+    /** Между камнями пояса и между спутниками Юпитера рукой подать. */
+    private static final int NEAR = 120;
 
     private static int spare(int cost, int stage) {
-        return stage >= Rocket.FOURTH ? cost / 2 / 10 * 10 : stage >= Rocket.THIRD ? cost * 2 / 3 / 10 * 10 : cost;
+        return stage >= Rocket.FIFTH ? cost / 3 / 10 * 10 : stage >= Rocket.FOURTH ? cost / 2 / 10 * 10 : stage >= Rocket.THIRD ? cost * 2 / 3 / 10 * 10 : cost;
     }
 
     /** С каким запасом пульт выпускает: туда и обратно на Марс. */
     public static int need(int from, int to, int stage) {
         // к Юпитеру берут запас на обратную дорогу через пояс до самого Марса
+        if (orbit(from) || orbit(to)) return orbit(to) ? spare(NEAR, stage) * 2 : spare(NEAR, stage);
+        if (asteroid(from) && asteroid(to)) return spare(NEAR, stage) + spare(HOP, stage);
         if (to == JUPITER) return spare(HOP, stage) * 3;
         if (from >= BELT) return spare(HOP, stage);
-        if (to == BELT) return spare(HOP, stage) * 2;
+        if (asteroid(to)) return spare(HOP, stage) * 2;
         return spend(from, to, stage) + (from == MERCURY ? 0 : to == MERCURY ? spend(MERCURY, 0, stage) : spare(cost(to), stage));
     }
 
@@ -212,6 +233,12 @@ public final class Flight {
         if (kind == 2 && data.stage >= Rocket.THIRD && !player.isCreative()) {
             taken = Rocket.take(player, data.stage >= Rocket.FOURTH ? STRONG : EMBERS, (1000 - have + 249) / 250);
             have = Math.min(1000, have + taken * 250);
+            // стержни Юпитера ещё сытнее
+            if (data.stage >= Rocket.FOURTH && have < 1000) {
+                int plasma = Rocket.take(player, PLASMA, (1000 - have + 499) / 500);
+                have = Math.min(1000, have + plasma * 500);
+                taken += plasma;
+            }
         }
         int limit = (1000 - have + worth - 1) / worth, more = player.isCreative() ? limit : Rocket.take(player, second ? RODS : SUPPLIES.get(kind), limit);
         have = Math.min(1000, have + more * worth);
@@ -227,6 +254,7 @@ public final class Flight {
 
     /** Топливо второго уровня для ракеты второго уровня. */
     private static final Rocket.Need RODS = Rocket.need(Mars.CRYSTAL_ROD, 1), EMBERS = Rocket.need(Mars.EMBER_ROD, 1),
+            PLASMA = new Rocket.Need(null, () -> new net.minecraft.world.item.ItemStack(Mars.PLASMA_ROD.get()), s -> s.is(Mars.PLASMA_ROD.get()) || s.is(Mars.FUSION_ROD.get()), 1),
             STRONG = new Rocket.Need(null, () -> new net.minecraft.world.item.ItemStack(Mars.MAGNESIUM_ROD.get()), s -> s.is(Mars.MAGNESIUM_ROD.get()) || s.is(Mars.EMBER_ROD.get()), 1);
 
     /** Баллоны, любая еда, топливо первого уровня. */
@@ -301,7 +329,7 @@ public final class Flight {
         data.setDirty();
         BlockPos pad = to == 0 ? Rocket.base(data.crash) : data.pads[to];
         target.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(pad), 4, pad);
-        for (ServerPlayer player : crew) PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(7, base, ship.getId() * 10 + to, ""));
+        for (ServerPlayer player : crew) PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(7, base, ship.getId() * 100 + to, ""));
     }
 
     /** Вызов с Марса: пустая ракета возвращается сама. */
@@ -397,7 +425,7 @@ public final class Flight {
             if (player.level() != level || player.distanceToSqr(ship) > 40 * 40) player.teleportTo(level, ship.getX(), ship.getY() + 3, ship.getZ(), 90, 0);
             board(player, ship);
         }
-        if (t == UP + way) for (ServerPlayer player : crew(server, data)) PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(8, pad, ship.getId() * 10 + data.flightTo, ""));
+        if (t == UP + way) for (ServerPlayer player : crew(server, data)) PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(8, pad, ship.getId() * 100 + data.flightTo, ""));
         if (leaving && t == IGNITE - 14) level.playSound(null, pad, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 4, 0.5f);
         if (leaving && t == IGNITE) level.playSound(null, pad, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 4, 0.5f);
         if (t >= UP + way + DOWN) land(server, data, level, pad);
@@ -436,6 +464,7 @@ public final class Flight {
             if (to == MERCURY && player.addTag("pocketsun_mercury")) MarsEvents.title(player, "pocketsun.mercury.title", "pocketsun.mercury.title.sub");
             if (to == BELT && player.addTag("pocketsun_belt")) MarsEvents.title(player, "pocketsun.belt.title", "pocketsun.belt.title.sub");
             if (to == JUPITER && player.addTag("pocketsun_jupiter")) MarsEvents.title(player, "pocketsun.jupiter.title", "pocketsun.jupiter.title.sub");
+            if (to >= CERES && player.addTag("pocketsun_" + Space.NAMES.get(to))) MarsEvents.title(player, "pocketsun." + Space.NAMES.get(to) + ".title", "pocketsun." + Space.NAMES.get(to) + ".title.sub");
             if (rocks(data.place, from) && hits == 0) MarsEvents.award(player, "clean_flight");
             if (to > 0) MarsEvents.award(player, Space.NAMES.get(to));
         }
@@ -505,11 +534,13 @@ public final class Flight {
         int score = Integer.MAX_VALUE;
         VenusShape.Field stone = Mercury.here(level) ? Mercury.field(level) : null;
         VenusShape.Field shape = Venus.here(level) ? Venus.field(level) : null;
+        boolean galilean = Galilean.here(level);
         for (int i = 0; i < 90 && score > 1; i++) {
             int x = (int) (Math.cos(i * 2.4) * i * 9), z = (int) (Math.sin(i * 2.4) * i * 9), low = 999, high = -999;
             // на Венере садимся только на равнину, подальше от разломов
             if (shape != null && (VenusShape.zone(shape, x, z) != VenusShape.PLAINS || VenusShape.zone(shape, x + 40, z) == VenusShape.CHASM || VenusShape.zone(shape, x - 40, z) == VenusShape.CHASM || VenusShape.zone(shape, x, z + 40) == VenusShape.CHASM || VenusShape.zone(shape, x, z - 40) == VenusShape.CHASM)) continue;
             if (stone != null && MercuryShape.zone(stone, x, z) > MercuryShape.CALORIS) continue;
+            if (galilean && !Galilean.fit(level, x, z)) continue;
             for (int[] d : PROBES) {
                 int y = generator.getBaseHeight(x + d[0], z + d[1], Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
                 low = Math.min(low, y);
@@ -530,7 +561,7 @@ public final class Flight {
             Jupiter.unfold(level, pad);
             return;
         }
-        BlockState soil = (place == 1 ? Mars.PHOBOS_REGOLITH : place == VENUS ? Mars.VENUS_ROCK : place == MERCURY ? Mars.MERCURY_ROCK : place == BELT ? Mars.ASTEROID_STONE : Mars.DEIMOS_REGOLITH).get().defaultBlockState();
+        BlockState soil = (place == 1 ? Mars.PHOBOS_REGOLITH : place == VENUS ? Mars.VENUS_ROCK : place == MERCURY ? Mars.MERCURY_ROCK : place == BELT ? Mars.ASTEROID_STONE : place == CERES ? Mars.CERES_ROCK : place == IO ? Mars.IO_ROCK : place == EUROPA ? Mars.EUROPA_ICE : place == GANYMEDE ? Mars.GANYMEDE_ROCK : place == CALLISTO ? Mars.CALLISTO_ROCK : Mars.DEIMOS_REGOLITH).get().defaultBlockState();
         for (int x = -9; x <= 9; x++) for (int z = -9; z <= 9; z++) {
             double d = Math.sqrt(x * x + z * z);
             if (d > 9) continue;

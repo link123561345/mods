@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "I I",
+  " R ",
+  "I I"
+ ],
+ "key": {
+  "I": {
+   "item": "pocketsun:galilean_ingot"
+  },
+  "R": {
+   "item": "pocketsun:titanium_rod"
+  }
+ },
+ "result": {
+  "id": "pocketsun:jovian_upgrade",
+  "count": 1
+ }
+}

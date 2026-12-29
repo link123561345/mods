@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:fusion_engine"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.rocket5"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.rocket5.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/fusion_rod"
+}

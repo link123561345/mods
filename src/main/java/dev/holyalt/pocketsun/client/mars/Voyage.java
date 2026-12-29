@@ -103,6 +103,24 @@ final class Voyage extends Screen {
         return from == Flight.JUPITER || to == Flight.JUPITER;
     }
 
+    /** Как далеко место от Солнца: по этому видно, туда мы летим или обратно. */
+    private static int rank(int place) {
+        return place == Flight.JUPITER ? 2 : Flight.asteroid(place) ? 1 : 0;
+    }
+
+    private boolean moons() {
+        return Flight.orbit(from) || Flight.orbit(to);
+    }
+
+    /** Между спутниками Юпитера. Обратно на платформу - через облака и мимо красных смерчей. */
+    private void orbit(float k, float t) {
+        if (SunShaders.beyond == null) return;
+        boolean home = to == Flight.JUPITER;
+        if (home && k > 0.72f) SunShaders.beyond.safeGetUniform("Path").set(4f, (k - 0.72f) / 0.28f, terra, 1f);
+        else SunShaders.beyond.safeGetUniform("Path").set(6f, home ? 1 - k / 0.72f : k, (float) ((home ? from : to) - Flight.IO + 1), 1f);
+        view.draw(SunShaders.beyond, width, height, t / 20, lookX, lookY);
+    }
+
     /** Насколько глубоко ракета в облаках Венеры. */
     private float dive(float k) {
         return to == Flight.VENUS ? net.minecraft.util.Mth.clamp((k - 0.68f) / 0.32f, 0, 1) : net.minecraft.util.Mth.clamp(1 - k / 0.30f, 0, 1);
@@ -204,16 +222,17 @@ final class Voyage extends Screen {
     /** Пояс и Юпитер: Марс позади, камни, планета растёт на весь экран, спуск в облака. Обратно - в другом порядке. */
     private void far(float k, float t) {
         if (SunShaders.beyond == null) return;
-        boolean planet = from == Flight.JUPITER || to == Flight.JUPITER, out = to > from;
+        boolean planet = from == Flight.JUPITER || to == Flight.JUPITER, out = rank(to) > rank(from) || rank(to) == rank(from) && to == Flight.CERES, near = rank(to) == rank(from);
         float p = out ? k : 1 - k, part, at;
         if (planet) {
             part = p < 0.62f ? 5 : p < 0.84f ? 3 : 4;
             at = p < 0.62f ? p / 0.62f : p < 0.84f ? (p - 0.62f) / 0.22f : (p - 0.84f) / 0.16f;
         } else {
-            part = p < 0.24f ? 0 : 5;
-            at = p < 0.24f ? p / 0.24f : (p - 0.24f) / 0.76f * 0.7f;
+            // от камня до Цереры Марса не видно: летим сразу между камнями
+            part = p < 0.24f && !near ? 0 : 5;
+            at = near ? p * 0.7f : p < 0.24f ? p / 0.24f : (p - 0.24f) / 0.76f * 0.7f;
         }
-        SunShaders.beyond.safeGetUniform("Path").set(part, at, terra, 1f);
+        SunShaders.beyond.safeGetUniform("Path").set(part, at, terra, part == 5 && !planet && (from == Flight.CERES || to == Flight.CERES) ? 2f : 1f);
         view.draw(SunShaders.beyond, width, height, t / 20, lookX + shipX, lookY - shipY);
     }
 
@@ -253,7 +272,8 @@ final class Voyage extends Screen {
         g.flush();
         boolean near = from == Flight.MERCURY || to == Flight.MERCURY, far = near || from == Flight.VENUS || to == Flight.VENUS;
         boolean belt = Flight.rocks(from, to);
-        if (belt) far(k, t);
+        if (moons()) orbit(k, t);
+        else if (belt) far(k, t);
         else if (far) venus(k, t);
         else if (SunShaders.voyage != null) {
             // x - откуда, y - куда, z - какая доля пути пройдена, w - насколько Марс ожил
@@ -295,7 +315,8 @@ final class Voyage extends Screen {
         dev.holyalt.pocketsun.client.Glass.name(g, width, height * 7 / 10, name.getString(), Component.translatable("pocketsun.flight.way").getString(), t / 20 - 2, belt ? 7.5f - t / 20 : (way - t) / 20 - 0.5f);
         pose.popPose();
         float dark = Math.max(1 - t / 14, (t - way + 12) / 12);
-        if (belt) for (float cut : planet() ? new float[]{0.62f, 0.84f} : new float[]{0.24f}) dark = Math.max(dark, 1 - Math.abs((to > from ? k : 1 - k) - cut) * way / 9);
+        if (moons() && to == Flight.JUPITER) dark = Math.max(dark, 1 - Math.abs(k - 0.72f) * way / 9);
+        if (belt && rank(to) != rank(from)) for (float cut : planet() ? new float[]{0.62f, 0.84f} : new float[]{0.24f}) dark = Math.max(dark, 1 - Math.abs((rank(to) > rank(from) ? k : 1 - k) - cut) * way / 9);
         else if (far) for (float cut : near ? new float[]{0.46f} : to == Flight.VENUS ? new float[]{0.26f, 0.68f} : new float[]{0.30f, 0.62f}) dark = Math.max(dark, 1 - Math.abs(k - cut) * way / 9);
         if (dark > 0.02f) {
             pose.pushPose();

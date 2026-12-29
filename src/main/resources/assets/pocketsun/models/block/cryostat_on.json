@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/orientable",
+ "textures": {
+  "front": "pocketsun:block/cryostat_on_front",
+  "side": "pocketsun:block/jovian_side",
+  "top": "pocketsun:block/jovian_top"
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "pocketsun:jovian_plating"
+ },
+ "result": {
+  "id": "pocketsun:jovian_plating_slab",
+  "count": 2
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:red_sulfur"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.red_storm"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.red_storm.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/jupiter"
+}

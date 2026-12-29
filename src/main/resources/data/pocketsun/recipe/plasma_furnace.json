@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PSP",
+  "GOG",
+  "PLP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:solar_steel_plate"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  },
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  },
+  "O": {
+   "item": "pocketsun:solar_forge"
+  },
+  "L": {
+   "item": "pocketsun:platinum_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:plasma_furnace",
+  "count": 1
+ }
+}

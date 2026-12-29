@@ -46,6 +46,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class Gear {
     private static final Tier HOT = new SimpleTier(wrong(4), 4600, 13, 6, 16, () -> Ingredient.of(Mars.REFRACTORY.get()));
     private static final Tier SOLAR = new SimpleTier(wrong(5), 6800, 15, 7.5f, 20, () -> Ingredient.of(Mars.SOLAR_STEEL.get()));
+    private static final Tier JOVIAN = new SimpleTier(wrong(6), 9800, 18, 9.5f, 24, () -> Ingredient.of(Mars.GALILEAN.get()));
     private static final Tier SHARP = new SimpleTier(wrong(3), 2600, 10, 4, 24, () -> Ingredient.of(Mars.BISMUTH.get()));
     private static final Tier HEAVY = new SimpleTier(wrong(4), 6400, 8, 5, 10, () -> Ingredient.of(Mars.RHENIUM.get()));
     /** Грань, по которой игрок бьёт: по ней ложится квадрат молота. */
@@ -85,11 +86,15 @@ public final class Gear {
         items.register("refractory_axe", () -> new AxeItem(HOT, hot().attributes(AxeItem.createAttributes(HOT, 5, -3))));
         items.register("refractory_shovel", () -> new ShovelItem(HOT, hot().attributes(ShovelItem.createAttributes(HOT, 1.5f, -3))));
         items.register("refractory_sword", () -> new Blade(HOT, hot().attributes(SwordItem.createAttributes(HOT, 3, -2.4f)), true));
-        items.register("solar_pickaxe", () -> new Vein(hot().rarity(Rarity.EPIC).attributes(PickaxeItem.createAttributes(SOLAR, 1, -2.8f))));
+        items.register("solar_pickaxe", () -> new Vein(SOLAR, 12, hot().rarity(Rarity.EPIC).attributes(PickaxeItem.createAttributes(SOLAR, 1, -2.8f))));
         items.register("solar_axe", () -> new AxeItem(SOLAR, hot().rarity(Rarity.EPIC).attributes(AxeItem.createAttributes(SOLAR, 5, -3))));
         items.register("solar_shovel", () -> new ShovelItem(SOLAR, hot().rarity(Rarity.EPIC).attributes(ShovelItem.createAttributes(SOLAR, 1.5f, -3))));
         items.register("solar_sword", () -> new Blade(SOLAR, hot().rarity(Rarity.EPIC).attributes(SwordItem.createAttributes(SOLAR, 3, -2.2f)), true));
-        for (String name : List.of("phobosite", "tungsten", "refractory", "solar")) upgrade(items, name);
+        items.register("jovian_pickaxe", () -> new Vein(JOVIAN, 28, hot().rarity(Rarity.EPIC).attributes(PickaxeItem.createAttributes(JOVIAN, 1, -2.8f))));
+        items.register("jovian_axe", () -> new AxeItem(JOVIAN, hot().rarity(Rarity.EPIC).attributes(AxeItem.createAttributes(JOVIAN, 5, -3))));
+        items.register("jovian_shovel", () -> new ShovelItem(JOVIAN, hot().rarity(Rarity.EPIC).attributes(ShovelItem.createAttributes(JOVIAN, 1.5f, -3))));
+        items.register("jovian_sword", () -> new Blade(JOVIAN, hot().rarity(Rarity.EPIC).attributes(SwordItem.createAttributes(JOVIAN, 3, -2.1f)), true));
+        for (String name : List.of("phobosite", "tungsten", "refractory", "solar", "jovian")) upgrade(items, name);
         items.register("bismuth_sabre", () -> new Blade(SHARP, hot().attributes(SwordItem.createAttributes(SHARP, 2, -1.7f)), false));
         items.register("rhenium_hammer", () -> new Hammer(hot().attributes(PickaxeItem.createAttributes(HEAVY, 5, -3.2f))));
     }
@@ -97,7 +102,7 @@ public final class Gear {
     /** Кирка плавит руду на месте; если красться, добыча остаётся сырой. */
     @SubscribeEvent
     public static void smelt(BlockDropsEvent event) {
-        if (!(event.getBreaker() instanceof Player player) || player.isShiftKeyDown() || !List.of(Mars.id("refractory_pickaxe"), Mars.id("solar_pickaxe")).contains(BuiltInRegistries.ITEM.getKey(event.getTool().getItem()))) return;
+        if (!(event.getBreaker() instanceof Player player) || player.isShiftKeyDown() || !List.of(Mars.id("refractory_pickaxe"), Mars.id("solar_pickaxe"), Mars.id("jovian_pickaxe")).contains(BuiltInRegistries.ITEM.getKey(event.getTool().getItem()))) return;
         ServerLevel level = event.getLevel();
         boolean any = false;
         for (ItemEntity drop : event.getDrops()) {
@@ -160,10 +165,13 @@ public final class Gear {
         }
     }
 
-    /** Кирка из солнечной стали выбирает всю жилу, до двенадцати блоков. Если красться, ломает один. */
+    /** Кирка из солнечной стали выбирает всю жилу, до двенадцати блоков, из галилеева сплава до двадцати восьми. Если красться, ломает один. */
     static class Vein extends PickaxeItem {
-        Vein(Properties properties) {
-            super(SOLAR, properties);
+        private final int most;
+
+        Vein(Tier tier, int most, Properties properties) {
+            super(tier, properties);
+            this.most = most;
         }
 
         @Override
@@ -173,7 +181,7 @@ public final class Gear {
             busy = true;
             try {
                 java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>(List.of(pos.immutable()));
-                for (int left = 11; left > 0 && !queue.isEmpty(); ) {
+                for (int left = most - 1; left > 0 && !queue.isEmpty(); ) {
                     BlockPos from = queue.poll();
                     for (BlockPos at : BlockPos.betweenClosed(from.offset(-1, -1, -1), from.offset(1, 1, 1))) {
                         if (left <= 0 || stack.isEmpty() || !level.getBlockState(at).is(state.getBlock())) continue;
