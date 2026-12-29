@@ -49,7 +49,7 @@ public final class Weather {
 
     private static void end(ServerLevel level, MarsData data) {
         data.weather = 0;
-        data.nextWeather = data.terra >= Terra.RAIN ? 7000 + level.random.nextInt(9000) : 30000 + level.random.nextInt(42000);
+        data.nextWeather = Rules.gap(data.terra >= Terra.RAIN ? 7000 + level.random.nextInt(9000) : 30000 + level.random.nextInt(42000));
     }
 
     /** Разряд в пыльной буре: сухая молния без пожара и урона. */

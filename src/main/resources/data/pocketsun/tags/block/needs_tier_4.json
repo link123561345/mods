@@ -5,6 +5,9 @@
   "pocketsun:graphite_ore",
   "pocketsun:mercury_diamond_ore",
   "pocketsun:refractory_block",
-  "pocketsun:refractory_plating"
+  "pocketsun:refractory_plating",
+  "pocketsun:asteroid_metal",
+  "pocketsun:belt_nickel_ore",
+  "pocketsun:belt_diamond_ore"
  ]
 }

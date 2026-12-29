@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "lit=false": {
+   "model": "pocketsun:block/relay_beacon"
+  },
+  "lit=true": {
+   "model": "pocketsun:block/relay_beacon_on"
+  }
+ }
+}

@@ -328,7 +328,7 @@ public final class Venus {
             say(level, "pocketsun.weather." + NAMES[data.venusWeather - CALM] + ".over");
             data.venusWeather = CALM;
             data.venusPlan = 0;
-            data.venusNext = 3600 + level.random.nextInt(5200);
+            data.venusNext = Rules.gap(3600 + level.random.nextInt(5200));
             return;
         }
         if (data.venusWeather == STORM && level.random.nextInt(75) == 0) strike(level);
@@ -454,7 +454,7 @@ public final class Venus {
 
     /** Какая погода бывает в этом мире: подсказки для команды. */
     public static java.util.List<String> kinds(ServerLevel level) {
-        return here(level) ? java.util.List.of(NAMES) : Mercury.here(level) ? Mercury.NAMES : Weather.NAMES;
+        return here(level) ? java.util.List.of(NAMES) : Mercury.here(level) ? java.util.List.of("mercury_calm", "mercury_warning", "mercury_flare", "dawn_crack", "core_storm") : Weather.NAMES;
     }
 
     /** Погода по команде: на Венере своя, в остальных мирах марсианская. */

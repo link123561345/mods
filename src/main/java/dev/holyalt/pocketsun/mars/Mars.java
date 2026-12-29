@@ -281,6 +281,19 @@ public final class Mars {
     public static final DeferredBlock<Block> CHROMIUM_ORE = ore("chromium_ore", SoundType.STONE, 0, 4, 8);
     public static final DeferredBlock<Block> GRAPHITE_ORE = ore("graphite_ore", SoundType.BASALT, 0, 2, 5);
     public static final DeferredBlock<Block> MERCURY_DIAMOND = ore("mercury_diamond_ore", SoundType.BASALT, 0, 4, 8);
+    /** Открывается в стенах ядра только во время магнитной бури. */
+    public static final DeferredBlock<Block> LIVING_ORE = ore("living_iron_ore", SoundType.METAL, 12, 10, 18);
+    // пояс астероидов
+    public static final DeferredBlock<Block> ASTEROID_CARBON = plain("asteroid_carbon", () -> stone(MapColor.COLOR_BLACK, 1.8f).sound(SoundType.TUFF));
+    public static final DeferredBlock<Block> ASTEROID_STONE = plain("asteroid_stone", () -> stone(MapColor.STONE, 2.2f).sound(SoundType.TUFF));
+    public static final DeferredBlock<Block> ASTEROID_METAL = plain("asteroid_metal", () -> metal(5));
+    public static final DeferredBlock<Block> PLATINUM_ORE = ore("platinum_ore", SoundType.METAL, 0, 5, 10);
+    public static final DeferredBlock<Block> BELT_NICKEL = ore("belt_nickel_ore", SoundType.TUFF, 0, 2, 5);
+    public static final DeferredBlock<Block> BELT_DIAMOND = ore("belt_diamond_ore", SoundType.TUFF, 0, 4, 8);
+    public static final DeferredBlock<Block> PLATINUM_BLOCK = plain("platinum_block", () -> metal(8));
+    /** Связь между базами и маяк из контракта. */
+    public static final DeferredBlock<Hub.Terminal> TERMINAL = block("relay_terminal", () -> new Hub.Terminal(metal(3).lightLevel(s -> 7)));
+    public static final DeferredBlock<Hub.Beacon> BEACON = block("relay_beacon", () -> new Hub.Beacon(metal(3).noOcclusion().lightLevel(s -> s.getValue(Hub.Beacon.LIT) ? 15 : 2)));
     public static final DeferredBlock<Block> MERCURY_BRICKS = plain("mercury_bricks", () -> stone(MapColor.TERRACOTTA_LIGHT_GRAY, 2.6f));
     public static final DeferredBlock<Block> POLISHED_MERCURY = plain("polished_mercury_basalt", () -> stone(MapColor.COLOR_BLACK, 2.8f).sound(SoundType.BASALT));
     public static final DeferredBlock<Block> SOLAR_BLOCK = plain("solar_steel_block", () -> metal(12));
@@ -509,6 +522,10 @@ public final class Mars {
     public static final DeferredItem<Item> SOLAR_PLATE = ITEMS.register("solar_steel_plate", () -> new Item(new Item.Properties().fireResistant().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> FIN_4 = part("stellar_fin"), NOSE_4 = part("stellar_nose_cone"), FILTER_4 = part("vacuum_filter"), ENGINE_4 = part("stellar_engine"), TANK_4 = part("stellar_tank");
     public static final DeferredItem<Item> CORE_4 = ITEMS.register("giant_navigation_core", () -> new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant()));
+    public static final DeferredItem<Item> RAW_PLATINUM = ITEMS.registerSimpleItem("raw_platinum"), PLATINUM = ITEMS.register("platinum_ingot", () -> new Item(new Item.Properties().fireResistant().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> LIVING_IRON = ITEMS.register("living_iron", () -> new MarsItems.Find(new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
+    /** Ставится на пульт ракеты: уводит радиационные пояса Юпитера. */
+    public static final DeferredItem<Item> MAGNET_SHIELD = ITEMS.register("magnetic_shield", () -> new MarsItems.Find(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
     public static final DeferredItem<Item> MAGNESIUM_ROD = ITEMS.register("magnesium_fuel_rod", () -> new Item(new Item.Properties().rarity(Rarity.RARE).fireResistant()));
 
     private static DeferredItem<Item> part(String name) {
@@ -693,6 +710,7 @@ public final class Mars {
         DENSITY.register("moon_relief", () -> Space.Relief.CODEC);
         DENSITY.register("venus_relief", () -> Venus.Relief.CODEC);
         DENSITY.register("mercury_relief", () -> Mercury.Relief.CODEC);
+        DENSITY.register("belt_relief", () -> Belt.Relief.CODEC);
         DENSITY.register("venus_tube", () -> Tubes.Bore.CODEC);
     }
 

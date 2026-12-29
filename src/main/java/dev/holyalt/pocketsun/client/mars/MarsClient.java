@@ -403,6 +403,7 @@ public final class MarsClient {
         // радиация: знак и время, которое ещё держит защита
         if (VenusClient.here(mc)) VenusClient.hud(mc, g, status, x, y + h + 14);
         else if (MercuryClient.here(mc)) MercuryClient.hud(mc, g, status, x, y + h + 14);
+        else if (FarClient.here(mc)) FarClient.hud(mc, g, status, x, y + h + 14);
         else if (status.shield() >= 0) {
             int left = status.shield() / 20, ry = y + h + (status.storm() ? 18 : 14);
             boolean bad = left < 60, flash = bad && mc.level.getGameTime() / 6 % 2 == 0;
@@ -614,6 +615,8 @@ public final class MarsClient {
             event.register(Mars.id("moon"), new MoonSky());
             event.register(Mars.id("venus"), new VenusClient.Sky());
             event.register(Mars.id("mercury"), new MercuryClient.Sky());
+            event.register(Mars.id("belt"), new FarClient.Sky(false));
+            event.register(Mars.id("jupiter"), new FarClient.Sky(true));
         }
 
         /** Если стоит Ad Astra, марсианские блоки берут текстуры прямо из него. */

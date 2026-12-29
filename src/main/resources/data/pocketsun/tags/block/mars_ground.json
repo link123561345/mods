@@ -69,6 +69,12 @@
   "pocketsun:chromium_ore",
   "pocketsun:graphite_ore",
   "pocketsun:mercury_diamond_ore",
-  "pocketsun:core_ore"
+  "pocketsun:core_ore",
+  "pocketsun:asteroid_carbon",
+  "pocketsun:asteroid_stone",
+  "pocketsun:asteroid_metal",
+  "pocketsun:platinum_ore",
+  "pocketsun:belt_nickel_ore",
+  "pocketsun:belt_diamond_ore"
  ]
 }

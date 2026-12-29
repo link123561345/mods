@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:cargo_rocket"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.schedule"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.schedule.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/cargo"
+}

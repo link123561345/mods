@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:living_iron"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.core_storm"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.core_storm.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/core"
+}

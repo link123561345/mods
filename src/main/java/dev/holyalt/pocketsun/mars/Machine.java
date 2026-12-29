@@ -589,6 +589,9 @@ public class Machine extends BaseEntityBlock {
                 if (level.dimension() == Mars.LEVEL && MarsData.get(level.getServer()).storm > 0) rate /= third ? 3 : 8;
                 // сквозь облака Венеры света почти нет
                 if (Venus.here(level)) rate /= third ? 2 : 4;
+                // дальше от Солнца света меньше
+                if (Belt.here(level)) rate /= 2;
+                if (Jupiter.here(level)) rate /= 5;
             }
             energy.set(energy.getEnergyStored() + rate);
             return rate > 0;

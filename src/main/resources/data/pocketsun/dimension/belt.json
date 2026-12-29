@@ -1,0 +1,72 @@
+{
+ "type": "pocketsun:belt",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "pocketsun:belt",
+  "biome_source": {
+   "type": "minecraft:multi_noise",
+   "biomes": [
+    {
+     "biome": "pocketsun:belt_carbon",
+     "parameters": {
+      "temperature": 0.0,
+      "humidity": 0.0,
+      "continentalness": [
+       -1.0,
+       -0.6
+      ],
+      "erosion": 0.0,
+      "weirdness": 0.0,
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "pocketsun:belt_stone",
+     "parameters": {
+      "temperature": 0.0,
+      "humidity": 0.0,
+      "continentalness": [
+       -0.6,
+       -0.2
+      ],
+      "erosion": 0.0,
+      "weirdness": 0.0,
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "pocketsun:belt_metal",
+     "parameters": {
+      "temperature": 0.0,
+      "humidity": 0.0,
+      "continentalness": [
+       -0.2,
+       0.2
+      ],
+      "erosion": 0.0,
+      "weirdness": 0.0,
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "pocketsun:belt_ice",
+     "parameters": {
+      "temperature": 0.0,
+      "humidity": 0.0,
+      "continentalness": [
+       0.2,
+       0.6
+      ],
+      "erosion": 0.0,
+      "weirdness": 0.0,
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    }
+   ]
+  }
+ }
+}

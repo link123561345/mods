@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:relay_terminal"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.network"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.network.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/breathe"
+}

@@ -43,16 +43,29 @@ import net.neoforged.neoforge.network.PacketDistributor;
 @EventBusSubscriber(modid = "pocketsun")
 public final class Flight {
     /** Длина взлёта, перелёта и посадки в тиках. */
-    public static final int UP = 176, DOWN = 170, VENUS = 3, MERCURY = 4;
+    public static final int UP = 176, DOWN = 170, VENUS = 3, MERCURY = 4, BELT = 5, JUPITER = 6;
     private static final int IGNITE = 46, HIGH = 130;
 
     /** Сколько тиков длится перелёт: до Венеры дорога дольше. */
     public static int way(int from, int to) {
-        return from >= VENUS || to >= VENUS ? 430 : 230;
+        return from == JUPITER || to == JUPITER ? 640 : from == BELT || to == BELT ? 560 : from >= VENUS || to >= VENUS ? 430 : 230;
     }
 
-    /** Есть ли такой маршрут: на Венеру летают с Марса на ракете второго уровня, на Меркурий только с Венеры и на ракете третьего. */
+    /** Дорога через пояс: пилот сам уводит ракету от камней. */
+    public static boolean rocks(int from, int to) {
+        return from >= BELT || to >= BELT;
+    }
+
+    /**
+     * Есть ли такой маршрут: на Венеру летают с Марса на ракете второго уровня, на Меркурий только с Венеры и на ракете третьего.
+     * Четвёртая ходит с Марса в пояс астероидов, а из пояса к Юпитеру.
+     */
     public static boolean route(int from, int to, int stage) {
+        if (from == to) return false;
+        if (to == JUPITER) return from == BELT && stage >= Rocket.FOURTH;
+        if (from == JUPITER) return to == BELT;
+        if (from == BELT) return to == 0;
+        if (to == BELT) return from == 0 && stage >= Rocket.FOURTH;
         if (from == MERCURY || to == MERCURY) return from == VENUS && stage >= Rocket.THIRD || to == VENUS;
         return from != to && (to == VENUS ? from == 0 && stage >= Rocket.SECOND : from != VENUS || to == 0);
     }
@@ -64,9 +77,14 @@ public final class Flight {
 
     /** Сколько уйдёт на перелёт. Ракета третьего уровня тратит на треть меньше. */
     public static int spend(int from, int to, int stage) {
+        // от Юпитера сразу на Марс летит только пустая ракета по вызову: дорога из двух частей
+        if (from >= BELT || to >= BELT) return spare(HOP, stage) * (Math.abs(from - to) > 1 && Math.max(from, to) == JUPITER ? 2 : 1);
         if (from == MERCURY || to == MERCURY) return spare(300, stage) + (from == 0 || to == 0 ? spare(cost(VENUS), stage) : 0);
         return spare(to == 0 ? cost(from) : cost(to), stage);
     }
+
+    /** Дорога от Марса до пояса и от пояса до Юпитера. */
+    private static final int HOP = 400;
 
     private static int spare(int cost, int stage) {
         return stage >= Rocket.FOURTH ? cost / 2 / 10 * 10 : stage >= Rocket.THIRD ? cost * 2 / 3 / 10 * 10 : cost;
@@ -74,6 +92,10 @@ public final class Flight {
 
     /** С каким запасом пульт выпускает: туда и обратно на Марс. */
     public static int need(int from, int to, int stage) {
+        // к Юпитеру берут запас на обратную дорогу через пояс до самого Марса
+        if (to == JUPITER) return spare(HOP, stage) * 3;
+        if (from >= BELT) return spare(HOP, stage);
+        if (to == BELT) return spare(HOP, stage) * 2;
         return spend(from, to, stage) + (from == MERCURY ? 0 : to == MERCURY ? spend(MERCURY, 0, stage) : spare(cost(to), stage));
     }
 
@@ -177,7 +199,7 @@ public final class Flight {
             PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(9, player.blockPosition(), tier, ""));
             return;
         }
-        PacketDistributor.sendToPlayer(player, new MarsNetwork.ShipState(open, new int[]{data.stage, data.place, data.air, data.food, data.fuel, Math.round(data.terra * 10), Math.round(data.warmth * 10)}));
+        PacketDistributor.sendToPlayer(player, new MarsNetwork.ShipState(open, new int[]{data.stage, data.place, data.air, data.food, data.fuel, Math.round(data.terra * 10), Math.round(data.warmth * 10), data.shielded ? 1 : 0}));
     }
 
     /** Пополняет запасы из инвентаря: 0 - воздух, 1 - пища, 2 - топливо. */
@@ -225,6 +247,10 @@ public final class Flight {
                 return;
             }
         }
+        if (to == JUPITER && !data.shielded) {
+            pilot.displayClientMessage(Component.translatable("pocketsun.flight.noshield"), true);
+            return;
+        }
         int need = need(data.place, to, data.stage), spend = spend(data.place, to, data.stage);
         if (Math.min(data.air, Math.min(data.food, data.fuel)) < need) {
             pilot.displayClientMessage(Component.translatable("pocketsun.flight.short"), true);
@@ -237,6 +263,21 @@ public final class Flight {
         depart(server, data, crew, to, spend);
         // оставшимся объясняем, как вернуться
         if (data.place > 0) for (ServerPlayer other : from.players()) if (!crew.contains(other)) stranded(other);
+    }
+
+    private static int hits, hit;
+
+    /** Камень задел обшивку: из баков утекает немного запасов, но дорога домой остаётся. */
+    static void scrape(ServerPlayer player) {
+        MarsData data = MarsData.get(player.server);
+        int now = player.server.getTickCount();
+        if (data.flight < UP || data.flight > UP + way(data.place, data.flightTo) || !rocks(data.place, data.flightTo) || !data.riders.contains(player.getUUID())) return;
+        if (hits >= 6 || now - hit < 12) return;
+        hit = now;
+        hits++;
+        data.air = Math.max(0, data.air - 12);
+        data.fuel = Math.max(0, data.fuel - 12);
+        data.setDirty();
     }
 
     private static int warned = -1000;
@@ -256,6 +297,7 @@ public final class Flight {
         for (ServerPlayer player : crew) board(player, ship);
         data.cargo = lift(from, base, data.stage);
         data.flight = 1;
+        hits = 0;
         data.setDirty();
         BlockPos pad = to == 0 ? Rocket.base(data.crash) : data.pads[to];
         target.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(pad), 4, pad);
@@ -306,7 +348,7 @@ public final class Flight {
     private static void board(ServerPlayer player, Ship to) {
         // закрытие окна гасит и экран перелёта, поэтому только если открыт сундук или станок
         if (player.containerMenu != player.inventoryMenu) player.closeContainer();
-        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, UP + 430 + DOWN + 60, 4, false, false));
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, UP + way(JUPITER, BELT) + DOWN + 60, 4, false, false));
         player.startRiding(to, true);
     }
 
@@ -375,6 +417,7 @@ public final class Flight {
         List<ServerPlayer> crew = crew(server, data);
         Journal.flight(crew, data.place, to);
         if (to == MERCURY && !data.mercuryLit) Mercury.arrive(level, data, pad);
+        int from = data.place;
         data.place = to;
         data.flight = 0;
         Rocket.raise(level, pad, data.stage, true);
@@ -391,6 +434,9 @@ public final class Flight {
                 MarsEvents.title(player, "pocketsun.venus.title", "pocketsun.venus.title.sub");
             }
             if (to == MERCURY && player.addTag("pocketsun_mercury")) MarsEvents.title(player, "pocketsun.mercury.title", "pocketsun.mercury.title.sub");
+            if (to == BELT && player.addTag("pocketsun_belt")) MarsEvents.title(player, "pocketsun.belt.title", "pocketsun.belt.title.sub");
+            if (to == JUPITER && player.addTag("pocketsun_jupiter")) MarsEvents.title(player, "pocketsun.jupiter.title", "pocketsun.jupiter.title.sub");
+            if (rocks(data.place, from) && hits == 0) MarsEvents.award(player, "clean_flight");
             if (to > 0) MarsEvents.award(player, Space.NAMES.get(to));
         }
         data.setDirty();
@@ -452,6 +498,8 @@ public final class Flight {
 
     /** Ровное место недалеко от начала координат. */
     private static BlockPos site(ServerLevel level) {
+        if (Belt.here(level)) return new BlockPos(0, Belt.TOP, 0);
+        if (Jupiter.here(level)) return new BlockPos(0, Jupiter.DECK, 0);
         var generator = level.getChunkSource().getGenerator();
         BlockPos best = new BlockPos(0, 80, 0);
         int score = Integer.MAX_VALUE;
@@ -478,7 +526,11 @@ public final class Flight {
     /** Первая посадка выравнивает круг под ракетой, следующие находят его готовым. */
     private static void pave(ServerLevel level, BlockPos pad, int place) {
         if (place == 0) return;
-        BlockState soil = (place == 1 ? Mars.PHOBOS_REGOLITH : place == VENUS ? Mars.VENUS_ROCK : place == MERCURY ? Mars.MERCURY_ROCK : Mars.DEIMOS_REGOLITH).get().defaultBlockState();
+        if (place == JUPITER) {
+            Jupiter.unfold(level, pad);
+            return;
+        }
+        BlockState soil = (place == 1 ? Mars.PHOBOS_REGOLITH : place == VENUS ? Mars.VENUS_ROCK : place == MERCURY ? Mars.MERCURY_ROCK : place == BELT ? Mars.ASTEROID_STONE : Mars.DEIMOS_REGOLITH).get().defaultBlockState();
         for (int x = -9; x <= 9; x++) for (int z = -9; z <= 9; z++) {
             double d = Math.sqrt(x * x + z * z);
             if (d > 9) continue;
@@ -592,6 +644,25 @@ public final class Flight {
         @Override
         public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
             return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        }
+
+        /** Магнитный экран ставят прямо на пульт: он нужен один раз и остаётся в ракете. */
+        @Override
+        protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+            if (!stack.is(Mars.MAGNET_SHIELD.get())) return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            if (player instanceof ServerPlayer server && aboard(level, pos)) {
+                MarsData data = MarsData.get(server.server);
+                boolean fits = !data.shielded && data.stage >= Rocket.FOURTH;
+                server.displayClientMessage(Component.translatable(data.shielded ? "pocketsun.shield.has" : fits ? "pocketsun.shield.done" : "pocketsun.shield.early"), true);
+                if (fits) {
+                    data.shielded = true;
+                    data.setDirty();
+                    stack.consume(1, server);
+                    MarsEvents.award(server, "shield");
+                    level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.2f, 0.7f);
+                }
+            }
+            return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
         @Override

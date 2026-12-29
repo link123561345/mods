@@ -43,7 +43,7 @@ public final class Quake {
         data.quakePower = power > 0 ? power : roll < 50 ? 1 : roll < 85 ? 2 : 3;
         data.quakeSeed = random.nextInt();
         data.quake = TOTAL;
-        data.nextQuake = 26000 + random.nextInt(34000);
+        data.nextQuake = Rules.gap(26000 + random.nextInt(34000));
         data.quakeAt = null;
         ServerPlayer near = level.players().get(random.nextInt(level.players().size()));
         for (int i = 0; i < 40 && data.quakeAt == null; i++) {

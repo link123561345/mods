@@ -93,8 +93,8 @@ public final class CargoScreen extends AbstractContainerScreen<Cargo.Menu> {
         return String.format("%d:%02d", Math.max(0, seconds) / 60, Math.max(0, seconds) % 60);
     }
 
-    private static int tone(int place) {
-        return new int[]{0xFFE8804C, 0xFFB09A8A, 0xFFC8BCA8, 0xFFFFC860}[Mth.clamp(place, 0, 3)];
+    static int tone(int place) {
+        return new int[]{0xFFE8804C, 0xFFB09A8A, 0xFFC8BCA8, 0xFFFFC860, 0xFFB4B0AC, 0xFF9AA4B4, 0xFFE8B890}[Mth.clamp(place, 0, 6)];
     }
 
     @Override

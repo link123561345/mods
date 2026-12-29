@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "LPL",
+  "PSP",
+  "LPL"
+ ],
+ "key": {
+  "L": {
+   "item": "pocketsun:living_iron"
+  },
+  "P": {
+   "item": "pocketsun:platinum_ingot"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  }
+ },
+ "result": {
+  "id": "pocketsun:magnetic_shield",
+  "count": 1
+ }
+}

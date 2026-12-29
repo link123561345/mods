@@ -170,6 +170,46 @@ public final class MarsNetwork {
         }
     }
 
+    /** Экран сети баз целиком. */
+    public record HubState(boolean open, net.minecraft.nbt.CompoundTag tag) implements CustomPacketPayload {
+        public static final Type<HubState> TYPE = new Type<>(Mars.id("hub_state"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, HubState> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeBoolean(p.open);
+            buf.writeNbt(p.tag);
+        }, buf -> new HubState(buf.readBoolean(), buf.readNbt()));
+
+        @Override
+        public Type<HubState> type() {
+            return TYPE;
+        }
+    }
+
+    /** Кнопка сети баз. */
+    public record HubAct(int kind, int a, int b) implements CustomPacketPayload {
+        public static final Type<HubAct> TYPE = new Type<>(Mars.id("hub_act"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, HubAct> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeVarInt(p.kind);
+            buf.writeVarInt(p.a);
+            buf.writeVarInt(p.b + 1000);
+        }, buf -> new HubAct(buf.readVarInt(), buf.readVarInt(), buf.readVarInt() - 1000));
+
+        @Override
+        public Type<HubAct> type() {
+            return TYPE;
+        }
+    }
+
+    /** Правила сложности: по ним клиент считает цены ракет. */
+    public record RulesState(int[] values) implements CustomPacketPayload {
+        public static final Type<RulesState> TYPE = new Type<>(Mars.id("rules"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, RulesState> CODEC = StreamCodec.of((buf, p) -> buf.writeVarIntArray(p.values), buf -> new RulesState(buf.readVarIntArray()));
+
+        @Override
+        public Type<RulesState> type() {
+            return TYPE;
+        }
+    }
+
     /** Кнопка грузовой площадки. */
     public record CargoAct(int kind, int value) implements CustomPacketPayload {
         public static final Type<CargoAct> TYPE = new Type<>(Mars.id("cargo_act"));
@@ -281,7 +321,7 @@ public final class MarsNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("13");
+        var registrar = event.registrar("14");
         registrar.playToClient(Status.TYPE, Status.CODEC, (payload, context) -> MarsClient.accept(payload));
         registrar.playToClient(RocketState.TYPE, RocketState.CODEC, (payload, context) -> MarsScreens.rocket(payload));
         registrar.playToClient(Scene.TYPE, Scene.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.LandingScene.expect(payload));
@@ -296,6 +336,11 @@ public final class MarsNetwork {
         registrar.playToClient(JournalState.TYPE, JournalState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.JournalScreen.accept(payload.tag));
         registrar.playToClient(Snap.TYPE, Snap.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.Snapshots.ask(payload.expedition, payload.key));
         registrar.playToClient(Jet.TYPE, Jet.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.JetpackClient.accept(payload));
+        registrar.playToClient(HubState.TYPE, HubState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.HubScreen.accept(payload));
+        registrar.playToClient(RulesState.TYPE, RulesState.CODEC, (payload, context) -> Rules.accept(payload.values));
+        registrar.playToServer(HubAct.TYPE, HubAct.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) Hub.act(player, payload.kind, payload.a, payload.b);
+        });
         registrar.playToServer(CargoAct.TYPE, CargoAct.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof Cargo.Menu menu) menu.act(player, payload.kind, payload.value);
         });
@@ -311,6 +356,7 @@ public final class MarsNetwork {
             else if (payload.kind == 5) Titan.refresh(player);
             else if (payload.kind == 6) Flight.send(player, false);
             else if (payload.kind == 7) WeatherStation.refresh(player);
+            else if (payload.kind == 8) Flight.scrape(player);
             else if (payload.kind >= 13 && payload.kind < 16) Jetpack.key(player, payload.kind - 13);
             else if (payload.kind >= 10 && payload.kind < 13) Flight.refill(player, payload.kind - 10);
             else if (payload.kind >= 20) Flight.launch(player, payload.kind - 20);

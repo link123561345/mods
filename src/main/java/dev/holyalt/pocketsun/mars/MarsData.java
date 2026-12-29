@@ -59,6 +59,17 @@ public class MarsData extends SavedData {
     /** Меркурий: вспышка на Солнце, сколько она продлится, сколько до следующей, сдвиг солнца и была ли уже посадка. */
     public int mercuryWeather = Mercury.CALM, mercuryLeft, mercuryNext = 9000, mercuryShift;
     public boolean mercuryLit;
+    /** Рассветные обвалы и буря в ядре: сколько до следующей, сколько идёт эта и где открылась живая жила. */
+    public int mercuryCrack = 2400, coreNext = 6000, coreLeft;
+    public BlockPos coreVein;
+    /** В ракете стоит магнитный экран: без него к Юпитеру не подойти. */
+    public boolean shielded;
+    /** Правила сложности в процентах. */
+    public final int[] rules = Rules.VALUES[1].clone();
+    /** Сеть баз и контракты. */
+    final java.util.List<Hub.Site> sites = new java.util.ArrayList<>();
+    final java.util.List<Hub.Contract> contracts = new java.util.ArrayList<>();
+    public int trust, lastContract, contractsNext;
 
     /** Грузовые площадки и ракеты между ними. */
     public final java.util.List<Cargo.Dock> docks = new java.util.ArrayList<>();
@@ -137,6 +148,16 @@ public class MarsData extends SavedData {
             data.mercuryShift = tag.getInt("mercuryShift");
             data.mercuryLit = tag.getBoolean("mercuryLit");
         }
+        if (tag.contains("coreNext")) {
+            data.mercuryCrack = tag.getInt("mercuryCrack");
+            data.coreNext = tag.getInt("coreNext");
+            data.coreLeft = tag.getInt("coreLeft");
+        }
+        if (tag.contains("coreVein")) data.coreVein = BlockPos.of(tag.getLong("coreVein"));
+        data.shielded = tag.getBoolean("shielded");
+        int[] rules = tag.getIntArray("rules");
+        if (rules.length == data.rules.length) System.arraycopy(rules, 0, data.rules, 0, rules.length);
+        if (tag.contains("hub")) Hub.load(data, tag.getCompound("hub"));
         data.radiation = tag.getBoolean("radiation");
         data.expedition = tag.getString("expedition");
         if (tag.contains("freight")) Cargo.load(data, tag.getCompound("freight"), registries);
@@ -201,6 +222,13 @@ public class MarsData extends SavedData {
         tag.putInt("mercuryNext", mercuryNext);
         tag.putInt("mercuryShift", mercuryShift);
         tag.putBoolean("mercuryLit", mercuryLit);
+        tag.putInt("mercuryCrack", mercuryCrack);
+        tag.putInt("coreNext", coreNext);
+        tag.putInt("coreLeft", coreLeft);
+        if (coreVein != null) tag.putLong("coreVein", coreVein.asLong());
+        tag.putBoolean("shielded", shielded);
+        tag.putIntArray("rules", rules.clone());
+        tag.put("hub", Hub.save(this));
         tag.putBoolean("radiation", radiation);
         tag.putString("expedition", expedition);
         if (!docks.isEmpty() || !trips.isEmpty()) tag.put("freight", Cargo.save(this, registries));

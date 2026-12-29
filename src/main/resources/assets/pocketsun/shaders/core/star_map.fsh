@@ -144,7 +144,9 @@ vec3 jupiter(vec3 n, vec3 sun) {
 
 
 // тела: x, y, радиус, номер вида
-uniform vec4 Body0; uniform vec4 Body1; uniform vec4 Body2; uniform vec4 Body3; uniform vec4 Body4; uniform vec4 Body5; uniform vec4 Body6; uniform vec4 Body7; uniform vec4 Body8;
+uniform vec4 Body0; uniform vec4 Body1; uniform vec4 Body2; uniform vec4 Body3; uniform vec4 Body4; uniform vec4 Body5; uniform vec4 Body6; uniform vec4 Body7; uniform vec4 Body8; uniform vec4 Body9;
+// пояс астероидов: внутренний и внешний край, выбран ли
+uniform vec4 Belt;
 // середина орбит, их сплющенность, подсвеченная орбита
 uniform vec4 Core;
 uniform vec4 OrbA;
@@ -234,6 +236,22 @@ void main() {
         float l = orbit(p, r, px), turn_ = 0.55 + 0.45 * (p.y < Core.y ? 1.0 : 0.35);
         color += mix(vec3(0.16, 0.24, 0.36), vec3(0.35, 0.85, 1.0), on) * l * turn_ * (0.75 + 0.6 * on);
     }
+    // пояс: россыпь камней, которая медленно плывёт по кругу; отдельные крупнее и ярче
+    if (Belt.x > 0.0) {
+        vec2 q = (p - Core.xy) / vec2(1.0, Core.z);
+        float l = length(q), wide = Belt.y - Belt.x, u = (l - Belt.x) / wide;
+        if (u > 0.0 && u < 1.0) {
+            for (int k = 0; k < 2; k++) {
+                float t = atan(q.y, q.x) + Time * (0.012 - 0.004 * float(k)), n = k == 0 ? 210.0 : 96.0, m = k == 0 ? 7.0 : 3.0;
+                vec2 g = vec2((t / 6.28318 + 0.5) * n, u * m), id = floor(g);
+                vec3 r = hash3(vec3(mod(id.x, n), id.y, 3.0 + float(k)));
+                vec2 o = (g - id - 0.25 - 0.5 * r.xy) * vec2(l * 6.28318 / n, wide / m * Core.z);
+                float size = (k == 0 ? 0.6 : 1.2) * px * (0.6 + r.z);
+                color += mix(vec3(0.66, 0.60, 0.52), vec3(0.45, 0.88, 1.0), Belt.z * 0.7) * exp(-dot(o, o) / (size * size)) * (0.25 + 0.75 * r.z) * (0.8 + 0.8 * Belt.z) * step(0.25, r.x);
+            }
+            color += vec3(0.10, 0.09, 0.08) * sin(u * 3.14159) * (0.5 + Belt.z);
+        }
+    }
     // дорога: дуга с бегущими огнями
     if (Path.x > -90.0) {
         vec2 mid = (Path.xy + Path.zw) * 0.5 + vec2(-(Path.w - Path.y), Path.z - Path.x) * 0.22;
@@ -249,12 +267,12 @@ void main() {
         float run = smoothstep(0.55, 1.0, fract(at * 9.0 - Time * 0.9));
         color += vec3(1.0, 0.72, 0.34) * (line(best, px * 1.3) * (0.35 + 0.9 * run) + line(best, px * 6.0) * 0.14);
     }
-    vec4 all[9] = vec4[9](Body0, Body1, Body2, Body3, Body4, Body5, Body6, Body7, Body8);
+    vec4 all[10] = vec4[10](Body0, Body1, Body2, Body3, Body4, Body5, Body6, Body7, Body8, Body9);
     // кто в этой точке ближе всех: тела идут от дальних к ближним
     int hit = -1;
     vec4 near = vec4(0.0);
     float rim = 1.0;
-    for (int i = 0; i < 9; i++) {
+    for (int i = 0; i < 10; i++) {
         vec4 q = all[i];
         vec2 o = p - q.xy;
         if (q.z <= 0.0 || length(o) > q.z * 1.1 + px) continue;
@@ -262,7 +280,7 @@ void main() {
         if (length(o) < shape + px) { hit = i; near = q; rim = shape; }
     }
     vec3 skin = hit < 0 ? vec3(0.0) : surface(p - near.xy, near, rim);
-    for (int i = 0; i < 9; i++) {
+    for (int i = 0; i < 10; i++) {
         vec4 q = all[i];
         if (q.z <= 0.0) continue;
         vec2 o = p - q.xy;

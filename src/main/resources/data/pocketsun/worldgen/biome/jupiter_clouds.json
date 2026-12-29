@@ -1,0 +1,23 @@
+{
+ "has_precipitation": false,
+ "temperature": 0.8,
+ "downfall": 0.0,
+ "effects": {
+  "fog_color": 11830360,
+  "sky_color": 3948632,
+  "water_color": 4161480,
+  "water_fog_color": 797776,
+  "music": {
+   "sound": {
+    "sound_id": "pocketsun:music_jupiter"
+   },
+   "min_delay": 1500,
+   "max_delay": 4600,
+   "replace_current_music": true
+  }
+ },
+ "spawners": {},
+ "spawn_costs": {},
+ "carvers": {},
+ "features": []
+}

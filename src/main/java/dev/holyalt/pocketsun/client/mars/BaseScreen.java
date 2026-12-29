@@ -28,6 +28,11 @@ public class BaseScreen extends Screen {
     }
 
     @Override
+    protected void init() {
+        addRenderableWidget(new Glass.Button((width + W) / 2 - 74, (height - H) / 2 + 3, 64, 15, Component.translatable("pocketsun.hub.open"), Glass.CYAN, () -> PacketDistributor.sendToServer(new MarsNetwork.HubAct(8, 0, 0))));
+    }
+
+    @Override
     public void tick() {
         if (++age % 20 == 0) PacketDistributor.sendToServer(new MarsNetwork.Action(4));
     }

@@ -1,0 +1,11 @@
+{
+ "type": "pocketsun:jupiter",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "pocketsun:jupiter",
+  "biome_source": {
+   "type": "minecraft:fixed",
+   "biome": "pocketsun:jupiter_clouds"
+  }
+ }
+}

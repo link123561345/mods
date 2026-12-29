@@ -3,6 +3,9 @@
   "pocketsun:core_iron",
   "pocketsun:hot_core",
   "pocketsun:core_ore",
-  "pocketsun:stellar_block"
+  "pocketsun:stellar_block",
+  "pocketsun:platinum_ore",
+  "pocketsun:platinum_block",
+  "pocketsun:living_iron_ore"
  ]
 }

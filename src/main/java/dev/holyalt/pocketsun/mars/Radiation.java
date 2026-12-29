@@ -13,7 +13,7 @@ public final class Radiation {
 
     /** Есть ли здесь радиация. Команда /pocketsun radiation включает её для проверки в любом мире без воздуха. */
     static boolean here(Level level) {
-        return Venus.here(level) || Mercury.here(level) || Space.harsh(level) && MarsData.get(level.getServer()).radiation;
+        return Venus.here(level) || Mercury.here(level) || Jupiter.here(level) || Space.harsh(level) && MarsData.get(level.getServer()).radiation;
     }
 
     /** Уровень скафандра, если он надет целиком: 0, 2 или 3. Детали разных уровней считаются по слабейшей. */
@@ -42,13 +42,13 @@ public final class Radiation {
         BlockPos eye = BlockPos.containing(player.getEyePosition());
         boolean venus = Venus.here(player.level()), mercury = Mercury.here(player.level());
         int celsius = mercury ? Mercury.celsius(player.serverLevel(), eye) : 0;
-        double harm = mercury ? Mercury.drain(player, eye, celsius) : 1;
+        double harm = mercury ? Mercury.drain(player, eye, celsius) : Jupiter.here(player.level()) && tier(player) < 3 ? 6 : 1;
         // от радиации прикроет и скала, а жара Венеры стоит везде, где нет герметичных стен
         boolean open = (venus || mercury ? harm > 0 : player.level().canSeeSky(eye)) && (mercury || !Oxygen.sealed(player.level(), eye)) && !Flight.aboard(player.level(), eye) && !(player.getVehicle() instanceof Flight.Ship) && (mercury || !(player.getVehicle() instanceof Rover rover && rover.cools()));
         boolean cooled = venus && Heat.cooled(player.level(), eye);
         if (open && !cooled && !player.isCreative() && !player.isSpectator()) {
             // без полного комплекта защита выгорает за пятнадцать секунд
-            double worn = (shielded(player) ? 1 : 20) * (venus ? Venus.drain(player) : harm);
+            double worn = (shielded(player) ? 1 : 20) * (venus ? Venus.drain(player) : harm) * Rules.share(Rules.SUIT);
             int next = Math.max(0, left - (int) worn - (player.getRandom().nextDouble() < worn % 1 ? 1 : 0));
             // предупреждаем за минуту до конца
             int minute = (venus || mercury) && tier(player) >= 3 ? 300 : 1200;

@@ -61,7 +61,8 @@ public final class Heat {
         if (Venus.here(level)) return Venus.celsius(pos.getY());
         if (Mercury.here(level)) return Mercury.celsius(level, pos);
         if (level.dimension() == Mars.LEVEL) return Math.round(-60 + 0.75f * MarsData.get(level.getServer()).warmth);
-        if (Space.moon(level)) return -110;
+        if (Space.moon(level) || Belt.here(level)) return -110;
+        if (Jupiter.here(level)) return Jupiter.celsius(pos.getY());
         return level.dimensionType().ultraWarm() ? 480 : 15;
     }
 

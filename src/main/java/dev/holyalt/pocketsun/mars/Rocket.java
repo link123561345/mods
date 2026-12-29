@@ -25,6 +25,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
 /** Место крушения и ремонт ракеты в четыре этапа. */
 public final class Rocket {
     public record Need(String name, Supplier<ItemStack> icon, Predicate<ItemStack> test, int count) {
+        /** Сколько штук нужно при нынешней сложности. */
+        @Override
+        public int count() {
+            return Rules.price(count);
+        }
     }
 
     static Need need(Supplier<? extends net.minecraft.world.level.ItemLike> item, int count) {
@@ -78,10 +83,10 @@ public final class Rocket {
         boolean any = false, full = true;
         for (int i = 0; i < needs.size(); i++) {
             Need need = needs.get(i);
-            int taken = player.isCreative() ? need.count - data.given[i] : take(player, need, need.count - data.given[i]);
+            int left = Math.max(0, need.count() - data.given[i]), taken = player.isCreative() ? left : take(player, need, left);
             data.given[i] += taken;
             any |= taken > 0;
-            full &= data.given[i] >= need.count;
+            full &= data.given[i] >= need.count();
         }
         ServerLevel level = player.serverLevel();
         if (any) level.playSound(null, table, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1, 1);

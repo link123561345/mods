@@ -264,6 +264,16 @@
   "pocketsun:heliostat",
   "pocketsun:solar_forge",
   "pocketsun:diamond_glass",
-  "pocketsun:climate_module"
+  "pocketsun:climate_module",
+  "pocketsun:asteroid_carbon",
+  "pocketsun:asteroid_stone",
+  "pocketsun:asteroid_metal",
+  "pocketsun:platinum_ore",
+  "pocketsun:belt_nickel_ore",
+  "pocketsun:belt_diamond_ore",
+  "pocketsun:living_iron_ore",
+  "pocketsun:platinum_block",
+  "pocketsun:relay_terminal",
+  "pocketsun:relay_beacon"
  ]
 }

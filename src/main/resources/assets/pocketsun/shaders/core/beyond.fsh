@@ -181,13 +181,66 @@ vec3 dive(vec2 p, float k) {
     return mix(c, vec3(0.72, 0.32, 0.10) * (0.5 + 0.8 * fbm(vec3(p * vec2(3.0, 9.0), 2.0), 4)), land * 0.7);
 }
 
+// камни вокруг дороги: шары с рытвинами в клетках пространства, луч шагает по клеткам
+float lump(vec3 p, out float kind) {
+    vec3 c = floor(p), f = p - c;
+    vec3 r = hash3(c + 3.0);
+    kind = r.y;
+    if (r.x > 0.42) return 0.45;
+    vec3 at = 0.35 + 0.30 * hash3(c + 11.0);
+    float size = 0.06 + 0.17 * r.z * r.z;
+    vec3 o = f - at;
+    return length(o) - size * (0.72 + 0.55 * noise(o * (5.0 / size) * 0.45 + r * 30.0) + 0.16 * noise(o * (13.0 / size) * 0.45 + r * 9.0));
+}
+
+vec3 field(vec3 rd, vec3 sky, float go) {
+    vec3 ro = vec3(0.5, 0.5, -go * 9.0 - Time * 0.12), sun = normalize(vec3(-0.62, 0.40, 0.42));
+    float t = 0.35, kind = 0.0, d = 0.0;
+    for (int i = 0; i < 74; i++) {
+        d = lump(ro + rd * t, kind);
+        if (d < 0.0016 * t || t > 15.0) break;
+        // не перепрыгнуть соседнюю клетку
+        vec3 q = ro + rd * t, edge = (step(0.0, rd) - fract(q)) / rd;
+        t += min(max(d * 0.75, 0.004), max(0.02, min(edge.x, min(edge.y, edge.z)) + 0.012));
+    }
+    if (t > 15.0 || d > 0.02) return sky;
+    vec3 p = ro + rd * t;
+    float e = 0.004 + 0.0006 * t, k0;
+    vec3 n = normalize(vec3(lump(p + vec3(e, 0, 0), k0) - lump(p - vec3(e, 0, 0), k0), lump(p + vec3(0, e, 0), k0) - lump(p - vec3(0, e, 0), k0), lump(p + vec3(0, 0, e), k0) - lump(p - vec3(0, 0, e), k0)));
+    vec3 base = kind < 0.45 ? vec3(0.20, 0.18, 0.17) : kind < 0.80 ? vec3(0.46, 0.38, 0.30) : vec3(0.50, 0.51, 0.55);
+    base *= 0.65 + 0.7 * fbm(p * 22.0, 4);
+    float lit = max(0.0, dot(n, sun)), shine = kind > 0.80 ? pow(max(0.0, dot(reflect(rd, n), sun)), 18.0) * 0.8 : 0.0;
+    vec3 c = base * (0.035 + 1.55 * lit) + shine + vec3(0.05, 0.07, 0.10) * pow(1.0 - max(0.0, -dot(n, rd)), 3.0);
+    return mix(c, sky, smoothstep(8.0, 15.0, t));
+}
+
+// спуск к Юпитеру: полосы аммиачных облаков, под ними рыжая глубина
+vec3 plunge(vec2 p, float k) {
+    vec3 c = mix(vec3(0.86, 0.76, 0.62), vec3(0.46, 0.26, 0.15), smoothstep(0.0, 1.0, k * 0.8 - p.y * 0.35));
+    for (int i = 0; i < 7; i++) {
+        float run = Time * 0.30 + float(i) / 7.0, z = fract(run), id = floor(run) * 7.0 + float(i);
+        vec2 q = p * mix(5.0, 0.30, z * z) + vec2(id * 3.7, id * 1.9);
+        float n = fbm(vec3(q.x * 0.8, q.y * 2.2 + 0.5 * sin(q.x), id), 5), a = smoothstep(0.42, 0.72, n) * smoothstep(0.0, 0.22, z) * smoothstep(1.0, 0.72, z);
+        c = mix(c, mix(vec3(1.0, 0.96, 0.88), vec3(0.72, 0.42, 0.24), hash(vec3(id, 5.0, 1.0)) * 0.8) * (0.65 + 0.55 * n), a * 0.76);
+    }
+    float id = floor(Time * 2.2), bolt = step(0.70, hash(vec3(id, 3.0, 8.0))) * (0.5 + 0.5 * sin(Time * 55.0));
+    vec2 at = (hash3(vec3(id, 1.0, 2.0)).xy - 0.5) * 2.6;
+    return c + vec3(0.75, 0.85, 1.0) * bolt * exp(-dot(p - at, p - at) * 1.6) * 0.7;
+}
+
 void main() {
     vec2 p = (uv - 0.5) * 2.0 * vec2(Aspect, 1.0);
     float k = Path.y, ease = k * k * (3.0 - 2.0 * min(k, 1.0));
     vec3 rd = normalize(vec3(p + Look * 0.05, -1.7));
     vec3 s = turn(rd, 0.15 * Path.x + 0.06 * k);
     vec3 color = vec3(0.004, 0.004, 0.009) + heaven(s);
-    if (Path.x > 3.5) color = dive(p + Look * 0.08, k);
+    if (Path.x > 4.5) {
+        vec3 far = color + star(rd, normalize(vec3(-0.70, 0.36, -1.0)), 0.012) * 0.7;
+        // впереди растёт Юпитер
+        vec2 h = ball(rd, vec3(3.2, 0.9, -13.0 + 4.0 * k), 1.0 + 0.6 * k);
+        if (h.y > 0.5) far = jupiter((rd * h.x - vec3(3.2, 0.9, -13.0 + 4.0 * k)) / (1.0 + 0.6 * k), normalize(vec3(-0.70, 0.25, 0.60)));
+        color = field(rd, far, k);
+    } else if (Path.x > 3.5) color = Path.w > 0.5 ? plunge(p + Look * 0.08, k) : dive(p + Look * 0.08, k);
     else if (Path.x < 0.5) {
         vec3 sun = normalize(vec3(-0.55, 0.42, 0.70)), c = mix(vec3(2.6, -1.4, -5.2), vec3(4.4, -1.0, -10.0), ease);
         vec2 h = ball(rd, c, 2.5);

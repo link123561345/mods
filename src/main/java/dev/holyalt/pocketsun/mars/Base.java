@@ -504,9 +504,29 @@ public final class Base {
             return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
         }
 
+        /** Пульт сам вносит базу в общую сеть и сам из неё выбывает. */
+        @Override
+        protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+            super.onPlace(state, level, pos, old, moved);
+            if (level instanceof ServerLevel server) Hub.add(server, pos);
+        }
+
+        @Override
+        protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+            if (!state.is(next.getBlock()) && level instanceof ServerLevel server) Hub.remove(server, pos);
+            super.onRemove(state, level, pos, next, moved);
+        }
+
+        @Override
+        protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+            if (player instanceof ServerPlayer server && Hub.label(server, server.serverLevel(), pos, stack)) return net.minecraft.world.ItemInteractionResult.CONSUME;
+            return stack.is(net.minecraft.world.item.Items.NAME_TAG) && stack.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME) ? net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide) : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
             if (player instanceof ServerPlayer server) {
+                Hub.add(server.serverLevel(), pos);
                 WATCHING.put(server.getUUID(), pos.immutable());
                 level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 0.5f, 1.6f);
                 report(server, pos, true);
@@ -519,6 +539,31 @@ public final class Base {
     static void refresh(ServerPlayer player) {
         BlockPos pos = WATCHING.get(player.getUUID());
         if (pos != null && pos.closerThan(player.blockPosition(), 10) && player.level().getBlockState(pos).is(Mars.MONITOR.get())) report(player, pos, false);
+    }
+
+    /** Пульт, экран которого у игрока открыт, или null. */
+    static BlockPos watching(ServerPlayer player) {
+        BlockPos pos = WATCHING.get(player.getUUID());
+        return pos != null && pos.closerThan(player.blockPosition(), 10) && player.level().getBlockState(pos).is(Mars.MONITOR.get()) ? pos : null;
+    }
+
+    /** Энергия и техника вокруг пульта: заряд, ёмкость, приход, расход, число станков, остаток воздуха в секундах. */
+    static int[] power(ServerLevel level, BlockPos pos) {
+        long energy = 0, capacity = 0;
+        int make = 0, use = 0, machines = 0, air = 0;
+        for (int cx = -2; cx <= 2; cx++) for (int cz = -2; cz <= 2; cz++) {
+            if (!level.hasChunk((pos.getX() >> 4) + cx, (pos.getZ() >> 4) + cz)) continue;
+            for (BlockEntity entity : level.getChunk((pos.getX() >> 4) + cx, (pos.getZ() >> 4) + cz).getBlockEntities().values()) {
+                if (!(entity instanceof Machine.Entity machine)) continue;
+                machines++;
+                energy += machine.energy.getEnergyStored();
+                capacity += machine.kind.capacity;
+                if (machine.kind.generator()) make += machine.rate();
+                else if (machine.kind != Machine.Kind.BATTERY) use += machine.rate();
+                if (machine.kind == Machine.Kind.OXYGEN) air = Math.max(air, machine.airLeft());
+            }
+        }
+        return new int[]{(int) (energy / 100), (int) (capacity / 100), make, use, machines, air};
     }
 
     static boolean plant(BlockState state) {

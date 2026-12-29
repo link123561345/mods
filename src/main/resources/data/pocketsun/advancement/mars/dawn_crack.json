@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:chromium_ore"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.dawn_crack"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.dawn_crack.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/mercury"
+}

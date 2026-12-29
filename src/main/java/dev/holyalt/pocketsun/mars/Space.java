@@ -13,10 +13,10 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 
 /** Небесные тела, куда летает ракета, и рельеф спутников. */
 public final class Space {
-    public static final ResourceKey<Level> PHOBOS = key("phobos"), DEIMOS = key("deimos"), VENUS = key("venus"), MERCURY = key("mercury");
+    public static final ResourceKey<Level> PHOBOS = key("phobos"), DEIMOS = key("deimos"), VENUS = key("venus"), MERCURY = key("mercury"), BELT = key("belt"), JUPITER = key("jupiter");
     /** Места посадки по номерам. */
-    public static final List<ResourceKey<Level>> PLACES = List.of(Mars.LEVEL, PHOBOS, DEIMOS, VENUS, MERCURY);
-    public static final List<String> NAMES = List.of("mars", "phobos", "deimos", "venus", "mercury");
+    public static final List<ResourceKey<Level>> PLACES = List.of(Mars.LEVEL, PHOBOS, DEIMOS, VENUS, MERCURY, BELT, JUPITER);
+    public static final List<String> NAMES = List.of("mars", "phobos", "deimos", "venus", "mercury", "belt", "jupiter");
 
     private static ResourceKey<Level> key(String name) {
         return ResourceKey.create(Registries.DIMENSION, Mars.id(name));
@@ -24,8 +24,7 @@ public final class Space {
 
     /** Мир без пригодного воздуха: здесь нужен скафандр. */
     public static boolean harsh(Level level) {
-        var at = level.dimension();
-        return at == Mars.LEVEL || at == PHOBOS || at == DEIMOS || at == VENUS || at == MERCURY;
+        return PLACES.contains(level.dimension());
     }
 
     public static boolean moon(Level level) {
@@ -34,13 +33,13 @@ public final class Space {
 
     /** Любое место, откуда домой, на Марс, можно попасть только ракетой. */
     public static boolean away(Level level) {
-        return moon(level) || level.dimension() == VENUS || level.dimension() == MERCURY;
+        return level.dimension() != Mars.LEVEL && harsh(level);
     }
 
     /** На сколько слабее земного притяжение. Настоящее на спутниках почти нулевое, но тогда ходить было бы нельзя. */
     static double gravity(Level level) {
         var at = level.dimension();
-        return at == Mars.LEVEL || at == MERCURY ? -0.45 : at == PHOBOS ? -0.80 : at == DEIMOS ? -0.85 : at == VENUS ? -0.08 : 0;
+        return at == Mars.LEVEL || at == MERCURY ? -0.45 : at == PHOBOS ? -0.80 : at == DEIMOS ? -0.85 : at == BELT ? -0.92 : at == VENUS ? -0.08 : at == JUPITER ? 0.18 : 0;
     }
 
     /** Рельеф спутника: высота поверхности в долях 160 блоков от уровня 96. */

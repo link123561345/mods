@@ -76,7 +76,7 @@ public final class MarsEvents {
         if (player.isAlive() && !player.isCreative() && !player.isSpectator()) {
             if (safe) air += 40;
             else {
-                double use = (Oxygen.hasHelmet(player) ? mars && data.storm > 0 ? 1.5 : 1 : 40) * PocketSun.OXYGEN_USE.get() * (mars ? Terra.thin(data.terra) : 1);
+                double use = (Oxygen.hasHelmet(player) ? mars && data.storm > 0 ? 1.5 : 1 : 40) * PocketSun.OXYGEN_USE.get() * Rules.share(Rules.AIR) * (mars ? Terra.thin(data.terra) : 1);
                 air -= (int) use + (player.getRandom().nextDouble() < use % 1 ? 1 : 0);
             }
             air = Math.max(0, Math.min(max, air));
@@ -90,13 +90,19 @@ public final class MarsEvents {
             return;
         }
         if (Mercury.here(player.level())) {
-            if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.mercuryWeather == Mercury.FLARE, data.mercuryWeather, 0, Mercury.celsius(player.serverLevel(), BlockPos.containing(player.getEyePosition())), data.mercuryShift, shield));
+            if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.mercuryWeather == Mercury.FLARE, data.mercuryWeather, data.coreLeft > 0 ? 2 : data.coreNext <= Mercury.HUM ? 1 : 0, Mercury.celsius(player.serverLevel(), BlockPos.containing(player.getEyePosition())), data.mercuryShift, shield));
             // у ядра и в полярной тени открываются достижения
             if (player.tickCount % 40 == 0 && player.isAlive() && !player.isSpectator()) {
                 if (Mercury.equipped(player.level(), BlockPos.containing(player.getEyePosition()))) award(player, "climate");
                 if (player.getY() < MercuryShape.CORE - 4) award(player, "core");
                 if (player.level().getBiome(player.blockPosition()).is(Mercury.SHADOW)) award(player, "eternal_shadow");
             }
+            return;
+        }
+        if (Belt.here(player.level())) Belt.player(player);
+        if (Jupiter.here(player.level())) {
+            Jupiter.player(player);
+            if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, false, 0, 0, Jupiter.celsius(player.getY()), Math.max(0, Jupiter.pressure(player.getY())), shield));
             return;
         }
         Static.player(player, mars && data.storm > 0, safe && !(player.getVehicle() instanceof Rover));
@@ -132,7 +138,7 @@ public final class MarsEvents {
 
     @SubscribeEvent
     public static void moons(LevelTickEvent.Post event) {
-        if (event.getLevel() instanceof ServerLevel level && Space.moon(level)) Base.tick(level);
+        if (event.getLevel() instanceof ServerLevel level && (Space.moon(level) || Belt.here(level))) Base.tick(level);
     }
 
     @SubscribeEvent
@@ -151,7 +157,7 @@ public final class MarsEvents {
             data.storm--;
             if (level.getGameTime() % 10 == 0) storm(level);
             if (data.storm == 0) {
-                data.nextStorm = 14000 + level.random.nextInt(16000);
+                data.nextStorm = Rules.gap(14000 + level.random.nextInt(16000));
                 say(level, "pocketsun.storm.over");
             }
         } else if (--data.nextStorm <= 0) {
@@ -163,7 +169,7 @@ public final class MarsEvents {
         } else if (data.nextStorm == 600) say(level, "pocketsun.storm.soon");
         Weather.tick(level, data);
         if (PocketSun.METEORS.get() && --data.nextMeteor <= 0) {
-            data.nextMeteor = (6000 + level.random.nextInt(9000)) * (data.terra >= Terra.RAIN ? 4 : 1);
+            data.nextMeteor = Rules.gap((6000 + level.random.nextInt(9000)) * (data.terra >= Terra.RAIN ? 4 : 1));
             meteor(level);
         }
     }
@@ -273,6 +279,7 @@ public final class MarsEvents {
         Venus.clear();
         Flight.clear();
         WeatherStation.clear();
+        Hub.clear();
         Journal.clear();
     }
 }

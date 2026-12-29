@@ -31,6 +31,12 @@
   "pocketsun:stellar_block",
   "pocketsun:diamond_glass",
   "pocketsun:solar_steel_block",
-  "pocketsun:solar_steel_plating"
+  "pocketsun:solar_steel_plating",
+  "pocketsun:asteroid_metal",
+  "pocketsun:platinum_ore",
+  "pocketsun:belt_nickel_ore",
+  "pocketsun:belt_diamond_ore",
+  "pocketsun:living_iron_ore",
+  "pocketsun:platinum_block"
  ]
 }

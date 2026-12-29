@@ -29,7 +29,7 @@ import org.joml.Vector3f;
 final class MercuryClient {
     /** Сила вспышки, предупреждения, полярной тени и сколько неба над головой. */
     private static float flare, warn, shade, open;
-    private static int shift, hum, crackle;
+    private static int shift, hum, crackle, core;
 
     static boolean here(Minecraft mc) {
         return mc.level != null && Mercury.here(mc.level);
@@ -62,13 +62,35 @@ final class MercuryClient {
                 crackle = 14 + random.nextInt(40);
             }
         }
+        core = status == null ? 0 : status.charge();
+        if (core == 2 && Mercury.magnetic(mc.level, mc.player.getY())) pull(mc, random);
         if (Mercury.magnetic(mc.level, mc.player.getY())) {
             if (--hum <= 0) {
-                Sounds.play("core_hum", SoundSource.AMBIENT, 0.6f, 0.95f + 0.1f * random.nextFloat());
-                hum = 230;
+                Sounds.play("core_hum", SoundSource.AMBIENT, core == 2 ? 1.4f : core == 1 ? 1 : 0.6f, (core == 2 ? 1.35f : core == 1 ? 1.15f : 0.95f) + 0.1f * random.nextFloat());
+                hum = core > 0 ? 90 : 230;
             }
             if (random.nextInt(4) == 0) mc.level.addParticle(ParticleTypes.ELECTRIC_SPARK, mc.player.getX() + random.nextGaussian() * 6, mc.player.getY() + random.nextDouble() * 4, mc.player.getZ() + random.nextGaussian() * 6, 0, 0.05, 0);
         }
+    }
+
+    /** Магнитная буря: железо скафандра тянет к ближайшей стене, волнами. */
+    private static void pull(Minecraft mc, RandomSource random) {
+        var player = mc.player;
+        BlockPos eye = BlockPos.containing(player.getEyePosition());
+        double near = 13;
+        net.minecraft.core.Direction to = null;
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+            if (side == net.minecraft.core.Direction.DOWN) continue;
+            for (int k = 1; k < near; k++) if (!mc.level.getBlockState(eye.relative(side, k)).isAir()) {
+                near = k;
+                to = side;
+            }
+        }
+        if (to == null) return;
+        for (int i = 0; i < 5; i++) mc.level.addParticle(ParticleTypes.ELECTRIC_SPARK, player.getX() + random.nextGaussian() * 2, player.getY() + 1 + random.nextGaussian(), player.getZ() + random.nextGaussian() * 2, to.getStepX() * 0.9, to.getStepY() * 0.9, to.getStepZ() * 0.9);
+        if (player.isCreative() || player.isSpectator() || near < 2) return;
+        double wave = Math.max(0, Math.sin(mc.level.getGameTime() * 0.09)), force = (to == net.minecraft.core.Direction.UP ? 0.075 : 0.085) * wave;
+        player.setDeltaMovement(player.getDeltaMovement().add(to.getStepX() * force, to.getStepY() * force, to.getStepZ() * force));
     }
 
     /** Направление на Солнце. К полюсам оно ходит низко над горизонтом. */
@@ -121,12 +143,16 @@ final class MercuryClient {
             g.drawString(mc.font, mad ? "???" : I18n.get("pocketsun.mercury.depth", depth), x, y + 43, Mercury.habitable(depth) ? 0xFF7CF0A0 : depth < Mercury.SHALLOW ? 0xFFB8C8D8 : 0xFFFF9050);
             y += 11;
         }
+        if (core > 0) {
+            g.drawString(mc.font, I18n.get(core == 2 ? "pocketsun.core.hud" : "pocketsun.core.hud.soon"), x, y + 43, tick / 5 % 2 == 0 ? 0xFFFF6040 : 0xFF9CE8FF);
+            y += 11;
+        }
         if (status.weather() != Mercury.CALM) g.drawString(mc.font, I18n.get(status.weather() == Mercury.FLARE ? "pocketsun.mercury.flare" : "pocketsun.mercury.soon"), x, y + 43, tick / 6 % 2 == 0 ? 0xFFFF6040 : 0xFFFFC060);
     }
 
     /** Помехи на стекле шлема во время вспышки. */
     static void visor(GuiGraphics g, Minecraft mc) {
-        float power = flare * open;
+        float power = Math.max(flare * open, core == 2 && Mercury.magnetic(mc.level, mc.player.getY()) ? 0.7f : 0);
         if (power < 0.05f) return;
         RandomSource noise = RandomSource.create(mc.level.getGameTime() * 31);
         for (int i = 0; i < 40 * power; i++) {

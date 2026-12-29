@@ -25,11 +25,14 @@ public class StarMapScreen extends Screen {
     private record Body(String name, int kind, float orbit, float size, float speed, int tier, int place) {
     }
 
+    /** Орбита пояса астероидов: её рисует шейдер россыпью точек, а не линией. */
+    private static final float RING = 0.535f;
     private static final Body[] MARS = {new Body("mars", 4, 0, 0.38f, 0, 1, 0), new Body("phobos", 9, 0.60f, 0.078f, 0.9f, 1, 1), new Body("deimos", 10, 0.97f, 0.056f, 0.35f, 1, 2)};
     private static final Body[] VENUS = {new Body("venus", 2, 0, 0.39f, 0, 2, Flight.VENUS)};
     private static final Body[] MERCURY = {new Body("mercury", 1, 0, 0.34f, 0, 3, Flight.MERCURY)};
+    private static final Body[] BELT = {new Body("belt", 9, 0, 0.36f, 0, 4, Flight.BELT)}, JUPITER = {new Body("jupiter", 5, 0, 0.42f, 0, 4, Flight.JUPITER)};
     private static final Body[] SYSTEM = {new Body("sun", 0, 0, 0.078f, 0, 0, -1), new Body("mercury", 1, 0.180f, 0.020f, 2.0f, 3, Flight.MERCURY), new Body("venus", 2, 0.270f, 0.034f, 1.4f, 2, Flight.VENUS), new Body("earth", 3, 0.362f, 0.034f, 1.1f, 0, -1),
-            new Body("mars", 4, 0.455f, 0.030f, 0.85f, 1, 0), new Body("jupiter", 5, 0.610f, 0.072f, 0.45f, 4, -1), new Body("saturn", 6, 0.760f, 0.052f, 0.32f, 4, -1), new Body("uranus", 7, 0.892f, 0.037f, 0.22f, 4, -1), new Body("neptune", 8, 1.0f, 0.036f, 0.17f, 4, -1)};
+            new Body("mars", 4, 0.455f, 0.030f, 0.85f, 1, 0), new Body("belt", 9, RING, 0.017f, 0.62f, 4, Flight.BELT), new Body("jupiter", 5, 0.640f, 0.070f, 0.45f, 4, Flight.JUPITER), new Body("saturn", 6, 0.780f, 0.052f, 0.32f, 4, -1), new Body("uranus", 7, 0.892f, 0.037f, 0.22f, 4, -1), new Body("neptune", 8, 1.0f, 0.036f, 0.17f, 4, -1)};
     private static final int SIDE = 130, CARD = 64;
     private static final int[] TONES = {0xFF58C8FF, 0xFFFFC45C, 0xFFFF7A48};
     private static final String[] SUPPLY = {"air", "food", "fuel"};
@@ -65,7 +68,7 @@ public class StarMapScreen extends Screen {
     }
 
     private Body[] bodies() {
-        return wide ? SYSTEM : here() == Flight.VENUS ? VENUS : here() == Flight.MERCURY ? MERCURY : MARS;
+        return wide ? SYSTEM : here() == Flight.VENUS ? VENUS : here() == Flight.MERCURY ? MERCURY : here() == Flight.BELT ? BELT : here() == Flight.JUPITER ? JUPITER : MARS;
     }
 
     // ------------------------------------------------------------------ раскладка
@@ -253,7 +256,7 @@ public class StarMapScreen extends Screen {
         }
         side(g, t);
         card(g);
-        view.setMessage(Component.translatable(wide ? here() == Flight.VENUS ? "pocketsun.flight.near.venus" : here() == Flight.MERCURY ? "pocketsun.body.mercury" : "pocketsun.flight.near" : "pocketsun.flight.system"));
+        view.setMessage(Component.translatable(wide ? here() == Flight.VENUS ? "pocketsun.flight.near.venus" : here() >= Flight.MERCURY ? "pocketsun.body." + Space.NAMES.get(here()) : "pocketsun.flight.near" : "pocketsun.flight.system"));
     }
 
     private void map() {
@@ -265,7 +268,7 @@ public class StarMapScreen extends Screen {
         Integer[] order = new Integer[all.length];
         for (int i = 0; i < order.length; i++) order[i] = i;
         Arrays.sort(order, Comparator.comparingDouble(i -> at(all[i])[1]));
-        for (int k = 0; k < 9; k++) {
+        for (int k = 0; k < 10; k++) {
             if (k < order.length) {
                 Body body = all[order[k]];
                 float[] p = at(body);
@@ -274,12 +277,14 @@ public class StarMapScreen extends Screen {
         }
         float[] orbits = new float[8];
         int line = -1;
-        for (int i = 0, n = 0; i < all.length; i++) if (all[i].orbit > 0) {
+        for (int i = 0, n = 0; i < all.length; i++) if (all[i].orbit > 0 && all[i].orbit != RING) {
             if (i == chosen) line = n;
             orbits[n++] = all[i].orbit * reach() * open() * unit;
         }
         shader.safeGetUniform("OrbA").set(orbits[0], orbits[1], orbits[2], orbits[3]);
         shader.safeGetUniform("OrbB").set(orbits[4], orbits[5], orbits[6], orbits[7]);
+        boolean picked = chosen >= 0 && all[chosen].name.equals("belt");
+        shader.safeGetUniform("Belt").set(wide ? (RING - 0.026f) * reach() * open() * unit : 0f, (RING + 0.026f) * reach() * open() * unit, picked ? 1f : 0f, 0f);
         shader.safeGetUniform("Core").set(sceneX(midX()), sceneY(midY()), flat(), (float) line);
         shader.safeGetUniform("Star").set(sceneX(midX()), sceneY(midY()), wide ? 1f : 0f, here() >= Flight.VENUS && !wide ? 0f : terra());
         if (chosen >= 0) {
@@ -341,11 +346,15 @@ public class StarMapScreen extends Screen {
             key = "pocketsun.flight.already";
             tone = Glass.GREEN;
         } else if (body.name.equals("mercury") && !Flight.route(v[1], body.place, v[0])) key = v[1] == Flight.VENUS ? "pocketsun.flight.third" : "pocketsun.flight.viavenus";
+        else if (body.place == Flight.JUPITER && !Flight.route(v[1], body.place, v[0])) {
+            key = tier() < 4 ? "pocketsun.flight.locked" : "pocketsun.flight.viabelt";
+            number = 4;
+        } else if (body.place == Flight.JUPITER && v.length > 7 && v[7] == 0) key = "pocketsun.flight.noshield";
         else if (body.tier == 0) key = "pocketsun.flight.never." + body.name;
         else if (body.place < 0 || body.tier > tier()) {
             key = body.place < 0 ? "pocketsun.flight.later" : "pocketsun.flight.locked";
             number = body.tier;
-        } else if (!Flight.route(v[1], body.place, v[0])) key = v[1] == Flight.MERCURY ? "pocketsun.flight.frommercury" : "pocketsun.flight.viamars";
+        } else if (!Flight.route(v[1], body.place, v[0])) key = v[1] == Flight.MERCURY ? "pocketsun.flight.frommercury" : v[1] == Flight.JUPITER ? "pocketsun.flight.fromjupiter" : v[1] == Flight.BELT ? "pocketsun.flight.frombelt" : "pocketsun.flight.viamars";
         else {
             int need = Flight.need(v[1], body.place, v[0]);
             key = low < need ? "pocketsun.flight.need" : "pocketsun.flight.cost";

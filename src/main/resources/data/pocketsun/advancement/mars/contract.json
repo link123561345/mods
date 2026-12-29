@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:ancient_coin"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.contract"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.contract.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/network"
+}

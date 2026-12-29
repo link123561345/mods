@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:asteroid_metal"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.clean_flight"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.clean_flight.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/belt"
+}

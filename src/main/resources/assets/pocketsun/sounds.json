@@ -308,5 +308,23 @@
     "volume": 0.85
    }
   ]
+ },
+ "music_belt": {
+  "sounds": [
+   {
+    "name": "pocketsun:belt_new",
+    "stream": true,
+    "volume": 0.85
+   }
+  ]
+ },
+ "music_jupiter": {
+  "sounds": [
+   {
+    "name": "pocketsun:jupiter_new",
+    "stream": true,
+    "volume": 0.85
+   }
+  ]
  }
 }

@@ -31,6 +31,10 @@
   "pocketsun:chromium_ore",
   "pocketsun:graphite_ore",
   "pocketsun:mercury_diamond_ore",
-  "pocketsun:core_ore"
+  "pocketsun:core_ore",
+  "pocketsun:platinum_ore",
+  "pocketsun:belt_nickel_ore",
+  "pocketsun:belt_diamond_ore",
+  "pocketsun:living_iron_ore"
  ]
 }

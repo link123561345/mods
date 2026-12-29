@@ -86,6 +86,9 @@ public class Cargo extends BaseEntityBlock {
         int target = -1, home = -1;
         /** 0 - стоит, 1 - взлёт, 2 - посадка. */
         int phase, left, calm;
+        /** Расписание: раз в сколько минут рейс (0 - нет), сколько тиков до него и что помешало прошлому. */
+        int every, wait;
+        String why = "";
         final ItemStackHandler items = new ItemStackHandler(SLOTS + 1) {
             @Override
             protected void onContentsChanged(int slot) {
@@ -113,7 +116,7 @@ public class Cargo extends BaseEntityBlock {
 
     /** Ракета между мирами. */
     static final class Trip {
-        int from, to, left, total, home;
+        int from, to, left, total, home, every;
         boolean shuttle;
         final List<ItemStack> items = new ArrayList<>();
     }
@@ -133,6 +136,8 @@ public class Cargo extends BaseEntityBlock {
             t.putInt("home", dock.home);
             t.putInt("phase", dock.phase);
             t.putInt("left", dock.left);
+            t.putInt("every", dock.every);
+            t.putInt("wait", dock.wait);
             t.put("items", dock.items.serializeNBT(registries));
             docks.add(t);
         }
@@ -143,6 +148,7 @@ public class Cargo extends BaseEntityBlock {
             t.putInt("left", trip.left);
             t.putInt("total", trip.total);
             t.putInt("home", trip.home);
+            t.putInt("every", trip.every);
             t.putBoolean("shuttle", trip.shuttle);
             ListTag items = new ListTag();
             for (ItemStack stack : trip.items) items.add(stack.saveOptional(registries));
@@ -164,6 +170,8 @@ public class Cargo extends BaseEntityBlock {
             dock.home = t.getInt("home");
             dock.phase = t.getInt("phase");
             dock.left = t.getInt("left");
+            dock.every = t.getInt("every");
+            dock.wait = t.getInt("wait");
             dock.items.deserializeNBT(registries, t.getCompound("items"));
             dock.ship = t.getBoolean("ship");
             data.docks.add(dock);
@@ -176,6 +184,7 @@ public class Cargo extends BaseEntityBlock {
             trip.left = t.getInt("left");
             trip.total = t.getInt("total");
             trip.home = t.getInt("home");
+            trip.every = t.getInt("every");
             trip.shuttle = t.getBoolean("shuttle");
             for (Tag item : t.getList("items", Tag.TAG_COMPOUND)) trip.items.add(ItemStack.parseOptional(registries, (CompoundTag) item));
             data.trips.add(trip);
@@ -257,6 +266,7 @@ public class Cargo extends BaseEntityBlock {
         trip.total = trip.left = UP + way(from.place, to.place) + DOWN;
         trip.home = from.home;
         trip.shuttle = from.shuttle;
+        trip.every = from.every;
         int boxes = from.filled();
         for (int i = 0; i <= SLOTS; i++) {
             trip.items.add(from.items.getStackInSlot(i));
@@ -264,6 +274,8 @@ public class Cargo extends BaseEntityBlock {
         }
         data.trips.add(trip);
         from.ship = from.shuttle = false;
+        from.every = 0;
+        from.why = "";
         from.phase = 1;
         from.left = UP;
         data.setDirty();
@@ -299,6 +311,13 @@ public class Cargo extends BaseEntityBlock {
                     continue;
                 }
             }
+            // рейс по расписанию: не вышло сейчас - следующая попытка через двадцать секунд
+            if (dock.ship && dock.every > 0 && dock.phase == 0 && --dock.wait <= 0) {
+                String why = launch(server, dock, dock(data, dock.target), null);
+                dock.why = why == null ? "" : why;
+                dock.wait = 400;
+                continue;
+            }
             if (dock.ship && dock.shuttle && dock.phase == 0 && time % 20 == 0) {
                 int filled = dock.filled();
                 // дома ракета ждёт полного трюма, но не дольше минуты; на другом конце - пока её разгрузят
@@ -329,6 +348,10 @@ public class Cargo extends BaseEntityBlock {
                 for (int i = 0; i < trip.items.size() && i <= SLOTS; i++) to.items.setStackInSlot(i, trip.items.get(i));
                 to.target = trip.from;
                 to.shuttle = trip.shuttle;
+                to.every = trip.every;
+                to.wait = trip.every * 1200;
+                to.why = "";
+                Hub.freight(server, data, to.place, to.filled());
                 to.home = trip.home;
                 to.calm = 0;
                 show(server, to);
@@ -337,6 +360,53 @@ public class Cargo extends BaseEntityBlock {
             }
         }
         data.setDirty();
+    }
+
+    /** Промежутки, которые предлагает сеть баз, в минутах. */
+    private static final int[] EVERY = {0, 5, 10, 20, 40, 60};
+
+    /** Строка площадки для экрана сети. */
+    static CompoundTag row(MarsData data, Dock dock) {
+        CompoundTag t = new CompoundTag();
+        t.putInt("id", dock.id);
+        t.putInt("place", dock.place);
+        t.putInt("n", number(data, dock));
+        t.putString("name", dock.name);
+        t.putBoolean("ship", dock.ship);
+        t.putBoolean("shuttle", dock.shuttle);
+        t.putInt("filled", dock.filled());
+        t.putInt("fuel", worth(dock.items.getStackInSlot(SLOTS)) * dock.items.getStackInSlot(SLOTS).getCount());
+        t.putInt("every", dock.every);
+        t.putInt("wait", dock.wait / 20);
+        Dock to = dock(data, dock.target);
+        t.putInt("target", to == null || to == dock ? -1 : to.id);
+        String why = dock.ship ? trouble(data, dock, to) : null;
+        t.putString("why", why == null ? "" : why);
+        Trip trip = null;
+        for (Trip each : data.trips) if (each.to == dock.id) trip = each;
+        t.putInt("eta", trip == null ? -1 : trip.left / 20);
+        return t;
+    }
+
+    /** Команды из сети баз: 1 - следующая цель, 2 - следующий промежуток, 3 - отправить сейчас. */
+    static void remote(ServerPlayer player, int id, int kind) {
+        MarsData data = MarsData.get(player.server);
+        Dock dock = dock(data, id);
+        if (dock == null) return;
+        if (kind == 1) {
+            List<Dock> others = data.docks.stream().filter(d -> d != dock).toList();
+            if (!others.isEmpty()) dock.target = others.get((others.indexOf(dock(data, dock.target)) + 1) % others.size()).id;
+        } else if (kind == 2 && dock.ship) {
+            int at = 0;
+            for (int i = 0; i < EVERY.length; i++) if (EVERY[i] == dock.every) at = i;
+            dock.every = EVERY[(at + 1) % EVERY.length];
+            dock.wait = dock.every * 1200;
+            if (dock.every > 0) dock.shuttle = false;
+            if (dock.every > 0) MarsEvents.award(player, "schedule");
+        } else if (kind == 3) {
+            String why = launch(player.server, dock, dock(data, dock.target), player);
+            if (why != null) player.displayClientMessage(Component.translatable(why), true);
+        }
     }
 
     private static Dock reroute(MarsData data, Trip trip) {
@@ -738,6 +808,7 @@ public class Cargo extends BaseEntityBlock {
                 if (why != null) player.displayClientMessage(Component.translatable(why), true);
             } else if (kind == 2 && own.ship) {
                 own.shuttle = !own.shuttle;
+                own.every = 0;
                 own.home = own.id;
                 own.calm = 0;
             }
