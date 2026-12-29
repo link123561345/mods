@@ -123,9 +123,9 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 MarsUi.flow(g, x + 98, cy, x + 107, cy, tone, on, t);
             }
             case SCOPE -> {
-                cx = x + 100;
-                cy = y + 42;
-                r = 18;
+                cx = x + 96;
+                cy = y + 35;
+                r = 15;
                 on = menu.data.get(5) == 1;
                 value = MenuMotion.smooth("saturn", menu.data.get(4) / 4f, 0.85f);
                 centre = menu.data.get(4) + "/4";
@@ -181,7 +181,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     @Override
     protected void init() {
         super.init();
-        if (menu.machine.kind == Machine.Kind.SCOPE) look = addRenderableWidget(new dev.holyalt.pocketsun.client.Glass.Button(leftPos + 50, topPos + 62, 86, 15, Component.translatable("pocketsun.scope.look"), 0xFFFFE0A0, () -> minecraft.setScreen(new TelescopeScreen(menu))));
+        if (menu.machine.kind == Machine.Kind.SCOPE) look = addRenderableWidget(new dev.holyalt.pocketsun.client.Glass.Button(leftPos + 54, topPos + 52, 84, 14, Component.translatable("pocketsun.scope.look"), 0xFFFFE0A0, () -> minecraft.setScreen(new TelescopeScreen(menu))));
     }
 
     @Override

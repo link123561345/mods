@@ -275,14 +275,14 @@ vec3 ground(vec3 d) {
         c += sunlight(d, sun, 0.0062);
         float t = clock + 2.2;
         vec3 j = normalize(vec3(-0.80 * sin(t), 0.62 + 0.42 * cos(t), -0.62)), line = normalize(cross(j, vec3(0.12, 1.0, 0.0)));
-        vec4 b = disk(d, j, 0.020, sun, -1.0);
+        vec4 b = disk(d, j, 0.030, sun, -1.0);
         float a = acos(clamp(dot(d, j), -1.0, 1.0));
-        c += vec3(0.95, 0.78, 0.58) * 0.16 * exp(-max(0.0, a - 0.020) * 70.0) * (0.4 + 0.6 * night);
+        c += vec3(0.95, 0.78, 0.58) * 0.16 * exp(-max(0.0, a - 0.030) * 60.0) * (0.4 + 0.6 * night);
         for (int k = 0; k < 4; k++) {
-            float far = 0.030 + 0.017 * float(k), e = Time * (0.010 - 0.002 * float(k)) + float(k) * 2.1;
+            float far = 0.045 + 0.026 * float(k), e = Time * (0.010 - 0.002 * float(k)) + float(k) * 2.1;
             vec3 at = normalize(j + line * far * cos(e) + vec3(0.0, 0.004 * sin(e), 0.0));
             float m = acos(clamp(dot(d, at), -1.0, 1.0));
-            if (sin(e) < 0.0 || abs(cos(e)) * far > 0.020) c += (k == 0 ? vec3(1.0, 0.88, 0.50) : k == 1 ? vec3(0.92, 0.96, 1.0) : vec3(0.92, 0.84, 0.74)) * exp(-pow(m / 0.0022, 2.0)) * 2.4 * (0.12 + 0.88 * night);
+            if (sin(e) < 0.0 || abs(cos(e)) * far > 0.030) c += (k == 0 ? vec3(1.0, 0.88, 0.50) : k == 1 ? vec3(0.92, 0.96, 1.0) : vec3(0.92, 0.84, 0.74)) * exp(-pow(m / 0.0030, 2.0)) * 2.4 * (0.12 + 0.88 * night);
         }
         return mix(c, b.rgb * 1.2, b.a);
     }
@@ -301,13 +301,13 @@ vec3 ground(vec3 d) {
     c = mix(c, big.rgb * 1.08 + vec3(0.012, 0.009, 0.007), big.a);
     if (kind < 1.5) {
         // зонтики вулканов за горизонтом и натриевая дымка
-        c += vec3(0.95, 0.72, 0.22) * 0.13 * exp(-max(0.0, d.y) * 9.0) * (0.35 + 0.65 * (1.0 - night));
+        c += vec3(0.95, 0.72, 0.22) * 0.13 * exp(-max(0.0, d.y) * 9.0) * smoothstep(-0.30, 0.0, d.y) * (0.35 + 0.65 * (1.0 - night));
         for (int k = 0; k < 3; k++) {
             float az = float(k) * 2.2 + 0.7, x = atan(sin(atan(d.x, d.z) - az), cos(atan(d.x, d.z) - az)), high = 0.13 + 0.09 * hash(vec3(float(k), 2.0, 7.0)), wide = high * 1.25;
             float r = length(vec2(x / wide, max(0.0, d.y) / high)), curl = fbm(vec3(x * 26.0, d.y * 26.0 - Time * 0.10, float(k)), 4);
             float dome = exp(-pow((r - 0.95) * 7.0, 2.0)) * 0.9 + 0.30 * smoothstep(1.0, 0.3, r) + exp(-pow(x / 0.012, 2.0)) * smoothstep(high, 0.0, d.y);
-            c += mix(vec3(0.45, 0.62, 0.95), vec3(1.0, 0.72, 0.40), smoothstep(high, 0.0, d.y)) * dome * (0.35 + 0.9 * curl) * step(-0.03, d.y) * 0.42;
-            c += vec3(1.0, 0.36, 0.08) * exp(-x * x * 90.0 - max(0.0, d.y) * 38.0) * 0.55 * (0.4 + 0.6 * night);
+            c += mix(vec3(0.45, 0.62, 0.95), vec3(1.0, 0.72, 0.40), smoothstep(high, 0.0, d.y)) * dome * (0.35 + 0.9 * curl) * smoothstep(-0.08, 0.0, d.y) * 0.42;
+            c += vec3(1.0, 0.36, 0.08) * exp(-x * x * 90.0 - max(0.0, d.y) * 38.0) * smoothstep(-0.12, 0.0, d.y) * 0.55 * (0.4 + 0.6 * night);
         }
     } else if (kind > 2.5 && kind < 3.5) {
         // у Ганимеда своё магнитное поле: сияние стоит поясом
@@ -321,7 +321,7 @@ vec3 ground(vec3 d) {
     } else if (kind < 2.5) {
         // ледяная пыль гейзеров Европы искрится у горизонта
         float x = atan(d.x, -d.z) - 1.9, r = length(vec2(x / 0.16, max(0.0, d.y) / 0.30));
-        c += vec3(0.70, 0.84, 1.0) * (0.22 * smoothstep(1.0, 0.0, r) + 0.6 * exp(-pow(x / (0.010 + 0.05 * max(0.0, d.y)), 2.0)) * smoothstep(0.30, 0.0, d.y)) * fbm(vec3(x * 30.0, d.y * 22.0 - Time * 0.35, 1.0), 4) * step(-0.03, d.y) * (1.0 - 0.5 * night);
+        c += vec3(0.70, 0.84, 1.0) * (0.22 * smoothstep(1.0, 0.0, r) + 0.6 * exp(-pow(x / (0.010 + 0.05 * max(0.0, d.y)), 2.0)) * smoothstep(0.30, 0.0, d.y)) * fbm(vec3(x * 30.0, d.y * 22.0 - Time * 0.35, 1.0), 4) * smoothstep(-0.08, 0.0, d.y) * (1.0 - 0.5 * night);
     }
     return c;
 }

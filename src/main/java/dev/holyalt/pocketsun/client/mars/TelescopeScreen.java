@@ -64,7 +64,7 @@ final class TelescopeScreen extends Screen {
         aimX += ((float) mx * 1.1f - aimX) * 0.16f;
         aimY += ((float) my * 0.8f - aimY) * 0.16f;
         if (done > 0) {
-            if (++done > 70) onClose();
+            if (++done > 110) onClose();
             return;
         }
         progress = Mth.clamp(progress + (held(age) ? 1 / HOLD : -1 / 500f), 0, 1);
@@ -101,9 +101,10 @@ final class TelescopeScreen extends Screen {
             SunShaders.telescope.safeGetUniform("Path").set((float) target, blur, progress, held(t) || done > 0 ? 1f : 0f);
             view.draw(SunShaders.telescope, width, height, t / 20, done > 0 ? 0 : offX(t, part), done > 0 ? 0 : offY(t, part));
         }
-        Glass.centre(g, Glass.title(Component.translatable("pocketsun.scope.target." + target)), width / 2f, 10, 0xFFFFE0A0);
-        Glass.centre(g, Glass.small(Component.translatable("pocketsun.scope.step", target + 1, Observatory.ALL)), width / 2f, 23, Glass.DIM);
-        Glass.block(g, Glass.small(Component.translatable(done > 0 ? "pocketsun.scope.found." + target : held(t) ? "pocketsun.scope.hold" : "pocketsun.scope.help")), width / 2 - 130, height - 34, 260, 9, height - 6, done > 0 ? 0xFFFFE9CC : 0xFFB8CCDC);
+        Glass.write(g, Glass.title(Component.translatable("pocketsun.scope.target." + target)), 16, 14, 0xFFFFE0A0);
+        Glass.write(g, Glass.small(Component.translatable("pocketsun.scope.step", target + 1, Observatory.ALL)), 16, 28, Glass.DIM);
+        int wide = Math.max(90, width / 2 - Math.round(height * 0.42f) - 24);
+        Glass.block(g, Glass.small(Component.translatable(done > 0 ? "pocketsun.scope.found." + target : held(t) ? "pocketsun.scope.hold" : "pocketsun.scope.help")), 16, height / 2 - 30, wide, 10, height - 6, done > 0 ? 0xFFFFE9CC : 0xFFB8CCDC);
         // шкала резкости справа
         int x = width - 22, top = height / 2 - 60;
         g.fill(x, top, x + 3, top + 120, 0x60FFFFFF);

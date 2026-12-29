@@ -236,7 +236,7 @@ public final class Galilean {
             p.set(x + Math.round((float) (Math.cos(turn) * s - Math.sin(turn) * i)), y - 1 + h + (int) Math.max(0, (s - 6) * Math.max(0, low - y) / 10), z + Math.round((float) (Math.sin(turn) * s + Math.cos(turn) * i)));
             if (level.getFluidState(p).isEmpty()) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
         }
-        for (int n = random.nextInt(3); n > 0; n--) {
+        for (int n = random.nextInt(2); n > 0; n--) {
             Wild.Tardigrade mob = Mars.ICE_TARDIGRADE.get().create(level.getLevel());
             if (mob == null) break;
             mob.moveTo(x + 3.5 - random.nextInt(2) * 7, y - 1, z + 0.5, random.nextFloat() * 360, 0);

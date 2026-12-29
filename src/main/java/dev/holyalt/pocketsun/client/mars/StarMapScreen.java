@@ -31,7 +31,7 @@ public class StarMapScreen extends Screen {
     private static final Body[] VENUS = {new Body("venus", 2, 0, 0.39f, 0, 2, Flight.VENUS)};
     private static final Body[] MERCURY = {new Body("mercury", 1, 0, 0.34f, 0, 3, Flight.MERCURY)};
     private static final Body[] BELT = {new Body("belt", 9, 0, 0.17f, 0, 4, Flight.BELT), new Body("ceres", 11, 0.66f, 0.30f, 0.10f, 4, Flight.CERES)},
-            JUPITER = {new Body("jupiter", 5, 0, 0.36f, 0, 4, Flight.JUPITER), new Body("io", 12, 0.44f, 0.052f, 1.6f, 4, Flight.IO), new Body("europa", 13, 0.60f, 0.046f, 0.9f, 4, Flight.EUROPA), new Body("ganymede", 14, 0.79f, 0.072f, 0.5f, 4, Flight.GANYMEDE), new Body("callisto", 15, 1.0f, 0.066f, 0.26f, 4, Flight.CALLISTO)};
+            JUPITER = {new Body("jupiter", 5, 0, 0.30f, 0, 4, Flight.JUPITER), new Body("io", 12, 0.44f, 0.052f, 1.6f, 4, Flight.IO), new Body("europa", 13, 0.60f, 0.046f, 0.9f, 4, Flight.EUROPA), new Body("ganymede", 14, 0.79f, 0.072f, 0.5f, 4, Flight.GANYMEDE), new Body("callisto", 15, 1.0f, 0.066f, 0.26f, 4, Flight.CALLISTO)};
     private static final Body[] SYSTEM = {new Body("sun", 0, 0, 0.078f, 0, 0, -1), new Body("mercury", 1, 0.180f, 0.020f, 2.0f, 3, Flight.MERCURY), new Body("venus", 2, 0.270f, 0.034f, 1.4f, 2, Flight.VENUS), new Body("earth", 3, 0.362f, 0.034f, 1.1f, 0, -1),
             new Body("mars", 4, 0.455f, 0.030f, 0.85f, 1, 0), new Body("belt", 9, RING, 0.015f, 0.62f, 4, Flight.BELT), new Body("ceres", 11, RING, 0.019f, 0.62f, 4, Flight.CERES), new Body("jupiter", 5, 0.640f, 0.070f, 0.45f, 4, Flight.JUPITER), new Body("saturn", 6, 0.780f, 0.052f, 0.32f, 4, -1), new Body("uranus", 7, 0.892f, 0.037f, 0.22f, 4, -1), new Body("neptune", 8, 1.0f, 0.036f, 0.17f, 4, -1)};
     private static final int SIDE = 130, CARD = 64;

@@ -72,9 +72,9 @@ public final class Jupiter {
                 MarsEvents.award(player, "red_storm");
                 if (player.isCreative() || player.isSpectator() || player.isPassenger() || !level.canSeeSky(BlockPos.containing(player.getEyePosition())) || Flight.aboard(level, player.blockPosition().above())) continue;
                 // пригнувшись, на палубе можно устоять
-                double force = (player.isShiftKeyDown() && player.onGround() ? 0 : player.onGround() ? 0.045 : 0.020) * gust;
-                if (force == 0) continue;
-                player.push(Math.cos(turn) * force, 0, Math.sin(turn) * force);
+                if (player.tickCount % 5 != 0 || player.isShiftKeyDown() && player.onGround()) continue;
+                double force = (player.onGround() ? 0.26 : 0.09) * gust;
+                player.setDeltaMovement(player.getDeltaMovement().add(Math.cos(turn) * force, 0.01, Math.sin(turn) * force));
                 player.hurtMarked = true;
             }
         } else if (data.jupiterNext-- == WARN) {

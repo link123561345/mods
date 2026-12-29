@@ -135,7 +135,7 @@ vec3 seen(vec2 p) {
 // Look - насколько цель ушла от середины. Path: что смотрим, размытие, сколько снято, держим ли
 void main() {
     vec2 p = (uv - 0.5) * 2.0 * vec2(Aspect, 1.0);
-    float r = length(p), eye = 0.80;
+    float r = length(p), eye = 0.84;
     vec3 color = vec3(0.0);
     if (r < eye) {
         float blur = Path.y * 0.22;
@@ -155,7 +155,7 @@ void main() {
         color += mark * (cross_ + smoothstep(px * 1.5, 0.0, abs(r - 0.13)) * 0.55);
         // снимок набирается дугой по краю поля зрения
         float a = fract(atan(p.x, p.y) / 6.28318 + 1.0);
-        color += mark * smoothstep(0.012, 0.004, abs(r - 0.755)) * (a < Path.z ? 1.0 : 0.10);
+        color += mark * smoothstep(0.012, 0.004, abs(r - 0.795)) * (a < Path.z ? 1.0 : 0.10);
     } else {
         float metal = 0.5 + 0.5 * sin(atan(p.y, p.x) * 3.0 + 0.8);
         color = vec3(0.045, 0.043, 0.050) * (0.5 + metal) * smoothstep(1.9, 0.8, r) + vec3(0.40, 0.32, 0.20) * smoothstep(0.018, 0.0, abs(r - eye - 0.016)) * (0.35 + 0.9 * metal);

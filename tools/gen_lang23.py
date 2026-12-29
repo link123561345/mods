@@ -162,7 +162,7 @@ pocketsun.beyond5.2|За Юпитером видны кольца. Зонд та
 pocketsun.beyond5.title|КУРС НА САТУРН|COURSE FOR SATURN|КУРС НА САТУРН
 pocketsun.beyond5.end|Посадка появится в следующей главе|The landing comes in the next chapter|Посадка з'явиться в наступному розділі
 pocketsun.jupiter.storm|Красный смерч|The Red Tornado|Червоний смерч
-pocketsun.jupiter.storm.sub|Подойдёт через минуту. Пригнитесь или уйдите под крышу.|One minute away. Crouch or get under a roof.|Підійде за хвилину. Пригніться або сховайтеся під дах.
+pocketsun.jupiter.storm.sub|Минута до бури: под крышу|One minute: find a roof|Хвилина до бурі: під дах
 pocketsun.jupiter.storm.over|Красный смерч ушёл|The red tornado has passed|Червоний смерч пішов
 pocketsun.scoop.2|Работает только на Юпитере|Works only on Jupiter|Працює лише на Юпітері
 pocketsun.scoop.3|Рядом нет открытого воздуха|No open air next to it|Поруч немає відкритого повітря
