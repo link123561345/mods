@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:entity",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "pocketsun:raw_glimfish",
+     "weight": 1,
+     "functions": []
+    }
+   ],
+   "conditions": []
+  }
+ ]
+}

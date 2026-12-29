@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PDP",
+  "PFP",
+  "PDP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:galilean_plate"
+  },
+  "D": {
+   "item": "pocketsun:deuterium_cell"
+  },
+  "F": {
+   "item": "pocketsun:plasma_rod"
+  }
+ },
+ "result": {
+  "id": "pocketsun:voyager_rtg",
+  "count": 1
+ }
+}

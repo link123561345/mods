@@ -63,6 +63,14 @@ public final class Director {
     private static int flying;
     private static final Map<BlockPos, Integer> seals = new HashMap<>();
 
+    /** Идёт ли любая сцена: сервер на это время делает игрока бессмертным. */
+    @SubscribeEvent
+    public static void safe(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.getConnection() == null || mc.player.tickCount % 10 != 0) return;
+        if (running() || LandingScene.running() || Voyage.running() || mc.screen instanceof Beyond || mc.screen instanceof dev.holyalt.pocketsun.client.FinaleScreen) net.neoforged.neoforge.network.PacketDistributor.sendToServer(new MarsNetwork.Action(9));
+    }
+
     public static boolean running() {
         return scene != null;
     }

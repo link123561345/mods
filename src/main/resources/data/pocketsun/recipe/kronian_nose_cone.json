@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " P ",
+  "PGP",
+  "PKP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:ringsteel_plate"
+  },
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  },
+  "K": {
+   "item": "pocketsun:kronium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:kronian_nose_cone",
+  "count": 1
+ }
+}

@@ -96,6 +96,21 @@
   "pocketsun:rhodium_ore",
   "pocketsun:neodymium_ore",
   "pocketsun:palladium_ore",
-  "pocketsun:cryo_moss"
+  "pocketsun:cryo_moss",
+  "pocketsun:titan_ice",
+  "pocketsun:tholin_sand",
+  "pocketsun:tholin_crust",
+  "pocketsun:titan_mud",
+  "pocketsun:rhea_ice",
+  "pocketsun:rhea_frost",
+  "pocketsun:iapetus_ice",
+  "pocketsun:iapetus_frost",
+  "pocketsun:iapetus_dust",
+  "pocketsun:tantalum_ore",
+  "pocketsun:hafnium_ore",
+  "pocketsun:ruthenium_ore",
+  "pocketsun:lumen_moss",
+  "pocketsun:reef_coral",
+  "pocketsun:golden_reef_coral"
  ]
 }

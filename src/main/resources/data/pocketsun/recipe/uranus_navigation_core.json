@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "RHR",
+  "KCK",
+  "RHR"
+ ],
+ "key": {
+  "R": {
+   "item": "pocketsun:ruthenium_ingot"
+  },
+  "H": {
+   "item": "pocketsun:hafnium_ingot"
+  },
+  "K": {
+   "item": "pocketsun:kronium_ingot"
+  },
+  "C": {
+   "item": "pocketsun:saturn_navigation_core"
+  }
+ },
+ "result": {
+  "id": "pocketsun:uranus_navigation_core",
+  "count": 1
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "TAT",
+  "KHK"
+ ],
+ "key": {
+  "T": {
+   "item": "pocketsun:tanhaf_ingot"
+  },
+  "K": {
+   "item": "pocketsun:kronium_ingot"
+  },
+  "H": {
+   "item": "pocketsun:jovian_suit_boots"
+  },
+  "A": {
+   "item": "pocketsun:amber_resin"
+  }
+ },
+ "result": {
+  "id": "pocketsun:kronian_suit_boots",
+  "count": 1
+ }
+}

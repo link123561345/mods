@@ -1,0 +1,33 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "TKT",
+  "RHR",
+  "ALA"
+ ],
+ "key": {
+  "T": {
+   "item": "pocketsun:tanhaf_ingot"
+  },
+  "K": {
+   "item": "pocketsun:kronium_ingot"
+  },
+  "R": {
+   "item": "pocketsun:ring_ceramic"
+  },
+  "H": {
+   "item": "pocketsun:jovian_suit_helmet"
+  },
+  "A": {
+   "item": "pocketsun:amber_resin"
+  },
+  "L": {
+   "item": "pocketsun:liquid_helium_cell"
+  }
+ },
+ "result": {
+  "id": "pocketsun:kronian_suit_helmet",
+  "count": 1
+ }
+}

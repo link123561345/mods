@@ -157,7 +157,11 @@ public final class Hub {
             List.of(lot("pocketsun:osmium_ingot", 10), lot("pocketsun:sulfur_frost", 32)),
             List.of(lot("pocketsun:rhodium_ingot", 10)),
             List.of(lot("pocketsun:neodymium_ingot", 10), lot("pocketsun:cryo_sprout", 24)),
-            List.of(lot("pocketsun:palladium_ingot", 10), lot("pocketsun:spore_bulb", 8)));
+            List.of(lot("pocketsun:palladium_ingot", 10), lot("pocketsun:spore_bulb", 8)),
+            List.of(lot("pocketsun:deuterium_cell", 6), lot("pocketsun:ring_dust_b", 24), lot("pocketsun:saturnite_ingot", 10)),
+            List.of(lot("pocketsun:tantalum_ingot", 10), lot("pocketsun:liquid_methane_cell", 8), lot("pocketsun:lumen_jelly", 6)),
+            List.of(lot("pocketsun:hafnium_ingot", 10)),
+            List.of(lot("pocketsun:ruthenium_ingot", 10)));
     /** Награды по ступеням: чем дальше планета, тем ценнее. */
     private static final List<List<Lot>> PRIZES = List.of(
             List.of(lot("pocketsun:star_shard", 2), lot("pocketsun:fuel_cell", 10), lot("pocketsun:oxygen_canister", 10), lot("minecraft:diamond", 5), lot("pocketsun:copper_plate", 20), lot("pocketsun:superconductor", 3), lot("minecraft:golden_carrot", 24)),
@@ -165,10 +169,11 @@ public final class Hub {
             List.of(lot("pocketsun:ember_fuel_rod", 3), lot("pocketsun:refractory_ingot", 4), lot("pocketsun:coolant_cell", 6), lot("pocketsun:rhenium_ingot", 5), lot("minecraft:diamond", 14)),
             List.of(lot("pocketsun:magnesium_fuel_rod", 3), lot("pocketsun:solar_steel_ingot", 4), lot("pocketsun:refractory_plate", 10), lot("pocketsun:raw_core", 4)),
             List.of(lot("pocketsun:stellar_alloy", 2), lot("pocketsun:solar_steel_plate", 10), lot("pocketsun:living_iron", 2), lot("pocketsun:magnesium_fuel_rod", 6)),
-            List.of(lot("pocketsun:plasma_rod", 2), lot("pocketsun:galilean_ingot", 5), lot("pocketsun:cryofluid_cell", 8), lot("pocketsun:core_fragment", 2)));
+            List.of(lot("pocketsun:plasma_rod", 2), lot("pocketsun:galilean_ingot", 5), lot("pocketsun:cryofluid_cell", 8), lot("pocketsun:core_fragment", 2)),
+            List.of(lot("pocketsun:fusion_rod", 2), lot("pocketsun:saturn_crystal", 3), lot("pocketsun:liquid_helium_cell", 6), lot("pocketsun:kronium_fragment", 1), lot("pocketsun:jovium_ingot", 3)));
 
     private static int grade(int place) {
-        return new int[]{0, 1, 1, 2, 3, 4, 4, 4, 5, 5, 5, 5}[place];
+        return new int[]{0, 1, 1, 2, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6}[place];
     }
 
     private static Item item(String id) {

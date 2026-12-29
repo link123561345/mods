@@ -15,6 +15,10 @@
   "pocketsun:solar_pickaxe",
   "pocketsun:solar_axe",
   "pocketsun:solar_shovel",
-  "pocketsun:solar_sword"
+  "pocketsun:solar_sword",
+  "pocketsun:stellar_suit_helmet",
+  "pocketsun:stellar_suit_chestplate",
+  "pocketsun:stellar_suit_leggings",
+  "pocketsun:stellar_suit_boots"
  ]
 }

@@ -617,7 +617,8 @@ public final class MarsClient {
             event.register(Mars.id("mercury"), new MercuryClient.Sky());
             event.register(Mars.id("belt"), new FarClient.Sky(0));
             event.register(Mars.id("jupiter"), new FarClient.Sky(1));
-            for (int i = 0; i < dev.holyalt.pocketsun.mars.Galilean.NAMES.size(); i++) event.register(Mars.id(dev.holyalt.pocketsun.mars.Galilean.NAMES.get(i)), new FarClient.Sky(2 + i));
+            event.register(Mars.id("saturn"), new FarClient.Sky(7));
+            for (int i = 0; i < dev.holyalt.pocketsun.mars.Galilean.NAMES.size(); i++) event.register(Mars.id(dev.holyalt.pocketsun.mars.Galilean.NAMES.get(i)), new FarClient.Sky(i < 5 ? 2 + i : 3 + i));
         }
 
         /** Если стоит Ad Astra, марсианские блоки берут текстуры прямо из него. */
@@ -639,6 +640,10 @@ public final class MarsClient {
         @SubscribeEvent
         public static void setup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
             event.enqueueWork(ItemMotion::properties);
+            event.enqueueWork(() -> {
+                net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(Mars.METHANE.get(), net.minecraft.client.renderer.RenderType.translucent());
+                net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(Mars.METHANE_FLOW.get(), net.minecraft.client.renderer.RenderType.translucent());
+            });
         }
 
         @SubscribeEvent
@@ -695,7 +700,7 @@ public final class MarsClient {
             event.register(BaseRenderers.CUPS);
             event.register(BaseRenderers.VANE);
             event.register(BaseRenderers.DRONE);
-            event.register(BaseRenderers.PROBE);
+            event.register(BaseRenderers.PROBE, BaseRenderers.VOYAGER);
             event.register(BaseRenderers.TUBE);
             event.register(BaseRenderers.NOSE);
         }

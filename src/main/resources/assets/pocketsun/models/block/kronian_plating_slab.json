@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab",
+ "textures": {
+  "bottom": "pocketsun:block/kronian_plating",
+  "top": "pocketsun:block/kronian_plating",
+  "side": "pocketsun:block/kronian_plating"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:blasting",
+ "category": "misc",
+ "ingredient": {
+  "item": "pocketsun:raw_saturnite"
+ },
+ "result": {
+  "id": "pocketsun:saturnite_ingot"
+ },
+ "experience": 4,
+ "cookingtime": 100
+}

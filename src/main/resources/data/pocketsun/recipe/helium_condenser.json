@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PPP",
+  "CGC",
+  "PFP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:galilean_plate"
+  },
+  "C": {
+   "item": "pocketsun:cryofluid_cell"
+  },
+  "G": {
+   "item": "pocketsun:gas_scoop"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  }
+ },
+ "result": {
+  "id": "pocketsun:helium_condenser",
+  "count": 1
+ }
+}

@@ -36,7 +36,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 @EventBusSubscriber(modid = "pocketsun")
 public final class Journal {
     /** Разделы и что в них бывает. */
-    public static final List<String> TABS = List.of("mars", "under", "moons", "venus", "mercury", "far", "jovian", "sky");
+    public static final List<String> TABS = List.of("mars", "under", "moons", "venus", "mercury", "far", "jovian", "saturn", "sky");
     public static final List<List<String>> PLACES = List.of(
             List.of("landing", "home", "rust_plains", "dune_sea", "valles_canyon", "tharsis_highlands", "olympus_plateau", "table_mountains", "salt_flats", "polar_cap", "rift", "village"),
             List.of("frozen_caves", "lichen_caves", "aurorite_caves", "ancient_base", "mine", "sun_temple", "ark", "catacombs", "observatory", "frost_crypt", "citadel"),
@@ -45,7 +45,8 @@ public final class Journal {
             List.of("crater_plains", "caloris_basin", "fault_scarps", "bright_hollows", "eternal_shadow", "core_well", "iron_core"),
             List.of("belt_stone", "belt_carbon", "belt_metal", "belt_ice", "ceres_plains", "occator", "ahuna_mons", "jupiter_clouds"),
             List.of("io_plains", "io_rings", "io_frost", "io_patera", "europa_plains", "europa_lineae", "europa_chaos", "europa_rift", "europa_ocean", "ganymede_dark", "ganymede_grooves", "ganymede_peaks", "callisto_plains", "callisto_spires", "valhalla", "ice_grotto"),
-            List.of("dust_storm", "discharge", "meteor_shower", "aurora", "dry_snow", "ice_fog", "quake", "acid_rain", "thunder", "gale", "eruption", "solar_flare", "core_storm", "red_storm"));
+            List.of("saturn_clouds", "titan_dunes", "titan_highlands", "titan_lakes", "titan_glow", "titan_reef", "titan_garden", "rhea_plains", "rhea_cliffs", "rhea_basin", "iapetus_bright", "iapetus_dark", "iapetus_ridge"),
+            List.of("dust_storm", "discharge", "meteor_shower", "aurora", "dry_snow", "ice_fog", "quake", "acid_rain", "thunder", "gale", "eruption", "solar_flare", "core_storm", "red_storm", "helium_rain"));
     public static final List<String> RECORDS = List.of("days", "walk", "drive", "flights", "fly", "cargo", "outside", "ores", "high", "low", "hot", "cold", "storms", "quakes", "deaths");
     private static final List<String> RUINS = List.of("ancient_base", "mine", "sun_temple", "ark", "catacombs", "observatory", "frost_crypt", "citadel");
     private static final List<String> MARS_SKY = List.of("dry_snow", "ice_fog", "aurora", "meteor_shower", "discharge"), VENUS_SKY = List.of("acid_rain", "thunder", "gale", "eruption");
@@ -173,7 +174,9 @@ public final class Journal {
         }
         if (Jupiter.here(level) && data.jupiterLeft > 0) found.add("red_storm");
         if (Galilean.world(level) == MoonShape.EUROPA && player.isInWater() && pos.getY() < 58) found.add("europa_ocean");
-        if (Galilean.world(level) >= MoonShape.GANYMEDE && !sky) for (BlockPos p : BlockPos.betweenClosed(pos.offset(-3, -2, -3), pos.offset(3, 2, 3))) if (level.getBlockState(p).is(Mars.CRYO_MOSS.get())) {
+        if (Saturn.here(level) && data.saturnLeft > 0) found.add("helium_rain");
+        if (Galilean.world(level) == MoonShape.TITAN && pos.getY() < TitanLife.CRUST) found.add(TitanLife.region(Galilean.field(level), pos.getX(), pos.getZ()));
+        if ((Galilean.world(level) == MoonShape.GANYMEDE || Galilean.world(level) == MoonShape.CALLISTO) && !sky) for (BlockPos p : BlockPos.betweenClosed(pos.offset(-3, -2, -3), pos.offset(3, 2, 3))) if (level.getBlockState(p).is(Mars.CRYO_MOSS.get())) {
             found.add("ice_grotto");
             break;
         }
@@ -211,7 +214,7 @@ public final class Journal {
             tag.put("flights", list);
             count(player, "flights", 1);
             // миллионы километров: до спутников рукой подать, до Венеры в тысячи раз дальше
-            count(player, "fly", Flight.orbit(from) || Flight.orbit(to) ? 1.2 : Flight.asteroid(from) && Flight.asteroid(to) ? 14 : from == Flight.JUPITER || to == Flight.JUPITER ? 370 : Flight.asteroid(from) || Flight.asteroid(to) ? 180 : from == Flight.MERCURY || to == Flight.MERCURY ? 50.3 : from == Flight.VENUS || to == Flight.VENUS ? 119.7 : from == 2 || to == 2 ? 0.0235 : 0.0094);
+            count(player, "fly", Flight.orbit(from) || Flight.orbit(to) || Flight.ringed(from) || Flight.ringed(to) ? 1.2 : from == Flight.SATURN || to == Flight.SATURN ? 655 : Flight.asteroid(from) && Flight.asteroid(to) ? 14 : from == Flight.JUPITER || to == Flight.JUPITER ? 370 : Flight.asteroid(from) || Flight.asteroid(to) ? 180 : from == Flight.MERCURY || to == Flight.MERCURY ? 50.3 : from == Flight.VENUS || to == Flight.VENUS ? 119.7 : from == 2 || to == 2 ? 0.0235 : 0.0094);
         }
     }
 

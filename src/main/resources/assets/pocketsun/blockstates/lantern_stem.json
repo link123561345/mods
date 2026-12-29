@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "pocketsun:block/lantern_stem"
+  },
+  "axis=x": {
+   "model": "pocketsun:block/lantern_stem",
+   "x": 90,
+   "y": 90
+  },
+  "axis=z": {
+   "model": "pocketsun:block/lantern_stem",
+   "x": 90
+  }
+ }
+}

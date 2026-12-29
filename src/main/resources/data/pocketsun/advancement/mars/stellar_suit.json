@@ -1,0 +1,36 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:stellar_suit_helmet"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.stellar_suit"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.stellar_suit.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:stellar_suit_helmet"
+     },
+     {
+      "items": "pocketsun:stellar_suit_chestplate"
+     },
+     {
+      "items": "pocketsun:stellar_suit_leggings"
+     },
+     {
+      "items": "pocketsun:stellar_suit_boots"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/rocket4"
+}

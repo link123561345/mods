@@ -66,6 +66,11 @@ public class MarsData extends SavedData {
     public boolean shielded;
     /** Красный смерч на Юпитере: сколько до следующего и сколько идёт этот. */
     public int jupiterNext = 14000, jupiterLeft;
+    /** Гелиевый дождь на Сатурне: сколько до следующего и сколько идёт этот. */
+    public int saturnNext = 12000, saturnLeft;
+    /** «Вояджер»: когда запущен по часам мира (0 - ещё нет) и сколько снимков уже пришло. */
+    public long voyager;
+    public int photos;
     /** Телескоп: сколько наблюдений Сатурна сделано из четырёх. */
     public int saturn;
     /** Правила сложности в процентах. */
@@ -162,6 +167,10 @@ public class MarsData extends SavedData {
         if (tag.contains("jupiterNext")) data.jupiterNext = tag.getInt("jupiterNext");
         data.jupiterLeft = tag.getInt("jupiterLeft");
         data.saturn = tag.getInt("saturn");
+        if (tag.contains("saturnNext")) data.saturnNext = tag.getInt("saturnNext");
+        data.saturnLeft = tag.getInt("saturnLeft");
+        data.voyager = tag.getLong("voyager");
+        data.photos = tag.getInt("photos");
         int[] rules = tag.getIntArray("rules");
         if (rules.length == data.rules.length) System.arraycopy(rules, 0, data.rules, 0, rules.length);
         if (tag.contains("hub")) Hub.load(data, tag.getCompound("hub"));
@@ -237,6 +246,10 @@ public class MarsData extends SavedData {
         tag.putInt("jupiterNext", jupiterNext);
         tag.putInt("jupiterLeft", jupiterLeft);
         tag.putInt("saturn", saturn);
+        tag.putInt("saturnNext", saturnNext);
+        tag.putInt("saturnLeft", saturnLeft);
+        tag.putLong("voyager", voyager);
+        tag.putInt("photos", photos);
         tag.putIntArray("rules", rules.clone());
         tag.put("hub", Hub.save(this));
         tag.putBoolean("radiation", radiation);

@@ -72,7 +72,7 @@ public final class MarsEvents {
         boolean mars = player.level().dimension() == Mars.LEVEL;
         MarsData data = MarsData.get(player.server);
         int air = player.getData(Mars.AIR.get()), max = Oxygen.capacity(player);
-        boolean safe = Oxygen.breathable(player.level(), BlockPos.containing(player.getEyePosition())) || player.getVehicle() instanceof Rover rover && rover.givesAir() || player.getVehicle() instanceof Flight.Ship;
+        boolean safe = Oxygen.breathable(player.level(), BlockPos.containing(player.getEyePosition())) || player.getVehicle() instanceof Rover rover && rover.givesAir() || player.getVehicle() instanceof Flight.Ship || Safe.on(player);
         if (player.isAlive() && !player.isCreative() && !player.isSpectator()) {
             if (safe) air += 40;
             else {
@@ -99,10 +99,19 @@ public final class MarsEvents {
             }
             return;
         }
-        if (Belt.here(player.level())) Belt.player(player);
+        if (Belt.here(player.level())) {
+            Belt.player(player);
+            if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, false, 0, 0, -110, 0, shield));
+            return;
+        }
         if (Jupiter.here(player.level())) {
             Jupiter.player(player);
             if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.jupiterLeft > 0, data.jupiterLeft > 0 ? 2 : data.jupiterNext <= Jupiter.WARN ? 1 : 0, 0, Jupiter.celsius(player.getY()), Math.max(0, Jupiter.pressure(player.getY())), shield));
+            return;
+        }
+        if (Saturn.here(player.level())) {
+            Saturn.player(player);
+            if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.saturnLeft > 0, data.saturnLeft > 0 ? 2 : data.saturnNext <= Saturn.WARN ? 1 : 0, 0, Saturn.celsius(player.getY()), Math.max(0, Jupiter.pressure(player.getY())), shield));
             return;
         }
         if (Galilean.here(player.level())) {
@@ -283,6 +292,7 @@ public final class MarsEvents {
         Awake.clear();
         Venus.clear();
         Flight.clear();
+        Safe.clear();
         WeatherStation.clear();
         Hub.clear();
         Journal.clear();

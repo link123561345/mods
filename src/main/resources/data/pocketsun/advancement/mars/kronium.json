@@ -1,0 +1,16 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:kronium_ingot"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.kronium"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.kronium.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": false,
+ "parent": "pocketsun:mars/kronium_fragment"
+}

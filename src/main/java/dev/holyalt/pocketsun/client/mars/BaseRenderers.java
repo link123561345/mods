@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 final class BaseRenderers {
     static final ModelResourceLocation BIT = ModelResourceLocation.standalone(Mars.id("block/drill_bit")), ROTOR = ModelResourceLocation.standalone(Mars.id("block/wind_rotor")),
             CUPS = ModelResourceLocation.standalone(Mars.id("block/station_cups")), VANE = ModelResourceLocation.standalone(Mars.id("block/station_vane")),
-            DRONE = ModelResourceLocation.standalone(Mars.id("block/cargo_drone")), NOSE = ModelResourceLocation.standalone(Mars.id("block/cargo_nose")), PROBE = ModelResourceLocation.standalone(Mars.id("block/probe_flying")), TUBE = ModelResourceLocation.standalone(Mars.id("block/telescope_tube"));
+            DRONE = ModelResourceLocation.standalone(Mars.id("block/cargo_drone")), NOSE = ModelResourceLocation.standalone(Mars.id("block/cargo_nose")), PROBE = ModelResourceLocation.standalone(Mars.id("block/probe_flying")), VOYAGER = ModelResourceLocation.standalone(Mars.id("block/voyager_flying")), TUBE = ModelResourceLocation.standalone(Mars.id("block/telescope_tube"));
 
     /** Рисует отдельную модель, повёрнутую вокруг оси блока. */
     private static void spin(ModelResourceLocation model, float angle, PoseStack pose, MultiBufferSource buffers, int light) {
@@ -198,7 +198,7 @@ final class BaseRenderers {
             if (h < 0) return;
             pose.pushPose();
             pose.translate(0, 0.375 + h, 0);
-            spin(PROBE, (float) (h * 9 % 360), pose, buffers, h > 2 ? LightTexture.FULL_SKY : light);
+            spin(pad.away ? VOYAGER : PROBE, (float) (h * (pad.away ? 3 : 9) % 360), pose, buffers, h > 2 ? LightTexture.FULL_SKY : light);
             pose.popPose();
         }
 

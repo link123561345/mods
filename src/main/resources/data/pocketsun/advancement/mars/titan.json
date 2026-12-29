@@ -1,7 +1,7 @@
 {
  "display": {
   "icon": {
-   "id": "pocketsun:greenhouse_core"
+   "id": "pocketsun:tholin_sand"
   },
   "title": {
    "translate": "advancement.pocketsun.titan"
@@ -9,12 +9,12 @@
   "description": {
    "translate": "advancement.pocketsun.titan.desc"
   },
-  "frame": "goal"
+  "frame": "challenge"
  },
  "criteria": {
   "done": {
    "trigger": "minecraft:impossible"
   }
  },
- "parent": "pocketsun:mars/maglev"
+ "parent": "pocketsun:mars/saturn"
 }

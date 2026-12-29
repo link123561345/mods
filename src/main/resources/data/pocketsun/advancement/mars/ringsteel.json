@@ -1,0 +1,16 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:ringsteel_ingot"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.ringsteel"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.ringsteel.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": false,
+ "parent": "pocketsun:mars/ring_dust"
+}

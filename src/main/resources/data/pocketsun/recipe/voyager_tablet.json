@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PGP",
+  "PSP",
+  "PRP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:galilean_plate"
+  },
+  "G": {
+   "item": "pocketsun:tungsten_glass"
+  },
+  "S": {
+   "item": "pocketsun:signal_scanner"
+  },
+  "R": {
+   "item": "minecraft:redstone_block"
+  }
+ },
+ "result": {
+  "id": "pocketsun:voyager_tablet",
+  "count": 1
+ }
+}

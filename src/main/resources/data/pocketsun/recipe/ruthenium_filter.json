@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " A ",
+  "RCR",
+  " A "
+ ],
+ "key": {
+  "A": {
+   "item": "pocketsun:amber_resin"
+  },
+  "R": {
+   "item": "pocketsun:ruthenium_ingot"
+  },
+  "C": {
+   "item": "pocketsun:liquid_methane_cell"
+  }
+ },
+ "result": {
+  "id": "pocketsun:ruthenium_filter",
+  "count": 2
+ }
+}

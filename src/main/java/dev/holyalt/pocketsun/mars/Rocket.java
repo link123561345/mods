@@ -61,15 +61,20 @@ public final class Rocket {
             List.of(need(Mars.GALILEAN_PLATE, 24), need(Mars.FIN_5, 4), need(Mars.NOSE_5, 1)),
             List.of(need(Mars.CANISTER, 16), new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 32), need(Mars.FILTER_5, 4)),
             List.of(need(Mars.ENGINE_5, 2), need(Mars.TANK_5, 2), need(Mars.FUSION_ROD, 8)),
-            List.of(need(Mars.CORE_5, 1), need(Mars.JOVIUM, 4), need(Mars.JOVIAN_PLATING, 16)));
+            List.of(need(Mars.CORE_5, 1), need(Mars.JOVIUM, 4), need(Mars.JOVIAN_PLATING, 16)),
+            // шестой уровень: кольцевая сталь, кроний и гелионовые стержни
+            List.of(need(Mars.RINGSTEEL_PLATE, 24), need(Mars.FIN_6, 4), need(Mars.NOSE_6, 1)),
+            List.of(need(Mars.CANISTER, 16), new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 32), need(Mars.FILTER_6, 4)),
+            List.of(need(Mars.ENGINE_6, 2), need(Mars.TANK_6, 2), need(Mars.HELION_ROD, 8)),
+            List.of(need(Mars.CORE_6, 1), need(Mars.KRONIUM, 4), need(Mars.KRONIAN_PLATING, 16)));
     /** Сколько этапов занимает ракета первого уровня. */
     public static final int FIRST = 4;
     /** С какого этапа ракета второго и третьего уровня готова. */
-    public static final int SECOND = 8, THIRD = 12, FOURTH = 16, FIFTH = 20;
+    public static final int SECOND = 8, THIRD = 12, FOURTH = 16, FIFTH = 20, SIXTH = 24;
 
     /** Уровень готовой ракеты: недоделанное улучшение летать не мешает. */
     public static int tier(int stage) {
-        return stage >= FIFTH ? 5 : stage >= FOURTH ? 4 : stage >= THIRD ? 3 : stage >= SECOND ? 2 : 1;
+        return stage >= SIXTH ? 6 : stage >= FIFTH ? 5 : stage >= FOURTH ? 4 : stage >= THIRD ? 3 : stage >= SECOND ? 2 : 1;
     }
 
     /** Первый этап того уровня, который сейчас собирают (или последнего готового). */
@@ -255,6 +260,7 @@ public final class Rocket {
 
     /** Пятый уровень: тёмно-синий йовиевый корпус, бирюзовые жилы, кольцевой магнит у двигателей и острые кили. */
     private static BlockState fifth(int stage, int x, int h, int z, boolean landed) {
+        if (stage > FIFTH) return sixth(stage, x, h, z, landed);
         BlockState was = part(FOURTH, x, h, z, landed), plate = Mars.JOVIAN_PLATING.get().defaultBlockState(), panel = Mars.JOVIAN_PANEL.get().defaultBlockState(), glow = Mars.JOVIUM_BLOCK.get().defaultBlockState();
         double d = Math.sqrt(x * x + z * z);
         // кольцо магнита стоит на киле между ускорителями
@@ -265,6 +271,20 @@ public final class Rocket {
         if (was.is(Mars.SOLAR_PANEL_BLOCK.get())) return panel;
         if (h >= 17) return stage < FIFTH || was.is(Mars.DIAMOND_GLASS.get()) ? was : h == 20 ? panel : plate;
         if (was.is(Mars.SOLAR_PLATING.get())) return Math.abs(x) == 3 && Math.abs(z) == 3 ? stage > 18 ? plate : was : (x == 0 || z == 0) && h % 3 == 0 && stage > 17 ? panel : plate;
+        return was;
+    }
+
+    /** Шестой уровень: светлая кольцевая сталь, золотые жилы крония и пояс кристаллов под носом, как у самой планеты. */
+    private static BlockState sixth(int stage, int x, int h, int z, boolean landed) {
+        BlockState was = part(FIFTH, x, h, z, landed), plate = Mars.KRONIAN_PLATING.get().defaultBlockState(), panel = Mars.KRONIAN_PANEL.get().defaultBlockState(), gold = Mars.KRONIUM_BLOCK.get().defaultBlockState();
+        double d = Math.sqrt(x * x + z * z);
+        // кольцо вокруг корпуса
+        if (stage > 23 && h == 13 && d > 3.6 && d <= 4.9 && !(x < 0 && Math.abs(z) < 2)) return d > 4.3 ? gold : Mars.RING_CERAMIC_BLOCK.get().defaultBlockState();
+        if (was == null || was.isAir()) return was;
+        if (was.is(Mars.JOVIUM_BLOCK.get())) return gold;
+        if (was.is(Mars.GALILEAN_BLOCK.get())) return stage > 22 ? Mars.RING_CERAMIC_BLOCK.get().defaultBlockState() : was;
+        if (was.is(Mars.JOVIAN_PANEL.get())) return panel;
+        if (was.is(Mars.JOVIAN_PLATING.get())) return h >= 17 && stage < SIXTH ? was : plate;
         return was;
     }
 

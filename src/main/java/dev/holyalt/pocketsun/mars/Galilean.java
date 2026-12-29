@@ -35,12 +35,12 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 /** Церера и четыре больших спутника Юпитера: Ио, Европа, Ганимед, Каллисто. */
 @EventBusSubscriber(modid = "pocketsun")
 public final class Galilean {
-    public static final List<String> NAMES = List.of("ceres", "io", "europa", "ganymede", "callisto");
+    public static final List<String> NAMES = List.of("ceres", "io", "europa", "ganymede", "callisto", "titan", "rhea", "iapetus");
 
     /** Номер мира из MoonShape или -1. */
     public static int world(Level level) {
         int place = Space.PLACES.indexOf(level.dimension());
-        return place >= Flight.CERES && place <= Flight.CALLISTO ? place - Flight.CERES : -1;
+        return place >= Flight.CERES && place <= Flight.CALLISTO ? place - Flight.CERES : place >= Flight.TITAN ? place - Flight.TITAN + MoonShape.TITAN : -1;
     }
 
     public static boolean here(Level level) {
@@ -53,6 +53,8 @@ public final class Galilean {
             case MoonShape.IO -> 2.6;
             case MoonShape.EUROPA -> 1.5;
             case MoonShape.GANYMEDE -> 0.5;
+            case MoonShape.RHEA -> 0.8;
+            case MoonShape.IAPETUS -> 0.6;
             default -> 0;
         };
     }
@@ -63,6 +65,10 @@ public final class Galilean {
             case MoonShape.IO -> -130;
             case MoonShape.EUROPA -> pos.getY() < 58 ? -2 : -160;
             case MoonShape.GANYMEDE -> -140;
+            // под корой Титана тепло: там вода и жизнь
+            case MoonShape.TITAN -> pos.getY() < TitanLife.CRUST ? 4 : -179;
+            case MoonShape.RHEA -> -174;
+            case MoonShape.IAPETUS -> -143;
             default -> -139;
         };
     }
@@ -82,7 +88,9 @@ public final class Galilean {
         if (kind == MoonShape.IO && MoonShape.patera(field, at.getX(), at.getZ()) < 1.1 && at.getY() < 90) MarsEvents.award(player, "patera");
         if (kind == MoonShape.EUROPA && player.isInWater() && at.getY() < 58) MarsEvents.award(player, "europa_ocean");
         if (kind == MoonShape.CALLISTO && MoonShape.valhalla(at.getX(), at.getZ()) < 96) MarsEvents.award(player, "valhalla");
-        if (kind >= MoonShape.GANYMEDE) for (BlockPos p : BlockPos.betweenClosed(at.offset(-3, -2, -3), at.offset(3, 2, 3))) if (level.getBlockState(p).is(Mars.CRYO_MOSS.get())) {
+        if (kind == MoonShape.TITAN && at.getY() < TitanLife.CRUST) MarsEvents.award(player, "under_titan");
+        if (kind == MoonShape.IAPETUS && MoonShape.zone(kind, field, at.getX(), at.getZ()) == 2 && at.getY() > 150) MarsEvents.award(player, "iapetus_ridge");
+        if (kind == MoonShape.GANYMEDE || kind == MoonShape.CALLISTO) for (BlockPos p : BlockPos.betweenClosed(at.offset(-3, -2, -3), at.offset(3, 2, 3))) if (level.getBlockState(p).is(Mars.CRYO_MOSS.get())) {
             MarsEvents.award(player, "simple_life");
             break;
         }
@@ -100,6 +108,7 @@ public final class Galilean {
         public double compute(FunctionContext context) {
             VenusShape.Field field = (x, y, z) -> noise.getValue(x, y, z) * 0.8;
             int kind = NAMES.indexOf(world), x = context.blockX(), z = context.blockZ();
+            if (kind == MoonShape.TITAN && part.equals("under")) return TitanLife.caves(field, x, context.blockY(), z);
             return switch (part) {
                 case "zone" -> -0.8 + 0.4 * MoonShape.zone(kind, field, x, z);
                 case "floor" -> (MoonShape.floor(field, x, z) - 128) / 160;
@@ -137,7 +146,7 @@ public final class Galilean {
     /** Можно ли сажать здесь ракету: не в лаву, не на тонкий лёд и не на склон хребта. */
     static boolean fit(ServerLevel level, int x, int z) {
         int kind = world(level), zone = MoonShape.zone(kind, field(level), x, z);
-        return zone == 0 || kind == MoonShape.IO && zone < 3 || kind == MoonShape.CALLISTO && zone == 1;
+        return zone == 0 || kind == MoonShape.IO && zone < 3 || kind == MoonShape.CALLISTO && zone == 1 || kind == MoonShape.RHEA && zone == 2 || kind == MoonShape.IAPETUS && zone == 1;
     }
 
     // ------------------------------------------------------------------ украшения мира
@@ -148,10 +157,11 @@ public final class Galilean {
         if (kind < 0) return false;
         VenusShape.Field field = field(level.getLevel());
         if (kind == MoonShape.CERES) spots(level, field, x0, z0);
+        if (kind == MoonShape.TITAN) TitanLife.decorate(level, field, random, x0, z0);
         if (random.nextInt(4) == 0) boulder(level, kind, x0 + 2 + random.nextInt(12), z0 + 2 + random.nextInt(12), random);
         if (kind == MoonShape.IO && random.nextInt(5) == 0) vent(level, x0 + random.nextInt(16), z0 + random.nextInt(16), random);
         if (kind == MoonShape.EUROPA && random.nextInt(4) == 0) smoker(level, field, x0 + 4 + random.nextInt(8), z0 + 4 + random.nextInt(8), random);
-        if (kind >= MoonShape.GANYMEDE) {
+        if (kind == MoonShape.GANYMEDE || kind == MoonShape.CALLISTO) {
             int x = x0 + 8, z = z0 + 8;
             // в горы вода поднимается по разломам: там гроты и живёт всё, что тут вообще живёт
             if (MoonShape.zone(kind, field, x, z) == 2 && random.nextInt(5) < 2) grotto(level, field, kind, x, z, random);
@@ -175,7 +185,7 @@ public final class Galilean {
         int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, y - 1, z);
         if (y < 66 || !MarsFeatures.ground(level.getBlockState(p))) return;
-        BlockState rock = List.of(Mars.CERES_ROCK, Mars.IO_ROCK, Mars.EUROPA_ICE, Mars.GANYMEDE_ROCK, Mars.CALLISTO_ROCK).get(kind).get().defaultBlockState();
+        BlockState rock = List.of(Mars.CERES_ROCK, Mars.IO_ROCK, Mars.EUROPA_ICE, Mars.GANYMEDE_ROCK, Mars.CALLISTO_ROCK, Mars.TITAN_ICE, Mars.RHEA_ICE, Mars.IAPETUS_ICE).get(kind).get().defaultBlockState();
         double r = 0.9 + random.nextDouble() * 1.3;
         for (int i = -2; i <= 2; i++) for (int k = -2; k <= 2; k++) for (int h = -2; h <= 2; h++)
             if (Math.sqrt(i * i + k * k + h * h * 1.5) + random.nextDouble() * 0.5 < r + 0.3) level.setBlock(p.set(x + i, y + h, z + k), rock, 2);

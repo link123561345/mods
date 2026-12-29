@@ -46,6 +46,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class Gear {
     private static final Tier HOT = new SimpleTier(wrong(4), 4600, 13, 6, 16, () -> Ingredient.of(Mars.REFRACTORY.get()));
     private static final Tier SOLAR = new SimpleTier(wrong(5), 6800, 15, 7.5f, 20, () -> Ingredient.of(Mars.SOLAR_STEEL.get()));
+    private static final Tier KRONIAN = new SimpleTier(wrong(7), 14000, 24, 12.5f, 28, () -> Ingredient.of(Mars.RINGSTEEL.get()));
     private static final Tier JOVIAN = new SimpleTier(wrong(6), 9800, 18, 9.5f, 24, () -> Ingredient.of(Mars.GALILEAN.get()));
     private static final Tier SHARP = new SimpleTier(wrong(3), 2600, 10, 4, 24, () -> Ingredient.of(Mars.BISMUTH.get()));
     private static final Tier HEAVY = new SimpleTier(wrong(4), 6400, 8, 5, 10, () -> Ingredient.of(Mars.RHENIUM.get()));
@@ -94,7 +95,11 @@ public final class Gear {
         items.register("jovian_axe", () -> new AxeItem(JOVIAN, hot().rarity(Rarity.EPIC).attributes(AxeItem.createAttributes(JOVIAN, 5, -3))));
         items.register("jovian_shovel", () -> new ShovelItem(JOVIAN, hot().rarity(Rarity.EPIC).attributes(ShovelItem.createAttributes(JOVIAN, 1.5f, -3))));
         items.register("jovian_sword", () -> new Blade(JOVIAN, hot().rarity(Rarity.EPIC).attributes(SwordItem.createAttributes(JOVIAN, 3, -2.1f)), true));
-        for (String name : List.of("phobosite", "tungsten", "refractory", "solar", "jovian")) upgrade(items, name);
+        items.register("kronian_pickaxe", () -> new Vein(KRONIAN, 48, hot().rarity(Rarity.EPIC).attributes(PickaxeItem.createAttributes(KRONIAN, 1, -2.8f))));
+        items.register("kronian_axe", () -> new AxeItem(KRONIAN, hot().rarity(Rarity.EPIC).attributes(AxeItem.createAttributes(KRONIAN, 5, -2.9f))));
+        items.register("kronian_shovel", () -> new ShovelItem(KRONIAN, hot().rarity(Rarity.EPIC).attributes(ShovelItem.createAttributes(KRONIAN, 1.5f, -3))));
+        items.register("kronian_sword", () -> new Blade(KRONIAN, hot().rarity(Rarity.EPIC).attributes(SwordItem.createAttributes(KRONIAN, 3, -2.0f)), true));
+        for (String name : List.of("phobosite", "tungsten", "refractory", "solar", "jovian", "kronian")) upgrade(items, name);
         items.register("bismuth_sabre", () -> new Blade(SHARP, hot().attributes(SwordItem.createAttributes(SHARP, 2, -1.7f)), false));
         items.register("rhenium_hammer", () -> new Hammer(hot().attributes(PickaxeItem.createAttributes(HEAVY, 5, -3.2f))));
     }
@@ -102,7 +107,7 @@ public final class Gear {
     /** Кирка плавит руду на месте; если красться, добыча остаётся сырой. */
     @SubscribeEvent
     public static void smelt(BlockDropsEvent event) {
-        if (!(event.getBreaker() instanceof Player player) || player.isShiftKeyDown() || !List.of(Mars.id("refractory_pickaxe"), Mars.id("solar_pickaxe"), Mars.id("jovian_pickaxe")).contains(BuiltInRegistries.ITEM.getKey(event.getTool().getItem()))) return;
+        if (!(event.getBreaker() instanceof Player player) || player.isShiftKeyDown() || !List.of(Mars.id("refractory_pickaxe"), Mars.id("solar_pickaxe"), Mars.id("jovian_pickaxe"), Mars.id("kronian_pickaxe")).contains(BuiltInRegistries.ITEM.getKey(event.getTool().getItem()))) return;
         ServerLevel level = event.getLevel();
         boolean any = false;
         for (ItemEntity drop : event.getDrops()) {

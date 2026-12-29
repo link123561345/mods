@@ -9,8 +9,8 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.ShaderInstance;
 
 /** Прямокутник в координатах інтерфейсу, намальований власним шейдером. */
-final class Quads {
-    static void draw(ShaderInstance shader, float x0, float y0, float x1, float y1,
+public final class Quads {
+    public static void draw(ShaderInstance shader, float x0, float y0, float x1, float y1,
                      float u0, float vTop, float u1, float vBottom, int red, float time, float aspect, float lookX, float lookY) {
         shader.safeGetUniform("ViewMat").set(RenderSystem.getModelViewMatrix());
         shader.safeGetUniform("Time").set(time);

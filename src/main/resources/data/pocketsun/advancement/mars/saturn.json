@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:saturn_gas"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.saturn"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.saturn.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/rocket5"
+}

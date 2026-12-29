@@ -1,0 +1,16 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:kronian_pickaxe"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.kronian_tools"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.kronian_tools.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": false,
+ "parent": "pocketsun:mars/kronium"
+}

@@ -94,7 +94,7 @@ public final class CargoScreen extends AbstractContainerScreen<Cargo.Menu> {
     }
 
     static int tone(int place) {
-        return new int[]{0xFFE8804C, 0xFFB09A8A, 0xFFC8BCA8, 0xFFFFC860, 0xFFB4B0AC, 0xFF9AA4B4, 0xFFE8B890, 0xFFB8B4AC, 0xFFFFE860, 0xFFC8E4F4, 0xFFB4A898, 0xFF9C8C7C}[Mth.clamp(place, 0, 11)];
+        return new int[]{0xFFE8804C, 0xFFB09A8A, 0xFFC8BCA8, 0xFFFFC860, 0xFFB4B0AC, 0xFF9AA4B4, 0xFFE8B890, 0xFFB8B4AC, 0xFFFFE860, 0xFFC8E4F4, 0xFFB4A898, 0xFF9C8C7C, 0xFFF0D490, 0xFFE8A048, 0xFFD8DCE0, 0xFFC8B8A4}[Mth.clamp(place, 0, 15)];
     }
 
     @Override

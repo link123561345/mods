@@ -14,6 +14,11 @@
   "pocketsun:red_sulfur",
   "pocketsun:sulfur_frost",
   "pocketsun:ganymede_dust",
-  "pocketsun:callisto_dust"
+  "pocketsun:callisto_dust",
+  "pocketsun:tholin_sand",
+  "pocketsun:titan_mud",
+  "pocketsun:rhea_frost",
+  "pocketsun:iapetus_frost",
+  "pocketsun:iapetus_dust"
  ]
 }

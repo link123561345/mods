@@ -1,0 +1,16 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:helion_rod"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.helion_rod"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.helion_rod.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": false,
+ "parent": "pocketsun:mars/ringsteel"
+}

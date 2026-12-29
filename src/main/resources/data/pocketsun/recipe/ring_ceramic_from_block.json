@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "pocketsun:ring_ceramic_block"
+  }
+ ],
+ "result": {
+  "id": "pocketsun:ring_ceramic",
+  "count": 9
+ }
+}

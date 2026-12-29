@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:smithing_transform",
+ "template": {
+  "item": "pocketsun:kronian_upgrade"
+ },
+ "base": {
+  "item": "pocketsun:jovian_axe"
+ },
+ "addition": {
+  "item": "pocketsun:ringsteel_ingot"
+ },
+ "result": {
+  "id": "pocketsun:kronian_axe",
+  "count": 1
+ }
+}

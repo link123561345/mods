@@ -1,6 +1,13 @@
 {
  "values": [
   "pocketsun:jovium_block",
-  "pocketsun:galilean_block"
+  "pocketsun:galilean_block",
+  "pocketsun:tantalum_ore",
+  "pocketsun:hafnium_ore",
+  "pocketsun:ruthenium_ore",
+  "pocketsun:kronium_block",
+  "pocketsun:ring_ceramic_block",
+  "pocketsun:kronian_plating",
+  "pocketsun:kronian_panel"
  ]
 }

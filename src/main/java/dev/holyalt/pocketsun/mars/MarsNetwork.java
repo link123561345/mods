@@ -210,6 +210,21 @@ public final class MarsNetwork {
         }
     }
 
+    /** Снимки «Вояджера»: запущен ли он, сколько пришло и сколько тиков до следующего. */
+    public record Photos(boolean launched, int count, int left) implements CustomPacketPayload {
+        public static final Type<Photos> TYPE = new Type<>(Mars.id("photos"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Photos> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeBoolean(p.launched);
+            buf.writeVarInt(p.count);
+            buf.writeVarInt(p.left + 1);
+        }, buf -> new Photos(buf.readBoolean(), buf.readVarInt(), buf.readVarInt() - 1));
+
+        @Override
+        public Type<Photos> type() {
+            return TYPE;
+        }
+    }
+
     /** Кнопка грузовой площадки. */
     public record CargoAct(int kind, int value) implements CustomPacketPayload {
         public static final Type<CargoAct> TYPE = new Type<>(Mars.id("cargo_act"));
@@ -321,7 +336,7 @@ public final class MarsNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("15");
+        var registrar = event.registrar("16");
         registrar.playToClient(Status.TYPE, Status.CODEC, (payload, context) -> MarsClient.accept(payload));
         registrar.playToClient(RocketState.TYPE, RocketState.CODEC, (payload, context) -> MarsScreens.rocket(payload));
         registrar.playToClient(Scene.TYPE, Scene.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.LandingScene.expect(payload));
@@ -337,6 +352,7 @@ public final class MarsNetwork {
         registrar.playToClient(Snap.TYPE, Snap.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.Snapshots.ask(payload.expedition, payload.key));
         registrar.playToClient(Jet.TYPE, Jet.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.JetpackClient.accept(payload));
         registrar.playToClient(HubState.TYPE, HubState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.HubScreen.accept(payload));
+        registrar.playToClient(Photos.TYPE, Photos.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.VoyagerScreen.accept(payload));
         registrar.playToClient(RulesState.TYPE, RulesState.CODEC, (payload, context) -> Rules.accept(payload.values));
         registrar.playToServer(HubAct.TYPE, HubAct.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) Hub.act(player, payload.kind, payload.a, payload.b);
@@ -357,6 +373,7 @@ public final class MarsNetwork {
             else if (payload.kind == 6) Flight.send(player, false);
             else if (payload.kind == 7) WeatherStation.refresh(player);
             else if (payload.kind == 8) Flight.scrape(player);
+            else if (payload.kind == 9) Safe.hold(player, 40);
             else if (payload.kind >= 13 && payload.kind < 16) Jetpack.key(player, payload.kind - 13);
             else if (payload.kind >= 10 && payload.kind < 13) Flight.refill(player, payload.kind - 10);
             else if (payload.kind >= 20) Flight.launch(player, payload.kind - 20);

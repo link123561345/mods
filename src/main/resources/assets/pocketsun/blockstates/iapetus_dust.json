@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "pocketsun:block/iapetus_dust",
+    "y": 0
+   },
+   {
+    "model": "pocketsun:block/iapetus_dust",
+    "y": 90
+   },
+   {
+    "model": "pocketsun:block/iapetus_dust",
+    "y": 180
+   },
+   {
+    "model": "pocketsun:block/iapetus_dust",
+    "y": 270
+   }
+  ]
+ }
+}

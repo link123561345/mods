@@ -14,6 +14,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 
 /** Скафандры второго и третьего уровня: своя форма вместо перекрашенного первого. */
 final class SuitModels {
@@ -21,7 +23,8 @@ final class SuitModels {
             "head3", SuitShapes::head3, "chest3", SuitShapes::chest3, "legs3", SuitShapes::legs3, "feet3", SuitShapes::feet3, "pack4", SuitShapes::pack4));
 
     static {
-        for (String part : java.util.List.of("head", "chest", "legs", "feet")) SHAPES.put(part + "4", SHAPES.get(part + "3"));
+        for (String part : java.util.List.of("head", "chest", "legs", "feet")) for (int tier = 4; tier < 6; tier++) SHAPES.put(part + tier, SHAPES.get(part + "3"));
+        SHAPES.putAll(Map.of("head6", SuitShapes::head6, "chest6", SuitShapes::chest6, "legs6", SuitShapes::legs6, "feet6", SuitShapes::feet6));
     }
 
     private static ModelLayerLocation layer(String name) {
@@ -33,7 +36,31 @@ final class SuitModels {
     }
 
     static void register(RegisterClientExtensionsEvent event) {
+        event.registerFluidType(new IClientFluidTypeExtensions() {
+            @Override
+            public ResourceLocation getStillTexture() {
+                return Mars.id("block/liquid_methane_still");
+            }
+
+            @Override
+            public ResourceLocation getFlowingTexture() {
+                return Mars.id("block/liquid_methane_flow");
+            }
+
+            @Override
+            public org.joml.Vector3f modifyFogColor(net.minecraft.client.Camera camera, float partial, net.minecraft.client.multiplayer.ClientLevel level, int distance, float darken, org.joml.Vector3f color) {
+                return new org.joml.Vector3f(0.34f, 0.19f, 0.07f);
+            }
+
+            @Override
+            public void modifyFogRender(net.minecraft.client.Camera camera, net.minecraft.client.renderer.FogRenderer.FogMode mode, float distance, float partial, float near, float far, com.mojang.blaze3d.shaders.FogShape shape) {
+                com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(0);
+                com.mojang.blaze3d.systems.RenderSystem.setShaderFogEnd(18);
+            }
+        }, Mars.METHANE_TYPE.get());
         event.registerItem(new Shape(2), Mars.HELMET_2.get(), Mars.CHESTPLATE_2.get(), Mars.LEGGINGS_2.get(), Mars.BOOTS_2.get());
+        event.registerItem(new Shape(6), Mars.HELMET_6.get(), Mars.CHESTPLATE_6.get(), Mars.LEGGINGS_6.get(), Mars.BOOTS_6.get());
+        event.registerItem(new Shape(5), Mars.HELMET_5.get(), Mars.CHESTPLATE_5.get(), Mars.LEGGINGS_5.get(), Mars.BOOTS_5.get());
         event.registerItem(new Shape(4), Mars.HELMET_4.get(), Mars.CHESTPLATE_4.get(), Mars.LEGGINGS_4.get(), Mars.BOOTS_4.get());
         event.registerItem(new Shape(3), Mars.HELMET_3.get(), Mars.CHESTPLATE_3.get(), Mars.LEGGINGS_3.get(), Mars.BOOTS_3.get());
     }

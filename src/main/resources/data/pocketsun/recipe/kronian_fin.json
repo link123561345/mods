@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " P",
+  "PP",
+  "PK"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:ringsteel_plate"
+  },
+  "K": {
+   "item": "pocketsun:kronium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:kronian_fin",
+  "count": 4
+ }
+}

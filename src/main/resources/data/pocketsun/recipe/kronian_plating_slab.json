@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:kronian_plating"
+  }
+ },
+ "result": {
+  "id": "pocketsun:kronian_plating_slab",
+  "count": 6
+ }
+}

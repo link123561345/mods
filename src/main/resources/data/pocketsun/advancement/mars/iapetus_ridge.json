@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:iapetus_ice"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.iapetus_ridge"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.iapetus_ridge.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/iapetus"
+}

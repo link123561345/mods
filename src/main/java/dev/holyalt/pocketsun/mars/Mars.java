@@ -51,7 +51,7 @@ public final class Mars {
     public static final TagKey<Block> GROUND = TagKey.create(Registries.BLOCK, id("mars_ground"));
     public static final TagKey<Block> LOOSE = TagKey.create(Registries.BLOCK, id("storm_loose"));
     /** Уровень снаряжения показывает подсказка предмета. */
-    public static final TagKey<Item> TIER_1 = TagKey.create(Registries.ITEM, id("tier_1")), TIER_2 = TagKey.create(Registries.ITEM, id("tier_2")), TIER_3 = TagKey.create(Registries.ITEM, id("tier_3")), TIER_4 = TagKey.create(Registries.ITEM, id("tier_4")), TIER_5 = TagKey.create(Registries.ITEM, id("tier_5"));
+    public static final TagKey<Item> TIER_1 = TagKey.create(Registries.ITEM, id("tier_1")), TIER_2 = TagKey.create(Registries.ITEM, id("tier_2")), TIER_3 = TagKey.create(Registries.ITEM, id("tier_3")), TIER_4 = TagKey.create(Registries.ITEM, id("tier_4")), TIER_5 = TagKey.create(Registries.ITEM, id("tier_5")), TIER_6 = TagKey.create(Registries.ITEM, id("tier_6"));
     /** Что держит давление Венеры всегда и что держит втрое дольше обычного. */
     public static final TagKey<Block> PROOF = TagKey.create(Registries.BLOCK, id("pressure_proof")), TOUGH = TagKey.create(Registries.BLOCK, id("pressure_tough"));
     public static final TagKey<Item> RATIONS = TagKey.create(Registries.ITEM, id("rations"));
@@ -70,6 +70,8 @@ public final class Mars {
     private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, PocketSun.ID);
     private static final DeferredRegister<StructureType<?>> STRUCTURES = DeferredRegister.create(Registries.STRUCTURE_TYPE, PocketSun.ID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, PocketSun.ID);
+    private static final DeferredRegister<net.minecraft.world.level.material.Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, PocketSun.ID);
+    private static final DeferredRegister<net.neoforged.neoforge.fluids.FluidType> FLUID_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, PocketSun.ID);
 
     public static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(PocketSun.ID, path);
@@ -334,6 +336,32 @@ public final class Mars {
     public static final DeferredBlock<Observatory.Pad> PROBE_PAD = block("probe_pad", () -> new Observatory.Pad(metal(3).noOcclusion()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Observatory.Entity>> PROBE_ENTITY = BLOCK_ENTITIES.register("probe_pad", () -> BlockEntityType.Builder.of(Observatory.Entity::new, PROBE_PAD.get()).build(null));
     public static final DeferredBlock<Block> GALILEAN_BLOCK = plain("galilean_block", () -> metal(14)), JOVIUM_BLOCK = plain("jovium_block", () -> metal(18).lightLevel(s -> 13)), JOVIAN_PLATING = plain("jovian_plating", () -> metal(12)), JOVIAN_PANEL = plain("jovian_panel", () -> metal(11).lightLevel(s -> 6));
+    // ---------------------------------------------------------------- Сатурн и его спутники
+    public static final DeferredBlock<Block> TITAN_ICE = plain("titan_ice", () -> stone(MapColor.TERRACOTTA_BROWN, 2.4f).sound(SoundType.TUFF)), THOLIN_SAND = dust("tholin_sand", MapColor.TERRACOTTA_ORANGE), THOLIN_CRUST = plain("tholin_crust", () -> stone(MapColor.TERRACOTTA_ORANGE, 1.6f)), TITAN_MUD = dust("titan_mud", MapColor.TERRACOTTA_BLACK);
+    public static final DeferredBlock<Block> RHEA_ICE = ice("rhea_ice", 2.0f), RHEA_FROST = dust("rhea_frost", MapColor.SNOW), IAPETUS_ICE = ice("iapetus_ice", 2.2f), IAPETUS_FROST = dust("iapetus_frost", MapColor.QUARTZ), IAPETUS_DUST = dust("iapetus_dust", MapColor.COLOR_BLACK);
+    public static final DeferredBlock<Block> TANTALUM_ORE = ore("tantalum_ore", SoundType.TUFF, 0, 8, 16), HAFNIUM_ORE = ore("hafnium_ore", SoundType.GLASS, 0, 8, 16), RUTHENIUM_ORE = ore("ruthenium_ore", SoundType.GLASS, 0, 8, 16);
+    /** Метан Титана: первая настоящая жидкость мода. Лёгкий, холодный и прозрачный. */
+    public static final DeferredHolder<net.neoforged.neoforge.fluids.FluidType, net.neoforged.neoforge.fluids.FluidType> METHANE_TYPE = FLUID_TYPES.register("liquid_methane", () -> new net.neoforged.neoforge.fluids.FluidType(net.neoforged.neoforge.fluids.FluidType.Properties.create()
+            .descriptionId("block.pocketsun.liquid_methane").density(450).viscosity(500).temperature(94).canSwim(true).canDrown(true).canConvertToSource(false).fallDistanceModifier(0).sound(net.neoforged.neoforge.common.SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL).sound(net.neoforged.neoforge.common.SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, net.neoforged.neoforge.fluids.BaseFlowingFluid.Source> METHANE = FLUIDS.register("liquid_methane", () -> new net.neoforged.neoforge.fluids.BaseFlowingFluid.Source(methane()));
+    public static final DeferredHolder<net.minecraft.world.level.material.Fluid, net.neoforged.neoforge.fluids.BaseFlowingFluid.Flowing> METHANE_FLOW = FLUIDS.register("flowing_liquid_methane", () -> new net.neoforged.neoforge.fluids.BaseFlowingFluid.Flowing(methane()));
+    public static final DeferredBlock<net.minecraft.world.level.block.LiquidBlock> METHANE_BLOCK = BLOCKS.register("liquid_methane", () -> new net.minecraft.world.level.block.LiquidBlock(METHANE.get(), BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).replaceable().noCollission().strength(100).pushReaction(PushReaction.DESTROY).noLootTable().liquid().sound(SoundType.EMPTY)));
+    public static final DeferredItem<Item> METHANE_BUCKET = ITEMS.register("liquid_methane_bucket", () -> new net.minecraft.world.item.BucketItem(METHANE.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+
+    private static net.neoforged.neoforge.fluids.BaseFlowingFluid.Properties methane() {
+        return new net.neoforged.neoforge.fluids.BaseFlowingFluid.Properties(METHANE_TYPE, METHANE, METHANE_FLOW).block(METHANE_BLOCK).bucket(METHANE_BUCKET).slopeFindDistance(3).levelDecreasePerBlock(1);
+    }
+
+    /** Живой мир под корой Титана. */
+    public static final DeferredBlock<Block> LUMEN_MOSS = plain("lumen_moss", () -> BlockBehaviour.Properties.of().mapColor(MapColor.WARPED_NYLIUM).strength(0.6f).sound(SoundType.MOSS).lightLevel(s -> 5)), REEF_CORAL = plain("reef_coral", () -> stone(MapColor.COLOR_PINK, 1).sound(SoundType.CORAL_BLOCK).lightLevel(s -> 5)), REEF_CORAL_GOLD = plain("golden_reef_coral", () -> stone(MapColor.GOLD, 1).sound(SoundType.CORAL_BLOCK).lightLevel(s -> 7)),
+            AMBER_CRYSTAL = plain("amber_light", () -> BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(0.6f).sound(SoundType.SHROOMLIGHT).lightLevel(s -> 15)), LANTERN_CAP = plain("lantern_cap", () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(0.8f).sound(SoundType.WART_BLOCK).lightLevel(s -> 6));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> LANTERN_STEM = block("lantern_stem", () -> new net.minecraft.world.level.block.RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.4f).sound(SoundType.STEM).lightLevel(s -> 3)));
+    public static final DeferredBlock<TitanLife.Plant> GLOW_FROND = block("glow_frond", () -> new TitanLife.Plant(plant(6))), AMBER_BULB = block("amber_bulb", () -> new TitanLife.Plant(plant(11))), STAR_LILY = block("star_lily", () -> new TitanLife.Plant(plant(9)));
+    public static final DeferredBlock<TitanLife.Vine> LUMEN_VINE = block("lumen_vine", () -> new TitanLife.Vine(plant(8).offsetType(BlockBehaviour.OffsetType.NONE)));
+    public static final DeferredBlock<TitanLife.Weed> REEF_GRASS = block("reef_grass", () -> new TitanLife.Weed(plant(4).sound(SoundType.WET_GRASS))), REEF_FAN = block("reef_fan", () -> new TitanLife.Weed(plant(8).sound(SoundType.WET_GRASS)));
+    // промышленность Сатурна
+    public static final DeferredBlock<Machine> CONDENSER = machine("helium_condenser", Machine.Kind.CONDENSER), PUMP = machine("methane_pump", Machine.Kind.PUMP), RING_DOCK = machine("ring_harvester", Machine.Kind.RINGS), SINTER = machine("ring_kiln", Machine.Kind.SINTER), CASCADE = machine("quantum_cascade", Machine.Kind.CASCADE);
+    public static final DeferredBlock<Block> KRONIUM_BLOCK = plain("kronium_block", () -> metal(22).lightLevel(s -> 14)), RING_CERAMIC_BLOCK = plain("ring_ceramic_block", () -> metal(14).lightLevel(s -> 4)), KRONIAN_PLATING = plain("kronian_plating", () -> metal(15)), KRONIAN_PANEL = plain("kronian_panel", () -> metal(14).lightLevel(s -> 7));
     /** Связь между базами и маяк из контракта. */
     public static final DeferredBlock<Hub.Terminal> TERMINAL = block("relay_terminal", () -> new Hub.Terminal(metal(3).lightLevel(s -> 7)));
     public static final DeferredBlock<Hub.Beacon> BEACON = block("relay_beacon", () -> new Hub.Beacon(metal(3).noOcclusion().lightLevel(s -> s.getValue(Hub.Beacon.LIT) ? 15 : 2)));
@@ -454,7 +482,7 @@ public final class Mars {
             String name = base.getId().getPath();
             family(name.endsWith("bricks") || name.endsWith("tiles") ? name.substring(0, name.length() - 1) : name, base, true, true, true);
         }
-        for (DeferredBlock<Block> base : List.of(VENUS_ROCK, VENUS_BRICKS, TESSERA_BRICKS, POLISHED_VENUS_BASALT, TUNGSTEN_PLATING, REFRACTORY_PLATING, REFRACTORY_PANEL, MERCURY_BRICKS, POLISHED_MERCURY, SOLAR_PLATING, JOVIAN_PLATING)) family(base.getId().getPath().endsWith("bricks") ? base.getId().getPath().substring(0, base.getId().getPath().length() - 1) : base.getId().getPath(), base, true, true, true);
+        for (DeferredBlock<Block> base : List.of(VENUS_ROCK, VENUS_BRICKS, TESSERA_BRICKS, POLISHED_VENUS_BASALT, TUNGSTEN_PLATING, REFRACTORY_PLATING, REFRACTORY_PANEL, MERCURY_BRICKS, POLISHED_MERCURY, SOLAR_PLATING, JOVIAN_PLATING, KRONIAN_PLATING)) family(base.getId().getPath().endsWith("bricks") ? base.getId().getPath().substring(0, base.getId().getPath().length() - 1) : base.getId().getPath(), base, true, true, true);
         family("mars_brick", BRICKS, false, false, true);
         family("hull", HULL, false, false, true);
         family("sun_brick", SUN_BRICK, false, true, true);
@@ -464,6 +492,14 @@ public final class Mars {
             BLOCK_ENTITIES.register("assembly_table", () -> BlockEntityType.Builder.of(AssemblyTable.Entity::new, ASSEMBLY_TABLE.get()).build(null));
 
     // ---------------------------------------------------------------- существа
+    /** Подземный мир Титана. */
+    public static final DeferredHolder<EntityType<?>, EntityType<TitanLife.Jelly>> LUMEN_JELLY_MOB = ENTITIES.register("lumen_jelly", () -> EntityType.Builder.<TitanLife.Jelly>of(TitanLife.Jelly::new, MobCategory.AMBIENT).sized(0.9f, 1.1f).clientTrackingRange(10).build("lumen_jelly"));
+    public static final DeferredHolder<EntityType<?>, EntityType<TitanLife.Shellback>> SHELLBACK = ENTITIES.register("shellback", () -> EntityType.Builder.<TitanLife.Shellback>of(TitanLife.Shellback::new, MobCategory.CREATURE).sized(1.7f, 1.5f).clientTrackingRange(10).build("shellback"));
+    public static final DeferredHolder<EntityType<?>, EntityType<TitanLife.Skitter>> SKITTER = ENTITIES.register("skitter", () -> EntityType.Builder.<TitanLife.Skitter>of(TitanLife.Skitter::new, MobCategory.AMBIENT).sized(0.6f, 0.45f).clientTrackingRange(8).build("skitter"));
+    public static final DeferredHolder<EntityType<?>, EntityType<TitanLife.Stalker>> STALKER = ENTITIES.register("cave_stalker", () -> EntityType.Builder.<TitanLife.Stalker>of(TitanLife.Stalker::new, MobCategory.MONSTER).sized(1.3f, 1.5f).clientTrackingRange(10).build("cave_stalker"));
+    public static final DeferredHolder<EntityType<?>, EntityType<TitanLife.Glimfish>> GLIMFISH = ENTITIES.register("glimfish", () -> EntityType.Builder.<TitanLife.Glimfish>of(TitanLife.Glimfish::new, MobCategory.WATER_AMBIENT).sized(0.5f, 0.4f).clientTrackingRange(6).build("glimfish"));
+    public static final DeferredHolder<EntityType<?>, EntityType<TitanLife.Leviathan>> LEVIATHAN = ENTITIES.register("leviathan", () -> EntityType.Builder.<TitanLife.Leviathan>of(TitanLife.Leviathan::new, MobCategory.WATER_CREATURE).sized(3.0f, 1.8f).clientTrackingRange(16).build("leviathan"));
+    public static final DeferredHolder<EntityType<?>, EntityType<TitanLife.Tube>> TUBE_WORM = ENTITIES.register("tube_worm", () -> EntityType.Builder.<TitanLife.Tube>of(TitanLife.Tube::new, MobCategory.AMBIENT).sized(0.6f, 1.7f).clientTrackingRange(8).build("tube_worm"));
     /** Ледяная тихоходка: та же, что на Марсе, но вдвое меньше и живёт в гротах Ганимеда и Каллисто. */
     public static final DeferredHolder<EntityType<?>, EntityType<Wild.Tardigrade>> ICE_TARDIGRADE = ENTITIES.register("ice_tardigrade", () -> EntityType.Builder.<Wild.Tardigrade>of(Wild.Tardigrade::new, MobCategory.AMBIENT).sized(0.8f, 0.65f).fireImmune().clientTrackingRange(8).build("ice_tardigrade"));
     public static final DeferredHolder<EntityType<?>, EntityType<MarsLife.Hopper>> HOPPER = ENTITIES.register("rust_hopper", () -> EntityType.Builder.<MarsLife.Hopper>of(MarsLife.Hopper::new, MobCategory.CREATURE).sized(0.6f, 0.75f).clientTrackingRange(8).build("rust_hopper"));
@@ -587,6 +623,21 @@ public final class Mars {
     public static final DeferredItem<Item> CORE_5 = ITEMS.register("saturn_navigation_core", () -> new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant()));
     public static final DeferredItem<Item> PROBE = told("saturn_probe", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
 
+    // Сатурн: газы, жидкости, пыль колец и сплавы
+    public static final DeferredItem<Item> SATURN_GAS = cell("saturn_gas", Rarity.COMMON), DEUTERIUM = cell("deuterium_cell", Rarity.UNCOMMON), LIQUID_HELIUM = cell("liquid_helium_cell", Rarity.RARE), LIQUID_METHANE = cell("liquid_methane_cell", Rarity.UNCOMMON),
+            DUST_A = cell("ring_dust_a", Rarity.UNCOMMON), DUST_B = cell("ring_dust_b", Rarity.UNCOMMON), DUST_C = cell("ring_dust_c", Rarity.RARE), KRONIUM_FRAGMENT = cell("kronium_fragment", Rarity.EPIC), DEUTERIUM_ICE = cell("deuterium_ice", Rarity.EPIC), HELION_ROD = cell("helion_rod", Rarity.EPIC);
+    public static final DeferredItem<Item> RAW_SATURNITE = ITEMS.registerSimpleItem("raw_saturnite"), RAW_TANTALUM = ITEMS.registerSimpleItem("raw_tantalum"), RAW_HAFNIUM = ITEMS.registerSimpleItem("raw_hafnium"), RAW_RUTHENIUM = ITEMS.registerSimpleItem("raw_ruthenium"),
+            SATURNITE = metalItem("saturnite_ingot", Rarity.RARE), TANTALUM = metalItem("tantalum_ingot", Rarity.UNCOMMON), HAFNIUM = metalItem("hafnium_ingot", Rarity.UNCOMMON), RUTHENIUM = metalItem("ruthenium_ingot", Rarity.UNCOMMON),
+            RING_CERAMIC = metalItem("ring_ceramic", Rarity.RARE), TANHAF = metalItem("tanhaf_ingot", Rarity.RARE), RINGSTEEL = metalItem("ringsteel_ingot", Rarity.RARE), RINGSTEEL_PLATE = metalItem("ringsteel_plate", Rarity.RARE), KRONIUM = metalItem("kronium_ingot", Rarity.EPIC), AMBER_RESIN = metalItem("amber_resin", Rarity.UNCOMMON);
+    public static final DeferredItem<Item> LUMEN_JELLY = ITEMS.register("lumen_jelly", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(5).saturationModifier(0.8f).alwaysEdible().effect(() -> new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 1800), 1).build())));
+    public static final DeferredItem<Item> RAW_GLIMFISH = ITEMS.register("raw_glimfish", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationModifier(0.2f).build())));
+    public static final DeferredItem<Item> COOKED_GLIMFISH = ITEMS.register("cooked_glimfish", () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(8).saturationModifier(0.9f).build())));
+    public static final DeferredItem<Item> FIN_6 = part("kronian_fin"), NOSE_6 = part("kronian_nose_cone"), FILTER_6 = part("ruthenium_filter"), ENGINE_6 = part("helion_engine"), TANK_6 = part("superfluid_tank");
+    public static final DeferredItem<Item> CORE_6 = ITEMS.register("uranus_navigation_core", () -> new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant()));
+    /** «Вояджер»: антенна, батарея на тепле распада, золотая пластинка и сам аппарат. */
+    public static final DeferredItem<Item> DISH = part("voyager_dish"), RTG = part("voyager_rtg"), GOLDEN_RECORD = told("golden_record", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()), VOYAGER = told("voyager_craft", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+    public static final DeferredItem<Item> VOYAGER_TABLET = ITEMS.register("voyager_tablet", () -> new Voyager.Tablet(new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant()));
+
     private static DeferredItem<Item> metalItem(String name, Rarity rarity) {
         return ITEMS.register(name, () -> new Item(new Item.Properties().fireResistant().rarity(rarity)));
     }
@@ -666,27 +717,34 @@ public final class Mars {
         });
     }
 
-    /** Скафандр четвёртого уровня: йовиевые нити гасят радиацию, в баллонах сжатый до металла кислород. */
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SUIT_4 = ARMOR.register("jovian_suit", () -> {
-        EnumMap<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
-        defense.put(ArmorItem.Type.BOOTS, 5);
-        defense.put(ArmorItem.Type.LEGGINGS, 8);
-        defense.put(ArmorItem.Type.CHESTPLATE, 10);
-        defense.put(ArmorItem.Type.HELMET, 5);
-        defense.put(ArmorItem.Type.BODY, 16);
-        return new ArmorMaterial(defense, 18, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(GALILEAN.get()), List.of(new ArmorMaterial.Layer(id("jovian_suit"))), 5, 0.2f);
-    });
+    /** Скафандры дальше Меркурия: защита, прочность и чем чинить. */
+    private static DeferredHolder<ArmorMaterial, ArmorMaterial> shell(String name, int feet, int legs, int chest, int head, float tough, float firm, Supplier<Item> fix) {
+        return ARMOR.register(name, () -> {
+            EnumMap<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
+            defense.put(ArmorItem.Type.BOOTS, feet);
+            defense.put(ArmorItem.Type.LEGGINGS, legs);
+            defense.put(ArmorItem.Type.CHESTPLATE, chest);
+            defense.put(ArmorItem.Type.HELMET, head);
+            defense.put(ArmorItem.Type.BODY, feet + chest);
+            return new ArmorMaterial(defense, 18, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(fix.get()), List.of(new ArmorMaterial.Layer(id(name))), tough, firm);
+        });
+    }
 
-    private static DeferredItem<Item> suit4(String name, ArmorItem.Type type) {
-        return ITEMS.register(name, () -> new ArmorItem(SUIT_4, type, new Item.Properties().rarity(Rarity.EPIC).fireResistant().durability(type.getDurability(80))) {
+    /** Четвёртый - звёздный, для пояса и Юпитера; пятый - юпитерианский, для Сатурна; шестой - кроносовый, для Урана и Нептуна. */
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SUIT_4 = shell("stellar_suit", 4, 8, 9, 5, 4.5f, 0.18f, () -> SOLAR_STEEL.get()), SUIT_5 = shell("jovian_suit", 5, 8, 10, 5, 5, 0.2f, () -> GALILEAN.get()), SUIT_6 = shell("kronian_suit", 6, 9, 11, 6, 6, 0.25f, () -> RINGSTEEL.get());
+
+    private static DeferredItem<Item> worn(String name, int tier, DeferredHolder<ArmorMaterial, ArmorMaterial> shell, ArmorItem.Type type) {
+        return ITEMS.register(name + "_" + type.getName(), () -> new ArmorItem(shell, type, new Item.Properties().rarity(Rarity.EPIC).fireResistant().durability(type.getDurability(tier == 4 ? 65 : tier == 5 ? 80 : 110))) {
             @Override
             public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-                lines.add(Component.translatable(type == ArmorItem.Type.CHESTPLATE ? "pocketsun.suit4.air" : "pocketsun.suit4.shield").withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
+                lines.add(Component.translatable("pocketsun.suit" + tier + (type == ArmorItem.Type.CHESTPLATE ? ".air" : ".shield")).withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
             }
         });
     }
 
-    public static final DeferredItem<Item> HELMET_4 = suit4("jovian_suit_helmet", ArmorItem.Type.HELMET), CHESTPLATE_4 = suit4("jovian_suit_chestplate", ArmorItem.Type.CHESTPLATE), LEGGINGS_4 = suit4("jovian_suit_leggings", ArmorItem.Type.LEGGINGS), BOOTS_4 = suit4("jovian_suit_boots", ArmorItem.Type.BOOTS);
+    public static final DeferredItem<Item> HELMET_6 = worn("kronian_suit", 6, SUIT_6, ArmorItem.Type.HELMET), CHESTPLATE_6 = worn("kronian_suit", 6, SUIT_6, ArmorItem.Type.CHESTPLATE), LEGGINGS_6 = worn("kronian_suit", 6, SUIT_6, ArmorItem.Type.LEGGINGS), BOOTS_6 = worn("kronian_suit", 6, SUIT_6, ArmorItem.Type.BOOTS);
+    public static final DeferredItem<Item> HELMET_5 = worn("jovian_suit", 5, SUIT_5, ArmorItem.Type.HELMET), CHESTPLATE_5 = worn("jovian_suit", 5, SUIT_5, ArmorItem.Type.CHESTPLATE), LEGGINGS_5 = worn("jovian_suit", 5, SUIT_5, ArmorItem.Type.LEGGINGS), BOOTS_5 = worn("jovian_suit", 5, SUIT_5, ArmorItem.Type.BOOTS);
+    public static final DeferredItem<Item> HELMET_4 = worn("stellar_suit", 4, SUIT_4, ArmorItem.Type.HELMET), CHESTPLATE_4 = worn("stellar_suit", 4, SUIT_4, ArmorItem.Type.CHESTPLATE), LEGGINGS_4 = worn("stellar_suit", 4, SUIT_4, ArmorItem.Type.LEGGINGS), BOOTS_4 = worn("stellar_suit", 4, SUIT_4, ArmorItem.Type.BOOTS);
     public static final DeferredItem<Item> HELMET_3 = suit3("refractory_suit_helmet", ArmorItem.Type.HELMET);
     public static final DeferredItem<Item> CHESTPLATE_3 = suit3("refractory_suit_chestplate", ArmorItem.Type.CHESTPLATE);
     public static final DeferredItem<Item> LEGGINGS_3 = suit3("refractory_suit_leggings", ArmorItem.Type.LEGGINGS);
@@ -723,7 +781,7 @@ public final class Mars {
         ITEMS.register("tungsten_sword", () -> new SwordItem(hard, new Item.Properties().fireResistant().attributes(SwordItem.createAttributes(hard, 3, -2.4f))));
         Gear.register(ITEMS);
         ITEMS.register("dust_crawler_spawn_egg", () -> new DeferredSpawnEggItem(CRAWLER, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
-        for (var entry : List.<java.util.Map.Entry<String, java.util.function.Supplier<? extends EntityType<? extends net.minecraft.world.entity.Mob>>>>of(java.util.Map.entry("dust_ray", RAY), java.util.Map.entry("tardigrade", TARDIGRADE), java.util.Map.entry("ice_tardigrade", ICE_TARDIGRADE), java.util.Map.entry("silicon_worm", SILICON_WORM), java.util.Map.entry("rust_hopper", HOPPER), java.util.Map.entry("rock_crab", CRAB), java.util.Map.entry("sand_worm", WORM), java.util.Map.entry("shard_wisp", WISP)))
+        for (var entry : List.<java.util.Map.Entry<String, java.util.function.Supplier<? extends EntityType<? extends net.minecraft.world.entity.Mob>>>>of(java.util.Map.entry("lumen_jelly", LUMEN_JELLY_MOB), java.util.Map.entry("shellback", SHELLBACK), java.util.Map.entry("skitter", SKITTER), java.util.Map.entry("cave_stalker", STALKER), java.util.Map.entry("glimfish", GLIMFISH), java.util.Map.entry("leviathan", LEVIATHAN), java.util.Map.entry("tube_worm", TUBE_WORM), java.util.Map.entry("dust_ray", RAY), java.util.Map.entry("tardigrade", TARDIGRADE), java.util.Map.entry("ice_tardigrade", ICE_TARDIGRADE), java.util.Map.entry("silicon_worm", SILICON_WORM), java.util.Map.entry("rust_hopper", HOPPER), java.util.Map.entry("rock_crab", CRAB), java.util.Map.entry("sand_worm", WORM), java.util.Map.entry("shard_wisp", WISP)))
             ITEMS.register(entry.getKey() + "_spawn_egg", () -> new DeferredSpawnEggItem(entry.getValue(), 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
         ITEMS.register("sentinel_spawn_egg", () -> new DeferredSpawnEggItem(SENTINEL, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
 
@@ -812,6 +870,6 @@ public final class Mars {
     public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType> FIREFLY = PARTICLES.register("firefly", () -> new net.minecraft.core.particles.SimpleParticleType(false));
 
     public static void register(IEventBus bus) {
-        for (DeferredRegister<?> r : List.of(PARTICLES, DENSITY, BLOCKS, ITEMS, BLOCK_ENTITIES, MENUS, ENTITIES, ARMOR, TABS, COMPONENTS, ATTACHMENTS, FEATURES, STRUCTURES, PIECES)) r.register(bus);
+        for (DeferredRegister<?> r : List.of(PARTICLES, DENSITY, FLUID_TYPES, FLUIDS, BLOCKS, ITEMS, BLOCK_ENTITIES, MENUS, ENTITIES, ARMOR, TABS, COMPONENTS, ATTACHMENTS, FEATURES, STRUCTURES, PIECES)) r.register(bus);
     }
 }

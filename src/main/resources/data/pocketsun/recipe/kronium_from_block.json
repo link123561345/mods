@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "pocketsun:kronium_block"
+  }
+ ],
+ "result": {
+  "id": "pocketsun:kronium_ingot",
+  "count": 9
+ }
+}

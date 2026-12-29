@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PCP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:ringsteel_plate"
+  },
+  "C": {
+   "item": "pocketsun:deuterium_cell"
+  }
+ },
+ "result": {
+  "id": "pocketsun:kronian_panel",
+  "count": 8
+ }
+}

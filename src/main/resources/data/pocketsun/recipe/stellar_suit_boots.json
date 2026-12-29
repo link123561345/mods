@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "S S",
+  "SHS"
+ ],
+ "key": {
+  "S": {
+   "item": "pocketsun:solar_steel_plate"
+  },
+  "H": {
+   "item": "pocketsun:refractory_suit_boots"
+  }
+ },
+ "result": {
+  "id": "pocketsun:stellar_suit_boots",
+  "count": 1
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "type": "pocketsun:saturn",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "pocketsun:saturn",
+  "biome_source": {
+   "type": "minecraft:fixed",
+   "biome": "pocketsun:saturn_clouds"
+  }
+ }
+}

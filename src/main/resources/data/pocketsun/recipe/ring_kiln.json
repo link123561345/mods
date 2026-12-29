@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PSP",
+  "GOG",
+  "PJP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:galilean_plate"
+  },
+  "S": {
+   "item": "pocketsun:saturnite_ingot"
+  },
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  },
+  "O": {
+   "item": "pocketsun:plasma_furnace"
+  },
+  "J": {
+   "item": "pocketsun:jovium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:ring_kiln",
+  "count": 1
+ }
+}

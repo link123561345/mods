@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:liquid_helium_cell"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.helium_rain"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.helium_rain.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/saturn"
+}

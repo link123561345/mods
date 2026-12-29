@@ -36,6 +36,13 @@ public final class Jovian {
             new Process(Machine.Kind.PLASMA, Mars.NEODYMIUM, 1, Mars.PALLADIUM, 1, Mars.HYDROGEN, 1, Mars.MAGNET_ALLOY, 2, 240, 160),
             new Process(Machine.Kind.PLASMA, Mars.CORE_FRAGMENT, 1, Mars.GALILEAN, 1, Mars.HYDROGEN, 2, Mars.JOVIUM, 1, 400, 240),
             new Process(Machine.Kind.SYNTH, Mars.METALLIC_HYDROGEN, 1, Mars.HELIUM3, 2, Mars.SATURN_CRYSTAL, 1, Mars.FUSION_ROD, 1, 600, 300),
+            // Сатурн: сплавы спутников, керамика из пыли трёх колец и всё, что держится на жидком гелии
+            new Process(Machine.Kind.PLASMA, Mars.TANTALUM, 1, Mars.HAFNIUM, 1, Mars.HYDROGEN, 2, Mars.TANHAF, 2, 280, 200),
+            new Process(Machine.Kind.PLASMA, Mars.RUTHENIUM, 1, Mars.RING_CERAMIC, 1, Mars.DEUTERIUM, 1, Mars.RINGSTEEL, 2, 280, 200),
+            new Process(Machine.Kind.SINTER, Mars.DUST_A, 2, Mars.DUST_B, 2, Mars.DUST_C, 1, Mars.RING_CERAMIC, 2, 240, 140),
+            new Process(Machine.Kind.CASCADE, Mars.KRONIUM_FRAGMENT, 1, Mars.SATURNITE, 1, Mars.LIQUID_HELIUM, 2, Mars.KRONIUM, 1, 400, 280),
+            new Process(Machine.Kind.CASCADE, Mars.DEUTERIUM, 2, Mars.DUST_C, 1, Mars.LIQUID_HELIUM, 1, Mars.DEUTERIUM_ICE, 1, 300, 220),
+            new Process(Machine.Kind.CASCADE, Mars.FUSION_ROD, 1, Mars.DEUTERIUM_ICE, 1, Mars.LIQUID_METHANE, 1, Mars.HELION_ROD, 1, 600, 340),
             new Process(Machine.Kind.SYNTH, Mars.METALLIC_HYDROGEN, 1, Mars.HELIUM3, 1, null, 0, Mars.PLASMA_ROD, 1, 400, 200));
 
     static Process find(Machine.Kind kind, ItemStack a, ItemStack b, ItemStack c) {
@@ -67,8 +74,17 @@ public final class Jovian {
     }
 
     /** Добыча: чем больше линз, тем глубже луч и тем чаще осколки самого ядра. */
-    static ItemStack loot(RandomSource random, int lenses) {
+    static ItemStack loot(RandomSource random, int lenses, boolean saturn) {
         int roll = random.nextInt(100), core = lenses < CORE ? 0 : 16 + 10 * (lenses - CORE);
+        if (saturn) {
+            if (roll < core) return new ItemStack(Mars.KRONIUM_FRAGMENT.get());
+            roll = random.nextInt(100);
+            if (roll < 46) return new ItemStack(Mars.RAW_SATURNITE.get(), 2 + random.nextInt(2));
+            if (roll < 64) return new ItemStack(Items.DIAMOND, 1 + random.nextInt(3));
+            if (roll < 80) return new ItemStack(Mars.METALLIC_HYDROGEN.get(), 1 + random.nextInt(2));
+            if (roll < 92) return new ItemStack(Mars.RAW_PLATINUM.get(), 1 + random.nextInt(3));
+            return new ItemStack(Mars.RAW_TUNGSTEN.get(), 2 + random.nextInt(3));
+        }
         if (roll < core) return new ItemStack(Mars.CORE_FRAGMENT.get());
         roll = random.nextInt(100);
         // алмазы идут дождём в средних слоях, глубже металлический водород

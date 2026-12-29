@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:voyager_tablet"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.first_photo"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.first_photo.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/voyager"
+}

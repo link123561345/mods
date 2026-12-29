@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:amber_bulb"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.under_titan"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.under_titan.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/titan"
+}

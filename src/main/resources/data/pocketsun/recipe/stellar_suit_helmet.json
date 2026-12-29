@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "SAS",
+  "SHS",
+  " G "
+ ],
+ "key": {
+  "S": {
+   "item": "pocketsun:solar_steel_plate"
+  },
+  "A": {
+   "item": "pocketsun:stellar_alloy"
+  },
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  },
+  "H": {
+   "item": "pocketsun:refractory_suit_helmet"
+  }
+ },
+ "result": {
+  "id": "pocketsun:stellar_suit_helmet",
+  "count": 1
+ }
+}

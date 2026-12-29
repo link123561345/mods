@@ -13,10 +13,12 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ScreenEvent;
+import org.joml.Vector3f;
 
 /** Перелёт в космосе. Экран закрывает и смену мира, и загрузку чанков, поэтому шва между взлётом и посадкой не видно. */
 @EventBusSubscriber(modid = "pocketsun", bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
@@ -75,7 +77,7 @@ final class Voyage extends Screen {
     @Override
     public void tick() {
         age++;
-        if (Flight.rocks(from, to)) steer();
+        if (deep()) steer();
         // если посадка так и не началась, возвращаем управление
         if (age > way + 240) {
             end();
@@ -99,26 +101,23 @@ final class Voyage extends Screen {
         view.close();
     }
 
-    private boolean planet() {
-        return from == Flight.JUPITER || to == Flight.JUPITER;
-    }
-
     /** Как далеко место от Солнца: по этому видно, туда мы летим или обратно. */
     private static int rank(int place) {
-        return place == Flight.JUPITER ? 2 : Flight.asteroid(place) ? 1 : 0;
+        return place >= Flight.SATURN ? 3 : place == Flight.JUPITER || Flight.orbit(place) ? 2 : Flight.asteroid(place) ? 1 : 0;
     }
 
-    private boolean moons() {
-        return Flight.orbit(from) || Flight.orbit(to);
+    /** Дорога дальше Марса рисуется настоящей объёмной сценой. */
+    private boolean deep() {
+        return from >= Flight.BELT || to >= Flight.BELT;
     }
 
-    /** Между спутниками Юпитера. Обратно на платформу - через облака и мимо красных смерчей. */
-    private void orbit(float k, float t) {
-        if (SunShaders.beyond == null) return;
-        boolean home = to == Flight.JUPITER;
-        if (home && k > 0.72f) SunShaders.beyond.safeGetUniform("Path").set(4f, (k - 0.72f) / 0.28f, terra, 1f);
-        else SunShaders.beyond.safeGetUniform("Path").set(6f, home ? 1 - k / 0.72f : k, (float) ((home ? from : to) - Flight.IO + 1), 1f);
-        view.draw(SunShaders.beyond, width, height, t / 20, lookX, lookY);
+    /** Каким шаром рисовать место: номера из deep.fsh. */
+    private static int look(int place) {
+        return place == 0 ? 0 : place == Flight.JUPITER ? 1 : place == Flight.SATURN ? 2 : place == Flight.CERES ? 10 : place > Flight.SATURN ? place - Flight.SATURN + 14 : place - Flight.IO + 11;
+    }
+
+    private static boolean giant(int place) {
+        return place == Flight.JUPITER || place == Flight.SATURN;
     }
 
     /** Насколько глубоко ракета в облаках Венеры. */
@@ -126,115 +125,94 @@ final class Voyage extends Screen {
         return to == Flight.VENUS ? net.minecraft.util.Mth.clamp((k - 0.68f) / 0.32f, 0, 1) : net.minecraft.util.Mth.clamp(1 - k / 0.30f, 0, 1);
     }
 
-    // ------------------------------------------------------------------ дорога через пояс
+    // ------------------------------------------------------------------ объёмная сцена
 
-    /** Камень летит навстречу: место на экране, глубина от 1 до 0, размер, вращение, вид. */
-    private static final class Rock {
-        float x, y, z = 1, size, spin;
-        int kind;
-        boolean past;
-    }
-
-    private final java.util.List<Rock> rocks = new java.util.ArrayList<>();
-    private final java.util.Random dice = new java.util.Random();
-    /** Сдвиг ракеты пилотом, её скорость, крен и сколько тиков ещё трясёт после удара. */
-    private float shipX, shipY, wasX, wasY, vx, vy, jolt;
-    private int hits;
-
-    /** Когда камни опасны: доли пути. */
-    private boolean field(float k) {
-        return Flight.rocks(from, to) && k > 0.24f && k < (to == Flight.JUPITER || from == Flight.JUPITER ? 0.62f : 0.86f);
-    }
+    private final Deep space = new Deep();
 
     private boolean down(int a, int b) {
         long window = minecraft.getWindow().getWindow();
         return com.mojang.blaze3d.platform.InputConstants.isKeyDown(window, a) || com.mojang.blaze3d.platform.InputConstants.isKeyDown(window, b);
     }
 
+    /** Летим сквозь лёд колец: у Сатурна вместо каменного пояса. */
+    private boolean rings() {
+        return from == Flight.SATURN && rank(to) < 3 || to == Flight.SATURN && rank(from) < 3;
+    }
+
+    /** Когда вокруг камни: доли пути. */
+    private boolean field(float k) {
+        if (rings()) return to == Flight.SATURN ? k > 0.52f && k < 0.84f : k > 0.18f && k < 0.50f;
+        return Flight.rocks(from, to) && k > 0.17f && k < 0.86f;
+    }
+
+    /** Конец пути к газовому гиганту и начало пути от него проходят в облаках. */
+    private static final float CLOUDS = 0.13f;
+
+    private float clouds(float k) {
+        return giant(to) && k > 1 - CLOUDS ? (k - 1 + CLOUDS) / CLOUDS : giant(from) && k < CLOUDS * 0.8f ? 1 - k / (CLOUDS * 0.8f) : -1;
+    }
+
     private void steer() {
-        wasX = shipX;
-        wasY = shipY;
         float k = age / (float) way;
-        vx += ((down(68, 262) ? 1 : 0) - (down(65, 263) ? 1 : 0)) * 0.0085f;
-        vy += ((down(83, 264) ? 1 : 0) - (down(87, 265) ? 1 : 0)) * 0.0085f;
-        vx *= 0.86f;
-        vy *= 0.86f;
-        shipX = net.minecraft.util.Mth.clamp(shipX + vx, -0.34f, 0.40f);
-        shipY = net.minecraft.util.Mth.clamp(shipY + vy, -0.34f, 0.26f);
-        jolt = Math.max(0, jolt - 0.06f);
-        // каждый третий камень нацелен прямо в ракету, остальные летят мимо
-        if (field(k) && age % 7 == 0) {
-            Rock rock = new Rock();
-            boolean aimed = dice.nextInt(3) == 0;
-            rock.x = aimed ? shipX : dice.nextFloat() * 1.1f - 0.55f;
-            rock.y = aimed ? shipY : dice.nextFloat() * 0.9f - 0.45f;
-            rock.size = 0.7f + dice.nextFloat() * 1.3f;
-            rock.spin = dice.nextFloat() * 360;
-            rock.kind = dice.nextInt(4);
-            rocks.add(rock);
-        }
-        for (Rock rock : rocks) {
-            rock.z -= 0.021f;
-            if (rock.past || rock.z > 0.16f) continue;
-            rock.past = true;
-            if (Math.hypot((rock.x - shipX) * width / height, rock.y - shipY) < 0.055 + 0.045 * rock.size) {
-                jolt = 1;
-                hits++;
-                vx += (shipX - rock.x) * 0.5f + (dice.nextFloat() - 0.5f) * 0.03f;
-                vy += (shipY - rock.y) * 0.5f;
-                Sounds.play("earth_crack", SoundSource.MASTER, 0.7f, 1.1f + dice.nextFloat() * 0.3f);
-                net.neoforged.neoforge.network.PacketDistributor.sendToServer(new dev.holyalt.pocketsun.mars.MarsNetwork.Action(8));
-            }
-        }
-        rocks.removeIf(rock -> rock.z < 0.03f);
+        boolean on = field(k);
+        if (age == 1 && Flight.rocks(from, to)) space.fill(150, false);
+        if (rings() && Math.abs(k - (to == Flight.SATURN ? 0.52f : 0.18f)) < 0.6f / way) space.fill(150, true);
+        space.speed = Mth.lerp(Shots.ease(Math.min(k / 0.2f, (1 - k) / 0.14f)), 1.2f, Flight.rocks(from, to) || rings() ? 4.4f : 2.6f);
+        space.tick(on ? rings() ? 0.34f : 0.22f : 0, rings(), on ? (down(68, 262) ? 1 : 0) - (down(65, 263) ? 1 : 0) : -space.x * 0.05f, on ? (down(87, 265) ? 1 : 0) - (down(83, 264) ? 1 : 0) : -space.y * 0.05f, on, () -> {
+            Sounds.play("earth_crack", SoundSource.MASTER, 0.7f, 1.0f + (float) Math.random() * 0.3f);
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new dev.holyalt.pocketsun.mars.MarsNetwork.Action(8));
+        });
     }
 
-    /** Камни собраны из блоков пояса: дальние рисуются до ракеты, ближние поверх неё. */
-    private void stones(GuiGraphics g, float partial, boolean front, float cx, float cy) {
-        var pose = g.pose();
-        com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
-        for (Rock rock : rocks) {
-            float z = rock.z - 0.021f * partial;
-            if (z < 0.03f || z < 0.16f != front) continue;
-            // у ракеты камень в своём месте, вдали сходится к точке, откуда летит
-            float near = Math.min(2.3f, 0.16f / z), px = cx + (rock.x * near) * width, py = cy + (rock.y * near) * height, s = height * 0.075f * rock.size * near;
-            if (px < -s * 3 || px > width + s * 3 || py < -s * 3 || py > height + s * 3) continue;
-            pose.pushPose();
-            pose.translate(px, py, front ? 700 : 100 + 200 * near);
-            pose.scale(s, -s, s);
-            pose.mulPose(Axis.ZP.rotationDegrees(rock.spin + (age + partial) * 1.7f));
-            pose.mulPose(Axis.YP.rotationDegrees(rock.spin * 2 + (age + partial) * 2.6f));
-            var state = (rock.kind == 0 ? dev.holyalt.pocketsun.mars.Mars.ASTEROID_CARBON : rock.kind == 1 ? dev.holyalt.pocketsun.mars.Mars.ASTEROID_METAL : dev.holyalt.pocketsun.mars.Mars.ASTEROID_STONE).get().defaultBlockState();
-            for (float[] b : LUMP) {
-                pose.pushPose();
-                pose.translate(b[0] - b[3] / 2, b[1] - b[3] / 2, b[2] - b[3] / 2);
-                pose.scale(b[3], b[3], b[3]);
-                minecraft.getBlockRenderer().renderSingleBlock(state, pose, g.bufferSource(), LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
-                pose.popPose();
-            }
-            pose.popPose();
-        }
-        g.flush();
+    private static Vector3f mix(Vector3f a, Vector3f b, float k) {
+        return new Vector3f(a).lerp(b, k);
     }
 
-    private static final float[][] LUMP = {{0, 0, 0, 1.1f}, {0.45f, 0.2f, 0.1f, 0.8f}, {-0.4f, -0.25f, 0.2f, 0.85f}, {0.05f, 0.42f, -0.25f, 0.75f}, {-0.1f, -0.4f, -0.35f, 0.7f}, {0.15f, 0.05f, 0.5f, 0.75f}, {-0.35f, 0.3f, -0.1f, 0.65f}};
-
-    /** Пояс и Юпитер: Марс позади, камни, планета растёт на весь экран, спуск в облака. Обратно - в другом порядке. */
-    private void far(float k, float t) {
-        if (SunShaders.beyond == null) return;
-        boolean planet = from == Flight.JUPITER || to == Flight.JUPITER, out = rank(to) > rank(from) || rank(to) == rank(from) && to == Flight.CERES, near = rank(to) == rank(from);
-        float p = out ? k : 1 - k, part, at;
-        if (planet) {
-            part = p < 0.62f ? 5 : p < 0.84f ? 3 : 4;
-            at = p < 0.62f ? p / 0.62f : p < 0.84f ? (p - 0.62f) / 0.22f : (p - 0.84f) / 0.16f;
-        } else {
-            // от камня до Цереры Марса не видно: летим сразу между камнями
-            part = p < 0.24f && !near ? 0 : 5;
-            at = near ? p * 0.7f : p < 0.24f ? p / 0.24f : (p - 0.24f) / 0.76f * 0.7f;
+    /**
+     * Три плана без склеек: ракета уходит от планеты, камера обгоняет её и смотрит назад; потом повисает за кормой,
+     * пока пилот ведёт ракету между камнями; под конец уходит вбок, чтобы показать, куда мы прилетели.
+     */
+    private void deep(GuiGraphics g, float k, float t, float partial) {
+        boolean out = rank(to) > rank(from) || rank(to) == rank(from) && to > from, near = rank(to) == rank(from);
+        float go = Shots.ease(Mth.clamp((k - 0.10f) / 0.14f, 0, 1)), come = Shots.ease(Mth.clamp((k - 0.80f) / 0.16f, 0, 1)), sway = t * 0.011f;
+        Vector3f eye = mix(new Vector3f(19 + 3 * Mth.sin(sway), 7, -31), new Vector3f(2.2f * Mth.sin(sway * 1.7f), 8.5f + 1.2f * Mth.sin(sway), 37), go), aim = mix(new Vector3f(-4, 0, 12), new Vector3f(0, 2, -46), go);
+        eye = mix(eye, new Vector3f(-27, 8, 25), come);
+        aim = mix(aim, new Vector3f(9, 1, -40), come);
+        eye.add(lookX * 2.5f, lookY * 1.8f, 0);
+        // откуда летим - за кормой и уменьшается, куда - впереди и растёт
+        java.util.List<Deep.Body> bodies = new java.util.ArrayList<>();
+        float leave = (float) Math.pow(k, 1.5), reach = (float) Math.pow(1 - k, 2.2), size = giant(from) ? 420 : 170, big = giant(to) ? 420 : to == Flight.CERES ? 130 : 180;
+        if (near && from >= Flight.JUPITER && !giant(from) && !giant(to)) bodies.add(new Deep.Body(from >= Flight.SATURN ? 2 : 1, -900, 260, -1500, 420));
+        else if (near && giant(from)) bodies.add(new Deep.Body(look(from), -700, 210, -900 + 900 * (1 - k), 420));
+        else if (near && giant(to)) bodies.add(new Deep.Body(look(to), -120 + 300 * k, 60, -420 - 1500 * reach, 420));
+        if (rank(to) != rank(from) && rank(from) < 2 && to != Flight.JUPITER && !out) bodies.add(new Deep.Body(1, 900, 300, 4200, 260));
+        if (from != Flight.BELT && !(near && giant(from))) bodies.add(new Deep.Body(look(from), -size * 0.9f, -size * 0.30f, size * 1.25f + 9000 * leave, size));
+        if (to != Flight.BELT && !(near && giant(to))) bodies.add(new Deep.Body(look(to), big * 0.66f, big * 0.10f, -big * (giant(to) ? 1.35f : 2.0f) - (giant(to) ? 9000 : 5200) * reach, big));
+        else if (to == Flight.BELT && k > 1 - 150f / way && !landing) {
+            landing = true;
+            space.land();
         }
-        SunShaders.beyond.safeGetUniform("Path").set(part, at, terra, part == 5 && !planet && (from == Flight.CERES || to == Flight.CERES) ? 2f : 1f);
-        view.draw(SunShaders.beyond, width, height, t / 20, lookX + shipX, lookY - shipY);
+        // дальние раньше ближних
+        Vector3f at = eye;
+        bodies.sort(java.util.Comparator.comparingDouble(b -> -Math.hypot(Math.hypot(b.x() - at.x, b.y() - at.y), b.z() - at.z)));
+        // от Солнца летим спиной к нему, к Солнцу - лицом
+        Vector3f sun = new Vector3f(-0.72f, 0.42f, out ? 0.42f : -0.34f).normalize();
+        float cloud = clouds(k), warm = giant(to) ? come * 0.35f : giant(from) ? (1 - go) * 0.35f : 0;
+        boolean saturn = to >= Flight.SATURN || from >= Flight.SATURN;
+        Runnable behind = cloud < 0 ? null : () -> {
+            SunShaders.beyond.safeGetUniform("Path").set(4f, cloud, terra, giant(to) && to == Flight.SATURN || !giant(to) && from == Flight.SATURN ? 2f : 1f);
+            view.draw(SunShaders.beyond, width, height, t / 20, lookX, lookY);
+        };
+        if (cloud >= 0) {
+            space.rocks.clear();
+            eye = new Vector3f(-20 + 6 * Mth.sin(sway * 2), 5, 30);
+            aim = new Vector3f(3, 1, -30);
+            eye.add(0.35f * cloud * Mth.sin(t * 2.9f), 0.35f * cloud * Mth.cos(t * 3.7f), 0);
+        }
+        space.draw(g, view, stage, partial, t, eye, aim, 0.05f * Mth.sin(sway * 0.8f) + 0.10f * come, 58 + 8 * go * (1 - come), sun, Math.max(0.004f, 0.017f - 0.004f * Math.max(rank(from), rank(to))), bodies, terra, saturn ? new float[]{0.95f, 0.78f, 0.50f, warm} : new float[]{0.95f, 0.62f, 0.40f, warm}, 0, behind);
     }
+
+    private boolean landing;
 
     /** Дорога к Венере и обратно: Марс, сама планета, облака. Обратно - те же места в другом порядке. */
     private void venus(float k, float t) {
@@ -270,41 +248,36 @@ final class Voyage extends Screen {
         float t = age + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), k = Math.min(1, t / way);
         g.fill(0, 0, width, height, 0xFF000000);
         g.flush();
-        boolean near = from == Flight.MERCURY || to == Flight.MERCURY, far = near || from == Flight.VENUS || to == Flight.VENUS;
-        boolean belt = Flight.rocks(from, to);
-        if (moons()) orbit(k, t);
-        else if (belt) far(k, t);
-        else if (far) venus(k, t);
-        else if (SunShaders.voyage != null) {
-            // x - откуда, y - куда, z - какая доля пути пройдена, w - насколько Марс ожил
-            SunShaders.voyage.safeGetUniform("Path").set((float) from, (float) to, Shots.glide(k), terra);
-            view.draw(SunShaders.voyage, width, height, t / 20, lookX, lookY);
-        }
-        // сама ракета, собранная из блоков, проплывает перед планетой; в облаках её трясёт
-        float shake = far && !near ? dive(k) : 0;
+        boolean near = from == Flight.MERCURY || to == Flight.MERCURY, far = near || from == Flight.VENUS || to == Flight.VENUS, deep = deep();
+        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         var pose = g.pose();
-        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), sx = net.minecraft.util.Mth.lerp(partialTick, wasX, shipX), sy = net.minecraft.util.Mth.lerp(partialTick, wasY, shipY);
-        float cx = width * (0.30f + 0.16f * k), cy = height * (0.66f - 0.10f * k);
-        if (belt) stones(g, partialTick, false, cx, cy);
-        pose.pushPose();
-        float s = height / 62f * (belt ? 0.62f : 1);
-        if (belt) pose.translate(sx * width + jolt * (float) Math.sin(t * 3.7f) * 5, sy * height + jolt * (float) Math.cos(t * 4.3f) * 5, 0);
-        pose.translate(width * (0.30f + 0.16f * k) + lookX * 6, height * (0.66f - 0.10f * k) - lookY * 4 + (float) Math.sin(t * 0.05f) * 3 + shake * (float) Math.sin(t * 2.9f) * 2.2f, 400);
-        pose.scale(s, -s, s);
-        pose.mulPose(Axis.ZP.rotationDegrees(-62 + 6 * (float) Math.sin(t * 0.02f) - vx * 420));
-        pose.mulPose(Axis.YP.rotationDegrees(t * 0.7f));
-        pose.translate(0, -12, 0);
-        com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
-        ShipRenderer.draw(pose, g.bufferSource(), stage, LightTexture.FULL_BRIGHT);
-        g.flush();
-        pose.popPose();
-        if (belt) {
-            stones(g, partialTick, true, cx, cy);
+        if (deep) {
+            deep(g, k, t, partialTick);
             pose.pushPose();
             pose.translate(0, 0, 860);
-            if (jolt > 0.02f) g.fill(0, 0, width, height, (int) (90 * jolt) << 24 | 0xFF5030);
-            if (k > 0.10f && k < 0.40f) dev.holyalt.pocketsun.client.Glass.centre(g, dev.holyalt.pocketsun.client.Glass.text(Component.translatable("pocketsun.flight.steer")), width / 2f, height * 0.16f, 0xFFBFF0FF);
-            if (hits > 0 && !rocks.isEmpty()) dev.holyalt.pocketsun.client.Glass.centre(g, dev.holyalt.pocketsun.client.Glass.small(Component.translatable("pocketsun.flight.hits", hits)), width / 2f, height * 0.21f, 0xFFFF8060);
+            if (space.jolt > 0.02f) g.fill(0, 0, width, height, (int) (70 * space.jolt) << 24 | 0xFF5030);
+            float hint = rings() && to == Flight.SATURN ? 0.52f : 0.17f;
+            if ((Flight.rocks(from, to) || rings()) && k > hint - 0.03f && k < hint + 0.20f) dev.holyalt.pocketsun.client.Glass.centre(g, dev.holyalt.pocketsun.client.Glass.text(Component.translatable("pocketsun.flight.steer")), width / 2f, height * 0.16f, 0xFFBFF0FF);
+            if (space.hits > 0 && field(k)) dev.holyalt.pocketsun.client.Glass.centre(g, dev.holyalt.pocketsun.client.Glass.small(Component.translatable("pocketsun.flight.hits", space.hits)), width / 2f, height * 0.21f, 0xFFFF8060);
+            pose.popPose();
+        } else {
+            if (far) venus(k, t);
+            else if (SunShaders.voyage != null) {
+                // x - откуда, y - куда, z - какая доля пути пройдена, w - насколько Марс ожил
+                SunShaders.voyage.safeGetUniform("Path").set((float) from, (float) to, Shots.glide(k), terra);
+                view.draw(SunShaders.voyage, width, height, t / 20, lookX, lookY);
+            }
+            // сама ракета, собранная из блоков, проплывает перед планетой; в облаках её трясёт
+            float shake = far && !near ? dive(k) : 0, s = height / 62f;
+            pose.pushPose();
+            pose.translate(width * (0.30f + 0.16f * k) + lookX * 6, height * (0.66f - 0.10f * k) - lookY * 4 + (float) Math.sin(t * 0.05f) * 3 + shake * (float) Math.sin(t * 2.9f) * 2.2f, 400);
+            pose.scale(s, -s, s);
+            pose.mulPose(Axis.ZP.rotationDegrees(-62 + 6 * (float) Math.sin(t * 0.02f)));
+            pose.mulPose(Axis.YP.rotationDegrees(t * 0.7f));
+            pose.translate(0, -12, 0);
+            com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
+            ShipRenderer.draw(pose, g.bufferSource(), stage, LightTexture.FULL_BRIGHT);
+            g.flush();
             pose.popPose();
         }
         Shots.bars(g, width, height, 1);
@@ -312,12 +285,12 @@ final class Voyage extends Screen {
         // название поверх ракеты
         pose.pushPose();
         pose.translate(0, 0, 880);
-        dev.holyalt.pocketsun.client.Glass.name(g, width, height * 7 / 10, name.getString(), Component.translatable("pocketsun.flight.way").getString(), t / 20 - 2, belt ? 7.5f - t / 20 : (way - t) / 20 - 0.5f);
+        dev.holyalt.pocketsun.client.Glass.name(g, width, height * 7 / 10, name.getString(), Component.translatable("pocketsun.flight.way").getString(), t / 20 - 2, deep ? Math.min(6.5f, way / 40f) - t / 20 : (way - t) / 20 - 0.5f);
         pose.popPose();
         float dark = Math.max(1 - t / 14, (t - way + 12) / 12);
-        if (moons() && to == Flight.JUPITER) dark = Math.max(dark, 1 - Math.abs(k - 0.72f) * way / 9);
-        if (belt && rank(to) != rank(from)) for (float cut : planet() ? new float[]{0.62f, 0.84f} : new float[]{0.24f}) dark = Math.max(dark, 1 - Math.abs((rank(to) > rank(from) ? k : 1 - k) - cut) * way / 9);
-        else if (far) for (float cut : near ? new float[]{0.46f} : to == Flight.VENUS ? new float[]{0.26f, 0.68f} : new float[]{0.30f, 0.62f}) dark = Math.max(dark, 1 - Math.abs(k - cut) * way / 9);
+        if (deep && giant(to)) dark = Math.max(dark, 1 - Math.abs(k - 1 + CLOUDS) * way / 9);
+        if (deep && giant(from)) dark = Math.max(dark, 1 - Math.abs(k - CLOUDS * 0.8f) * way / 9);
+        if (far && !deep) for (float cut : near ? new float[]{0.46f} : to == Flight.VENUS ? new float[]{0.26f, 0.68f} : new float[]{0.30f, 0.62f}) dark = Math.max(dark, 1 - Math.abs(k - cut) * way / 9);
         if (dark > 0.02f) {
             pose.pushPose();
             pose.translate(0, 0, 900);

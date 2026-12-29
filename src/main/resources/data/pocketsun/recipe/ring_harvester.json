@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PDP",
+  "MRM",
+  "PFP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:galilean_plate"
+  },
+  "D": {
+   "item": "pocketsun:signal_scanner"
+  },
+  "M": {
+   "item": "pocketsun:magnet_coil"
+  },
+  "R": {
+   "item": "pocketsun:probe_pad"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  }
+ },
+ "result": {
+  "id": "pocketsun:ring_harvester",
+  "count": 1
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:smelting",
+ "category": "misc",
+ "ingredient": {
+  "item": "pocketsun:raw_tantalum"
+ },
+ "result": {
+  "id": "pocketsun:tantalum_ingot"
+ },
+ "experience": 4,
+ "cookingtime": 200
+}

@@ -1,0 +1,210 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "metal": "pocketsun:block/kronian_metal",
+  "dark": "pocketsun:block/kronian_dark",
+  "gold": "pocketsun:block/kronian_gold",
+  "side": "pocketsun:block/kronian_side",
+  "top": "pocketsun:block/kronian_top",
+  "particle": "pocketsun:block/kronian_side",
+  "white": "pocketsun:block/ring_ceramic_block",
+  "gold2": "pocketsun:block/kronium_block"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    5,
+    1
+   ],
+   "to": [
+    15,
+    6,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#white"
+    },
+    "south": {
+     "texture": "#white"
+    },
+    "east": {
+     "texture": "#white"
+    },
+    "west": {
+     "texture": "#white"
+    },
+    "up": {
+     "texture": "#white"
+    },
+    "down": {
+     "texture": "#white"
+    }
+   }
+  },
+  {
+   "from": [
+    -1,
+    6,
+    -1
+   ],
+   "to": [
+    17,
+    7,
+    17
+   ],
+   "faces": {
+    "north": {
+     "texture": "#white"
+    },
+    "south": {
+     "texture": "#white"
+    },
+    "east": {
+     "texture": "#white"
+    },
+    "west": {
+     "texture": "#white"
+    },
+    "up": {
+     "texture": "#white"
+    },
+    "down": {
+     "texture": "#white"
+    }
+   }
+  },
+  {
+   "from": [
+    6.8,
+    7,
+    6.8
+   ],
+   "to": [
+    9.2,
+    10.4,
+    9.2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#metal"
+    },
+    "south": {
+     "texture": "#metal"
+    },
+    "east": {
+     "texture": "#metal"
+    },
+    "west": {
+     "texture": "#metal"
+    },
+    "up": {
+     "texture": "#metal"
+    },
+    "down": {
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "from": [
+    6.2,
+    10.4,
+    6.2
+   ],
+   "to": [
+    9.8,
+    11.2,
+    9.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#gold"
+    },
+    "south": {
+     "texture": "#gold"
+    },
+    "east": {
+     "texture": "#gold"
+    },
+    "west": {
+     "texture": "#gold"
+    },
+    "up": {
+     "texture": "#gold"
+    },
+    "down": {
+     "texture": "#gold"
+    }
+   }
+  }
+ ],
+ "display": {
+  "gui": {
+   "rotation": [
+    28,
+    215,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "ground": {
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "translation": [
+    0,
+    3,
+    0
+   ]
+  },
+  "fixed": {
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  },
+  "firstperson_righthand": {
+   "scale": [
+    0.36,
+    0.36,
+    0.36
+   ],
+   "rotation": [
+    0,
+    45,
+    0
+   ]
+  },
+  "thirdperson_righthand": {
+   "scale": [
+    0.34,
+    0.34,
+    0.34
+   ],
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ]
+  }
+ }
+}

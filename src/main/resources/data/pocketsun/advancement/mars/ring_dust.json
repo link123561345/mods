@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:ring_dust_b"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.ring_dust"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.ring_dust.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/saturn"
+}

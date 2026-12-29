@@ -1,0 +1,92 @@
+{
+ "has_precipitation": false,
+ "temperature": 0.8,
+ "downfall": 0.0,
+ "effects": {
+  "fog_color": 11562024,
+  "sky_color": 0,
+  "water_color": 3989712,
+  "water_fog_color": 805976,
+  "music": {
+   "sound": {
+    "sound_id": "pocketsun:music_titan"
+   },
+   "min_delay": 1500,
+   "max_delay": 4600,
+   "replace_current_music": true
+  }
+ },
+ "spawners": {
+  "ambient": [
+   {
+    "type": "pocketsun:lumen_jelly",
+    "weight": 10,
+    "minCount": 1,
+    "maxCount": 3
+   },
+   {
+    "type": "pocketsun:skitter",
+    "weight": 12,
+    "minCount": 3,
+    "maxCount": 6
+   },
+   {
+    "type": "pocketsun:tube_worm",
+    "weight": 7,
+    "minCount": 2,
+    "maxCount": 5
+   }
+  ],
+  "creature": [
+   {
+    "type": "pocketsun:shellback",
+    "weight": 8,
+    "minCount": 1,
+    "maxCount": 2
+   }
+  ],
+  "monster": [
+   {
+    "type": "pocketsun:cave_stalker",
+    "weight": 10,
+    "minCount": 1,
+    "maxCount": 1
+   }
+  ],
+  "water_ambient": [
+   {
+    "type": "pocketsun:glimfish",
+    "weight": 10,
+    "minCount": 4,
+    "maxCount": 7
+   }
+  ],
+  "water_creature": [
+   {
+    "type": "pocketsun:leviathan",
+    "weight": 1,
+    "minCount": 1,
+    "maxCount": 1
+   }
+  ]
+ },
+ "spawn_costs": {},
+ "carvers": {},
+ "features": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+   "pocketsun:ore_tantalum"
+  ],
+  [
+   "pocketsun:galilean_decor"
+  ],
+  [],
+  [],
+  []
+ ]
+}

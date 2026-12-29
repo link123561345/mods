@@ -307,6 +307,27 @@
   "pocketsun:jovium_block",
   "pocketsun:jovian_plating",
   "pocketsun:jovian_panel",
-  "pocketsun:galilean_vent"
+  "pocketsun:galilean_vent",
+  "pocketsun:kronian_plating_stairs",
+  "pocketsun:kronian_plating_slab",
+  "pocketsun:kronian_plating_wall",
+  "pocketsun:titan_ice",
+  "pocketsun:tholin_crust",
+  "pocketsun:rhea_ice",
+  "pocketsun:iapetus_ice",
+  "pocketsun:tantalum_ore",
+  "pocketsun:hafnium_ore",
+  "pocketsun:ruthenium_ore",
+  "pocketsun:helium_condenser",
+  "pocketsun:methane_pump",
+  "pocketsun:ring_harvester",
+  "pocketsun:ring_kiln",
+  "pocketsun:quantum_cascade",
+  "pocketsun:kronium_block",
+  "pocketsun:ring_ceramic_block",
+  "pocketsun:kronian_plating",
+  "pocketsun:kronian_panel",
+  "pocketsun:reef_coral",
+  "pocketsun:golden_reef_coral"
  ]
 }

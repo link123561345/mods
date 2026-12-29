@@ -82,7 +82,28 @@ public final class Observatory {
 
         @Override
         protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-            if (!stack.is(Mars.PROBE.get()) || !(level.getBlockEntity(pos) instanceof Entity pad) || pad.back != 0) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            if (stack.is(Mars.VOYAGER.get()) && level.getBlockEntity(pos) instanceof Entity pad) {
+                if (!(player instanceof ServerPlayer pilot)) return ItemInteractionResult.SUCCESS;
+                pad.settle();
+                String wrong = MarsData.get(pilot.server).voyager != 0 ? "twice" : pad.back != 0 ? "busy" : Space.PLACES.indexOf(level.dimension()) < Flight.JUPITER ? "far" : !level.canSeeSky(pos.above()) ? "sky" : !player.isCreative() && player.getInventory().countItem(Mars.FUSION_ROD.get()) < 2 ? "fuel" : null;
+                if (wrong != null) {
+                    player.displayClientMessage(Component.translatable("pocketsun.voyager.wrong." + wrong), true);
+                    level.playSound(null, pos, SoundEvents.DISPENSER_FAIL, SoundSource.BLOCKS, 0.7f, 1);
+                    return ItemInteractionResult.SUCCESS;
+                }
+                if (!player.isCreative()) Rocket.take(pilot, new Rocket.Need(null, () -> new ItemStack(Mars.FUSION_ROD.get()), s -> s.is(Mars.FUSION_ROD.get()), 2), 2);
+                stack.consume(1, player);
+                pad.start = level.getGameTime();
+                pad.back = pad.start + RISE + 40;
+                pad.away = true;
+                pad.sync();
+                level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 3, 0.4f);
+                level.playSound(null, pos, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.BLOCKS, 4, 0.4f);
+                Voyager.launch(pilot);
+                return ItemInteractionResult.SUCCESS;
+            }
+            if (!stack.is(Mars.PROBE.get()) || !(level.getBlockEntity(pos) instanceof Entity pad) || pad.back != 0 && !pad.away) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            if (pad.away && level.getGameTime() < pad.back) return ItemInteractionResult.SUCCESS;
             if (!(player instanceof ServerPlayer pilot)) return ItemInteractionResult.SUCCESS;
             String wrong = null;
             if (MarsData.get(pilot.server).saturn < ALL) wrong = "blind";
@@ -111,6 +132,7 @@ public final class Observatory {
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
             if (!(level.getBlockEntity(pos) instanceof Entity pad)) return InteractionResult.PASS;
             if (level.isClientSide) return InteractionResult.SUCCESS;
+            pad.settle();
             long left = pad.back - level.getGameTime();
             if (pad.back == 0) player.displayClientMessage(Component.translatable("pocketsun.probe.empty"), true);
             else if (left > 0) player.displayClientMessage(Component.translatable("pocketsun.probe.wait", String.format("%d:%02d", left / 1200, left / 20 % 60)), true);
@@ -129,7 +151,7 @@ public final class Observatory {
         @Override
         protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
             // пустая площадка теряет зонд, если её сломали, пока он летает; севший выпадает вместе с добычей
-            if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof Entity pad && pad.back != 0 && level.getGameTime() >= pad.back) {
+            if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof Entity pad && pad.back != 0 && !pad.away && level.getGameTime() >= pad.back) {
                 popResource(level, pos, new ItemStack(Mars.SATURN_CRYSTAL.get(), 3));
                 popResource(level, pos, new ItemStack(Mars.PROBE.get()));
             }
@@ -150,6 +172,16 @@ public final class Observatory {
     public static class Entity extends BlockEntity {
         /** Время старта и возвращения по общим часам мира. Ноль - площадка пуста. */
         public long start, back;
+        /** Стартовал «Вояджер»: он не возвращается. */
+        public boolean away;
+
+        /** Площадка снова свободна, когда «Вояджер» ушёл. */
+        void settle() {
+            if (!away || level == null || level.getGameTime() < back) return;
+            start = back = 0;
+            away = false;
+            sync();
+        }
 
         public Entity(BlockPos pos, BlockState state) {
             super(Mars.PROBE_ENTITY.get(), pos, state);
@@ -157,11 +189,11 @@ public final class Observatory {
 
         /** Высота зонда над площадкой или -1, если его не видно. */
         public double height(float partial) {
-            if (level == null || back == 0) return -1;
+            if (level == null || back == 0 || away && level.getGameTime() >= start + RISE) return -1;
             double gone = level.getGameTime() - start + partial, left = back - level.getGameTime() - partial;
-            if (left <= 0) return 0;
+            if (left <= 0) return away ? -1 : 0;
             if (gone < RISE) return gone < 20 ? 0.001 : 110 * Math.pow((gone - 20) / (RISE - 20), 2.4);
-            return left < FALL ? 90 * Math.pow(left / FALL, 2) : -1;
+            return left < FALL && !away ? 90 * Math.pow(left / FALL, 2) : -1;
         }
 
         void sync() {
@@ -174,6 +206,7 @@ public final class Observatory {
             super.saveAdditional(tag, registries);
             tag.putLong("start", start);
             tag.putLong("back", back);
+            tag.putBoolean("away", away);
         }
 
         @Override
@@ -181,6 +214,7 @@ public final class Observatory {
             super.loadAdditional(tag, registries);
             start = tag.getLong("start");
             back = tag.getLong("back");
+            away = tag.getBoolean("away");
         }
 
         @Override

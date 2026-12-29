@@ -39,7 +39,7 @@ public class MachineMenu extends AbstractContainerMenu {
                 // на Венере воздух делают из кислоты, и пустые склянки надо куда-то складывать
                 if (inventory.player.level().dimension() == Space.VENUS) addSlot(new SlotItemHandler(machine.items, 2, 24, 46));
             }
-            case COMPRESSOR, ACID, SCOOP -> {
+            case COMPRESSOR, ACID, SCOOP, CONDENSER, PUMP, RINGS -> {
                 addSlot(new SlotItemHandler(machine.items, 0, 44, 40));
                 addSlot(new SlotItemHandler(machine.items, 2, 104, 40));
             }
@@ -52,7 +52,7 @@ public class MachineMenu extends AbstractContainerMenu {
                 addSlot(new SlotItemHandler(machine.items, 0, 36, 40));
                 for (int i = 0; i < 3; i++) addSlot(new SlotItemHandler(machine.items, 2 + i, 104, 22 + i * 18));
             }
-            case PLASMA, SYNTH -> {
+            case PLASMA, SYNTH, SINTER, CASCADE -> {
                 addSlot(new SlotItemHandler(machine.items, 0, 26, 18));
                 addSlot(new SlotItemHandler(machine.items, 1, 26, 36));
                 addSlot(new SlotItemHandler(machine.items, 3, 26, 54));
@@ -87,6 +87,13 @@ public class MachineMenu extends AbstractContainerMenu {
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
         else slot.setChanged();
         return before;
+    }
+
+    /** Кнопки причала: какое кольцо собирать. */
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        machine.aim(id);
+        return machine.kind == Machine.Kind.RINGS;
     }
 
     @Override

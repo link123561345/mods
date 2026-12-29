@@ -1,0 +1,36 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " D ",
+  "RBT",
+  "SGE"
+ ],
+ "key": {
+  "D": {
+   "item": "pocketsun:voyager_dish"
+  },
+  "R": {
+   "item": "pocketsun:voyager_rtg"
+  },
+  "B": {
+   "item": "pocketsun:saturn_probe"
+  },
+  "T": {
+   "item": "pocketsun:voyager_rtg"
+  },
+  "S": {
+   "item": "pocketsun:signal_scanner"
+  },
+  "G": {
+   "item": "pocketsun:golden_record"
+  },
+  "E": {
+   "item": "pocketsun:fusion_engine"
+  }
+ },
+ "result": {
+  "id": "pocketsun:voyager_craft",
+  "count": 1
+ }
+}

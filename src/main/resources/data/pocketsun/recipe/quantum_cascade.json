@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "RSR",
+  "MCM",
+  "RJR"
+ ],
+ "key": {
+  "R": {
+   "item": "pocketsun:ringsteel_plate"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  },
+  "M": {
+   "item": "pocketsun:magnet_coil"
+  },
+  "C": {
+   "item": "pocketsun:cryostat"
+  },
+  "J": {
+   "item": "pocketsun:jovium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:quantum_cascade",
+  "count": 1
+ }
+}

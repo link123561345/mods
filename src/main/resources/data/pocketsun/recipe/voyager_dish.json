@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "C C",
+  "CGC",
+  " M "
+ ],
+ "key": {
+  "C": {
+   "item": "pocketsun:ring_ceramic"
+  },
+  "G": {
+   "item": "minecraft:gold_ingot"
+  },
+  "M": {
+   "item": "pocketsun:magnet_coil"
+  }
+ },
+ "result": {
+  "id": "pocketsun:voyager_dish",
+  "count": 1
+ }
+}

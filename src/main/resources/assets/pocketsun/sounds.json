@@ -326,5 +326,29 @@
     "volume": 0.85
    }
   ]
+ },
+ "music_saturn": {
+  "sounds": [
+   {
+    "name": "pocketsun:saturn_new",
+    "stream": true,
+    "volume": 0.85
+   }
+  ]
+ },
+ "music_titan": {
+  "sounds": [
+   {
+    "name": "pocketsun:titan_new",
+    "stream": true,
+    "volume": 0.85
+   }
+  ]
+ },
+ "leviathan_song": {
+  "sounds": [
+   "pocketsun:leviathan_song"
+  ],
+  "subtitle": "subtitles.pocketsun.leviathan_song"
  }
 }

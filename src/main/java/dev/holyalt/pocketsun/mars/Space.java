@@ -14,10 +14,10 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 /** Небесные тела, куда летает ракета, и рельеф спутников. */
 public final class Space {
     public static final ResourceKey<Level> PHOBOS = key("phobos"), DEIMOS = key("deimos"), VENUS = key("venus"), MERCURY = key("mercury"), BELT = key("belt"), JUPITER = key("jupiter"),
-            CERES = key("ceres"), IO = key("io"), EUROPA = key("europa"), GANYMEDE = key("ganymede"), CALLISTO = key("callisto");
+            CERES = key("ceres"), IO = key("io"), EUROPA = key("europa"), GANYMEDE = key("ganymede"), CALLISTO = key("callisto"), SATURN = key("saturn"), TITAN = key("titan"), RHEA = key("rhea"), IAPETUS = key("iapetus");
     /** Места посадки по номерам. */
-    public static final List<ResourceKey<Level>> PLACES = List.of(Mars.LEVEL, PHOBOS, DEIMOS, VENUS, MERCURY, BELT, JUPITER, CERES, IO, EUROPA, GANYMEDE, CALLISTO);
-    public static final List<String> NAMES = List.of("mars", "phobos", "deimos", "venus", "mercury", "belt", "jupiter", "ceres", "io", "europa", "ganymede", "callisto");
+    public static final List<ResourceKey<Level>> PLACES = List.of(Mars.LEVEL, PHOBOS, DEIMOS, VENUS, MERCURY, BELT, JUPITER, CERES, IO, EUROPA, GANYMEDE, CALLISTO, SATURN, TITAN, RHEA, IAPETUS);
+    public static final List<String> NAMES = List.of("mars", "phobos", "deimos", "venus", "mercury", "belt", "jupiter", "ceres", "io", "europa", "ganymede", "callisto", "saturn", "titan", "rhea", "iapetus");
 
     private static ResourceKey<Level> key(String name) {
         return ResourceKey.create(Registries.DIMENSION, Mars.id(name));
@@ -40,7 +40,7 @@ public final class Space {
     /** На сколько слабее земного притяжение. Настоящее на спутниках почти нулевое, но тогда ходить было бы нельзя. */
     static double gravity(Level level) {
         var at = level.dimension();
-        return at == Mars.LEVEL || at == MERCURY ? -0.45 : at == PHOBOS ? -0.80 : at == DEIMOS ? -0.85 : at == BELT ? -0.92 : at == VENUS ? -0.08 : at == JUPITER ? 0.18 : at == CERES ? -0.82 : harsh(level) ? -0.62 : 0;
+        return at == Mars.LEVEL || at == MERCURY ? -0.45 : at == PHOBOS ? -0.80 : at == DEIMOS ? -0.85 : at == BELT ? -0.92 : at == VENUS ? -0.08 : at == JUPITER ? 0.18 : at == CERES ? -0.82 : at == SATURN ? 0.05 : at == RHEA || at == IAPETUS ? -0.76 : harsh(level) ? -0.62 : 0;
     }
 
     /** Рельеф спутника: высота поверхности в долях 160 блоков от уровня 96. */

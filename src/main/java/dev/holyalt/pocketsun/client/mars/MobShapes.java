@@ -597,4 +597,371 @@ final class MobShapes {
                 PartPose.offsetAndRotation(0f, 24f, 0f, 0f, 0f, 0f));
         return LayerDefinition.create(mesh, 256, 256);
     }
+
+    static LayerDefinition lumenJelly() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition p_bell = root.addOrReplaceChild("bell", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-5f, -4f, -5f, 10, 4, 10, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(88, 0).addBox(-4f, -6f, -4f, 8, 2, 8, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(36, 14).addBox(-2f, -7f, -2f, 4, 1, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(40, 0).addBox(-6f, -1f, -6f, 12, 2, 12, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(56, 14).addBox(-0.5f, -5.5f, -4.5f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, -0.2f))
+                .texOffs(56, 14).addBox(-4.5f, -5.5f, -0.5f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0f, 0f))
+                .texOffs(56, 14).addBox(3.5f, -5.5f, -0.5f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0f, 0f))
+                .texOffs(56, 14).addBox(-0.5f, -5.5f, 3.5f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, -0.2f)),
+                PartPose.offsetAndRotation(0f, 14f, 0f, 0f, 0f, 0f));
+        PartDefinition p_bell_core = p_bell.addOrReplaceChild("core", CubeListBuilder.create()
+                .texOffs(0, 14).addBox(-1.5f, -1.6f, -1.5f, 3, 4, 3, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(12, 14).addBox(-2.5f, -0.2f, -2.5f, 5, 1, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0.2f, 0f)),
+                PartPose.offsetAndRotation(0f, 1f, 0f, 0f, 0f, 0f));
+        PartDefinition p_bell_arm0 = p_bell.addOrReplaceChild("arm0", CubeListBuilder.create()
+                .texOffs(32, 14).addBox(-0.5f, -0.2f, -0.5f, 1, 5, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.1f)),
+                PartPose.offsetAndRotation(0f, 0.6f, -3.4f, 0f, 0f, 0f));
+        PartDefinition p_bell_arm1 = p_bell.addOrReplaceChild("arm1", CubeListBuilder.create()
+                .texOffs(32, 14).addBox(-0.5f, -0.2f, -0.5f, 1, 5, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.1f)),
+                PartPose.offsetAndRotation(2.944f, 0.6f, -1.7f, 0f, 0f, 0f));
+        PartDefinition p_bell_arm2 = p_bell.addOrReplaceChild("arm2", CubeListBuilder.create()
+                .texOffs(32, 14).addBox(-0.5f, -0.2f, -0.5f, 1, 5, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.1f)),
+                PartPose.offsetAndRotation(2.944f, 0.6f, 1.7f, 0f, 0f, 0f));
+        PartDefinition p_bell_arm3 = p_bell.addOrReplaceChild("arm3", CubeListBuilder.create()
+                .texOffs(32, 14).addBox(-0.5f, -0.2f, -0.5f, 1, 5, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.1f)),
+                PartPose.offsetAndRotation(0f, 0.6f, 3.4f, 0f, 0f, 0f));
+        PartDefinition p_bell_arm4 = p_bell.addOrReplaceChild("arm4", CubeListBuilder.create()
+                .texOffs(32, 14).addBox(-0.5f, -0.2f, -0.5f, 1, 5, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.1f)),
+                PartPose.offsetAndRotation(-2.944f, 0.6f, 1.7f, 0f, 0f, 0f));
+        PartDefinition p_bell_arm5 = p_bell.addOrReplaceChild("arm5", CubeListBuilder.create()
+                .texOffs(32, 14).addBox(-0.5f, -0.2f, -0.5f, 1, 5, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.1f)),
+                PartPose.offsetAndRotation(-2.944f, 0.6f, -1.7f, 0f, 0f, 0f));
+        PartDefinition p_bell_arm0_tip0 = p_bell_arm0.addOrReplaceChild("tip0", CubeListBuilder.create()
+                .texOffs(52, 14).addBox(-0.5f, -0f, -0.5f, 1, 4, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, 0.2f, -0.1f))
+                .texOffs(56, 14).addBox(-0.5f, 3.8f, -0.5f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.1f)),
+                PartPose.offsetAndRotation(0f, 4.6f, 0f, 0f, 0f, 0f));
+        PartDefinition p_bell_arm1_tip1 = p_bell_arm1.addOrReplaceChild("tip1", CubeListBuilder.create()
+                .texOffs(52, 14).addBox(-0.5f, -0f, -0.5f, 1, 4, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, 0.2f, -0.1f))
+                .texOffs(56, 14).addBox(-0.5f, 3.8f, -0.5f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.1f)),
+                PartPose.offsetAndRotation(0f, 4.6f, 0f, 0f, 0f, 0f));
+        PartDefinition p_bell_arm2_tip2 = p_bell_arm2.addOrReplaceChild("tip2", CubeListBuilder.create()
+                .texOffs(52, 14).addBox(-0.5f, -0f, -0.5f, 1, 4, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, 0.2f, -0.1f))
+                .texOffs(56, 14).addBox(-0.5f, 3.8f, -0.5f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.1f)),
+                PartPose.offsetAndRotation(0f, 4.6f, 0f, 0f, 0f, 0f));
+        PartDefinition p_bell_arm3_tip3 = p_bell_arm3.addOrReplaceChild("tip3", CubeListBuilder.create()
+                .texOffs(52, 14).addBox(-0.5f, -0f, -0.5f, 1, 4, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, 0.2f, -0.1f))
+                .texOffs(56, 14).addBox(-0.5f, 3.8f, -0.5f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.1f)),
+                PartPose.offsetAndRotation(0f, 4.6f, 0f, 0f, 0f, 0f));
+        PartDefinition p_bell_arm4_tip4 = p_bell_arm4.addOrReplaceChild("tip4", CubeListBuilder.create()
+                .texOffs(52, 14).addBox(-0.5f, -0f, -0.5f, 1, 4, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, 0.2f, -0.1f))
+                .texOffs(56, 14).addBox(-0.5f, 3.8f, -0.5f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.1f)),
+                PartPose.offsetAndRotation(0f, 4.6f, 0f, 0f, 0f, 0f));
+        PartDefinition p_bell_arm5_tip5 = p_bell_arm5.addOrReplaceChild("tip5", CubeListBuilder.create()
+                .texOffs(52, 14).addBox(-0.5f, -0f, -0.5f, 1, 4, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, 0.2f, -0.1f))
+                .texOffs(56, 14).addBox(-0.5f, 3.8f, -0.5f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.1f)),
+                PartPose.offsetAndRotation(0f, 4.6f, 0f, 0f, 0f, 0f));
+        return LayerDefinition.create(mesh, 128, 128);
+    }
+
+    static LayerDefinition shellback() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition p_body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-8f, -5f, -8f, 16, 6, 17, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(0, 42).addBox(-6.5f, -8f, -6.5f, 13, 3, 13, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(94, 42).addBox(-4f, -9.8f, -4f, 8, 2, 8, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, -0.2f, 0f))
+                .texOffs(70, 23).addBox(-7f, 0.8f, -7f, 14, 2, 15, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0.2f, 0f))
+                .texOffs(0, 23).addBox(-8.5f, -0.2f, -8.5f, 17, 1, 18, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0.2f, 0.1f))
+                .texOffs(104, 58).addBox(-5f, -10.4f, 0f, 4, 2, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, -0.2f, 0f))
+                .texOffs(0, 67).addBox(2f, -8.8f, -5f, 4, 1, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(38, 67).addBox(-7.4f, -6.6f, 1f, 2, 2, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(38, 67).addBox(5.4f, -6.6f, 4f, 2, 2, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f)),
+                PartPose.offsetAndRotation(0f, 16f, 1f, 0f, 0f, 0f));
+        PartDefinition p_body_cap0 = p_body.addOrReplaceChild("cap0", CubeListBuilder.create()
+                .texOffs(18, 67).addBox(-0.5f, -3.4f, -0.5f, 1, 4, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(64, 58).addBox(-2.5f, -4.8f, -2.5f, 5, 2, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, -0.2f, 0f))
+                .texOffs(78, 67).addBox(-1f, -5.3f, -1f, 2, 1, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, -0.1f, 0.1f)),
+                PartPose.offsetAndRotation(2.5f, -9.6f, 1f, 0f, 0f, -0.12f));
+        PartDefinition p_body_cap1 = p_body.addOrReplaceChild("cap1", CubeListBuilder.create()
+                .texOffs(46, 67).addBox(-0.5f, -2.4f, -0.5f, 1, 3, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, 0f, -0.1f))
+                .texOffs(50, 67).addBox(-1.4f, -3.2f, -1.4f, 3, 1, 3, new net.minecraft.client.model.geom.builders.CubeDeformation(0.2f, 0.2f, 0.2f)),
+                PartPose.offsetAndRotation(-3f, -9.6f, -2f, 0f, 0f, 0.15f));
+        PartDefinition p_body_cap2 = p_body.addOrReplaceChild("cap2", CubeListBuilder.create()
+                .texOffs(46, 67).addBox(-0.5f, -2.2f, -0.5f, 1, 3, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, -0.2f, -0.1f))
+                .texOffs(50, 67).addBox(-1.5f, -2.75f, -1.5f, 3, 1, 3, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0.15f, 0.1f)),
+                PartPose.offsetAndRotation(4.6f, -8f, 5f, 0.2f, 0f, -0.2f));
+        PartDefinition p_head = root.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(0, 58).addBox(-2.5f, -2.2f, -3.5f, 5, 4, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0.2f, 0f))
+                .texOffs(52, 42).addBox(-3.5f, -2.6f, -8.5f, 7, 5, 6, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0.2f, 0f))
+                .texOffs(22, 67).addBox(-3f, 0.4f, -9.5f, 6, 3, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(20, 58).addBox(-4f, -3.6f, -7.7f, 8, 2, 6, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, -0.2f, -0.2f))
+                .texOffs(62, 67).addBox(-4f, -1.5f, -7f, 1, 2, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, -0.1f, -0.1f))
+                .texOffs(62, 67).addBox(3f, -1.5f, -7f, 1, 2, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, -0.1f, -0.1f)),
+                PartPose.offsetAndRotation(0f, 15f, -6.5f, 0f, 0f, 0f));
+        PartDefinition p_tail = root.addOrReplaceChild("tail", CubeListBuilder.create()
+                .texOffs(48, 58).addBox(-1.5f, -0.8f, -0.9f, 3, 3, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, -0.2f, 0f))
+                .texOffs(68, 67).addBox(-1f, 0.2f, 3.5f, 2, 1, 3, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0.2f, 0f)),
+                PartPose.offsetAndRotation(0f, 16f, 10.5f, 0f, 0f, 0f));
+        PartDefinition p_leg_fl = root.addOrReplaceChild("leg_fl", CubeListBuilder.create()
+                .texOffs(78, 42).addBox(-2f, -0f, -2f, 4, 7, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(84, 58).addBox(-2.5f, 5.2f, -2.6f, 5, 2, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, -0.2f, 0f)),
+                PartPose.offsetAndRotation(6f, 17f, -4f, 0f, 0f, 0f));
+        PartDefinition p_leg_fr = root.addOrReplaceChild("leg_fr", CubeListBuilder.create()
+                .texOffs(78, 42).addBox(-2f, -0f, -2f, 4, 7, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(84, 58).addBox(-2.5f, 5.2f, -2.6f, 5, 2, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, -0.2f, 0f)),
+                PartPose.offsetAndRotation(-6f, 17f, -4f, 0f, 0f, 0f));
+        PartDefinition p_leg_bl = root.addOrReplaceChild("leg_bl", CubeListBuilder.create()
+                .texOffs(78, 42).addBox(-2f, -0f, -2f, 4, 7, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(84, 58).addBox(-2.5f, 5.2f, -2.6f, 5, 2, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, -0.2f, 0f)),
+                PartPose.offsetAndRotation(6f, 17f, 7f, 0f, 0f, 0f));
+        PartDefinition p_leg_br = root.addOrReplaceChild("leg_br", CubeListBuilder.create()
+                .texOffs(78, 42).addBox(-2f, -0f, -2f, 4, 7, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(84, 58).addBox(-2.5f, 5.2f, -2.6f, 5, 2, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, -0.2f, 0f)),
+                PartPose.offsetAndRotation(-6f, 17f, 7f, 0f, 0f, 0f));
+        return LayerDefinition.create(mesh, 128, 128);
+    }
+
+    static LayerDefinition skitter() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition p_body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-2f, -2f, -3f, 4, 3, 6, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(48, 0).addBox(-1.5f, -1.6f, -6f, 3, 2, 3, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0.2f, 0f))
+                .texOffs(78, 0).addBox(-1.8f, -1.4f, -6.5f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, -0.2f))
+                .texOffs(78, 0).addBox(0.8f, -1.4f, -6.5f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, -0.2f))
+                .texOffs(60, 0).addBox(-1.5f, -2.7f, -2f, 3, 1, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, -0.1f, 0f)),
+                PartPose.offsetAndRotation(0f, 21f, 0f, 0f, 0f, 0f));
+        PartDefinition p_body_light = p_body.addOrReplaceChild("light", CubeListBuilder.create()
+                .texOffs(20, 0).addBox(-2f, -1.8f, -1.4f, 4, 3, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0.2f, 0f)),
+                PartPose.offsetAndRotation(0f, -1f, 4f, 0f, 0f, 0f));
+        PartDefinition p_body_ant_l = p_body.addOrReplaceChild("ant_l", CubeListBuilder.create()
+                .texOffs(36, 0).addBox(-0.45f, -0.75f, -4.8f, 1, 1, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.25f, -0.25f, -0.2f))
+                .texOffs(82, 0).addBox(-0.45f, -0.75f, -5.25f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.05f, -0.05f, -0.05f)),
+                PartPose.offsetAndRotation(0.9f, -1.6f, -5.8f, -0.5f, -0.3f, 0f));
+        PartDefinition p_body_ant_r = p_body.addOrReplaceChild("ant_r", CubeListBuilder.create()
+                .texOffs(36, 0).addBox(-0.55f, -0.75f, -4.8f, 1, 1, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.25f, -0.25f, -0.2f))
+                .texOffs(82, 0).addBox(-0.55f, -0.75f, -5.25f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.05f, -0.05f, -0.05f)),
+                PartPose.offsetAndRotation(-0.9f, -1.6f, -5.8f, -0.5f, 0.3f, 0f));
+        PartDefinition p_body_leg_l0 = p_body.addOrReplaceChild("leg_l0", CubeListBuilder.create()
+                .texOffs(86, 0).addBox(-0.2f, -0.9f, -0.5f, 4, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, -0.1f, -0.1f))
+                .texOffs(74, 0).addBox(3.1f, -0.1f, -0.5f, 1, 3, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, 0.1f, -0.1f)),
+                PartPose.offsetAndRotation(1.8f, 0f, -2f, 0f, 0.35f, 0f));
+        PartDefinition p_body_leg_r0 = p_body.addOrReplaceChild("leg_r0", CubeListBuilder.create()
+                .texOffs(86, 0).addBox(-3.8f, -0.9f, -0.5f, 4, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, -0.1f, -0.1f))
+                .texOffs(74, 0).addBox(-4.1f, -0.1f, -0.5f, 1, 3, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, 0.1f, -0.1f)),
+                PartPose.offsetAndRotation(-1.8f, 0f, -2f, 0f, -0.35f, 0f));
+        PartDefinition p_body_leg_l1 = p_body.addOrReplaceChild("leg_l1", CubeListBuilder.create()
+                .texOffs(86, 0).addBox(-0.2f, -0.9f, -0.5f, 4, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, -0.1f, -0.1f))
+                .texOffs(74, 0).addBox(3.1f, -0.1f, -0.5f, 1, 3, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, 0.1f, -0.1f)),
+                PartPose.offsetAndRotation(1.8f, 0f, 0f, 0f, 0f, 0f));
+        PartDefinition p_body_leg_r1 = p_body.addOrReplaceChild("leg_r1", CubeListBuilder.create()
+                .texOffs(86, 0).addBox(-3.8f, -0.9f, -0.5f, 4, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, -0.1f, -0.1f))
+                .texOffs(74, 0).addBox(-4.1f, -0.1f, -0.5f, 1, 3, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, 0.1f, -0.1f)),
+                PartPose.offsetAndRotation(-1.8f, 0f, 0f, 0f, -0f, 0f));
+        PartDefinition p_body_leg_l2 = p_body.addOrReplaceChild("leg_l2", CubeListBuilder.create()
+                .texOffs(86, 0).addBox(-0.2f, -0.9f, -0.5f, 4, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, -0.1f, -0.1f))
+                .texOffs(74, 0).addBox(3.1f, -0.1f, -0.5f, 1, 3, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, 0.1f, -0.1f)),
+                PartPose.offsetAndRotation(1.8f, 0f, 2f, 0f, -0.35f, 0f));
+        PartDefinition p_body_leg_r2 = p_body.addOrReplaceChild("leg_r2", CubeListBuilder.create()
+                .texOffs(86, 0).addBox(-3.8f, -0.9f, -0.5f, 4, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, -0.1f, -0.1f))
+                .texOffs(74, 0).addBox(-4.1f, -0.1f, -0.5f, 1, 3, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, 0.1f, -0.1f)),
+                PartPose.offsetAndRotation(-1.8f, 0f, 2f, 0f, 0.35f, 0f));
+        return LayerDefinition.create(mesh, 128, 128);
+    }
+
+    static LayerDefinition caveStalker() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition p_body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-4.5f, -5f, -9f, 9, 8, 9, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(36, 0).addBox(-3.5f, -3.8f, 0f, 7, 6, 10, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0.2f, 0f))
+                .texOffs(14, 17).addBox(-3f, 2f, -8f, 6, 2, 8, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(0, 29).addBox(-5.05f, -2f, -7f, 1, 1, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.25f, 0f, 0f))
+                .texOffs(0, 29).addBox(4.05f, -2f, -7f, 1, 1, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.25f, 0f, 0f))
+                .texOffs(0, 29).addBox(-4.05f, -2f, 2f, 1, 1, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.25f, 0f, 0f))
+                .texOffs(0, 29).addBox(3.05f, -2f, 2f, 1, 1, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.25f, 0f, 0f)),
+                PartPose.offsetAndRotation(0f, 11f, 0f, 0f, 0f, 0f));
+        PartDefinition p_body_spine0 = p_body.addOrReplaceChild("spine0", CubeListBuilder.create()
+                .texOffs(12, 29).addBox(-1f, -4.8f, -0.4f, 2, 5, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0f, 0.2f))
+                .texOffs(58, 29).addBox(-0.5f, -5.3f, -0.4f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0.1f, 0f)),
+                PartPose.offsetAndRotation(0f, -4.6f, -6f, -0.6f, 0f, 0f));
+        PartDefinition p_body_spine1 = p_body.addOrReplaceChild("spine1", CubeListBuilder.create()
+                .texOffs(18, 29).addBox(-1f, -3.95f, -0.4f, 2, 4, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0.15f, 0.2f))
+                .texOffs(58, 29).addBox(-0.5f, -4.65f, -0.4f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0.1f, 0f)),
+                PartPose.offsetAndRotation(0f, -4.25f, -2f, -0.6f, 0f, 0f));
+        PartDefinition p_body_spine2 = p_body.addOrReplaceChild("spine2", CubeListBuilder.create()
+                .texOffs(18, 29).addBox(-1f, -3.6f, -0.4f, 2, 4, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, -0.2f, 0.2f))
+                .texOffs(58, 29).addBox(-0.5f, -4f, -0.4f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0.1f, 0f)),
+                PartPose.offsetAndRotation(0f, -3.9f, 2f, -0.6f, 0f, 0f));
+        PartDefinition p_body_spine3 = p_body.addOrReplaceChild("spine3", CubeListBuilder.create()
+                .texOffs(34, 29).addBox(-1f, -2.75f, -0.4f, 2, 3, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, -0.05f, 0.2f))
+                .texOffs(58, 29).addBox(-0.5f, -3.35f, -0.4f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0.1f, 0f)),
+                PartPose.offsetAndRotation(0f, -3.55f, 6f, -0.6f, 0f, 0f));
+        PartDefinition p_head = root.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(70, 0).addBox(-3.5f, -3.4f, -7f, 7, 6, 8, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, -0.2f, 0f))
+                .texOffs(86, 17).addBox(-2.5f, -1.4f, -11f, 5, 4, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, -0.2f, 0f))
+                .texOffs(62, 29).addBox(-2.5f, 2.2f, -10.7f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, 0.2f, -0.1f))
+                .texOffs(62, 29).addBox(1.5f, 2.2f, -10.7f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, 0.2f, -0.1f))
+                .texOffs(52, 29).addBox(-3.95f, -1.6f, -6.4f, 1, 1, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.15f, 0f, 0f))
+                .texOffs(52, 29).addBox(2.95f, -1.6f, -6.4f, 1, 1, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.15f, 0f, 0f))
+                .texOffs(66, 29).addBox(-2.6f, -2.8f, -7.5f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, -0.2f))
+                .texOffs(66, 29).addBox(1.6f, -2.8f, -7.5f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, -0.2f))
+                .texOffs(114, 17).addBox(-4.4f, -3.2f, -3f, 1, 1, 6, new net.minecraft.client.model.geom.builders.CubeDeformation(0.2f, 0.2f, 0f))
+                .texOffs(114, 17).addBox(3.4f, -3.2f, -3f, 1, 1, 6, new net.minecraft.client.model.geom.builders.CubeDeformation(0.2f, 0.2f, 0f)),
+                PartPose.offsetAndRotation(0f, 9f, -9f, 0f, 0f, 0f));
+        PartDefinition p_head_jaw = p_head.addOrReplaceChild("jaw", CubeListBuilder.create()
+                .texOffs(42, 17).addBox(-2f, 0.2f, -8f, 4, 2, 8, new net.minecraft.client.model.geom.builders.CubeDeformation(0.2f, -0.1f, 0f))
+                .texOffs(62, 29).addBox(-2.15f, -0.5f, -7.95f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.15f, 0.1f, -0.15f))
+                .texOffs(62, 29).addBox(1.15f, -0.5f, -7.95f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.15f, 0.1f, -0.15f)),
+                PartPose.offsetAndRotation(0f, 2f, -2f, 0f, 0f, 0f));
+        PartDefinition p_tail = root.addOrReplaceChild("tail", CubeListBuilder.create()
+                .texOffs(100, 0).addBox(-2f, -1.8f, -0.6f, 4, 4, 8, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, -0.2f, 0f)),
+                PartPose.offsetAndRotation(0f, 9f, 10f, -0.25f, 0f, 0f));
+        PartDefinition p_tail_tail2 = p_tail.addOrReplaceChild("tail2", CubeListBuilder.create()
+                .texOffs(66, 17).addBox(-1f, -0.9f, 0f, 2, 2, 8, new net.minecraft.client.model.geom.builders.CubeDeformation(0.2f, 0.1f, 0f))
+                .texOffs(24, 29).addBox(-1.5f, -1.4f, 7.6f, 3, 3, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.2f)),
+                PartPose.offsetAndRotation(0f, 0f, 7f, 0.1f, 0f, 0f));
+        PartDefinition p_leg_fl = root.addOrReplaceChild("leg_fl", CubeListBuilder.create()
+                .texOffs(0, 17).addBox(-1.2f, -1f, -2f, 3, 8, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f)),
+                PartPose.offsetAndRotation(3.8f, 11f, -6f, 0f, 0f, 0f));
+        PartDefinition p_leg_fr = root.addOrReplaceChild("leg_fr", CubeListBuilder.create()
+                .texOffs(0, 17).addBox(-1.8f, -1f, -2f, 3, 8, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f)),
+                PartPose.offsetAndRotation(-3.8f, 11f, -6f, 0f, 0f, 0f));
+        PartDefinition p_leg_bl = root.addOrReplaceChild("leg_bl", CubeListBuilder.create()
+                .texOffs(0, 17).addBox(-1.2f, -1f, -2f, 3, 8, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f)),
+                PartPose.offsetAndRotation(3.8f, 11f, 7f, 0f, 0f, 0f));
+        PartDefinition p_leg_br = root.addOrReplaceChild("leg_br", CubeListBuilder.create()
+                .texOffs(0, 17).addBox(-1.8f, -1f, -2f, 3, 8, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f)),
+                PartPose.offsetAndRotation(-3.8f, 11f, 7f, 0f, 0f, 0f));
+        PartDefinition p_leg_fl_foot_fl = p_leg_fl.addOrReplaceChild("foot_fl", CubeListBuilder.create()
+                .texOffs(106, 17).addBox(-0.9f, -0.4f, -1f, 2, 7, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.2f))
+                .texOffs(40, 29).addBox(-1.4f, 5.5f, -3.6f, 3, 1, 3, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0.1f, 0f)),
+                PartPose.offsetAndRotation(0.2f, 6.4f, 0.6f, 0f, 0f, 0f));
+        PartDefinition p_leg_fr_foot_fr = p_leg_fr.addOrReplaceChild("foot_fr", CubeListBuilder.create()
+                .texOffs(106, 17).addBox(-1.1f, -0.4f, -1f, 2, 7, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.2f))
+                .texOffs(40, 29).addBox(-1.6f, 5.5f, -3.6f, 3, 1, 3, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0.1f, 0f)),
+                PartPose.offsetAndRotation(-0.2f, 6.4f, 0.6f, 0f, 0f, 0f));
+        PartDefinition p_leg_bl_foot_bl = p_leg_bl.addOrReplaceChild("foot_bl", CubeListBuilder.create()
+                .texOffs(106, 17).addBox(-0.9f, -0.4f, -1f, 2, 7, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.2f))
+                .texOffs(40, 29).addBox(-1.4f, 5.5f, -3.6f, 3, 1, 3, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0.1f, 0f)),
+                PartPose.offsetAndRotation(0.2f, 6.4f, 0.6f, 0f, 0f, 0f));
+        PartDefinition p_leg_br_foot_br = p_leg_br.addOrReplaceChild("foot_br", CubeListBuilder.create()
+                .texOffs(106, 17).addBox(-1.1f, -0.4f, -1f, 2, 7, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.2f))
+                .texOffs(40, 29).addBox(-1.6f, 5.5f, -3.6f, 3, 1, 3, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0.1f, 0f)),
+                PartPose.offsetAndRotation(-0.2f, 6.4f, 0.6f, 0f, 0f, 0f));
+        return LayerDefinition.create(mesh, 128, 128);
+    }
+
+    static LayerDefinition glimfish() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition p_body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-1.5f, -2.4f, -4f, 3, 4, 6, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, 0.2f, 0f))
+                .texOffs(36, 0).addBox(-1f, -1.8f, -5.6f, 2, 3, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, -0.2f))
+                .texOffs(70, 0).addBox(-1.85f, -1.65f, -3.95f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.25f, 0.05f, 0.05f))
+                .texOffs(70, 0).addBox(0.85f, -1.65f, -3.95f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.25f, 0.05f, 0.05f))
+                .texOffs(44, 0).addBox(-1.5f, -0.45f, -2.4f, 3, 1, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, -0.15f, 0f))
+                .texOffs(26, 0).addBox(-0.5f, -4.4f, -2.6f, 1, 2, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0f, 0f)),
+                PartPose.offsetAndRotation(0f, 21f, 0f, 0f, 0f, 0f));
+        PartDefinition p_body_tail = p_body.addOrReplaceChild("tail", CubeListBuilder.create()
+                .texOffs(36, 0).addBox(-1f, -1.6f, 0f, 2, 3, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, -0.2f, 0.2f))
+                .texOffs(18, 0).addBox(-0.5f, -2.6f, 1.8f, 1, 5, 3, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0.2f, 0f)),
+                PartPose.offsetAndRotation(0f, -0.2f, 2f, 0f, 0f, 0f));
+        PartDefinition p_body_lure = p_body.addOrReplaceChild("lure", CubeListBuilder.create()
+                .texOffs(58, 0).addBox(-0.45f, -2.8f, -0.45f, 1, 3, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.25f, 0f, -0.25f))
+                .texOffs(74, 0).addBox(-0.5f, -3.6f, -0.5f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0.2f, 0.2f, 0.2f)),
+                PartPose.offsetAndRotation(0f, -2.4f, -4f, -0.5f, 0f, 0f));
+        PartDefinition p_body_fin_l = p_body.addOrReplaceChild("fin_l", CubeListBuilder.create()
+                .texOffs(62, 0).addBox(0.1f, -0.55f, -0.6f, 2, 1, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(0.2f, -0.25f, 0f)),
+                PartPose.offsetAndRotation(1.4f, 0.4f, -1.4f, 0f, 0f, 0.3f));
+        PartDefinition p_body_fin_r = p_body.addOrReplaceChild("fin_r", CubeListBuilder.create()
+                .texOffs(62, 0).addBox(-2.1f, -0.55f, -0.6f, 2, 1, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(0.2f, -0.25f, 0f)),
+                PartPose.offsetAndRotation(-1.4f, 0.4f, -1.4f, 0f, 0f, -0.3f));
+        return LayerDefinition.create(mesh, 128, 128);
+    }
+
+    static LayerDefinition leviathan() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition p_body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-6f, -5f, -12f, 12, 9, 18, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(0, 44).addBox(-5f, -4f, -17f, 10, 7, 6, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(60, 0).addBox(-5f, 3f, -11f, 10, 2, 16, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(70, 27).addBox(-6.5f, -2.6f, -10f, 1, 1, 14, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0f, 0f))
+                .texOffs(70, 27).addBox(5.5f, -2.6f, -10f, 1, 1, 14, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0f, 0f))
+                .texOffs(0, 27).addBox(-0.5f, -5.75f, -12f, 1, 1, 16, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, -0.25f, 0f))
+                .texOffs(104, 57).addBox(-5.5f, -0.7f, -14.3f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0.1f, 0.1f))
+                .texOffs(104, 57).addBox(4.5f, -0.7f, -14.3f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0.1f, 0.1f))
+                .texOffs(84, 57).addBox(-1.9f, -7f, -16.5f, 1, 3, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.1f))
+                .texOffs(84, 57).addBox(0.9f, -7f, -16.5f, 1, 3, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0f, 0.1f)),
+                PartPose.offsetAndRotation(0f, 17f, 0f, 0f, 0f, 0f));
+        PartDefinition p_body_jaw = p_body.addOrReplaceChild("jaw", CubeListBuilder.create()
+                .texOffs(60, 44).addBox(-4.5f, 0.4f, -7.4f, 9, 2, 8, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0.2f, 0f)),
+                PartPose.offsetAndRotation(0f, 2.4f, -10f, 0f, 0f, 0f));
+        PartDefinition p_body_tail = p_body.addOrReplaceChild("tail", CubeListBuilder.create()
+                .texOffs(34, 27).addBox(-4.5f, -3.6f, -0.4f, 9, 7, 9, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, 0f, 0f))
+                .texOffs(94, 44).addBox(-4.9f, -1.5f, 0f, 1, 1, 8, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, -0.1f, 0f))
+                .texOffs(94, 44).addBox(3.9f, -1.5f, 0f, 1, 1, 8, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, -0.1f, 0f)),
+                PartPose.offsetAndRotation(0f, -0.4f, 6f, 0f, 0f, 0f));
+        PartDefinition p_body_tail_tail2 = p_body_tail.addOrReplaceChild("tail2", CubeListBuilder.create()
+                .texOffs(32, 44).addBox(-2.5f, -2f, 0f, 5, 4, 9, new net.minecraft.client.model.geom.builders.CubeDeformation(0.1f, 0.2f, 0f))
+                .texOffs(112, 44).addBox(-0.5f, -4.8f, 1f, 1, 3, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, 0f, 0f)),
+                PartPose.offsetAndRotation(0f, -0.2f, 8f, 0f, 0f, 0f));
+        PartDefinition p_body_tail_tail2_fluke = p_body_tail_tail2.addOrReplaceChild("fluke", CubeListBuilder.create()
+                .texOffs(0, 57).addBox(-8f, -0.5f, -0.4f, 16, 1, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0.1f, 0f))
+                .texOffs(0, 63).addBox(-8f, -0.5f, 4.1f, 16, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, -0.1f, -0.1f)),
+                PartPose.offsetAndRotation(0f, 0f, 8.4f, 0f, 0f, 0f));
+        PartDefinition p_body_fin_l = p_body.addOrReplaceChild("fin_l", CubeListBuilder.create()
+                .texOffs(42, 57).addBox(-0.2f, -0.5f, -2f, 11, 1, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0.1f, 0f))
+                .texOffs(74, 57).addBox(10f, -0.5f, -1.5f, 1, 1, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0.1f)),
+                PartPose.offsetAndRotation(5.6f, 2.4f, -6f, 0f, -0.35f, -0.2f));
+        PartDefinition p_body_fin_r = p_body.addOrReplaceChild("fin_r", CubeListBuilder.create()
+                .texOffs(42, 57).addBox(-10.8f, -0.5f, -2f, 11, 1, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0.1f, 0f))
+                .texOffs(74, 57).addBox(-11f, -0.5f, -1.5f, 1, 1, 4, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0.1f)),
+                PartPose.offsetAndRotation(-5.6f, 2.4f, -6f, 0f, 0.35f, 0.2f));
+        PartDefinition p_body_rear_l = p_body.addOrReplaceChild("rear_l", CubeListBuilder.create()
+                .texOffs(88, 57).addBox(-0.2f, -0.6f, -1.4f, 5, 1, 3, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f)),
+                PartPose.offsetAndRotation(4.6f, 2f, 2.4f, 0f, -0.4f, -0.15f));
+        PartDefinition p_body_rear_r = p_body.addOrReplaceChild("rear_r", CubeListBuilder.create()
+                .texOffs(88, 57).addBox(-4.8f, -0.6f, -1.4f, 5, 1, 3, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f)),
+                PartPose.offsetAndRotation(-4.6f, 2f, 2.4f, 0f, 0.4f, 0.15f));
+        return LayerDefinition.create(mesh, 128, 128);
+    }
+
+    static LayerDefinition tubeWorm() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition p_tube = root.addOrReplaceChild("tube", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-3f, -8f, -3f, 6, 8, 6, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(24, 0).addBox(-2.5f, -16f, -2.5f, 5, 8, 5, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(88, 0).addBox(-3f, -8.2f, -3f, 6, 1, 6, new net.minecraft.client.model.geom.builders.CubeDeformation(0.2f, 0.2f, 0.2f))
+                .texOffs(64, 0).addBox(-3f, -16.8f, -3f, 6, 2, 6, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, -0.2f, 0f)),
+                PartPose.offsetAndRotation(0f, 24f, 0f, 0f, 0f, 0f));
+        PartDefinition p_head = root.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(44, 0).addBox(-1.5f, -3f, -1.5f, 3, 7, 3, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(112, 0).addBox(-1f, -3.8f, -1f, 2, 1, 2, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0.2f, 0f)),
+                PartPose.offsetAndRotation(0f, 8f, 0f, 0f, 0f, 0f));
+        PartDefinition p_head_frond0 = p_head.addOrReplaceChild("frond0", CubeListBuilder.create()
+                .texOffs(56, 0).addBox(-1.5f, -8f, -0.5f, 3, 8, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, -0.2f))
+                .texOffs(120, 0).addBox(-0.5f, -8.4f, -0.5f, 1, 2, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, -0.2f, 0f)),
+                PartPose.offsetAndRotation(0f, -2f, -1.3f, 0f, 0f, 0f));
+        PartDefinition p_head_frond1 = p_head.addOrReplaceChild("frond1", CubeListBuilder.create()
+                .texOffs(56, 0).addBox(-1.5f, -8f, -0.5f, 3, 8, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, -0.2f))
+                .texOffs(120, 0).addBox(-0.5f, -8.4f, -0.5f, 1, 2, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, -0.2f, 0f)),
+                PartPose.offsetAndRotation(1.126f, -2f, -0.65f, 0f, 1.047f, 0f));
+        PartDefinition p_head_frond2 = p_head.addOrReplaceChild("frond2", CubeListBuilder.create()
+                .texOffs(56, 0).addBox(-1.5f, -8f, -0.5f, 3, 8, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, -0.2f))
+                .texOffs(120, 0).addBox(-0.5f, -8.4f, -0.5f, 1, 2, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, -0.2f, 0f)),
+                PartPose.offsetAndRotation(1.126f, -2f, 0.65f, 0f, 2.094f, 0f));
+        PartDefinition p_head_frond3 = p_head.addOrReplaceChild("frond3", CubeListBuilder.create()
+                .texOffs(56, 0).addBox(-1.5f, -8f, -0.5f, 3, 8, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, -0.2f))
+                .texOffs(120, 0).addBox(-0.5f, -8.4f, -0.5f, 1, 2, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, -0.2f, 0f)),
+                PartPose.offsetAndRotation(0f, -2f, 1.3f, 0f, 3.142f, 0f));
+        PartDefinition p_head_frond4 = p_head.addOrReplaceChild("frond4", CubeListBuilder.create()
+                .texOffs(56, 0).addBox(-1.5f, -8f, -0.5f, 3, 8, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, -0.2f))
+                .texOffs(120, 0).addBox(-0.5f, -8.4f, -0.5f, 1, 2, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, -0.2f, 0f)),
+                PartPose.offsetAndRotation(-1.126f, -2f, 0.65f, 0f, 4.189f, 0f));
+        PartDefinition p_head_frond5 = p_head.addOrReplaceChild("frond5", CubeListBuilder.create()
+                .texOffs(56, 0).addBox(-1.5f, -8f, -0.5f, 3, 8, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, -0.2f))
+                .texOffs(120, 0).addBox(-0.5f, -8.4f, -0.5f, 1, 2, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.1f, -0.2f, 0f)),
+                PartPose.offsetAndRotation(-1.126f, -2f, -0.65f, 0f, 5.236f, 0f));
+        return LayerDefinition.create(mesh, 128, 128);
+    }
 }

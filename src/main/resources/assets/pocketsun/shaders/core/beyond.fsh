@@ -162,7 +162,7 @@ vec2 pock(vec3 p, float seed) {
     return r.x > 0.6 ? vec2(0.0) : vec2(smoothstep(1.0, 0.6, d), exp(-pow((d - 1.0) * 6.0, 2.0)));
 }
 
-// поверхность тел: 0 - Церера, 1 - Ио, 2 - Европа, 3 - Ганимед, 4 - Каллисто
+// поверхность тел: 0 - Церера, 1 - Ио, 2 - Европа, 3 - Ганимед, 4 - Каллисто, 5 - Титан, 6 - Рея, 7 - Япет, 8 - Мимас, 9 - Энцелад, 10 - Тефия, 11 - Диона
 vec3 moon(vec3 n, vec3 sun, float kind) {
     float a = fbm(n * 2.6 + kind * 7.0, 5), b = fbm(n * 9.0 + kind * 3.0, 4);
     vec2 big = pock(n * 3.4 + kind, 3.0), small = pock(n * 9.0 + kind, 8.0);
@@ -193,6 +193,33 @@ vec3 moon(vec3 n, vec3 sun, float kind) {
         c = mix(vec3(0.60, 0.57, 0.53), vec3(0.30, 0.26, 0.23), dark) * (0.85 + 0.3 * b);
         c += (1.0 - dark) * 0.07 * sin(dot(n, normalize(vec3(floor(a * 14.0) - 5.0, 3.0, 2.0))) * 90.0);
         c = mix(c, vec3(0.92, 0.93, 0.95), smoothstep(0.80, 0.96, abs(n.y)) * 0.6 + small.y * 0.4 + big.y * 0.2);
+    } else if (kind > 4.5) {
+        float wisp = pow(1.0 - abs(2.0 * fbm(n * 3.1 + kind * 5.0 + 0.35 * b, 4) - 1.0), 7.0);
+        if (kind < 5.5) {
+            // Титан закрыт туманом: видны только пояса дымки и сиреневая шапка
+            c = mix(vec3(0.74, 0.45, 0.17), vec3(0.95, 0.69, 0.34), 0.5 + 0.35 * n.y + 0.30 * (fbm(n * vec3(2.0, 6.0, 2.0) + Time * 0.01, 4) - 0.5));
+            c = mix(c, vec3(0.60, 0.44, 0.40), smoothstep(0.72, 0.95, n.y) * 0.6);
+        } else if (kind < 7.5 && kind > 6.5) {
+            // Япет: одна половина чёрная, другая белая, по экватору хребет
+            float side = n.x * 1.1 + 0.55 * (a - 0.5) + 0.45 * (b - 0.5) - 0.25 * abs(n.y);
+            c = mix(vec3(0.86, 0.83, 0.78), vec3(0.085, 0.062, 0.050), smoothstep(-0.05, 0.10, side)) * (1.0 - 0.25 * big.x + 0.20 * big.y + 0.12 * small.y);
+            c *= 1.0 + 0.55 * exp(-pow(n.y / 0.018, 2.0)) - 0.40 * exp(-pow((n.y + 0.035) / 0.016, 2.0));
+        } else {
+            float ice = kind < 6.5 ? 0.62 : kind < 8.5 ? 0.66 : kind < 9.5 ? 0.95 : kind < 10.5 ? 0.82 : 0.68;
+            c = mix(vec3(0.80, 0.79, 0.77), vec3(1.0, 1.0, 1.02), a) * ice * (1.0 - 0.24 * big.x + 0.20 * big.y - 0.16 * small.x + 0.16 * small.y);
+            if (kind < 6.5) c = mix(c, vec3(0.96), wisp * 0.45);
+            else if (kind < 8.5) {
+                // Гершель: кратер в треть Мимаса с горкой посередине
+                float h = length(n - normalize(vec3(-0.30, 0.10, 0.95)));
+                c *= 1.0 - 0.45 * smoothstep(0.36, 0.28, h) * smoothstep(0.0, 0.16, h) + 0.35 * exp(-pow((h - 0.38) * 22.0, 2.0)) + 0.4 * exp(-h * h * 260.0);
+            } else if (kind < 9.5) {
+                float stripe = smoothstep(-0.45, -0.70, n.y) * smoothstep(0.55, 1.0, sin(n.x * 24.0 + 2.0 * b));
+                c = mix(c, vec3(0.30, 0.62, 0.80), min(1.0, stripe * 0.8 + wisp * 0.22));
+            } else if (kind < 10.5) {
+                float ithaca = abs(n.x * 0.94 + 0.30 * n.y - 0.22 + 0.06 * (b - 0.5)), h = length(n - normalize(vec3(-0.55, 0.42, 0.72)));
+                c *= 1.0 - 0.38 * smoothstep(0.035, 0.012, ithaca) - 0.25 * smoothstep(0.30, 0.24, h) + 0.25 * exp(-pow((h - 0.31) * 24.0, 2.0));
+            } else c = mix(c * 0.86, vec3(1.05), min(1.0, wisp * 1.1) * smoothstep(-0.3, 0.4, n.x));
+        }
     } else {
         c = mix(vec3(0.17, 0.14, 0.12), vec3(0.32, 0.27, 0.23), a) * (1.0 - 0.3 * small.x);
         vec2 tiny = pock(n * 19.0, 30.0);
@@ -295,15 +322,17 @@ vec4 storms(vec3 d, float near) {
 
 // спуск к Юпитеру: полосы аммиачных облаков, под ними рыжая глубина
 vec3 plunge(vec2 p, float k) {
-    vec3 c = mix(vec3(0.86, 0.76, 0.62), vec3(0.46, 0.26, 0.15), smoothstep(0.0, 1.0, k * 0.8 - p.y * 0.35));
+    // у Сатурна облака медовые, и ни одного смерча
+    float ring = Path.w > 1.5 ? 1.0 : 0.0;
+    vec3 c = mix(mix(vec3(0.86, 0.76, 0.62), vec3(0.96, 0.86, 0.62), ring), mix(vec3(0.46, 0.26, 0.15), vec3(0.62, 0.46, 0.26), ring), smoothstep(0.0, 1.0, k * 0.8 - p.y * 0.35));
     for (int i = 0; i < 7; i++) {
         float run = Time * 0.30 + float(i) / 7.0, z = fract(run), id = floor(run) * 7.0 + float(i);
         vec2 q = p * mix(5.0, 0.30, z * z) + vec2(id * 3.7, id * 1.9);
         float n = fbm(vec3(q.x * 0.8, q.y * 2.2 + 0.5 * sin(q.x), id), 5), a = smoothstep(0.42, 0.72, n) * smoothstep(0.0, 0.22, z) * smoothstep(1.0, 0.72, z);
-        c = mix(c, mix(vec3(1.0, 0.96, 0.88), vec3(0.72, 0.42, 0.24), hash(vec3(id, 5.0, 1.0)) * 0.8) * (0.65 + 0.55 * n), a * 0.76);
+        c = mix(c, mix(mix(vec3(1.0, 0.96, 0.88), vec3(1.0, 0.95, 0.80), ring), mix(vec3(0.72, 0.42, 0.24), vec3(0.82, 0.66, 0.40), ring), hash(vec3(id, 5.0, 1.0)) * 0.8) * (0.65 + 0.55 * n), a * 0.76);
     }
     // сквозь разрывы видно два красных смерча: большой и малый
-    float open_ = smoothstep(0.0, 0.25, k) * smoothstep(1.15, 0.7, k);
+    float open_ = smoothstep(0.0, 0.25, k) * smoothstep(1.15, 0.7, k) * (1.0 - ring);
     vec4 red = storms(normalize(vec3(p.x * 0.62 + 0.20, p.y * 0.42 + 0.10, 1.0)), 0.25 + 0.75 * k);
     c = mix(c, red.rgb * (1.1 - 0.3 * k), red.a * open_ * (0.92 - 0.45 * smoothstep(0.45, 0.75, fbm(vec3(p * vec2(1.4, 3.6) + Time * 0.35, 3.0), 4))));
     float id = floor(Time * 2.2), bolt = step(0.70, hash(vec3(id, 3.0, 8.0))) * (0.5 + 0.5 * sin(Time * 55.0));

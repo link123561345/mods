@@ -8,6 +8,8 @@ import dev.holyalt.pocketsun.mars.Galilean;
 import dev.holyalt.pocketsun.mars.Jupiter;
 import dev.holyalt.pocketsun.mars.MarsNetwork;
 import dev.holyalt.pocketsun.mars.Radiation;
+import dev.holyalt.pocketsun.mars.Saturn;
+import dev.holyalt.pocketsun.mars.TitanLife;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -24,7 +26,7 @@ import org.joml.Vector3f;
 /** Пояс астероидов и Юпитер глазами игрока. */
 final class FarClient {
     static boolean here(Minecraft mc) {
-        return mc.level != null && (Belt.here(mc.level) || Jupiter.here(mc.level) || Galilean.here(mc.level));
+        return mc.level != null && (Belt.here(mc.level) || Jupiter.here(mc.level) || Saturn.here(mc.level) || Galilean.here(mc.level));
     }
 
     /** Приборы Юпитера: защита, температура и давление. В поясе радиации нет, поэтому прибор один - расстояние до ракеты. */
@@ -39,6 +41,11 @@ final class FarClient {
             g.fill(0, 0, 1, 5, 0xFF9CE8FF);
             g.pose().popPose();
             g.drawString(mc.font, (int) far + " " + I18n.get("pocketsun.mercury.metres"), x + 14, y + 2, 0xFFD8E8F0);
+            // космические лучи грызут только старые скафандры
+            if (status.shield() >= 0 && status.shield() < Radiation.FULL) {
+                g.fill(x, y + 14, x + 44, y + 19, 0xC014121A);
+                g.fill(x + 1, y + 15, x + 1 + Math.round(42 * Mth.clamp(status.shield() / (float) Radiation.FULL, 0, 1)), y + 18, status.shield() < 1200 ? 0xFFFF5040 : 0xFFF8E04A);
+            }
             return;
         }
         long tick = mc.level.getGameTime();
@@ -65,7 +72,7 @@ final class FarClient {
         private final int world;
         private float near;
 
-        /** 0 - пояс, 1 - Юпитер, дальше Церера и четыре спутника. */
+        /** 0 - пояс, 1 - Юпитер, дальше Церера и четыре спутника, 7 - Сатурн, 8 - Титан, 9 - Рея, 10 - Япет. */
         Sky(int world) {
             super(Float.NaN, true, SkyType.NORMAL, false, false);
             jupiter = world == 1;
@@ -111,7 +118,7 @@ final class FarClient {
             shader.safeGetUniform("Time").set((level.getGameTime() % 240000 + partial) / 20);
             // куда смотрим, вспышка молнии; место камеры сдвигает облака под ногами
             // красная буря подходит и отступает плавно
-            float aim = jupiter && MarsClient.status() != null ? MarsClient.status().storm() ? 1 : MarsClient.status().weather() == 1 ? 0.35f : 0 : 0;
+            float aim = (jupiter || world == 7) && MarsClient.status() != null ? MarsClient.status().storm() ? 1 : MarsClient.status().weather() == 1 ? 0.35f : 0 : 0;
             near += (aim - near) * 0.004f;
             shader.safeGetUniform("Look").set((float) world, Math.max(0, level.getSkyFlashTime() - partial) > 0 ? 1f : 0f, near, level.getTimeOfDay(partial));
             shader.safeGetUniform("Fire").set((float) at.x, (float) at.y, (float) at.z, 0f);
@@ -123,9 +130,12 @@ final class FarClient {
         @Override
         public void adjustLightmapColors(ClientLevel level, float partial, float darken, float flicker, float sky, int x, int y, Vector3f colors) {
             // Солнце здесь слабое: в поясе свет холодный и резкий, у Юпитера тёплый, отражённый облаками
-            float k = y / 15f, dim = jupiter ? 0.30f : world > 1 ? 0.22f : 0.12f;
+            float k = y / 15f, dim = jupiter ? 0.30f : world == 7 ? 0.34f : world == 8 ? 0.42f : world > 1 ? 0.22f : 0.12f;
             float lamp = x / 15f, keep = 1 - k * dim * (1 - lamp);
             if (jupiter) colors.set(Math.min(1, colors.x * keep), colors.y * keep * (1 - 0.07f * k), colors.z * keep * (1 - 0.20f * k));
+            else if (world == 7) colors.set(Math.min(1, colors.x * keep), colors.y * keep * (1 - 0.05f * k), colors.z * keep * (1 - 0.22f * k));
+            // Титан: рыжий полумрак
+            else if (world == 8) colors.set(Math.min(1, colors.x * keep * (1 + 0.04f * k)), colors.y * keep * (1 - 0.16f * k), colors.z * keep * (1 - 0.45f * k));
             else if (world == 3) colors.set(Math.min(1, colors.x * keep * (1 + 0.05f * k)), colors.y * keep, colors.z * keep * (1 - 0.12f * k));
             else colors.set(colors.x * keep * (1 - 0.05f * k), colors.y * keep, Math.min(1, colors.z * keep * (1 + 0.04f * k)));
         }

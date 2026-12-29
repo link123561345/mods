@@ -7,6 +7,7 @@ import dev.holyalt.pocketsun.mars.Mars;
 import dev.holyalt.pocketsun.mars.MarsLife;
 import dev.holyalt.pocketsun.mars.MarsMobs;
 import dev.holyalt.pocketsun.mars.Martian;
+import dev.holyalt.pocketsun.mars.TitanLife;
 import dev.holyalt.pocketsun.mars.Wild;
 import java.util.HashMap;
 import java.util.Map;
@@ -70,6 +71,10 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
     protected void scale(T mob, PoseStack pose, float partial) {
         if (mob.isBaby()) pose.scale(0.5f, 0.5f, 0.5f);
         if (name.equals("ice_tardigrade")) pose.scale(0.58f, 0.58f, 0.58f);
+        if (name.equals("leviathan")) pose.scale(2.4f, 2.4f, 2.4f);
+        if (name.equals("shellback")) pose.scale(1.25f, 1.25f, 1.25f);
+        // рыбка на суше лежит на боку
+        if (mob instanceof TitanLife.Glimfish fish && !fish.isInWater()) pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(90));
         // марсианин поднимается из саркофага
         if (mob instanceof Martian martian) pose.translate(0, 2.05f * (1 - rising(martian, partial)), 0);
         // червь поднимается из песка вместе с моделью
@@ -79,7 +84,7 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
     @Override
     protected float getFlipDegrees(T mob) {
         // эти умирают по-своему и на бок не падают
-        return name.equals("sand_worm") || name.equals("sentinel") || name.equals("shard_wisp") || name.equals("dust_ray") || name.endsWith("tardigrade") || name.equals("silicon_worm") ? 0 : name.equals("dust_crawler") || name.equals("rock_crab") ? 180 : 90;
+        return name.equals("sand_worm") || name.equals("sentinel") || name.equals("shard_wisp") || name.equals("dust_ray") || name.endsWith("tardigrade") || name.equals("silicon_worm") || name.equals("lumen_jelly") || name.equals("tube_worm") || name.equals("leviathan") ? 0 : name.equals("dust_crawler") || name.equals("rock_crab") ? 180 : 90;
     }
 
     static class Model<T extends Mob> extends HierarchicalModel<T> {
@@ -592,11 +597,128 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
         }
     };
 
+    // ------------------------------------------------------------------ жители Титана
+
+    /** Купол сжимается толчком, щупальца тянутся следом с запозданием. */
+    private static final Motion<TitanLife.Jelly> JELLY = (m, mob, walk, power, time, yaw, pitch) -> {
+        float beat = time * 0.157f + mob.getId(), push = Math.max(0, sin(beat)), squeeze = push * push, dead = dying(mob, time);
+        ModelPart bell = m.get("bell");
+        bell.xScale = bell.zScale = 1 - 0.20f * squeeze + 0.05f * sin(beat * 0.5f);
+        bell.yScale = 1 + 0.20f * squeeze - 0.75f * dead;
+        bell.y += -1.6f * squeeze + 9 * dead;
+        m.get("core").yRot = time * 0.04f;
+        for (int i = 0; i < 6; i++) {
+            float a = i * Mth.TWO_PI / 6, late = beat - 0.7f, open = 0.22f + 0.30f * Math.max(0, sin(late)) - 0.12f * squeeze;
+            ModelPart arm = m.get("arm" + i), tip = m.get("tip" + i);
+            arm.xRot = -Mth.cos(a) * open + sin(time * 0.05f + i) * 0.06f;
+            arm.zRot = sin(a) * open + sin(time * 0.043f + i * 2) * 0.06f;
+            tip.xRot = Mth.cos(a) * open * 1.3f + sin(beat - 1.5f + i) * 0.16f;
+            tip.zRot = -sin(a) * open * 1.3f + sin(beat - 1.2f + i * 1.7f) * 0.12f;
+        }
+    };
+
+    /** Тяжёлая поступь: панцирь качается, голова кивает и щиплет мох. */
+    private static final Motion<TitanLife.Shellback> SHELLBACK = (m, mob, walk, power, time, yaw, pitch) -> {
+        float step = walk * 0.75f, breath = sin(time * 0.05f + mob.getId());
+        float graze = hold(habit(mob, time, 260, 90, power < 0.1f));
+        ModelPart body = m.get("body"), head = m.get("head");
+        body.zRot = sin(step) * 0.06f * power;
+        body.y += Math.abs(Mth.cos(step)) * -0.8f * power + breath * 0.18f;
+        head.yRot = yaw * 0.6f;
+        head.xRot = pitch * 0.5f + 0.10f * sin(step * 2) * power + graze * (0.62f + 0.10f * sin(time * 0.5f));
+        String[] legs = {"leg_fl", "leg_br", "leg_fr", "leg_bl"};
+        for (int i = 0; i < 4; i++) {
+            float phase = step + (i > 1 ? Mth.PI : 0) + (i % 2 == 0 ? 0 : 0.4f);
+            m.get(legs[i]).xRot = Mth.cos(phase) * 0.55f * power;
+            m.get(legs[i]).y += Math.min(0, -sin(phase)) * 1.4f * power;
+        }
+        m.get("tail").yRot = sin(time * 0.06f) * 0.20f;
+        // грибы на панцире чуть шевелятся
+        for (int i = 0; i < 3; i++) m.get("cap" + i).zRot += sin(time * 0.05f + i * 2) * 0.05f + sin(step + i) * 0.08f * power;
+    };
+
+    /** Шесть быстрых ножек и усики. */
+    private static final Motion<TitanLife.Skitter> SKITTER = (m, mob, walk, power, time, yaw, pitch) -> {
+        float step = walk * 2.4f, stop = habit(mob, time, 90, 40, power < 0.05f);
+        m.get("body").y += Math.abs(sin(step)) * -0.5f * power;
+        m.get("body").xRot = -0.35f * hold(stop);
+        for (int i = 0; i < 3; i++) for (int s : new int[]{1, -1}) {
+            ModelPart leg = m.get((s > 0 ? "leg_l" : "leg_r") + i);
+            float phase = step + i * 2.1f + (s > 0 ? 0 : Mth.PI);
+            leg.yRot += Mth.cos(phase) * 0.55f * power;
+            leg.zRot += s * Math.max(0, sin(phase)) * -0.45f * power;
+        }
+        for (int s : new int[]{1, -1}) {
+            ModelPart ant = m.get(s > 0 ? "ant_l" : "ant_r");
+            ant.xRot += sin(time * 0.35f + s) * 0.18f;
+            ant.zRot += s * sin(time * 0.27f) * 0.12f;
+        }
+        m.get("light").xScale = m.get("light").yScale = m.get("light").zScale = 1 + 0.14f * sin(time * 0.12f + mob.getId());
+    };
+
+    /** Хищник: крадётся низко, перед ударом припадает к земле, гребни на спине встают дыбом. */
+    private static final Motion<TitanLife.Stalker> STALKER = (m, mob, walk, power, time, yaw, pitch) -> {
+        float step = walk * 0.85f, angry = mob.isAggressive() ? 1 : 0, strike = mob.attackAnim > 0 ? sin(mob.getAttackAnim(time - mob.tickCount) * Mth.PI) : 0;
+        ModelPart body = m.get("body"), head = m.get("head");
+        body.y += 1.2f * angry - strike * 2 + sin(time * 0.08f) * 0.15f;
+        body.xRot = 0.05f * sin(step * 2) * power - 0.22f * strike;
+        head.yRot = yaw * 0.8f;
+        head.xRot = pitch * 0.8f - 0.10f * angry + 0.35f * strike;
+        m.get("jaw").xRot = 0.10f + 0.06f * sin(time * 0.1f) + 0.35f * angry * (0.5f + 0.5f * sin(time * 0.3f)) + 0.5f * strike;
+        String[] legs = {"leg_fl", "leg_br", "leg_fr", "leg_bl"}, feet = {"foot_fl", "foot_br", "foot_fr", "foot_bl"};
+        for (int i = 0; i < 4; i++) {
+            float phase = step + (i > 1 ? Mth.PI : 0);
+            m.get(legs[i]).xRot += Mth.cos(phase) * 0.75f * power;
+            m.get(feet[i]).xRot += Math.max(0, sin(phase)) * 0.7f * power;
+        }
+        for (int i = 0; i < 4; i++) m.get("spine" + i).xRot += -0.55f * angry + sin(time * 0.1f + i) * 0.05f;
+        m.get("tail").yRot = sin(time * 0.09f) * 0.25f + sin(step) * 0.2f * power;
+        m.get("tail2").yRot = sin(time * 0.09f - 0.9f) * 0.40f;
+    };
+
+    private static final Motion<TitanLife.Glimfish> GLIMFISH = (m, mob, walk, power, time, yaw, pitch) -> {
+        float beat = time * (mob.isInWater() ? 0.55f : 1.3f) + mob.getId();
+        m.get("body").yRot = sin(beat) * 0.12f;
+        m.get("tail").yRot = sin(beat - 0.9f) * 0.55f;
+        for (int s : new int[]{1, -1}) m.get(s > 0 ? "fin_l" : "fin_r").zRot += s * (0.25f + 0.25f * sin(beat * 0.6f));
+        m.get("lure").xRot += sin(time * 0.13f) * 0.2f;
+    };
+
+    /** Кит плывёт волной: тело, хвост и лопасть запаздывают друг за другом. */
+    private static final Motion<TitanLife.Leviathan> LEVIATHAN = (m, mob, walk, power, time, yaw, pitch) -> {
+        float beat = time * 0.075f + mob.getId(), dead = dying(mob, time);
+        ModelPart body = m.get("body");
+        body.xRot = pitch * 0.6f + sin(beat) * 0.05f;
+        body.zRot = sin(time * 0.02f) * 0.05f + dead * Mth.PI;
+        m.get("jaw").xRot = 0.05f + 0.16f * hold(habit(mob, time, 500, 120, true));
+        m.get("tail").xRot = sin(beat - 0.7f) * 0.16f;
+        m.get("tail2").xRot = sin(beat - 1.5f) * 0.26f;
+        m.get("fluke").xRot = sin(beat - 2.3f) * 0.40f;
+        for (int s : new int[]{1, -1}) {
+            m.get(s > 0 ? "fin_l" : "fin_r").zRot += s * (0.12f + 0.26f * sin(beat * 0.8f));
+            m.get(s > 0 ? "rear_l" : "rear_r").zRot += s * 0.20f * sin(beat * 0.8f - 0.8f);
+        }
+    };
+
+    /** Веер распускается и мгновенно прячется в трубку. */
+    private static final Motion<TitanLife.Tube> TUBE = (m, mob, walk, power, time, yaw, pitch) -> {
+        float hide = Mth.lerp(time - mob.tickCount, mob.hideOld, mob.hide), k = hide * hide * (3 - 2 * hide), dead = dying(mob, time);
+        ModelPart head = m.get("head");
+        head.y += 13 * Math.max(k, dead);
+        for (int i = 0; i < 6; i++) {
+            ModelPart frond = m.get("frond" + i);
+            frond.xRot = Mth.lerp(k, -0.75f + sin(time * 0.07f + i * 1.1f) * 0.14f, -0.05f);
+        }
+        m.get("tube").zRot = sin(time * 0.03f + mob.getId()) * 0.03f;
+        m.get("tube").yScale = 1 - 0.6f * dead;
+    };
+
     private static final Map<String, Supplier<LayerDefinition>> SHAPES = new java.util.HashMap<>(Map.of("martian", MobShapes::martian, "dust_crawler", MobShapes::dustCrawler, "sentinel", MobShapes::sentinel, "dust_ray", MobShapes::dustRay, "rust_hopper", MobShapes::rustHopper,
             "rock_crab", MobShapes::rockCrab, "sand_worm", MobShapes::sandWorm, "shard_wisp", MobShapes::shardWisp, "tardigrade", MobShapes::tardigrade, "silicon_worm", MobShapes::siliconWorm));
 
     static {
         SHAPES.put("ice_tardigrade", MobShapes::tardigrade);
+        SHAPES.putAll(Map.of("lumen_jelly", MobShapes::lumenJelly, "shellback", MobShapes::shellback, "skitter", MobShapes::skitter, "cave_stalker", MobShapes::caveStalker, "glimfish", MobShapes::glimfish, "leviathan", MobShapes::leviathan, "tube_worm", MobShapes::tubeWorm));
     }
 
     static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
@@ -617,6 +739,13 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
         LifeRenderer.<MarsLife.Worm>add(event, Mars.WORM.get(), "sand_worm", 0, WORM);
         LifeRenderer.<Wild.Tardigrade>add(event, Mars.TARDIGRADE.get(), "tardigrade", 0.8f, TARDIGRADE);
         LifeRenderer.<Wild.Tardigrade>add(event, Mars.ICE_TARDIGRADE.get(), "ice_tardigrade", 0.45f, TARDIGRADE);
+        LifeRenderer.<TitanLife.Jelly>add(event, Mars.LUMEN_JELLY_MOB.get(), "lumen_jelly", 0.3f, JELLY);
+        LifeRenderer.<TitanLife.Shellback>add(event, Mars.SHELLBACK.get(), "shellback", 1.0f, SHELLBACK);
+        LifeRenderer.<TitanLife.Skitter>add(event, Mars.SKITTER.get(), "skitter", 0.3f, SKITTER);
+        LifeRenderer.<TitanLife.Stalker>add(event, Mars.STALKER.get(), "cave_stalker", 0.8f, STALKER);
+        LifeRenderer.<TitanLife.Glimfish>add(event, Mars.GLIMFISH.get(), "glimfish", 0.2f, GLIMFISH);
+        LifeRenderer.<TitanLife.Leviathan>add(event, Mars.LEVIATHAN.get(), "leviathan", 1.6f, LEVIATHAN);
+        LifeRenderer.<TitanLife.Tube>add(event, Mars.TUBE_WORM.get(), "tube_worm", 0.2f, TUBE);
         LifeRenderer.<Wild.SiliconWorm>add(event, Mars.SILICON_WORM.get(), "silicon_worm", 0.6f, SILICON);
         LifeRenderer.<MarsLife.Wisp>add(event, Mars.WISP.get(), "shard_wisp", 0.2f, WISP);
     }

@@ -1,0 +1,36 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:kronian_suit_helmet"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.suit6"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.suit6.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:kronian_suit_helmet"
+     },
+     {
+      "items": "pocketsun:kronian_suit_chestplate"
+     },
+     {
+      "items": "pocketsun:kronian_suit_leggings"
+     },
+     {
+      "items": "pocketsun:kronian_suit_boots"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/kronium"
+}

@@ -39,6 +39,9 @@
   "pocketsun:osmium_ore",
   "pocketsun:rhodium_ore",
   "pocketsun:neodymium_ore",
-  "pocketsun:palladium_ore"
+  "pocketsun:palladium_ore",
+  "pocketsun:tantalum_ore",
+  "pocketsun:hafnium_ore",
+  "pocketsun:ruthenium_ore"
  ]
 }

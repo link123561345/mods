@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PCP",
+  "GBG",
+  "PFP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:galilean_plate"
+  },
+  "C": {
+   "item": "pocketsun:copper_plate"
+  },
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  },
+  "B": {
+   "item": "minecraft:bucket"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  }
+ },
+ "result": {
+  "id": "pocketsun:methane_pump",
+  "count": 1
+ }
+}

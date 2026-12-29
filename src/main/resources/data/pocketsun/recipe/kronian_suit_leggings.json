@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "TKT",
+  "RHR",
+  "TAT"
+ ],
+ "key": {
+  "T": {
+   "item": "pocketsun:tanhaf_ingot"
+  },
+  "K": {
+   "item": "pocketsun:kronium_ingot"
+  },
+  "R": {
+   "item": "pocketsun:ring_ceramic"
+  },
+  "H": {
+   "item": "pocketsun:jovian_suit_leggings"
+  },
+  "A": {
+   "item": "pocketsun:amber_resin"
+  }
+ },
+ "result": {
+  "id": "pocketsun:kronian_suit_leggings",
+  "count": 1
+ }
+}

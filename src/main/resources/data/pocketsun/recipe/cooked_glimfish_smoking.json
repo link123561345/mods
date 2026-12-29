@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:smoking",
+ "category": "food",
+ "ingredient": {
+  "item": "pocketsun:raw_glimfish"
+ },
+ "result": {
+  "id": "pocketsun:cooked_glimfish"
+ },
+ "experience": 0.35,
+ "cookingtime": 100
+}
