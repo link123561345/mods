@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "CSC",
+  "SBS",
+  "CSC"
+ ],
+ "key": {
+  "C": {
+   "item": "pocketsun:cryoconductor_ingot"
+  },
+  "S": {
+   "item": "pocketsun:skysteel_plate"
+  },
+  "B": {
+   "item": "pocketsun:battery_bank"
+  }
+ },
+ "result": {
+  "id": "pocketsun:energy_vault",
+  "count": 1
+ }
+}

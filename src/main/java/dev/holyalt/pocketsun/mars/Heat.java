@@ -64,6 +64,7 @@ public final class Heat {
         if (Space.moon(level) || Belt.here(level)) return -110;
         if (Jupiter.here(level)) return Jupiter.celsius(pos.getY());
         if (Saturn.here(level)) return Saturn.celsius(pos.getY());
+        if (IceGiant.here(level)) return IceGiant.celsius(level, pos.getY());
         if (Galilean.here(level)) return Galilean.celsius(level, pos);
         return level.dimensionType().ultraWarm() ? 480 : 15;
     }

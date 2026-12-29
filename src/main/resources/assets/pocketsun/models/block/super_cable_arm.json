@@ -1,0 +1,70 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "c": "pocketsun:block/super_cable",
+  "particle": "pocketsun:block/super_cable"
+ },
+ "elements": [
+  {
+   "from": [
+    5,
+    5,
+    0
+   ],
+   "to": [
+    11,
+    11,
+    5
+   ],
+   "faces": {
+    "east": {
+     "texture": "#c",
+     "uv": [
+      0,
+      5,
+      5,
+      11
+     ]
+    },
+    "west": {
+     "texture": "#c",
+     "uv": [
+      0,
+      5,
+      5,
+      11
+     ]
+    },
+    "up": {
+     "texture": "#c",
+     "uv": [
+      0,
+      5,
+      5,
+      11
+     ],
+     "rotation": 90
+    },
+    "down": {
+     "texture": "#c",
+     "uv": [
+      0,
+      5,
+      5,
+      11
+     ],
+     "rotation": 90
+    },
+    "north": {
+     "texture": "#c",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "MVE",
+  "JAK",
+  "CSN"
+ ],
+ "key": {
+  "M": {
+   "item": "pocketsun:stellar_alloy"
+  },
+  "V": {
+   "item": "pocketsun:refractory_ingot"
+  },
+  "E": {
+   "item": "pocketsun:earth_record"
+  },
+  "J": {
+   "item": "pocketsun:jovium_ingot"
+  },
+  "A": {
+   "item": "pocketsun:antimatter_cell"
+  },
+  "K": {
+   "item": "pocketsun:kronium_ingot"
+  },
+  "C": {
+   "item": "pocketsun:caelium_ingot"
+  },
+  "S": {
+   "item": "pocketsun:star_shard"
+  },
+  "N": {
+   "item": "pocketsun:neptunium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:system_core",
+  "count": 1
+ }
+}

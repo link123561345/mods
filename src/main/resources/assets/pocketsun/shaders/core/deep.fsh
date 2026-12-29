@@ -349,6 +349,94 @@ vec3 saturnAt(vec3 back, vec3 rd, vec3 c, float r, vec3 up, vec3 sun) {
     return color;
 }
 
+// спутники Урана и Тритон: 0 - Миранда, 1 - Ариэль, 2 - Умбриэль, 3 - Титания, 4 - Оберон, 5 - Тритон, 6 - Протей
+vec3 far_moon(vec3 n, vec3 sun, float kind) {
+    float a = fbm(n * 2.8 + kind * 9.0, 5), b = fbm(n * 10.0 + kind * 4.0, 5);
+    vec2 big = pock(n * 3.2 + kind * 2.0, 21.0), small = pock(n * 8.5 + kind, 28.0);
+    float hole = (1.0 - 0.26 * big.x + 0.22 * big.y) * (1.0 - 0.18 * small.x + 0.18 * small.y);
+    vec3 c;
+    if (kind < 0.5) {
+        c = mix(vec3(0.50, 0.50, 0.51), vec3(0.74, 0.74, 0.73), a) * hole;
+        // короны Миранды: угловатые поля борозд, самая светлая с шевроном
+        for (int i = 0; i < 3; i++) {
+            vec3 at = normalize(i == 0 ? vec3(0.05, -0.05, 1.0) : i == 1 ? vec3(-0.80, 0.30, 0.52) : vec3(0.75, 0.52, 0.40));
+            vec3 e = normalize(cross(at, vec3(0.2, 1.0, 0.1))), o = cross(at, e);
+            vec2 q = vec2(dot(n, e), dot(n, o)); float s = dot(n, at) > 0.0 ? max(abs(q.x + 0.3 * q.y), abs(q.y)) + 0.012 * (b - 0.5) : 9.0, r = i == 0 ? 0.26 : 0.40;
+            float in_ = smoothstep(r, r - 0.012, s);
+            c = mix(c, vec3(0.42 + 0.30 * smoothstep(-0.3, 0.3, sin(s * 95.0)) + (i == 0 ? 0.20 * step(abs(q.x - abs(q.y) * 0.8), 0.05) : 0.0)) * (0.8 + 0.4 * b), in_);
+        }
+        float wall = n.x * 0.5 - n.y * 0.86 - 0.60 + 0.03 * (b - 0.5);
+        c *= 1.0 + 0.6 * exp(-pow(wall / 0.02, 2.0)) - 0.5 * exp(-pow((wall - 0.035) / 0.02, 2.0));
+    } else if (kind < 1.5) {
+        c = mix(vec3(0.66, 0.65, 0.63), vec3(0.93, 0.92, 0.90), a) * hole;
+        float rift = abs(fbm(n * vec3(2.2, 1.4, 2.2) + 40.0, 4) - 0.5);
+        c *= 1.0 - 0.45 * smoothstep(0.022, 0.006, rift) + 0.25 * exp(-pow((rift - 0.030) / 0.007, 2.0));
+    } else if (kind < 2.5) {
+        c = mix(vec3(0.20, 0.20, 0.21), vec3(0.32, 0.32, 0.33), a) * hole;
+        c = mix(c, vec3(0.86), exp(-pow((length(n - normalize(vec3(0.05, 0.86, 0.52))) - 0.13) / 0.022, 2.0)));
+    } else if (kind < 3.5) {
+        c = mix(vec3(0.44, 0.40, 0.37), vec3(0.66, 0.61, 0.57), a) * hole;
+        float scarp = n.x * 0.86 + n.y * 0.42 - 0.38 + 0.10 * (a - 0.5);
+        c *= 1.0 + 0.55 * exp(-pow(scarp / 0.014, 2.0)) - 0.45 * exp(-pow((scarp + 0.03) / 0.016, 2.0));
+    } else if (kind < 4.5) {
+        c = mix(vec3(0.36, 0.30, 0.28), vec3(0.56, 0.49, 0.46), a) * hole;
+        for (int i = 0; i < 4; i++) {
+            float d = length(n - normalize(hash3(vec3(float(i), 7.0, 2.0)) * vec3(1.6, 1.6, 0.5) + vec3(-0.8, -0.8, 0.6)));
+            c = mix(c, vec3(0.80, 0.76, 0.73), 0.6 * smoothstep(0.34, 0.10, d) * (0.5 + b)); c = mix(c, vec3(0.09, 0.07, 0.07), smoothstep(0.075, 0.055, d));
+        }
+    } else if (kind > 5.5) {
+        // Протей: почти чёрный, угловатый, с кратером Фарос в полдиска
+        c = mix(vec3(0.17, 0.16, 0.155), vec3(0.31, 0.29, 0.275), a) * hole * hole;
+        float f = length(n - normalize(vec3(-0.30, 0.34, 0.80)));
+        c *= 1.0 - 0.45 * smoothstep(0.62, 0.50, f) * smoothstep(0.0, 0.40, f) + 0.45 * exp(-pow((f - 0.66) * 13.0, 2.0));
+        c *= 0.86 + 0.28 * step(0.5, fract(a * 4.0 + n.x * 1.3));
+    } else {
+        // Тритон: розовая шапка с чёрными следами гейзеров и дынная корка
+        float cap = n.y * -1.0 + 0.16 * (a - 0.5) + 0.10 * (b - 0.5), cell = fbm(n * 17.0, 3);
+        c = mix(vec3(0.62, 0.63, 0.60), vec3(0.80, 0.80, 0.76), a) * (0.76 + 0.48 * smoothstep(0.42, 0.55, abs(cell - 0.5) * 2.0 + 0.3));
+        c = mix(c, mix(vec3(0.98, 0.83, 0.77), vec3(1.0, 0.94, 0.90), b), smoothstep(0.02, 0.16, cap));
+        for (int i = 0; i < 9; i++) {
+            vec3 r = hash3(vec3(float(i), 3.0, 9.0)); vec2 q = n.xy - vec2(-0.55 + 1.0 * r.x, -0.30 - 0.45 * r.y);
+            c *= 1.0 - 0.62 * exp(-pow(q.y / (0.010 + 0.05 * max(0.0, q.x)), 2.0)) * smoothstep(-0.008, 0.0, q.x) * smoothstep(0.24, 0.02, q.x) * step(0.0, n.z);
+        }
+        c *= 1.0 - 0.15 * small.x;
+    }
+    return c * (0.012 + 1.25 * smoothstep(-0.04, 0.8, dot(n, sun)));
+}
+
+// Уран: почти гладкий, к полюсу светлее, лежит на боку
+vec3 uranus(vec3 n, vec3 up, vec3 sun) {
+    float lat = dot(n, up), w = fbm(vec3(lat * 14.0, n.x * 1.5, n.y * 1.5), 4);
+    vec3 c = mix(vec3(0.42, 0.74, 0.80), vec3(0.72, 0.92, 0.92), smoothstep(-0.2, 0.95, lat)) * (0.97 + 0.07 * sin(lat * 24.0) + 0.05 * (w - 0.5));
+    c += vec3(0.8) * smoothstep(0.75, 0.9, fbm(vec3(n * vec3(9.0, 26.0, 9.0)), 4)) * 0.6;
+    return c * (0.010 + 1.10 * smoothstep(-0.06, 0.95, dot(n, sun)));
+}
+
+// Нептун: синий, с Большим тёмным пятном и белыми перьями метанового льда
+vec3 neptune(vec3 n, vec3 sun) {
+    float lat = n.y, w = fbm(vec3(n.x * 3.0, lat * 13.0, n.z * 3.0), 5);
+    vec3 c = mix(vec3(0.09, 0.20, 0.62), vec3(0.28, 0.50, 0.92), clamp(0.5 + 0.25 * sin(lat * 11.0 + 1.0) + 0.8 * (w - 0.5), 0.0, 1.0));
+    vec2 q = vec2(n.x + 0.16, (n.y + 0.22) * 2.0); float d = length(q) + 0.05 * (w - 0.5), front = step(0.0, n.z);
+    c = mix(c, vec3(0.04, 0.09, 0.34), smoothstep(0.30, 0.22, d) * 0.85 * front);
+    c += vec3(0.95, 0.98, 1.0) * (exp(-pow((d - 0.31) / 0.028, 2.0)) * smoothstep(0.05, -0.5, q.y) * (0.4 + 0.9 * w) + 0.9 * exp(-pow((length(vec2(n.x - 0.14, (n.y + 0.56) * 2.6)) - 0.02) / 0.045, 2.0))) * front;
+    float streak = smoothstep(0.60, 0.78, fbm(vec3(n.x * 3.2 + 5.0, lat * 30.0, n.z * 3.2), 5)) * smoothstep(0.55, 0.1, abs(lat + 0.1));
+    c = mix(c, vec3(0.96, 0.98, 1.0), streak * 0.75);
+    return c * (0.010 + 1.20 * smoothstep(-0.06, 0.9, dot(n, sun)));
+}
+
+// узкие тёмные кольца Урана
+vec3 hoops(vec3 back, vec3 rd, vec3 c, float r, vec3 up, float gain) {
+    float pole = dot(rd, up), t = dot(c, up) / pole;
+    vec3 on = (rd * t - c) / r;
+    vec2 h = ball(rd, c, r);
+    if (t < 0.0 || h.y > 0.5 && t > h.x) return back;
+    float q = length(on), px = clamp(fwidth(q), 0.0026, 0.02), v = 0.0;
+    if (q > 2.1 || q < 1.6) return back;
+    for (int i = 0; i < 6; i++) v += 0.34 * exp(-pow((q - 1.64 - 0.058 * float(i) - 0.02 * hash(vec3(float(i), 1.0, 4.0))) / px, 2.0));
+    v += exp(-pow((q - 2.00) / max(px, 0.007), 2.0));
+    return back + vec3(0.72, 0.74, 0.78) * v * gain;
+}
+
 void main() {
     vec2 p = (uv - 0.5) * 2.0 * vec2(Aspect, 1.0) * CamF.w;
     vec3 rd = normalize(CamF.xyz + CamR.xyz * p.x + CamU.xyz * p.y), sun = normalize(Sun.xyz);
@@ -365,13 +453,14 @@ void main() {
         }
         vec2 h = ball(rd, b.xyz, b.w);
         float miss = (sqrt(max(0.0, dot(b.xyz, b.xyz) - pow(dot(b.xyz, rd), 2.0))) - b.w) / b.w, front = step(0.0, dot(b.xyz, rd));
-        vec3 air = kind < 0.5 ? vec3(0.80, 0.48, 0.30) : kind < 1.5 ? vec3(0.85, 0.65, 0.45) : kind < 3.5 ? vec3(1.0, 0.82, 0.52) : kind > 14.5 && kind < 15.5 ? vec3(0.95, 0.60, 0.25) : vec3(0.0);
+        vec3 air = kind < 0.5 ? vec3(0.80, 0.48, 0.30) : kind < 1.5 ? vec3(0.85, 0.65, 0.45) : kind < 3.5 ? vec3(1.0, 0.82, 0.52) : kind > 40.5 ? vec3(0.32, 0.58, 1.0) : kind > 39.5 ? vec3(0.55, 0.92, 1.0) : kind > 14.5 && kind < 15.5 ? vec3(0.95, 0.60, 0.25) : vec3(0.0);
         if (h.y > 0.5) {
             vec3 n = (rd * h.x - b.xyz) / b.w;
             float day = dot(n, sun);
-            color = kind < 0.5 ? mars(n, sun, Path.z, Time * 0.02 + 2.0) : kind < 1.5 ? jupiter(n, sun) : kind < 3.5 ? venus(n, sun) : kind < 4.5 ? mercury(n, sun) : moon(turn(n, Time * 0.02), turn(sun, Time * 0.02), kind - 10.0);
+            color = kind < 0.5 ? mars(n, sun, Path.z, Time * 0.02 + 2.0) : kind < 1.5 ? jupiter(n, sun) : kind < 3.5 ? venus(n, sun) : kind < 4.5 ? mercury(n, sun) : kind > 40.5 ? neptune(n, sun) : kind > 39.5 ? uranus(n, normalize(vec3(-0.93, 0.16, 0.34)), sun) : kind > 29.5 ? far_moon(turn(n, Time * 0.02), turn(sun, Time * 0.02), kind - 30.0) : moon(turn(n, Time * 0.02), turn(sun, Time * 0.02), kind - 10.0);
             color += air * pow(1.0 - max(0.0, -dot(n, rd)), 3.0) * 0.55 * smoothstep(-0.2, 0.6, day);
         } else color += air * exp(-max(0.0, miss) * 22.0) * 0.30 * front * smoothstep(-0.7, 0.5, dot(normalize(rd * dot(b.xyz, rd) - b.xyz), sun));
+        if (kind > 39.5 && kind < 40.5) color = hoops(color, rd, b.xyz, b.w, normalize(vec3(-0.93, 0.16, 0.34)), 0.45);
     }
     color = color / (0.88 + 0.38 * color);
     color += (hash(vec3(gl_FragCoord.xy, 1.0)) - 0.5) * 0.008;

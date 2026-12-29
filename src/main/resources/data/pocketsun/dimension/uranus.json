@@ -1,0 +1,11 @@
+{
+ "type": "pocketsun:uranus",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "pocketsun:uranus",
+  "biome_source": {
+   "type": "minecraft:fixed",
+   "biome": "pocketsun:uranus_clouds"
+  }
+ }
+}

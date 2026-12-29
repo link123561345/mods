@@ -1,0 +1,54 @@
+{
+ "has_precipitation": false,
+ "temperature": 0.8,
+ "downfall": 0.0,
+ "effects": {
+  "fog_color": 0,
+  "sky_color": 0,
+  "water_color": 2921664,
+  "water_fog_color": 403516,
+  "music": {
+   "sound": {
+    "sound_id": "pocketsun:music_ice"
+   },
+   "min_delay": 1500,
+   "max_delay": 4600,
+   "replace_current_music": true
+  }
+ },
+ "spawners": {
+  "water_ambient": [
+   {
+    "type": "pocketsun:comb_jelly",
+    "weight": 12,
+    "minCount": 2,
+    "maxCount": 4
+   },
+   {
+    "type": "pocketsun:glimfish",
+    "weight": 5,
+    "minCount": 3,
+    "maxCount": 5
+   }
+  ]
+ },
+ "spawn_costs": {},
+ "carvers": {},
+ "features": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+   "pocketsun:ore_germanium"
+  ],
+  [
+   "pocketsun:galilean_decor"
+  ],
+  [],
+  [],
+  []
+ ]
+}

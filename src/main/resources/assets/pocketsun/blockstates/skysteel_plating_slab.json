@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "pocketsun:block/skysteel_plating_slab"
+  },
+  "type=top": {
+   "model": "pocketsun:block/skysteel_plating_slab_top"
+  },
+  "type=double": {
+   "model": "pocketsun:block/skysteel_plating"
+  }
+ }
+}

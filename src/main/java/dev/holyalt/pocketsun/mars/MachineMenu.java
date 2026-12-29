@@ -39,7 +39,7 @@ public class MachineMenu extends AbstractContainerMenu {
                 // на Венере воздух делают из кислоты, и пустые склянки надо куда-то складывать
                 if (inventory.player.level().dimension() == Space.VENUS) addSlot(new SlotItemHandler(machine.items, 2, 24, 46));
             }
-            case COMPRESSOR, ACID, SCOOP, CONDENSER, PUMP, RINGS -> {
+            case COMPRESSOR, ACID, SCOOP, CONDENSER, PUMP, RINGS, GEYSER -> {
                 addSlot(new SlotItemHandler(machine.items, 0, 44, 40));
                 addSlot(new SlotItemHandler(machine.items, 2, 104, 40));
             }
@@ -52,13 +52,13 @@ public class MachineMenu extends AbstractContainerMenu {
                 addSlot(new SlotItemHandler(machine.items, 0, 36, 40));
                 for (int i = 0; i < 3; i++) addSlot(new SlotItemHandler(machine.items, 2 + i, 104, 22 + i * 18));
             }
-            case PLASMA, SYNTH, SINTER, CASCADE -> {
+            case PLASMA, SYNTH, SINTER, CASCADE, COLLIDER -> {
                 addSlot(new SlotItemHandler(machine.items, 0, 26, 18));
                 addSlot(new SlotItemHandler(machine.items, 1, 26, 36));
                 addSlot(new SlotItemHandler(machine.items, 3, 26, 54));
                 addSlot(new SlotItemHandler(machine.items, 2, 108, 36));
             }
-            case FUSION -> {
+            case FUSION, ANNIHILATOR -> {
                 addSlot(new SlotItemHandler(machine.items, 0, 30, 28));
                 addSlot(new SlotItemHandler(machine.items, 1, 30, 50));
             }
@@ -67,7 +67,7 @@ public class MachineMenu extends AbstractContainerMenu {
                 addSlot(new SlotItemHandler(machine.items, 2, 108, 40));
             }
             case SCOPE -> addSlot(new SlotItemHandler(machine.items, 0, 30, 40));
-            case DRILL -> addSlot(new SlotItemHandler(machine.items, 2, 104, 40));
+            case DRILL, CATCHER -> addSlot(new SlotItemHandler(machine.items, 2, 104, 40));
             default -> {
             }
         }

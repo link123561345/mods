@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "YDY",
+  "CKC",
+  "YDY"
+ ],
+ "key": {
+  "Y": {
+   "item": "pocketsun:yttrium_ingot"
+  },
+  "D": {
+   "item": "pocketsun:storm_diamond"
+  },
+  "C": {
+   "item": "pocketsun:caelium_ingot"
+  },
+  "K": {
+   "item": "pocketsun:uranus_navigation_core"
+  }
+ },
+ "result": {
+  "id": "pocketsun:neptune_navigation_core",
+  "count": 1
+ }
+}

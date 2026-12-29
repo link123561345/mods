@@ -1,6 +1,6 @@
 #version 150
 
-// Небо за Марсом. Look: 0 - пояс астероидов, 1 - Юпитер изнутри, 2-6 - Церера и спутники, 7 - Сатурн, 8-10 - Титан, Рея, Япет; молния; красная буря; время суток. Fire: где камера
+// Небо за Марсом. Look: 0 - пояс астероидов, 1 - Юпитер изнутри, 2-6 - Церера и спутники, 7 - Сатурн, 8-10 - Титан, Рея, Япет, 12 - Энцелад; молния; красная буря; время суток. Fire: где камера
 uniform float Time;
 uniform vec4 Look;
 uniform vec4 Fire;
@@ -539,15 +539,17 @@ vec3 kronmoon(vec3 d) {
         vec3 c = mix(mix(vec3(0.78, 0.46, 0.16), vec3(0.62, 0.36, 0.14), pow(up, 0.6)), vec3(0.070, 0.040, 0.026), night);
         c *= 0.86 + 0.30 * (n - 0.5) * smoothstep(0.0, 0.4, d.y);
         c += vec3(1.0, 0.70, 0.34) * (0.42 * exp(-acos(clamp(dot(d, sun), -1.0, 1.0)) * 3.2) + 0.30 * exp(-acos(clamp(dot(d, sun), -1.0, 1.0)) * 14.0)) * day;
+        // метановый ливень: туча закрывает солнце, капли падают медленно
+        c = mix(c, vec3(0.30, 0.17, 0.08) * (0.25 + 0.75 * day) * (0.7 + 0.6 * n), Look.z * 0.72 * smoothstep(-0.2, 0.25, d.y));
         vec3 at = normalize(vec3(-0.42, 0.62, -0.66)), g = saturnAt(vec3(0.0), d, at * 8.4, 1.0, normalize(vec3(0.24, 0.93, 0.27)), sun);
-        return c + g * vec3(1.0, 0.74, 0.44) * (0.075 + 0.10 * night);
+        return c + g * vec3(1.0, 0.74, 0.44) * (0.075 + 0.10 * night) * (1.0 - Look.z);
     }
     vec3 c = heaven(d) + sunlight(d, sun, 0.0060);
     // Рея ходит точно в плоскости колец и видит их с ребра, Япет - сбоку: оттуда они раскрыты
-    bool rhea = kind < 6.5;
-    vec3 at = normalize(rhea ? vec3(0.42, 0.46, -0.78) : vec3(-0.36, 0.52, -0.78)), side = normalize(cross(at, vec3(0.0, 1.0, 0.0))), over = cross(side, at);
+    bool encel = kind > 8.5, rhea = kind < 6.5 || encel;
+    vec3 at = normalize(encel ? vec3(-0.34, 0.46, -0.82) : rhea ? vec3(0.42, 0.46, -0.78) : vec3(-0.36, 0.52, -0.78)), side = normalize(cross(at, vec3(0.0, 1.0, 0.0))), over = cross(side, at);
     vec3 axis = normalize(rhea ? over * 0.985 + side * 0.17 + at * 0.030 : over * 0.86 + side * 0.40 + at * 0.33);
-    float size = rhea ? 0.170 : 0.092;
+    float size = encel ? 0.250 : rhea ? 0.170 : 0.092;
     for (int k = 5; k < 12; k++) if (abs(float(k) - kind) > 0.5) {
         float e = Time * (0.0045 - 0.0002 * float(k)) + float(k) * 1.7, reach_ = 0.20 + 0.10 * float(k - 5);
         vec3 to = normalize(at + normalize(cross(axis, at)) * reach_ * 1.7 * cos(e) + axis * 0.06 * sin(e));
@@ -557,6 +559,15 @@ vec3 kronmoon(vec3 d) {
     float a = acos(clamp(dot(d, at), -1.0, 1.0));
     c += vec3(0.95, 0.80, 0.52) * 0.10 * exp(-max(0.0, a - size) * 14.0);
     if (a < size * 2.6) c = saturnAt(c, d, at / sin(size), 1.0, axis, sun);
+    if (encel && d.y < 0.62 && d.y > -0.02) {
+        // фонтаны южного поля стоят завесой над горизонтом и светятся против Солнца
+        float lon = atan(d.x, d.z), back = 0.30 + 1.9 * pow(max(0.0, dot(d, sun)), 5.0), v = 0.0;
+        for (int k = 0; k < 9; k++) {
+            float x = lon - 1.25 - 0.115 * float(k) - 0.05 * sin(float(k) * 2.7) - (0.06 * sin(float(k) * 5.1)) * d.y * 2.0, wide = 0.010 + 0.075 * d.y, on = 0.55 + 0.45 * sin(Time * 0.35 + float(k) * 1.9);
+            v += exp(-pow(x / wide, 2.0)) * exp(-d.y * (4.6 + 1.5 * sin(float(k) * 3.3))) * on * (0.75 + 0.5 * noise(vec3(x * 60.0, d.y * 26.0 - Time * 0.9, float(k))));
+        }
+        c += vec3(0.62, 0.78, 1.0) * v * 0.80 * back;
+    }
     return c;
 }
 

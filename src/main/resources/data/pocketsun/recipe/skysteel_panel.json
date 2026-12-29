@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PCP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:skysteel_plate"
+  },
+  "C": {
+   "item": "pocketsun:storm_diamond"
+  }
+ },
+ "result": {
+  "id": "pocketsun:skysteel_panel",
+  "count": 8
+ }
+}

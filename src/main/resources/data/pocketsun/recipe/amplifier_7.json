@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PSP",
+  "GCG",
+  "PSP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:skysteel_plate"
+  },
+  "G": {
+   "item": "pocketsun:caelium_ingot"
+  },
+  "C": {
+   "item": "pocketsun:amplifier_6"
+  },
+  "S": {
+   "item": "pocketsun:cryoconductor_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:amplifier_7",
+  "count": 1
+ }
+}

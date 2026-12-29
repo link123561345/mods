@@ -67,20 +67,25 @@ public final class Jupiter {
                 data.jupiterNext = Rules.gap(20000 + level.random.nextInt(12000));
                 for (ServerPlayer player : level.players()) player.displayClientMessage(net.minecraft.network.chat.Component.translatable("pocketsun.jupiter.storm.over"), true);
             }
-            double turn = level.getGameTime() * 0.004, gust = 0.55 + 0.45 * Math.sin(level.getGameTime() * 0.05);
-            for (ServerPlayer player : level.players()) {
-                MarsEvents.award(player, "red_storm");
-                if (player.isCreative() || player.isSpectator() || player.isPassenger() || !level.canSeeSky(BlockPos.containing(player.getEyePosition())) || Flight.aboard(level, player.blockPosition().above())) continue;
-                // пригнувшись, на палубе можно устоять
-                if (player.tickCount % 5 != 0 || player.isShiftKeyDown() && player.onGround()) continue;
-                double force = (player.onGround() ? 0.85 : 0.22) * gust;
-                player.setDeltaMovement(player.getDeltaMovement().add(Math.cos(turn) * force, 0.01, Math.sin(turn) * force));
-                player.hurtMarked = true;
-            }
+            for (ServerPlayer player : level.players()) MarsEvents.award(player, "red_storm");
+            push(level, 0.85);
         } else if (data.jupiterNext-- == WARN) {
             for (ServerPlayer player : level.players()) MarsEvents.title(player, "pocketsun.jupiter.storm", "pocketsun.jupiter.storm.sub");
         } else if (data.jupiterNext <= 0) data.jupiterLeft = LONG;
         if (level.getGameTime() % 100 == 0) data.setDirty();
+    }
+
+    /** Порывы сносят всех, кто стоит под открытым небом и не пригнулся. */
+    static void push(ServerLevel level, double power) {
+        double turn = level.getGameTime() * 0.004, gust = 0.55 + 0.45 * Math.sin(level.getGameTime() * 0.05);
+        for (ServerPlayer player : level.players()) {
+            if (player.isCreative() || player.isSpectator() || player.isPassenger() || !level.canSeeSky(BlockPos.containing(player.getEyePosition())) || Flight.aboard(level, player.blockPosition().above())) continue;
+            // пригнувшись, на палубе можно устоять
+            if (player.tickCount % 5 != 0 || player.isShiftKeyDown() && player.onGround()) continue;
+            double force = (player.onGround() ? power : power * 0.26) * gust;
+            player.setDeltaMovement(player.getDeltaMovement().add(Math.cos(turn) * force, 0.01, Math.sin(turn) * force));
+            player.hurtMarked = true;
+        }
     }
 
     private static void put(ServerLevel level, BlockPos pos, Block block) {

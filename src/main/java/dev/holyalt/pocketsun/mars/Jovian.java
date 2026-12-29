@@ -43,6 +43,15 @@ public final class Jovian {
             new Process(Machine.Kind.CASCADE, Mars.KRONIUM_FRAGMENT, 1, Mars.SATURNITE, 1, Mars.LIQUID_HELIUM, 2, Mars.KRONIUM, 1, 400, 280),
             new Process(Machine.Kind.CASCADE, Mars.DEUTERIUM, 2, Mars.DUST_C, 1, Mars.LIQUID_HELIUM, 1, Mars.DEUTERIUM_ICE, 1, 300, 220),
             new Process(Machine.Kind.CASCADE, Mars.FUSION_ROD, 1, Mars.DEUTERIUM_ICE, 1, Mars.LIQUID_METHANE, 1, Mars.HELION_ROD, 1, 600, 340),
+            // Уран и Нептун: сплавы спутников, а всё самое редкое собирает по частицам коллайдер
+            new Process(Machine.Kind.PLASMA, Mars.NIOBIUM, 1, Mars.GERMANIUM, 1, Mars.HYDROGEN, 2, Mars.CRYOCONDUCTOR, 2, 300, 260),
+            new Process(Machine.Kind.PLASMA, Mars.YTTRIUM, 1, Mars.CRYOCONDUCTOR, 1, Mars.DEUTERIUM, 1, Mars.SKYSTEEL, 2, 300, 280),
+            new Process(Machine.Kind.PLASMA, Mars.SCANDIUM, 1, Mars.VANADIUM, 1, Mars.LIQUID_NITROGEN, 1, Mars.ABYSSAL, 2, 300, 400),
+            new Process(Machine.Kind.SINTER, Mars.NODULE, 2, Mars.GEYSER_BRINE, 1, null, 0, Mars.BIOPOLYMER, 2, 200, 140),
+            new Process(Machine.Kind.COLLIDER, Mars.CAELIUM_FRAGMENT, 1, Mars.SUPERIONIC_ICE, 2, Mars.LIQUID_HELIUM, 2, Mars.CAELIUM, 1, 400, 700),
+            new Process(Machine.Kind.COLLIDER, Mars.HELION_ROD, 1, Mars.SUPERIONIC_ICE, 2, Mars.STORM_DIAMOND, 1, Mars.SUPERIONIC_ROD, 1, 600, 900),
+            new Process(Machine.Kind.COLLIDER, Mars.NEPTUNIUM_FRAGMENT, 1, Mars.SUPERIONIC_ICE, 2, Mars.LIQUID_NITROGEN, 2, Mars.NEPTUNIUM, 1, 400, 1200),
+            new Process(Machine.Kind.COLLIDER, Mars.METALLIC_HYDROGEN, 1, Mars.STORM_DIAMOND, 1, Mars.LIQUID_NITROGEN, 1, Mars.ANTIMATTER, 1, 800, 2000),
             new Process(Machine.Kind.SYNTH, Mars.METALLIC_HYDROGEN, 1, Mars.HELIUM3, 1, null, 0, Mars.PLASMA_ROD, 1, 400, 200));
 
     static Process find(Machine.Kind kind, ItemStack a, ItemStack b, ItemStack c) {
@@ -74,9 +83,19 @@ public final class Jovian {
     }
 
     /** Добыча: чем больше линз, тем глубже луч и тем чаще осколки самого ядра. */
-    static ItemStack loot(RandomSource random, int lenses, boolean saturn) {
+    static ItemStack loot(RandomSource random, int lenses, Level level) {
         int roll = random.nextInt(100), core = lenses < CORE ? 0 : 16 + 10 * (lenses - CORE);
-        if (saturn) {
+        if (IceGiant.here(level)) {
+            // у ледяных гигантов под облаками сверхионный лёд и алмазы, осколки ядра реже
+            boolean neptune = IceGiant.neptune(level);
+            if (roll < core * 0.8) return new ItemStack((neptune ? Mars.NEPTUNIUM_FRAGMENT : Mars.CAELIUM_FRAGMENT).get());
+            roll = random.nextInt(100);
+            if (roll < 50) return new ItemStack(Mars.SUPERIONIC_ICE.get(), 2 + random.nextInt(2));
+            if (roll < 68) return new ItemStack(Items.DIAMOND, 2 + random.nextInt(3));
+            if (roll < 84) return new ItemStack(Mars.METALLIC_HYDROGEN.get(), 1 + random.nextInt(2));
+            return new ItemStack((neptune ? Mars.RAW_RHENIUM : Mars.RAW_IRIDIUM).get(), 1 + random.nextInt(2));
+        }
+        if (Saturn.here(level)) {
             if (roll < core) return new ItemStack(Mars.KRONIUM_FRAGMENT.get());
             roll = random.nextInt(100);
             if (roll < 46) return new ItemStack(Mars.RAW_SATURNITE.get(), 2 + random.nextInt(2));

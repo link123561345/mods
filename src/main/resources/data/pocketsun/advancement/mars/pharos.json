@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:proteus_dust"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.pharos"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.pharos.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/proteus"
+}

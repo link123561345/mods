@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PGP",
+  "SCS",
+  "PGP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "G": {
+   "item": "minecraft:redstone_block"
+  },
+  "C": {
+   "item": "pocketsun:superconductor"
+  },
+  "S": {
+   "item": "pocketsun:copper_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:amplifier_1",
+  "count": 1
+ }
+}

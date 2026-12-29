@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:miranda_ridge_ice"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.verona_edge"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.verona_edge.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/miranda"
+}

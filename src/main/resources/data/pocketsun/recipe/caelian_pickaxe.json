@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:smithing_transform",
+ "template": {
+  "item": "pocketsun:caelian_upgrade"
+ },
+ "base": {
+  "item": "pocketsun:kronian_pickaxe"
+ },
+ "addition": {
+  "item": "pocketsun:caelium_ingot"
+ },
+ "result": {
+  "id": "pocketsun:caelian_pickaxe",
+  "count": 1
+ }
+}

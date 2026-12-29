@@ -19,6 +19,12 @@
   "pocketsun:titan_mud",
   "pocketsun:rhea_frost",
   "pocketsun:iapetus_frost",
-  "pocketsun:iapetus_dust"
+  "pocketsun:iapetus_dust",
+  "pocketsun:enceladus_snow",
+  "pocketsun:miranda_frost",
+  "pocketsun:titania_dust",
+  "pocketsun:nitrogen_snow",
+  "pocketsun:triton_soot",
+  "pocketsun:proteus_dust"
  ]
 }

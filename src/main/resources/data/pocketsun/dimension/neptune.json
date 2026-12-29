@@ -1,0 +1,11 @@
+{
+ "type": "pocketsun:neptune",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "pocketsun:neptune",
+  "biome_source": {
+   "type": "minecraft:fixed",
+   "biome": "pocketsun:neptune_clouds"
+  }
+ }
+}

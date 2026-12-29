@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:antimatter_cell"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.antimatter"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.antimatter.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:antimatter_cell"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/neptunium_fragment"
+}

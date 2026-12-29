@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PCP",
+  "GMG",
+  "PFP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:ringsteel_plate"
+  },
+  "C": {
+   "item": "pocketsun:copper_plate"
+  },
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  },
+  "M": {
+   "item": "pocketsun:methane_pump"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  }
+ },
+ "result": {
+  "id": "pocketsun:geyser_station",
+  "count": 1
+ }
+}

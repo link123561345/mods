@@ -70,6 +70,9 @@ public class MarsData extends SavedData {
     public int jupiterNext = 14000, jupiterLeft;
     /** Гелиевый дождь на Сатурне: сколько до следующего и сколько идёт этот. */
     public int saturnNext = 12000, saturnLeft;
+    /** Уран и Нептун: сколько до непогоды и сколько она ещё идёт. Титан: дождь и насколько поднялись озёра. */
+    public final int[] iceNext = {9000, 9000}, iceLeft = {0, 0};
+    public int titanNext = 9000, titanLeft, titanTide;
     /** «Вояджер»: когда запущен по часам мира (0 - ещё нет) и сколько снимков уже пришло. */
     public long voyager;
     public int photos;
@@ -173,6 +176,15 @@ public class MarsData extends SavedData {
         data.saturn = tag.getInt("saturn");
         if (tag.contains("saturnNext")) data.saturnNext = tag.getInt("saturnNext");
         data.saturnLeft = tag.getInt("saturnLeft");
+        if (tag.contains("titanNext")) {
+            data.titanNext = tag.getInt("titanNext");
+            data.titanLeft = tag.getInt("titanLeft");
+            data.titanTide = tag.getInt("titanTide");
+            for (int i = 0; i < 2; i++) {
+                data.iceNext[i] = tag.getInt("iceNext" + i);
+                data.iceLeft[i] = tag.getInt("iceLeft" + i);
+            }
+        }
         data.voyager = tag.getLong("voyager");
         data.photos = tag.getInt("photos");
         int[] rules = tag.getIntArray("rules");
@@ -253,6 +265,13 @@ public class MarsData extends SavedData {
         tag.putInt("saturn", saturn);
         tag.putInt("saturnNext", saturnNext);
         tag.putInt("saturnLeft", saturnLeft);
+        tag.putInt("titanNext", titanNext);
+        tag.putInt("titanLeft", titanLeft);
+        tag.putInt("titanTide", titanTide);
+        for (int i = 0; i < 2; i++) {
+            tag.putInt("iceNext" + i, iceNext[i]);
+            tag.putInt("iceLeft" + i, iceLeft[i]);
+        }
         tag.putLong("voyager", voyager);
         tag.putInt("photos", photos);
         tag.putIntArray("rules", rules.clone());

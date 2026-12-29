@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:annihilation_reactor"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.annihilation"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.annihilation.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:annihilation_reactor"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/antimatter"
+}

@@ -13,7 +13,7 @@ public final class Radiation {
 
     /** Есть ли здесь радиация. Команда /pocketsun radiation включает её для проверки в любом мире без воздуха. */
     static boolean here(Level level) {
-        return Venus.here(level) || Mercury.here(level) || Belt.here(level) || Jupiter.here(level) || Saturn.here(level) || Galilean.harm(level) > 0 || Space.harsh(level) && MarsData.get(level.getServer()).radiation;
+        return Venus.here(level) || Mercury.here(level) || Belt.here(level) || Jupiter.here(level) || Saturn.here(level) || IceGiant.here(level) || Galilean.harm(level) > 0 || Space.harsh(level) && MarsData.get(level.getServer()).radiation;
     }
 
     /** Скафандры по уровням: второй и третий для Марса и Венеры, четвёртый для пояса и Юпитера, пятый для Сатурна, шестой ещё дальше. */
@@ -35,7 +35,7 @@ public final class Radiation {
     /** Какой скафандр рассчитан на этот мир дальше Марса. */
     static int wanted(Level level) {
         int place = Space.PLACES.indexOf(level.dimension());
-        return place >= Flight.SATURN ? 5 : place >= Flight.BELT ? 4 : 0;
+        return place >= Flight.URANUS ? 6 : place >= Flight.SATURN ? 5 : place >= Flight.BELT ? 4 : 0;
     }
 
     /** Надет весь комплект второго уровня или лучше. */

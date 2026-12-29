@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:rover_nautilus"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.nautilus"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.nautilus.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/europa"
+}

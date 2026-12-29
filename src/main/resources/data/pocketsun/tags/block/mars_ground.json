@@ -111,6 +111,27 @@
   "pocketsun:ruthenium_ore",
   "pocketsun:lumen_moss",
   "pocketsun:reef_coral",
-  "pocketsun:golden_reef_coral"
+  "pocketsun:golden_reef_coral",
+  "pocketsun:enceladus_ice",
+  "pocketsun:enceladus_snow",
+  "pocketsun:enceladus_rock",
+  "pocketsun:vent_silica",
+  "pocketsun:miranda_ice",
+  "pocketsun:miranda_frost",
+  "pocketsun:titania_rock",
+  "pocketsun:titania_dust",
+  "pocketsun:triton_ice",
+  "pocketsun:nitrogen_snow",
+  "pocketsun:triton_soot",
+  "pocketsun:proteus_rock",
+  "pocketsun:proteus_dust",
+  "pocketsun:germanium_ore",
+  "pocketsun:niobium_ore",
+  "pocketsun:yttrium_ore",
+  "pocketsun:scandium_ore",
+  "pocketsun:vanadium_ore",
+  "pocketsun:miranda_ridge_ice",
+  "pocketsun:nodule_bed",
+  "pocketsun:tiger_ice"
  ]
 }

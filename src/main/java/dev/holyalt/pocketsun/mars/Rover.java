@@ -60,7 +60,9 @@ public class Rover extends PathfinderMob {
         /** Вездеход: возит игрока и снабжает его воздухом. */
         NOMAD("rover_nomad", 2.1f, 2.35f, 0.36, 0, 0, 0, 3),
         /** Жаростойкая «Саламандра»: закрытая кабина на двоих, не боится Венеры и ходит по лаве. */
-        SALAMANDER("rover_salamander", 2.3f, 2.4f, 0.31, 0, 0, 0, 2);
+        SALAMANDER("rover_salamander", 2.3f, 2.4f, 0.31, 0, 0, 0, 2),
+        /** Подлодка «Наутилус»: двое в сухой рубке, ходит по метану и в подлёдных океанах, сама собирает конкреции. */
+        NAUTILUS("rover_nautilus", 2.0f, 2.2f, 0.08, 0, 0, 0, 2);
 
         public final String id;
         public final float width, height, luck;
@@ -80,7 +82,7 @@ public class Rover extends PathfinderMob {
 
         /** На этих машинах ездят, остальные работают сами. */
         public boolean rides() {
-            return this == NOMAD || this == SALAMANDER;
+            return this == NOMAD || this == SALAMANDER || this == NAUTILUS;
         }
 
         private static Rocket.Need n(java.util.function.Supplier<? extends net.minecraft.world.level.ItemLike> item, int count) {
@@ -95,6 +97,7 @@ public class Rover extends PathfinderMob {
                 case ATLAS -> List.of(n(Mars.ROVER_CHASSIS, 2), n(Mars.ROVER_WHEEL, 6), n(Mars.ROVER_BATTERY, 2), n(Mars.ROVER_CORE, 1), n(Mars.CAMERA_MAST, 1), n(Mars.DRILL_HEAD, 2), n(Mars.FUEL_CELL, 4), n(Mars.TITANIUM_PLATE, 24));
                 case NOMAD -> List.of(n(Mars.ROVER_CHASSIS, 2), n(Mars.ROVER_WHEEL, 6), n(Mars.ROVER_BATTERY, 3), n(Mars.ROVER_CORE, 1), n(Mars.SOLAR_WING, 1), n(Mars.CANISTER, 8), n(() -> Items.LEATHER, 4), n(Mars.TITANIUM_PLATE, 20));
                 case SALAMANDER -> List.of(n(Mars.ROVER_CHASSIS, 2), n(Mars.ROVER_WHEEL, 6), n(Mars.ROVER_BATTERY, 4), n(Mars.ROVER_CORE, 1), n(Mars.HEAT_TILES, 16), n(Mars.TUNGSTEN_PLATE, 24), n(Mars.REFRACTORY, 4), n(Mars.COOLANT, 4));
+                case NAUTILUS -> List.of(n(Mars.ROVER_CHASSIS, 1), n(Mars.ROVER_BATTERY, 4), n(Mars.ROVER_CORE, 1), n(Mars.CAMERA_MAST, 1), n(Mars.GALILEAN_PLATE, 16), n(Mars.HULL_GLASS, 12), n(Mars.MAGNET_COIL, 2), n(Mars.CANISTER, 8));
             };
         }
     }
@@ -181,6 +184,7 @@ public class Rover extends PathfinderMob {
     public void aiStep() {
         super.aiStep();
         if (kind == Kind.SALAMANDER) wade();
+        if (kind == Kind.NAUTILUS) sail();
         if (level().isClientSide || derelict()) return;
         if (tickCount % 80 == 0 && kind != Kind.SALAMANDER && Venus.here(level()) && !Venus.shelter(level(), blockPosition().above())) melt();
         if (stall > 0) {
@@ -218,6 +222,77 @@ public class Rover extends PathfinderMob {
         if (energy() < 150) return;
         energy(energy() - 150);
         survey((ServerLevel) level());
+    }
+
+    /** Лодка в жидкости: вода, метан, что угодно. */
+    private boolean afloat(double up) {
+        return !level().getFluidState(BlockPos.containing(getX(), getY() + up, getZ())).isEmpty();
+    }
+
+    /** В рубке сухо и светло, а рука лодки сама подбирает конкреции со дна. */
+    private void sail() {
+        for (net.minecraft.world.entity.Entity rider : getPassengers()) {
+            if (energy() > 0) rider.setAirSupply(rider.getMaxAirSupply());
+            if (!level().isClientSide && tickCount % 40 == 0 && energy() > 0 && afloat(1.4) && rider instanceof Player player) player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 320, 0, true, false, false));
+        }
+        if (level().isClientSide) {
+            if (afloat(0.6) && getDeltaMovement().lengthSqr() > 0.004) {
+                Vec3 tail = position().add(Vec3.directionFromRotation(0, getYRot()).scale(-1.9));
+                for (int i = 0; i < 2; i++) level().addParticle(ParticleTypes.BUBBLE, tail.x + random.nextGaussian() * 0.2, getY() + 0.9 + random.nextGaussian() * 0.2, tail.z + random.nextGaussian() * 0.2, 0, 0.02, 0);
+            }
+            return;
+        }
+        if (tickCount % 12 != 0 || getControllingPassenger() == null || !afloat(0.6)) return;
+        if (getFirstPassenger() instanceof ServerPlayer captain) MarsEvents.award(captain, "nautilus");
+        for (BlockPos at : BlockPos.betweenClosed(blockPosition().offset(-3, -3, -3), blockPosition().offset(3, 1, 3))) {
+            if (!level().getBlockState(at).is(Mars.NODULE_BED.get())) continue;
+            level().setBlockAndUpdate(at, (level().dimension() == Space.TITAN ? Mars.TITAN_MUD.get() : level().dimension() == Space.ENCELADUS ? Mars.ENCELADUS_ROCK.get() : Mars.EUROPA_ROCK.get()).defaultBlockState());
+            ((ServerLevel) level()).sendParticles(ParticleTypes.BUBBLE_POP, at.getX() + 0.5, at.getY() + 1.1, at.getZ() + 0.5, 14, 0.3, 0.3, 0.3, 0.02);
+            playSound(SoundEvents.ITEM_PICKUP, 0.7f, 0.7f);
+            store(new ItemStack(Mars.NODULE.get(), 2 + random.nextInt(2)));
+            return;
+        }
+    }
+
+    /** Лодка плывёт туда, куда смотрит водитель. Без тяги висит на месте, у поверхности всплывает сама. */
+    @Override
+    public void travel(Vec3 to) {
+        if (kind != Kind.NAUTILUS || !afloat(0.4)) {
+            super.travel(to);
+            return;
+        }
+        Vec3 push = Vec3.ZERO;
+        if (getControllingPassenger() != null && to.z != 0) push = getControllingPassenger().getLookAngle().scale(to.z * 0.042);
+        boolean top = !afloat(1.25);
+        // из воды лодка не выпрыгивает
+        if (top) push = new Vec3(push.x, Math.min(push.y, afloat(1.0) ? 0.004 : -0.02), push.z);
+        else if (push == Vec3.ZERO && !afloat(2.6)) push = new Vec3(0, 0.006, 0);
+        setDeltaMovement(getDeltaMovement().scale(0.90).add(push));
+        move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());
+        // берег не держит: на отмели лодка переваливает через уступ
+        if (horizontalCollision && top && push.horizontalDistanceSqr() > 0) setDeltaMovement(getDeltaMovement().x, 0.10, getDeltaMovement().z);
+        fallDistance = 0;
+        calculateEntityAnimation(false);
+    }
+
+    @Override
+    public boolean canBreatheUnderwater() {
+        return kind == Kind.NAUTILUS;
+    }
+
+    @Override
+    public boolean canDrownInFluidType(net.neoforged.neoforge.fluids.FluidType type) {
+        return kind != Kind.NAUTILUS && super.canDrownInFluidType(type);
+    }
+
+    @Override
+    public boolean dismountsUnderwater() {
+        return kind != Kind.NAUTILUS && super.dismountsUnderwater();
+    }
+
+    @Override
+    public boolean isPushedByFluid(net.neoforged.neoforge.fluids.FluidType type) {
+        return kind != Kind.NAUTILUS && super.isPushedByFluid(type);
     }
 
     /** Держится на поверхности лавы, как лавомерка. */
@@ -413,11 +488,12 @@ public class Rover extends PathfinderMob {
     /** В «Саламандре» два места: водитель впереди, пассажир за ним. */
     @Override
     protected boolean canAddPassenger(net.minecraft.world.entity.Entity passenger) {
-        return getPassengers().size() < (kind == Kind.SALAMANDER ? 2 : 1);
+        return getPassengers().size() < (kind == Kind.SALAMANDER || kind == Kind.NAUTILUS ? 2 : 1);
     }
 
     @Override
     protected Vec3 getPassengerAttachmentPoint(net.minecraft.world.entity.Entity passenger, net.minecraft.world.entity.EntityDimensions size, float scale) {
+        if (kind == Kind.NAUTILUS) return new Vec3(getPassengers().size() < 2 ? 0 : getPassengers().indexOf(passenger) == 1 ? -0.28 : 0.28, 0.50, 0.80).yRot(-getYRot() * net.minecraft.util.Mth.DEG_TO_RAD);
         if (kind != Kind.SALAMANDER) return super.getPassengerAttachmentPoint(passenger, size, scale);
         return new Vec3(0, 1.0, getPassengers().indexOf(passenger) == 1 ? -0.31 : 0.44).yRot(-getYRot() * net.minecraft.util.Mth.DEG_TO_RAD);
     }
@@ -484,6 +560,26 @@ public class Rover extends PathfinderMob {
             this.kind = kind;
         }
 
+        /** Лодку спускают прямо на воду. */
+        @Override
+        public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (kind != Kind.NAUTILUS) return super.use(world, player, hand);
+            var hit = getPlayerPOVHitResult(world, player, net.minecraft.world.level.ClipContext.Fluid.ANY);
+            if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK || world.getFluidState(hit.getBlockPos()).isEmpty()) return net.minecraft.world.InteractionResultHolder.pass(stack);
+            if (!(world instanceof ServerLevel level)) return net.minecraft.world.InteractionResultHolder.success(stack);
+            Rover rover = Mars.ROVERS.get(kind).get().create(level);
+            if (rover == null) return net.minecraft.world.InteractionResultHolder.fail(stack);
+            rover.moveTo(hit.getLocation().x, hit.getLocation().y - 0.9, hit.getLocation().z, player.getYRot(), 0);
+            rover.yBodyRot = rover.yHeadRot = rover.getYRot();
+            if (!level.noCollision(rover)) return net.minecraft.world.InteractionResultHolder.fail(stack);
+            level.addFreshEntity(rover);
+            rover.playSound(SoundEvents.PLAYER_SPLASH, 1, 0.8f);
+            stack.consume(1, player);
+            if (player instanceof ServerPlayer server) MarsEvents.award(server, "own_rover");
+            return net.minecraft.world.InteractionResultHolder.consume(stack);
+        }
+
         @Override
         public net.minecraft.world.InteractionResult useOn(UseOnContext context) {
             if (!(context.getLevel() instanceof ServerLevel level)) return InteractionResult.SUCCESS;
@@ -504,7 +600,7 @@ public class Rover extends PathfinderMob {
         @Override
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
             lines.add(Component.translatable("item.pocketsun." + kind.id + ".tip").withStyle(ChatFormatting.GRAY));
-            lines.add(Component.translatable(kind.rides() ? "pocketsun.rover.controls.nomad" : "pocketsun.rover.controls").withStyle(ChatFormatting.DARK_AQUA));
+            lines.add(Component.translatable(kind == Kind.NAUTILUS ? "pocketsun.rover.controls.nautilus" : kind.rides() ? "pocketsun.rover.controls.nomad" : "pocketsun.rover.controls").withStyle(ChatFormatting.DARK_AQUA));
             if (kind.rides()) lines.add(Component.translatable("pocketsun.rover.controls.nomad2").withStyle(ChatFormatting.DARK_AQUA));
         }
     }

@@ -108,7 +108,7 @@ public class PocketSun {
                             dev.holyalt.pocketsun.mars.Landing.land(context.getSource().getPlayerOrException());
                             return 1;
                         }))
-                        .then(Commands.literal("kit").requires(ADMIN).then(Commands.argument("tier", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 6))
+                        .then(Commands.literal("kit").requires(ADMIN).then(Commands.argument("tier", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 7))
                                 .executes(context -> dev.holyalt.pocketsun.mars.Flight.kit(context.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "tier")))))
                         .then(Commands.literal("jump").requires(ADMIN).then(Commands.argument("place", com.mojang.brigadier.arguments.StringArgumentType.word())
                                 .suggests((context, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(dev.holyalt.pocketsun.mars.Space.NAMES, builder))

@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PSP",
+  "GCG",
+  "PSP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:solar_steel_plate"
+  },
+  "G": {
+   "item": "pocketsun:stellar_alloy"
+  },
+  "C": {
+   "item": "pocketsun:amplifier_3"
+  },
+  "S": {
+   "item": "pocketsun:solar_steel_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:amplifier_4",
+  "count": 1
+ }
+}

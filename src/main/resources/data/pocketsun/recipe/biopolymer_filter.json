@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " B ",
+  "BIB",
+  " B "
+ ],
+ "key": {
+  "B": {
+   "item": "pocketsun:biopolymer"
+  },
+  "I": {
+   "item": "pocketsun:iridium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:biopolymer_filter",
+  "count": 2
+ }
+}

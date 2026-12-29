@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "K K",
+  "CGC",
+  "PFP"
+ ],
+ "key": {
+  "K": {
+   "item": "pocketsun:kronium_ingot"
+  },
+  "C": {
+   "item": "pocketsun:ring_ceramic"
+  },
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  },
+  "P": {
+   "item": "pocketsun:ringsteel_plate"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  }
+ },
+ "result": {
+  "id": "pocketsun:diamond_catcher",
+  "count": 1
+ }
+}

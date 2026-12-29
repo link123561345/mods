@@ -53,6 +53,16 @@
   "pocketsun:kronium_block",
   "pocketsun:ring_ceramic_block",
   "pocketsun:kronian_plating",
-  "pocketsun:kronian_panel"
+  "pocketsun:kronian_panel",
+  "pocketsun:germanium_ore",
+  "pocketsun:niobium_ore",
+  "pocketsun:yttrium_ore",
+  "pocketsun:scandium_ore",
+  "pocketsun:vanadium_ore",
+  "pocketsun:caelium_block",
+  "pocketsun:neptunium_block",
+  "pocketsun:skysteel_plating",
+  "pocketsun:abyssal_plating",
+  "pocketsun:skysteel_panel"
  ]
 }

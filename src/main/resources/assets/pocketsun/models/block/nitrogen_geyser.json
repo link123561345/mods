@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "pocketsun:block/nitrogen_geyser_top",
+  "side": "pocketsun:block/nitrogen_snow",
+  "bottom": "pocketsun:block/nitrogen_snow"
+ }
+}

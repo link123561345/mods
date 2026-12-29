@@ -36,6 +36,43 @@ public final class FarClient {
         return mc.level == null || mc.level.dimension() != dev.holyalt.pocketsun.mars.Space.TITAN ? 0 : Mth.clamp((float) (TitanLife.CRUST + 4 - y) / 10, 0, 1);
     }
 
+    /** Осадки: метановый дождь Титана, алмазный дождь Урана, метели Нептуна. Сила меняется плавно. */
+    private static float wet;
+
+    @SubscribeEvent
+    public static void tick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean titan = mc.level != null && mc.level.dimension() == dev.holyalt.pocketsun.mars.Space.TITAN, giant = mc.level != null && dev.holyalt.pocketsun.mars.IceGiant.here(mc.level);
+        if (!titan && !giant || mc.player == null) {
+            wet = 0;
+            return;
+        }
+        if (mc.isPaused()) return;
+        wet += Mth.clamp((MarsClient.status() != null && MarsClient.status().storm() && under(mc.player.getEyeY()) < 0.5f ? 1 : 0) - wet, -0.008f, 0.008f);
+        if (wet < 0.05f) return;
+        var random = mc.level.random;
+        net.minecraft.core.BlockPos eye = net.minecraft.core.BlockPos.containing(mc.gameRenderer.getMainCamera().getPosition());
+        if (titan) {
+            Rain.tick(mc, wet * 0.7f);
+            return;
+        }
+        // алмазы падают редкими искрами и звенят о палубу
+        for (int i = 0; i < 7 * wet; i++) {
+            double x = eye.getX() + (random.nextDouble() - 0.5) * 30, z = eye.getZ() + (random.nextDouble() - 0.5) * 30, y = eye.getY() + 4 + random.nextDouble() * 12;
+            if (mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z)) < y) mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, x, y, z, 0.05, -0.55 - random.nextDouble() * 0.3, 0.02);
+        }
+        if (random.nextInt(5) == 0) mc.level.playLocalSound(eye, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.WEATHER, 0.30f * wet, 1.2f + random.nextFloat() * 0.8f, false);
+        if (mc.level.getGameTime() % 150 == 0) dev.holyalt.pocketsun.client.Sounds.play("storm", net.minecraft.sounds.SoundSource.WEATHER, 0.35f * wet);
+    }
+
+    @SubscribeEvent
+    public static void level(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (wet < 0.03f || mc.level == null || event.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
+        if (mc.level.dimension() == dev.holyalt.pocketsun.mars.Space.TITAN) Rain.render(event, wet, 1, 0.62f, 0.28f);
+        else Rain.render(event, wet * 0.55f, 0.75f, 0.95f, 1);
+    }
+
     /** В пещерах вместо рыжей дымки зелёная темнота. */
     @SubscribeEvent
     public static void fogColor(ViewportEvent.ComputeFogColor event) {
@@ -56,7 +93,7 @@ public final class FarClient {
     }
 
     static boolean here(Minecraft mc) {
-        return mc.level != null && (Belt.here(mc.level) || Jupiter.here(mc.level) || Saturn.here(mc.level) || Galilean.here(mc.level));
+        return mc.level != null && (Belt.here(mc.level) || Jupiter.here(mc.level) || Saturn.here(mc.level) || dev.holyalt.pocketsun.mars.IceGiant.here(mc.level) || Galilean.here(mc.level));
     }
 
     /** Приборы Юпитера: защита, температура и давление. В поясе радиации нет, поэтому прибор один - расстояние до ракеты. */
@@ -102,7 +139,7 @@ public final class FarClient {
         private final int world;
         private float near;
 
-        /** 0 - пояс, 1 - Юпитер, дальше Церера и четыре спутника, 7 - Сатурн, 8 - Титан, 9 - Рея, 10 - Япет. */
+        /** 0 - пояс, 1 - Юпитер, дальше Церера и четыре спутника, 7 - Сатурн, 8 - Титан, 9 - Рея, 10 - Япет, 12 - Энцелад; 13 - Уран, 14 - Миранда, 15 - Титания, 16 - Нептун, 17 - Тритон, 18 - Протей. */
         Sky(int world) {
             super(Float.NaN, true, SkyType.NORMAL, false, false);
             jupiter = world == 1;
@@ -141,7 +178,7 @@ public final class FarClient {
 
         @Override
         public boolean renderSky(ClientLevel level, int ticks, float partial, Matrix4f view, Camera camera, Matrix4f projection, boolean foggy, Runnable setupFog) {
-            ShaderInstance shader = SunShaders.farSky;
+            ShaderInstance shader = world > 12 ? SunShaders.iceSky : SunShaders.farSky;
             if (shader == null || foggy) return true;
             Vec3 at = camera.getPosition();
             // под корой неба нет: остаётся цвет тумана
@@ -150,7 +187,7 @@ public final class FarClient {
             shader.safeGetUniform("Time").set((level.getGameTime() % 240000 + partial) / 20);
             // куда смотрим, вспышка молнии; место камеры сдвигает облака под ногами
             // красная буря подходит и отступает плавно
-            float aim = (jupiter || world == 7) && MarsClient.status() != null ? MarsClient.status().storm() ? 1 : MarsClient.status().weather() == 1 ? 0.35f : 0 : 0;
+            float aim = MarsClient.status() != null ? MarsClient.status().storm() ? 1 : MarsClient.status().weather() == 1 ? 0.35f : 0 : 0;
             near += (aim - near) * 0.004f;
             shader.safeGetUniform("Look").set((float) world, Math.max(0, level.getSkyFlashTime() - partial) > 0 ? 1f : 0f, near, level.getTimeOfDay(partial));
             shader.safeGetUniform("Fire").set((float) at.x, (float) at.y, (float) at.z, 0f);
@@ -162,12 +199,16 @@ public final class FarClient {
         @Override
         public void adjustLightmapColors(ClientLevel level, float partial, float darken, float flicker, float sky, int x, int y, Vector3f colors) {
             // Солнце здесь слабое: в поясе свет холодный и резкий, у Юпитера тёплый, отражённый облаками
-            float k = y / 15f, dim = jupiter ? 0.30f : world == 7 ? 0.34f : world == 8 ? 0.42f : world > 1 ? 0.22f : 0.12f;
+            float k = y / 15f, dim = jupiter ? 0.30f : world == 13 ? 0.30f : world == 16 ? 0.40f : world > 13 ? 0.34f : world == 7 ? 0.34f : world == 8 ? 0.42f : world > 1 ? 0.22f : 0.12f;
             float lamp = x / 15f, keep = 1 - k * dim * (1 - lamp);
             if (jupiter) colors.set(Math.min(1, colors.x * keep), colors.y * keep * (1 - 0.07f * k), colors.z * keep * (1 - 0.20f * k));
             else if (world == 7) colors.set(Math.min(1, colors.x * keep), colors.y * keep * (1 - 0.05f * k), colors.z * keep * (1 - 0.22f * k));
             // Титан: рыжий полумрак
             else if (world == 8) colors.set(Math.min(1, colors.x * keep * (1 + 0.04f * k)), colors.y * keep * (1 - 0.16f * k), colors.z * keep * (1 - 0.45f * k));
+            // Уран красит всё бирюзой, Нептун синевой
+            else if (world == 13) colors.set(colors.x * keep * (1 - 0.20f * k), Math.min(1, colors.y * keep), Math.min(1, colors.z * keep));
+            else if (world == 16) colors.set(colors.x * keep * (1 - 0.30f * k), colors.y * keep * (1 - 0.10f * k), Math.min(1, colors.z * keep * (1 + 0.10f * k)));
+            else if (world == 17) colors.set(Math.min(1, colors.x * keep), colors.y * keep * (1 - 0.05f * k), Math.min(1, colors.z * keep * (1 + 0.03f * k)));
             else if (world == 3) colors.set(Math.min(1, colors.x * keep * (1 + 0.05f * k)), colors.y * keep, colors.z * keep * (1 - 0.12f * k));
             else colors.set(colors.x * keep * (1 - 0.05f * k), colors.y * keep, Math.min(1, colors.z * keep * (1 + 0.04f * k)));
         }

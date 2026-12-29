@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " P",
+  "PP",
+  "PC"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:skysteel_plate"
+  },
+  "C": {
+   "item": "pocketsun:caelium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:skysteel_fin",
+  "count": 4
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PGP",
+  "SCS",
+  "PGP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:refractory_plate"
+  },
+  "G": {
+   "item": "pocketsun:venus_crystal"
+  },
+  "C": {
+   "item": "pocketsun:amplifier_2"
+  },
+  "S": {
+   "item": "pocketsun:refractory_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:amplifier_3",
+  "count": 1
+ }
+}

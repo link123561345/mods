@@ -84,7 +84,7 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
     @Override
     protected float getFlipDegrees(T mob) {
         // эти умирают по-своему и на бок не падают
-        return name.equals("sand_worm") || name.equals("sentinel") || name.equals("shard_wisp") || name.equals("dust_ray") || name.endsWith("tardigrade") || name.equals("silicon_worm") || name.equals("lumen_jelly") || name.equals("tube_worm") || name.equals("leviathan") ? 0 : name.equals("dust_crawler") || name.equals("rock_crab") ? 180 : 90;
+        return name.equals("sand_worm") || name.equals("sentinel") || name.equals("shard_wisp") || name.equals("dust_ray") || name.endsWith("tardigrade") || name.equals("silicon_worm") || name.equals("lumen_jelly") || name.equals("comb_jelly") || name.equals("tube_worm") || name.equals("leviathan") ? 0 : name.equals("dust_crawler") || name.equals("rock_crab") ? 180 : 90;
     }
 
     static class Model<T extends Mob> extends HierarchicalModel<T> {
@@ -700,6 +700,17 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
         }
     };
 
+    /** Гребневик покачивается, щупальца тянутся следом. */
+    private static final Motion<dev.holyalt.pocketsun.mars.IceDecor.Comb> COMB = (m, mob, walk, power, time, yaw, pitch) -> {
+        float beat = time * 0.12f + mob.getId(), push = Math.max(0, sin(beat)), dead = dying(mob, time);
+        ModelPart bell = m.get("bell");
+        bell.xScale = bell.zScale = 1 - 0.10f * push;
+        bell.yScale = 1 + 0.08f * push - 0.6f * dead;
+        bell.zRot = sin(time * 0.03f + mob.getId()) * 0.18f;
+        bell.xRot = Mth.cos(time * 0.026f + mob.getId()) * 0.18f;
+        for (int s = 0; s < 2; s++) m.get("lash" + s).xRot = sin(beat - 1 + s * 1.7f) * 0.35f;
+    };
+
     /** Веер распускается и мгновенно прячется в трубку. */
     private static final Motion<TitanLife.Tube> TUBE = (m, mob, walk, power, time, yaw, pitch) -> {
         float hide = Mth.lerp(time - mob.tickCount, mob.hideOld, mob.hide), k = hide * hide * (3 - 2 * hide), dead = dying(mob, time);
@@ -718,6 +729,7 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
 
     static {
         SHAPES.put("ice_tardigrade", MobShapes::tardigrade);
+        SHAPES.put("comb_jelly", MobShapes::combJelly);
         SHAPES.putAll(Map.of("lumen_jelly", MobShapes::lumenJelly, "shellback", MobShapes::shellback, "skitter", MobShapes::skitter, "cave_stalker", MobShapes::caveStalker, "glimfish", MobShapes::glimfish, "leviathan", MobShapes::leviathan, "tube_worm", MobShapes::tubeWorm));
     }
 
@@ -739,6 +751,7 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
         LifeRenderer.<MarsLife.Worm>add(event, Mars.WORM.get(), "sand_worm", 0, WORM);
         LifeRenderer.<Wild.Tardigrade>add(event, Mars.TARDIGRADE.get(), "tardigrade", 0.8f, TARDIGRADE);
         LifeRenderer.<Wild.Tardigrade>add(event, Mars.ICE_TARDIGRADE.get(), "ice_tardigrade", 0.45f, TARDIGRADE);
+        LifeRenderer.<dev.holyalt.pocketsun.mars.IceDecor.Comb>add(event, Mars.COMB_JELLY.get(), "comb_jelly", 0.2f, COMB);
         LifeRenderer.<TitanLife.Jelly>add(event, Mars.LUMEN_JELLY_MOB.get(), "lumen_jelly", 0.3f, JELLY);
         LifeRenderer.<TitanLife.Shellback>add(event, Mars.SHELLBACK.get(), "shellback", 1.0f, SHELLBACK);
         LifeRenderer.<TitanLife.Skitter>add(event, Mars.SKITTER.get(), "skitter", 0.3f, SKITTER);

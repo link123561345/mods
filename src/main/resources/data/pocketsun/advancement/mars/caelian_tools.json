@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:caelian_pickaxe"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.caelian_tools"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.caelian_tools.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:caelian_pickaxe"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/caelium_fragment"
+}

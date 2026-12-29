@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PP",
+  "PP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:skysteel_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:skysteel_plating",
+  "count": 16
+ }
+}

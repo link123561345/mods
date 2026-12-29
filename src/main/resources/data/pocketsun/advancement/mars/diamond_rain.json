@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:storm_diamond"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.diamond_rain"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.diamond_rain.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/uranus"
+}

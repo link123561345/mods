@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "pocketsun:block/vent_silica",
+    "y": 0
+   },
+   {
+    "model": "pocketsun:block/vent_silica",
+    "y": 90
+   },
+   {
+    "model": "pocketsun:block/vent_silica",
+    "y": 180
+   },
+   {
+    "model": "pocketsun:block/vent_silica",
+    "y": 270
+   }
+  ]
+ }
+}

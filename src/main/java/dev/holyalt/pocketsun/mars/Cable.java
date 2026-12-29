@@ -23,8 +23,17 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 public class Cable extends PipeBlock implements EntityBlock {
     public static final MapCodec<Cable> CODEC = simpleCodec(Cable::new);
 
+    /** Сколько тока за тик проходит через один кабель. */
+    public static final int COPPER = 2400, SUPER = 120000;
+    public final int flux;
+
     public Cable(Properties properties) {
+        this(COPPER, properties);
+    }
+
+    public Cable(int flux, Properties properties) {
         super(0.1875f, properties);
+        this.flux = flux;
         BlockState state = defaultBlockState();
         for (Direction side : Direction.values()) state = state.setValue(PROPERTY_BY_DIRECTION.get(side), false);
         registerDefaultState(state);
@@ -71,7 +80,16 @@ public class Cable extends PipeBlock implements EntityBlock {
     }
 
     public static class Entity extends BlockEntity {
-        public final Machine.Cell energy = new Machine.Cell(1200, 1200, 0);
+        public final Machine.Cell energy = new Machine.Cell(SUPER, SUPER, 0) {
+            @Override
+            public int receiveEnergy(int amount, boolean simulate) {
+                return super.receiveEnergy(Math.min(amount, flux() - energy), simulate);
+            }
+        };
+
+        int flux() {
+            return getBlockState().getBlock() instanceof Cable cable ? cable.flux : COPPER;
+        }
 
         public Entity(BlockPos pos, BlockState state) {
             super(Mars.CABLE_ENTITY.get(), pos, state);
@@ -97,10 +115,12 @@ public class Cable extends PipeBlock implements EntityBlock {
             java.util.List<Entity> net = new java.util.ArrayList<>();
             java.util.List<IEnergyStorage> users = new java.util.ArrayList<>(), stores = new java.util.ArrayList<>();
             net.add(entity);
-            int total = 0;
+            int total = 0, widest = 0, room = 0;
             for (int k = 0; k < net.size(); k++) {
                 Entity cable = net.get(k);
                 total += cable.energy.getEnergyStored();
+                widest = Math.max(widest, cable.flux());
+                room += cable.flux();
                 BlockState shape = cable.getBlockState();
                 for (Direction side : Direction.values()) {
                     if (!shape.getValue(PROPERTY_BY_DIRECTION.get(side))) continue;
@@ -112,18 +132,25 @@ public class Cable extends PipeBlock implements EntityBlock {
                         continue;
                     }
                     IEnergyStorage other = level.getCapability(Capabilities.EnergyStorage.BLOCK, next, side.getOpposite());
-                    if (other != null && other.canReceive()) (there instanceof Machine.Entity machine && machine.kind == Machine.Kind.BATTERY ? stores : users).add(other);
+                    if (other != null && other.canReceive()) (there instanceof Machine.Entity machine && machine.kind.stores() ? stores : users).add(other);
                 }
             }
             if (total <= 0) return;
-            total = give(stores, give(users, total));
-            int share = total / net.size(), rest = total % net.size();
-            for (Entity cable : net) cable.energy.set(share + (rest-- > 0 ? 1 : 0));
+            // сверхпроводник в линии поднимает предел для всей сети
+            int cap = widest > COPPER ? SUPER : 1600;
+            total = give(stores, give(users, total, cap), cap);
+            // остаток ложится по кабелям в меру их толщины
+            int left = total;
+            for (Entity cable : net) {
+                int part = (int) Math.min(left, Math.ceil(total * (double) cable.flux() / Math.max(1, room)));
+                cable.energy.set(part);
+                left -= part;
+            }
         }
 
         /** Делит ток поровну; что один не взял, достаётся следующим. Возвращает остаток. */
-        private static int give(java.util.List<IEnergyStorage> to, int total) {
-            for (int k = 0; k < to.size() && total > 0; k++) total -= to.get(k).receiveEnergy(Math.min(400, Math.max(1, total / (to.size() - k))), false);
+        private static int give(java.util.List<IEnergyStorage> to, int total, int cap) {
+            for (int k = 0; k < to.size() && total > 0; k++) total -= to.get(k).receiveEnergy(Math.min(cap, Math.max(1, total / (to.size() - k))), false);
             return total;
         }
 

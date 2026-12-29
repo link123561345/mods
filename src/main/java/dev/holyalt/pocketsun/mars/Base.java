@@ -559,7 +559,7 @@ public final class Base {
                 energy += machine.energy.getEnergyStored();
                 capacity += machine.kind.capacity;
                 if (machine.kind.generator()) make += machine.rate();
-                else if (machine.kind != Machine.Kind.BATTERY) use += machine.rate();
+                else if (!machine.kind.stores()) use += machine.rate();
                 if (machine.kind == Machine.Kind.OXYGEN) air = Math.max(air, machine.airLeft());
             }
         }
@@ -604,7 +604,7 @@ public final class Base {
                 energy += machine.energy.getEnergyStored();
                 capacity += machine.kind.capacity;
                 if (machine.kind.generator()) make += machine.rate();
-                else if (machine.kind != Machine.Kind.BATTERY) use += machine.rate();
+                else if (!machine.kind.stores()) use += machine.rate();
                 if (machine.kind == Machine.Kind.OXYGEN) air = Math.max(air, machine.airLeft());
                 int x = at.getX() - pos.getX() + half, z = at.getZ() - pos.getZ() + half;
                 if (x >= 0 && z >= 0 && x < MAP && z < MAP) map[z * MAP + x] = (byte) (machine.kind.generator() ? 5 : 2);

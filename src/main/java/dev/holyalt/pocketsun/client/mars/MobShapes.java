@@ -964,4 +964,32 @@ final class MobShapes {
                 PartPose.offsetAndRotation(-1.126f, -2f, -0.65f, 0f, 5.236f, 0f));
         return LayerDefinition.create(mesh, 128, 128);
     }
+
+    static LayerDefinition combJelly() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition p_bell = root.addOrReplaceChild("bell", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-4f, -5f, -4f, 8, 11, 8, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(52, 0).addBox(-3f, -7f, -3f, 6, 2, 6, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(52, 0).addBox(-3f, 6f, -3f, 6, 2, 6, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(40, 0).addBox(-1.5f, -3f, -1.5f, 3, 7, 3, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f))
+                .texOffs(32, 0).addBox(1.3f, -4.6f, 3.6f, 1, 10, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0.2f, -0.2f))
+                .texOffs(32, 0).addBox(-2.3f, -4.6f, 3.6f, 1, 10, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0.2f, -0.2f))
+                .texOffs(32, 0).addBox(1.3f, -4.6f, -4.6f, 1, 10, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0.2f, -0.2f))
+                .texOffs(32, 0).addBox(-2.3f, -4.6f, -4.6f, 1, 10, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0.2f, -0.2f))
+                .texOffs(32, 0).addBox(3.6f, -4.6f, 1.3f, 1, 10, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0.2f, -0.2f))
+                .texOffs(32, 0).addBox(3.6f, -4.6f, -2.3f, 1, 10, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0.2f, -0.2f))
+                .texOffs(32, 0).addBox(-4.6f, -4.6f, 1.3f, 1, 10, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0.2f, -0.2f))
+                .texOffs(32, 0).addBox(-4.6f, -4.6f, -2.3f, 1, 10, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0.2f, -0.2f)),
+                PartPose.offsetAndRotation(0f, 15f, 0f, 0f, 0f, 0f));
+        PartDefinition p_bell_lash0 = p_bell.addOrReplaceChild("lash0", CubeListBuilder.create()
+                .texOffs(36, 0).addBox(-0.5f, -0f, -0.5f, 1, 10, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0f, -0.2f))
+                .texOffs(76, 0).addBox(-0.5f, 10f, -0.5f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f)),
+                PartPose.offsetAndRotation(2f, 7f, 0f, 0f, 0f, 0.12f));
+        PartDefinition p_bell_lash1 = p_bell.addOrReplaceChild("lash1", CubeListBuilder.create()
+                .texOffs(36, 0).addBox(-0.5f, -0f, -0.5f, 1, 10, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(-0.2f, 0f, -0.2f))
+                .texOffs(76, 0).addBox(-0.5f, 10f, -0.5f, 1, 1, 1, new net.minecraft.client.model.geom.builders.CubeDeformation(0f, 0f, 0f)),
+                PartPose.offsetAndRotation(-2f, 7f, 0f, 0f, 0f, -0.12f));
+        return LayerDefinition.create(mesh, 128, 128);
+    }
 }

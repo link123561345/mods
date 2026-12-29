@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:blasting",
+ "category": "misc",
+ "ingredient": {
+  "item": "pocketsun:raw_germanium"
+ },
+ "result": {
+  "id": "pocketsun:germanium_ingot"
+ },
+ "experience": 5,
+ "cookingtime": 100
+}

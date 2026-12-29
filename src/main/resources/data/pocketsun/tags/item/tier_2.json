@@ -10,6 +10,7 @@
   "pocketsun:crystal_filter",
   "pocketsun:crystal_engine",
   "pocketsun:crystal_tank",
-  "pocketsun:deep_navigation_core"
+  "pocketsun:deep_navigation_core",
+  "pocketsun:amplifier_2"
  ]
 }

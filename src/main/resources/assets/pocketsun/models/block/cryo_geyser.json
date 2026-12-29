@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "pocketsun:block/cryo_geyser_top",
+  "side": "pocketsun:block/enceladus_ice",
+  "bottom": "pocketsun:block/enceladus_ice"
+ }
+}

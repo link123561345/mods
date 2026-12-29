@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:nitrogen_geyser"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.nitrogen_geyser"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.nitrogen_geyser.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/triton"
+}

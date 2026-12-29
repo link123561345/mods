@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:abyssal_plating"
+  }
+ },
+ "result": {
+  "id": "pocketsun:abyssal_plating_slab",
+  "count": 6
+ }
+}

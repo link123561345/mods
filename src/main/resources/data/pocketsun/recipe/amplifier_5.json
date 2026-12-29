@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PSP",
+  "GCG",
+  "PSP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:galilean_plate"
+  },
+  "G": {
+   "item": "pocketsun:magnet_coil"
+  },
+  "C": {
+   "item": "pocketsun:amplifier_4"
+  },
+  "S": {
+   "item": "pocketsun:galilean_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:amplifier_5",
+  "count": 1
+ }
+}

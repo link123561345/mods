@@ -109,6 +109,12 @@ public final class MarsEvents {
             if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.jupiterLeft > 0, data.jupiterLeft > 0 ? 2 : data.jupiterNext <= Jupiter.WARN ? 1 : 0, 0, Jupiter.celsius(player.getY()), Math.max(0, Jupiter.pressure(player.getY())), shield));
             return;
         }
+        if (IceGiant.here(player.level())) {
+            IceGiant.player(player);
+            boolean rough = IceGiant.rough(player.serverLevel());
+            if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, rough, rough ? 2 : IceGiant.next(player.serverLevel()) <= IceGiant.WARN ? 1 : 0, 0, IceGiant.celsius(player.level(), player.getY()), Math.max(0, Jupiter.pressure(player.getY())), shield));
+            return;
+        }
         if (Saturn.here(player.level())) {
             Saturn.player(player);
             if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.saturnLeft > 0, data.saturnLeft > 0 ? 2 : data.saturnNext <= Saturn.WARN ? 1 : 0, 0, Saturn.celsius(player.getY()), Math.max(0, Jupiter.pressure(player.getY())), shield));
@@ -116,7 +122,7 @@ public final class MarsEvents {
         }
         if (Galilean.here(player.level())) {
             Galilean.player(player);
-            if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, false, 0, 0, Galilean.celsius(player.level(), BlockPos.containing(player.getEyePosition())), 0, shield));
+            if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, Tide.raining(player.serverLevel()), Tide.raining(player.serverLevel()) ? 2 : player.level().dimension() == Space.TITAN && data.titanNext <= Tide.WARN ? 1 : 0, 0, Galilean.celsius(player.level(), BlockPos.containing(player.getEyePosition())), 0, shield));
             return;
         }
         Static.player(player, mars && data.storm > 0, safe && !(player.getVehicle() instanceof Rover));

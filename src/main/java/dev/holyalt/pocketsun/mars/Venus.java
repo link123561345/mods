@@ -455,12 +455,20 @@ public final class Venus {
     /** Какая погода бывает в этом мире: подсказки для команды. */
     public static java.util.List<String> kinds(ServerLevel level) {
         if (Jupiter.here(level) || Saturn.here(level)) return java.util.List.of(Saturn.here(level) ? "helium_rain" : "red_storm");
+        if (IceGiant.here(level)) return java.util.List.of(IceGiant.neptune(level) ? "dark_spot" : "diamond_rain");
+        if (level.dimension() == Space.TITAN) return java.util.List.of("methane_rain");
         return here(level) ? java.util.List.of(NAMES) : Mercury.here(level) ? java.util.List.of("mercury_calm", "mercury_warning", "mercury_flare", "dawn_crack", "core_storm") : Weather.NAMES;
     }
 
     /** Погода по команде: на Венере своя, в остальных мирах марсианская. */
     public static boolean set(ServerLevel level, String name) {
         if (Mercury.here(level)) return Mercury.set(level, name, 0);
+        if (IceGiant.here(level) || level.dimension() == Space.TITAN) {
+            if (!kinds(level).contains(name)) return false;
+            if (IceGiant.here(level)) MarsData.get(level.getServer()).iceNext[IceGiant.neptune(level) ? 1 : 0] = 1;
+            else MarsData.get(level.getServer()).titanNext = 1;
+            return true;
+        }
         if (Jupiter.here(level) || Saturn.here(level)) {
             if (!kinds(level).contains(name)) return false;
             if (Saturn.here(level)) MarsData.get(level.getServer()).saturnNext = 1;

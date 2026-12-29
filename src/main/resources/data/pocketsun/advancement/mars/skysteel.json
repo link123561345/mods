@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:skysteel_ingot"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.skysteel"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.skysteel.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:skysteel_ingot"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/uranus"
+}

@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:blasting",
+ "category": "misc",
+ "ingredient": {
+  "item": "pocketsun:raw_scandium"
+ },
+ "result": {
+  "id": "pocketsun:scandium_ingot"
+ },
+ "experience": 5,
+ "cookingtime": 100
+}

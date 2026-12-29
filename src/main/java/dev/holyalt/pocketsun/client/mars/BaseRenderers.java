@@ -191,6 +191,55 @@ final class BaseRenderers {
     }
 
     /** Зонд на площадке, на взлёте и на посадке. */
+    /** Планеты над сердцем системы: Солнце посередине, восемь шаров на своих орбитах. */
+    static class Orrery implements BlockEntityRenderer<dev.holyalt.pocketsun.mars.SystemCore.Entity> {
+        private static final float[][] ORBITS = {{0.34f, 0.050f, 4.1f}, {0.44f, 0.075f, 3.0f}, {0.55f, 0.080f, 2.4f}, {0.66f, 0.062f, 1.9f}, {0.86f, 0.170f, 1.0f}, {1.08f, 0.145f, 0.75f}, {1.27f, 0.110f, 0.53f}, {1.44f, 0.108f, 0.42f}};
+        private net.minecraft.world.level.block.state.BlockState[] balls;
+
+        @Override
+        public void render(dev.holyalt.pocketsun.mars.SystemCore.Entity core, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+            if (balls == null) balls = new net.minecraft.world.level.block.state.BlockState[]{Mars.MERCURY_ROCK.get().defaultBlockState(), Mars.VENUS_ROCK.get().defaultBlockState(), net.minecraft.world.level.block.Blocks.WARPED_WART_BLOCK.defaultBlockState(), Mars.REGOLITH.get().defaultBlockState(),
+                    net.minecraft.world.level.block.Blocks.STRIPPED_ACACIA_WOOD.defaultBlockState(), Mars.KRONIUM_BLOCK.get().defaultBlockState(), Mars.CAELIUM_BLOCK.get().defaultBlockState(), Mars.NEPTUNIUM_BLOCK.get().defaultBlockState()};
+            float t = core.getLevel() == null ? 0 : core.getLevel().getGameTime() % 720000 + partial;
+            pose.pushPose();
+            pose.translate(0.5, 1.45 + 0.04 * Math.sin(t * 0.05), 0.5);
+            pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(9));
+            ball(net.minecraft.world.level.block.Blocks.SHROOMLIGHT.defaultBlockState(), 0.24f, t * 1.2f, pose, buffers);
+            for (int i = 0; i < ORBITS.length; i++) {
+                double a = t * 0.012 * ORBITS[i][2] + i * 2.4;
+                pose.pushPose();
+                pose.translate(Math.cos(a) * ORBITS[i][0], 0, Math.sin(a) * ORBITS[i][0]);
+                ball(balls[i], ORBITS[i][1], t * 2 + i * 40, pose, buffers);
+                // кольца Сатурна
+                if (i == 5) {
+                    pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(24));
+                    pose.scale(1, 0.05f, 1);
+                    ball(Mars.RING_CERAMIC_BLOCK.get().defaultBlockState(), 0.27f, t, pose, buffers);
+                }
+                pose.popPose();
+            }
+            pose.popPose();
+        }
+
+        /** Шар из трёх повёрнутых кубов: в таком размере граней не видно. */
+        private static void ball(net.minecraft.world.level.block.state.BlockState state, float size, float turn, PoseStack pose, MultiBufferSource buffers) {
+            for (int k = 0; k < 3; k++) {
+                pose.pushPose();
+                pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(turn + k * 30));
+                if (k > 0) pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(k * 45));
+                pose.scale(size, size, size);
+                pose.translate(-0.5, -0.5, -0.5);
+                net.minecraft.client.Minecraft.getInstance().getBlockRenderer().renderSingleBlock(state, pose, buffers, LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, net.neoforged.neoforge.client.model.data.ModelData.EMPTY, null);
+                pose.popPose();
+            }
+        }
+
+        @Override
+        public net.minecraft.world.phys.AABB getRenderBoundingBox(dev.holyalt.pocketsun.mars.SystemCore.Entity core) {
+            return new net.minecraft.world.phys.AABB(core.getBlockPos()).inflate(1.5);
+        }
+    }
+
     static class Probe implements BlockEntityRenderer<dev.holyalt.pocketsun.mars.Observatory.Entity> {
         @Override
         public void render(dev.holyalt.pocketsun.mars.Observatory.Entity pad, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {

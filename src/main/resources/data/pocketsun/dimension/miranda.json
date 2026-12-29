@@ -1,0 +1,57 @@
+{
+ "type": "pocketsun:miranda",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "pocketsun:miranda",
+  "biome_source": {
+   "type": "minecraft:multi_noise",
+   "biomes": [
+    {
+     "biome": "pocketsun:miranda_plains",
+     "parameters": {
+      "temperature": 0.0,
+      "humidity": 0.0,
+      "continentalness": [
+       -1.0,
+       -0.6
+      ],
+      "erosion": 0.0,
+      "weirdness": 0.0,
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "pocketsun:miranda_corona",
+     "parameters": {
+      "temperature": 0.0,
+      "humidity": 0.0,
+      "continentalness": [
+       -0.6,
+       -0.2
+      ],
+      "erosion": 0.0,
+      "weirdness": 0.0,
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "pocketsun:miranda_verona",
+     "parameters": {
+      "temperature": 0.0,
+      "humidity": 0.0,
+      "continentalness": [
+       -0.2,
+       0.2
+      ],
+      "erosion": 0.0,
+      "weirdness": 0.0,
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    }
+   ]
+  }
+ }
+}

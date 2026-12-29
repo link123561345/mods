@@ -238,6 +238,61 @@ vec3 moon(vec3 n, vec3 sun, float kind) {
     return c * (0.02 + 1.25 * smoothstep(-0.04, 0.85, dot(n, sun)));
 }
 
+// спутники Урана и Тритон: 0 - Миранда, 1 - Ариэль, 2 - Умбриэль, 3 - Титания, 4 - Оберон, 5 - Тритон, 6 - Протей
+vec3 far_moon(vec3 n, vec3 sun, float kind) {
+    float a = fbm(n * 2.8 + kind * 9.0, 5), b = fbm(n * 10.0 + kind * 4.0, 5);
+    vec2 big = pock(n * 3.2 + kind * 2.0, 21.0), small = pock(n * 8.5 + kind, 28.0);
+    float hole = (1.0 - 0.26 * big.x + 0.22 * big.y) * (1.0 - 0.18 * small.x + 0.18 * small.y);
+    vec3 c;
+    if (kind < 0.5) {
+        c = mix(vec3(0.50, 0.50, 0.51), vec3(0.74, 0.74, 0.73), a) * hole;
+        // короны Миранды: угловатые поля борозд, самая светлая с шевроном
+        for (int i = 0; i < 3; i++) {
+            vec3 at = normalize(i == 0 ? vec3(0.05, -0.05, 1.0) : i == 1 ? vec3(-0.80, 0.30, 0.52) : vec3(0.75, 0.52, 0.40));
+            vec3 e = normalize(cross(at, vec3(0.2, 1.0, 0.1))), o = cross(at, e);
+            vec2 q = vec2(dot(n, e), dot(n, o)); float s = dot(n, at) > 0.0 ? max(abs(q.x + 0.3 * q.y), abs(q.y)) + 0.012 * (b - 0.5) : 9.0, r = i == 0 ? 0.26 : 0.40;
+            float in_ = smoothstep(r, r - 0.012, s);
+            c = mix(c, vec3(0.42 + 0.30 * smoothstep(-0.3, 0.3, sin(s * 95.0)) + (i == 0 ? 0.20 * step(abs(q.x - abs(q.y) * 0.8), 0.05) : 0.0)) * (0.8 + 0.4 * b), in_);
+        }
+        float wall = n.x * 0.5 - n.y * 0.86 - 0.60 + 0.03 * (b - 0.5);
+        c *= 1.0 + 0.6 * exp(-pow(wall / 0.02, 2.0)) - 0.5 * exp(-pow((wall - 0.035) / 0.02, 2.0));
+    } else if (kind < 1.5) {
+        c = mix(vec3(0.66, 0.65, 0.63), vec3(0.93, 0.92, 0.90), a) * hole;
+        float rift = abs(fbm(n * vec3(2.2, 1.4, 2.2) + 40.0, 4) - 0.5);
+        c *= 1.0 - 0.45 * smoothstep(0.022, 0.006, rift) + 0.25 * exp(-pow((rift - 0.030) / 0.007, 2.0));
+    } else if (kind < 2.5) {
+        c = mix(vec3(0.20, 0.20, 0.21), vec3(0.32, 0.32, 0.33), a) * hole;
+        c = mix(c, vec3(0.86), exp(-pow((length(n - normalize(vec3(0.05, 0.86, 0.52))) - 0.13) / 0.022, 2.0)));
+    } else if (kind < 3.5) {
+        c = mix(vec3(0.44, 0.40, 0.37), vec3(0.66, 0.61, 0.57), a) * hole;
+        float scarp = n.x * 0.86 + n.y * 0.42 - 0.38 + 0.10 * (a - 0.5);
+        c *= 1.0 + 0.55 * exp(-pow(scarp / 0.014, 2.0)) - 0.45 * exp(-pow((scarp + 0.03) / 0.016, 2.0));
+    } else if (kind < 4.5) {
+        c = mix(vec3(0.36, 0.30, 0.28), vec3(0.56, 0.49, 0.46), a) * hole;
+        for (int i = 0; i < 4; i++) {
+            float d = length(n - normalize(hash3(vec3(float(i), 7.0, 2.0)) * vec3(1.6, 1.6, 0.5) + vec3(-0.8, -0.8, 0.6)));
+            c = mix(c, vec3(0.80, 0.76, 0.73), 0.6 * smoothstep(0.34, 0.10, d) * (0.5 + b)); c = mix(c, vec3(0.09, 0.07, 0.07), smoothstep(0.075, 0.055, d));
+        }
+    } else if (kind > 5.5) {
+        // Протей: почти чёрный, угловатый, с кратером Фарос в полдиска
+        c = mix(vec3(0.17, 0.16, 0.155), vec3(0.31, 0.29, 0.275), a) * hole * hole;
+        float f = length(n - normalize(vec3(-0.30, 0.34, 0.80)));
+        c *= 1.0 - 0.45 * smoothstep(0.62, 0.50, f) * smoothstep(0.0, 0.40, f) + 0.45 * exp(-pow((f - 0.66) * 13.0, 2.0));
+        c *= 0.86 + 0.28 * step(0.5, fract(a * 4.0 + n.x * 1.3));
+    } else {
+        // Тритон: розовая шапка с чёрными следами гейзеров и дынная корка
+        float cap = n.y * -1.0 + 0.16 * (a - 0.5) + 0.10 * (b - 0.5), cell = fbm(n * 17.0, 3);
+        c = mix(vec3(0.62, 0.63, 0.60), vec3(0.80, 0.80, 0.76), a) * (0.76 + 0.48 * smoothstep(0.42, 0.55, abs(cell - 0.5) * 2.0 + 0.3));
+        c = mix(c, mix(vec3(0.98, 0.83, 0.77), vec3(1.0, 0.94, 0.90), b), smoothstep(0.02, 0.16, cap));
+        for (int i = 0; i < 9; i++) {
+            vec3 r = hash3(vec3(float(i), 3.0, 9.0)); vec2 q = n.xy - vec2(-0.55 + 1.0 * r.x, -0.30 - 0.45 * r.y);
+            c *= 1.0 - 0.62 * exp(-pow(q.y / (0.010 + 0.05 * max(0.0, q.x)), 2.0)) * smoothstep(-0.008, 0.0, q.x) * smoothstep(0.24, 0.02, q.x) * step(0.0, n.z);
+        }
+        c *= 1.0 - 0.15 * small.x;
+    }
+    return c * (0.012 + 1.25 * smoothstep(-0.04, 0.8, dot(n, sun)));
+}
+
 vec3 rocky(vec3 n, vec3 sun, float kind) {
     vec3 a = normalize(cross(n, vec3(0.2, 1.0, 0.1))), b = cross(n, a), q = n * 0.62 + kind;
     float h = scars(q), e = 0.01;
@@ -290,6 +345,7 @@ vec3 surface(vec2 o, vec4 b, float shape) {
     else if (kind < 4.5) c = mars(n, s, Star.w, Time * 0.03 + 1.2);
     else if (kind < 5.5) c = jupiter(n, s);
     else if (kind < 8.5) c = giant(n, s, kind);
+    else if (kind > 29.5) c = far_moon(n, s, kind - 30.0);
     else if (kind > 10.5) c = moon(n, s, kind - 11.0);
     else c = rocky(n, s, kind);
     return c + breath(kind) * pow(1.0 - n.z, 2.6) * 0.65 * smoothstep(-0.2, 0.6, dot(n, s));

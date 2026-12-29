@@ -15,7 +15,7 @@ for f in ["Countdown", "HeatFront", "ScorchedBlock", "FinalePayload", "Network",
         s = cut(s, '        builder.push("mars");', "        CONFIG = builder.build();"); s = re.sub(r"    public static final ModConfigSpec\.(BooleanValue|DoubleValue) .*\n|    public static final ModConfigSpec\.IntValue HAZE_CHUNKS;\n", "", s)
         s = cut(s, '\n                        .then(Commands.literal("kit")', ";\n    }\n}", "))")
     if f == "client/SunShaders":
-        s = s.replace("marsSky, marsDust, moonSky, voyage, beyond", "marsSky"); s = re.sub(r'.*"(mars_dust|moon_sky|voyage|beyond|venus_sky|mercury_sky|far_sky|star_map|glass|telescope|deep|rock|voyager)".*\n', "", s); s = s.replace("    public static ShaderInstance venusSky, mercurySky, farSky, starMap, glass, telescope, deep, rock, voyager;\n", "")
+        s = s.replace("marsSky, marsDust, moonSky, voyage, beyond", "marsSky"); s = re.sub(r'.*"(mars_dust|moon_sky|voyage|beyond|venus_sky|mercury_sky|far_sky|star_map|glass|telescope|ice_sky|deep|rock|voyager)".*\n', "", s); s = s.replace("    public static ShaderInstance venusSky, mercurySky, farSky, starMap, glass, telescope, deep, rock, voyager, iceSky;\n", "")
         assert "venusSky" not in s and "starMap" not in s
     if f == "client/Cinema":
         s = re.sub(r"    /\*\* Под облаками Венеры[\s\S]*?\n    \}\n\n", "", s); s = s.replace("venus(mc) ? 0 : ", "").replace("venus(mc) ? 2.2f * dev.holyalt.pocketsun.client.mars.VenusClient.haze() : 0f", "0f").replace("mars(mc) || venus(mc)", "mars(mc)")
@@ -432,6 +432,6 @@ shutil.copy("settings.gradle", "prologue/settings.gradle") if os.path.exists("se
 if os.path.exists("gradle.properties"): shutil.copy("gradle.properties", "prologue/")
 open("prologue/README.md", "w").write("# Collapse planet: Prologue\n\nПервая часть мода отдельно: Солнце, гибель Земли, полёт и высадка на Марс. Марсианских блоков, предметов и существ здесь нет, планета сложена из обычных блоков игры.\n\nПапка создаётся скриптом `tools/make_prologue.py`. Ставьте либо эту часть, либо полный мод, но не оба сразу.\n")
 print("prologue ok", len(code), "java chars", {k: len(json.load(open(OUT+A+f'lang/{k}.json'))) for k in EXTRA})
-for n in ("moon_sky", "voyage", "beyond", "venus_sky", "star_map", "glass", "telescope", "far_sky", "mercury_sky", "deep", "rock", "voyager"):                       # космос после Марса первой части не нужен
+for n in ("moon_sky", "voyage", "beyond", "venus_sky", "star_map", "glass", "telescope", "far_sky", "mercury_sky", "ice_sky", "deep", "rock", "voyager"):                       # космос после Марса первой части не нужен
     for e in ("fsh", "json", "vsh"): os.path.exists(OUT+f"resources/assets/pocketsun/shaders/core/{n}.{e}") and os.remove(OUT+f"resources/assets/pocketsun/shaders/core/{n}.{e}")
 os.makedirs(OUT+"resources/data/pocketsun/recipe", exist_ok=True); shutil.copy(SRC+"resources/data/pocketsun/recipe/pocket_sun.json", OUT+"resources/data/pocketsun/recipe/pocket_sun.json")

@@ -199,8 +199,8 @@ public final class MarsClient {
     /** Уровень скафандра, топлива и ракеты в подсказке предмета. */
     @SubscribeEvent
     public static void tier(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) {
-        int tier = event.getItemStack().is(Mars.TIER_1) ? 1 : event.getItemStack().is(Mars.TIER_2) ? 2 : event.getItemStack().is(Mars.TIER_3) ? 3 : event.getItemStack().is(Mars.TIER_4) ? 4 : event.getItemStack().is(Mars.TIER_5) ? 5 : 0;
-        if (tier > 0) event.getToolTip().add(1, Component.translatable("pocketsun.tier", tier).withStyle(tier == 1 ? net.minecraft.ChatFormatting.GOLD : tier == 2 ? net.minecraft.ChatFormatting.LIGHT_PURPLE : tier == 3 ? net.minecraft.ChatFormatting.RED : tier == 4 ? net.minecraft.ChatFormatting.YELLOW : net.minecraft.ChatFormatting.AQUA));
+        int tier = event.getItemStack().is(Mars.TIER_1) ? 1 : event.getItemStack().is(Mars.TIER_2) ? 2 : event.getItemStack().is(Mars.TIER_3) ? 3 : event.getItemStack().is(Mars.TIER_4) ? 4 : event.getItemStack().is(Mars.TIER_5) ? 5 : event.getItemStack().is(Mars.TIER_6) ? 6 : event.getItemStack().is(Mars.TIER_7) ? 7 : event.getItemStack().is(Mars.TIER_8) ? 8 : 0;
+        if (tier > 0) event.getToolTip().add(1, Component.translatable("pocketsun.tier", tier).withStyle(tier == 1 ? net.minecraft.ChatFormatting.GOLD : tier == 2 ? net.minecraft.ChatFormatting.LIGHT_PURPLE : tier == 3 ? net.minecraft.ChatFormatting.RED : tier == 4 ? net.minecraft.ChatFormatting.YELLOW : tier == 5 ? net.minecraft.ChatFormatting.AQUA : tier == 6 ? net.minecraft.ChatFormatting.WHITE : tier == 7 ? net.minecraft.ChatFormatting.DARK_AQUA : net.minecraft.ChatFormatting.BLUE));
     }
 
     private static boolean dark;
@@ -618,7 +618,9 @@ public final class MarsClient {
             event.register(Mars.id("belt"), new FarClient.Sky(0));
             event.register(Mars.id("jupiter"), new FarClient.Sky(1));
             event.register(Mars.id("saturn"), new FarClient.Sky(7));
-            for (int i = 0; i < dev.holyalt.pocketsun.mars.Galilean.NAMES.size(); i++) event.register(Mars.id(dev.holyalt.pocketsun.mars.Galilean.NAMES.get(i)), new FarClient.Sky(i < 5 ? 2 + i : 3 + i));
+            for (int i = 0; i < dev.holyalt.pocketsun.mars.Galilean.NAMES.size(); i++) event.register(Mars.id(dev.holyalt.pocketsun.mars.Galilean.NAMES.get(i)), new FarClient.Sky(i < 5 ? 2 + i : i < 8 ? 3 + i : new int[]{12, 14, 15, 17, 18}[i - 8]));
+            event.register(Mars.id("uranus"), new FarClient.Sky(13));
+            event.register(Mars.id("neptune"), new FarClient.Sky(16));
         }
 
         /** Если стоит Ad Astra, марсианские блоки берут текстуры прямо из него. */
@@ -669,6 +671,7 @@ public final class MarsClient {
             event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.ATLAS), RoverShapes::atlas);
             event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.NOMAD), RoverShapes::nomad);
             event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.SALAMANDER), RoverShapes::salamander);
+            event.registerLayerDefinition(RoverRenderer.layer(dev.holyalt.pocketsun.mars.Rover.Kind.NAUTILUS), RoverShapes::nautilus);
         }
 
         @SubscribeEvent
@@ -691,6 +694,7 @@ public final class MarsClient {
             event.registerBlockEntityRenderer(Mars.STATION_ENTITY.get(), context -> new BaseRenderers.Station());
             event.registerBlockEntityRenderer(Mars.CARGO_ENTITY.get(), context -> new BaseRenderers.Port());
             event.registerBlockEntityRenderer(Mars.PROBE_ENTITY.get(), context -> new BaseRenderers.Probe());
+            event.registerBlockEntityRenderer(Mars.SYSTEM_CORE_ENTITY.get(), context -> new BaseRenderers.Orrery());
         }
 
         @SubscribeEvent

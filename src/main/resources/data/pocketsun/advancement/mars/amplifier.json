@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:amplifier_1"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.amplifier"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.amplifier.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/assembly"
+}

@@ -130,12 +130,20 @@ MOBS["leviathan"] = ([("body", (0, 7, 0), (0, 0, 0), [("whale", -6, 3, -12, 12, 
  + [(f"body/fin_{sd(s)}", (s*5.6, 4.6, -6), (0, s*-.35, s*-.2), [("whale", mir(s, 5.4, 11), 4, -8, 11, 1.2, 5), ("glow", mir(s, 15.6, 1), 4.1, -7.6, 1, 1, 4.2)]) for s in (1, -1)] + [(f"body/rear_{sd(s)}", (s*4.6, 5, 2.4), (0, s*-.4, s*-.15), [("whale", mir(s, 4.4, 5), 4.6, 1, 5, 1, 3)]) for s in (1, -1)])
 MOBS["tube_worm"] = ([("tube", (0, 0, 0), (0, 0, 0), [("tubew", -3, 0, -3, 6, 8, 6), ("tubew", -2.5, 8, -2.5, 5, 8, 5), ("srim", -3.2, 7, -3.2, 6.4, 1.4, 6.4), ("srim", -3, 15, -3, 6, 1.6, 6)]), ("head", (0, 16, 0), (0, 0, 0), [("fishf", -1.5, 12, -1.5, 3, 7, 3), ("glow", -1, 18.6, -1, 2, 1.4, 2)])]
  + [(f"head/frond{k}", (1.3*_m.sin(k*_m.tau/6), 18, -1.3*_m.cos(k*_m.tau/6)), (0, k*_m.tau/6, 0), [("fishf", 1.3*_m.sin(k*_m.tau/6)-1.5, 18, -1.3*_m.cos(k*_m.tau/6)-.3, 3, 8, .6), ("glow", 1.3*_m.sin(k*_m.tau/6)-.4, 24.6, -1.3*_m.cos(k*_m.tau/6)-.5, .8, 1.6, 1)]) for k in range(6)])
-MP.update({"jell": ["4a2a78", "6a40a8", "8c60d0", "b48cf0", "dcc4ff"], "jrim": ["78407c", "a05a9c", "cc80bc", "eeb0d8", "ffdcf0"], "scute": ["2a3a3c", "3c5450", "527064", "72907c", "9cb498"], "srim": ["5c4630", "80643e", "a88850", "ccac6c", "ecd498"], "belly2": ["4c4a58", "686474", "888290", "aaa2ac", "ccc4c8"], "mossy": ["124a48", "1c706a", "2c9c8c", "58c8ac", "a0f0d0"], "amber": ["a85c10", "d88420", "ffb43c", "ffd470", "fff0b0"], "chit": ["1c2434", "2c3a50", "40546c", "5c748c", "84a0b0"],
+# ---- гребневик Энцелада (8.0.0): прозрачное тело, восемь радужных гребней
+MOBS["comb_jelly"] = ([("bell", (0, 9, 0), (0, 0, 0), [("cjel", -4, 3, -4, 8, 11, 8), ("cjel", -3, 14, -3, 6, 2, 6), ("cjel", -3, 1, -3, 6, 2, 6), ("jrim", -1.5, 5, -1.5, 3, 7, 3)]
+  + [("comb", sx*4.1-.3 if ax else sx*1.8-.3, 3.4, sx*1.8-.3 if ax else sz*4.1-.3, .6, 10.4, .6) for ax, sx, sz in ((0, 1, 1), (0, -1, 1), (0, 1, -1), (0, -1, -1))] + [("comb", sz*4.1-.3, 3.4, sx*1.8-.3, .6, 10.4, .6) for sx, sz in ((1, 1), (-1, 1), (1, -1), (-1, -1))])]
+ + [(f"bell/lash{k}", (s*2, 2, 0), (0, 0, s*.12), [("cjel", s*2-.3, -8, -.3, .6, 10, .6), ("glow", s*2-.5, -9, -.5, 1, 1, 1)]) for k, s in enumerate((1, -1))])
+MP.update({"cjel": ["7cb0c8", "98cce0", "b4e4f0", "d0f4fa", "f0ffff"], "comb": ["ffffff"]*5, "jell": ["4a2a78", "6a40a8", "8c60d0", "b48cf0", "dcc4ff"], "jrim": ["78407c", "a05a9c", "cc80bc", "eeb0d8", "ffdcf0"], "scute": ["2a3a3c", "3c5450", "527064", "72907c", "9cb498"], "srim": ["5c4630", "80643e", "a88850", "ccac6c", "ecd498"], "belly2": ["4c4a58", "686474", "888290", "aaa2ac", "ccc4c8"], "mossy": ["124a48", "1c706a", "2c9c8c", "58c8ac", "a0f0d0"], "amber": ["a85c10", "d88420", "ffb43c", "ffd470", "fff0b0"], "chit": ["1c2434", "2c3a50", "40546c", "5c748c", "84a0b0"],
  "skin": ["181420", "2a2234", "3e324a", "584866", "7a6688"], "skin2": ["4a2430", "6c3640", "8c4a50", "ac6464", "cc8880"], "fish": ["143a5c", "1e5c80", "2c84a4", "50b0c4", "98e0e0"], "fishf": ["8c2850", "b83c64", "e05c78", "ff8c94", "ffc4b8"], "whale": ["141c34", "1e2a4c", "2c3e68", "405888", "6080ac"], "wbelly": ["58688c", "7484a4", "94a4bc", "b8c4d4", "dce4ec"], "tubew": ["6c5c50", "8c7c6c", "b0a08c", "d0c4b0", "ece4d4"]})
-GLOW_BY = {"lumen_jelly": "ffe08a", "shellback": "8affd0", "skitter": "a8ff70", "cave_stalker": "ff5a78", "glimfish": "7cf8ff", "leviathan": "6cc8ff", "tube_worm": "ffd070"}
+GLOW_BY = {"comb_jelly": "a0f0ff", "lumen_jelly": "ffe08a", "shellback": "8affd0", "skitter": "a8ff70", "cave_stalker": "ff5a78", "glimfish": "7cf8ff", "leviathan": "6cc8ff", "tube_worm": "ffd070"}
 _face = face
 def mface(mat, w, h, side, rr):
     w, h = max(1, w), max(1, h)
+    if mat == "comb":
+        import colorsys; f = np.zeros((h, w, 3))
+        for y in range(h): f[y] = [255*q for q in colorsys.hsv_to_rgb((y/max(1, h)*1.6+.45) % 1, .62, 1)]
+        return f
     if mat in ("eye", "glow", "lamp"):
         f = np.zeros((h, w, 3)); f[:] = rgb(GLOW_BY.get(name, GLOW[mat]) if mat == "glow" else GLOW[mat])
         if w*h > 2 or name not in GLOW_BY: f[0, 0] = 255
@@ -179,7 +187,7 @@ for name, parts_ in MOBS.items():
         assert y+nh <= SZ, (name, k, y+nh); keys[k] = (x, y); row = max(row, nh)
         for nm, u, v_, fw, fh in (("up", x+d, y, w, d), ("down", x+d+w, y, w, d), ("right", x, y+d, d, h), ("front", x+d, y+d, w, h), ("left", x+d+w, y+d, d, h), ("back", x+2*d+w, y+d, w, h)):
             tex_[v_:v_+fh, u:u+fw, :3] = np.clip(mface(k[0], fw, fh, nm, rr), 0, 255); tex_[v_:v_+fh, u:u+fw, 3] = 96 if k[0] == "glassb" else 255
-            if k[0] in ("eye", "glow", "ore", "gem2", "lamp", "amber") or name == "lumen_jelly": glow_[v_:v_+fh, u:u+fw] = tex_[v_:v_+fh, u:u+fw]
+            if k[0] in ("eye", "glow", "ore", "gem2", "lamp", "amber", "comb") or name in ("lumen_jelly", "comb_jelly"): glow_[v_:v_+fh, u:u+fw] = tex_[v_:v_+fh, u:u+fw]
         x += nw
     Image.fromarray(tex_).save(A+f"textures/entity/{name}.png"); Image.fromarray(glow_).save(A+f"textures/entity/{name}_glow.png")
     var_ = {"": "root"}; piv = {"": (0, 24, 0)}; MGEOM[name] = []; low = "".join(q.capitalize() if n_ else q for n_, q in enumerate(name.split("_")))

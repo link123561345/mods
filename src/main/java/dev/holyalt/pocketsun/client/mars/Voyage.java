@@ -103,7 +103,7 @@ final class Voyage extends Screen {
 
     /** Как далеко место от Солнца: по этому видно, туда мы летим или обратно. */
     private static int rank(int place) {
-        return place >= Flight.SATURN ? 3 : place == Flight.JUPITER || Flight.orbit(place) ? 2 : Flight.asteroid(place) ? 1 : 0;
+        return Flight.system(place);
     }
 
     /** Дорога дальше Марса рисуется настоящей объёмной сценой. */
@@ -113,11 +113,11 @@ final class Voyage extends Screen {
 
     /** Каким шаром рисовать место: номера из deep.fsh. */
     private static int look(int place) {
-        return place == 0 ? 0 : place == Flight.JUPITER ? 1 : place == Flight.SATURN ? 2 : place == Flight.CERES ? 10 : place > Flight.SATURN ? place - Flight.SATURN + 14 : place - Flight.IO + 11;
+        return place == Flight.ENCELADUS ? 19 : place >= Flight.URANUS ? new int[]{40, 30, 33, 41, 35, 36}[place - Flight.URANUS] : place == 0 ? 0 : place == Flight.JUPITER ? 1 : place == Flight.SATURN ? 2 : place == Flight.CERES ? 10 : place > Flight.SATURN ? place - Flight.SATURN + 14 : place - Flight.IO + 11;
     }
 
     private static boolean giant(int place) {
-        return place == Flight.JUPITER || place == Flight.SATURN;
+        return Flight.giant(place);
     }
 
     /** Насколько глубоко ракета в облаках Венеры. */
@@ -182,7 +182,7 @@ final class Voyage extends Screen {
         // откуда летим - за кормой и уменьшается, куда - впереди и растёт
         java.util.List<Deep.Body> bodies = new java.util.ArrayList<>();
         float leave = (float) Math.pow(k, 1.5), reach = (float) Math.pow(1 - k, 2.2), size = giant(from) ? 420 : 170, big = giant(to) ? 420 : to == Flight.CERES ? 130 : 180;
-        if (near && from >= Flight.JUPITER && !giant(from) && !giant(to)) bodies.add(new Deep.Body(from >= Flight.SATURN ? 2 : 1, -900, 260, -1500, 420));
+        if (near && from >= Flight.JUPITER && !giant(from) && !giant(to)) bodies.add(new Deep.Body(new int[]{0, 0, 1, 2, 40, 41}[rank(from)], -900, 260, -1500, 420));
         else if (near && giant(from)) bodies.add(new Deep.Body(look(from), -700, 210, -900 + 900 * (1 - k), 420));
         else if (near && giant(to)) bodies.add(new Deep.Body(look(to), -120 + 300 * k, 60, -420 - 1500 * reach, 420));
         if (rank(to) != rank(from) && rank(from) < 2 && to != Flight.JUPITER && !out) bodies.add(new Deep.Body(1, 900, 300, 4200, 260));
@@ -199,9 +199,9 @@ final class Voyage extends Screen {
         // в первом плане свет падает сбоку, иначе и ракета, и планета были бы чёрными
         Vector3f sun = mix(new Vector3f(-0.80f, 0.40f, -0.40f), new Vector3f(-0.72f, 0.42f, out ? 0.42f : -0.34f), go).normalize();
         float cloud = clouds(k), warm = giant(to) ? come * 0.35f : giant(from) ? (1 - go) * 0.35f : 0;
-        boolean saturn = to >= Flight.SATURN || from >= Flight.SATURN;
+        int last = Math.max(rank(from), rank(to));
         Runnable behind = cloud < 0 ? null : () -> {
-            SunShaders.beyond.safeGetUniform("Path").set(4f, cloud, terra, giant(to) && to == Flight.SATURN || !giant(to) && from == Flight.SATURN ? 2f : 1f);
+            SunShaders.beyond.safeGetUniform("Path").set(4f, cloud, terra, (float) rank(k > 0.5f ? to : from) - 1);
             view.draw(SunShaders.beyond, width, height, t / 20, lookX, lookY);
         };
         if (cloud >= 0) {
@@ -210,7 +210,7 @@ final class Voyage extends Screen {
             aim = new Vector3f(3, 1, -30);
             eye.add(0.35f * cloud * Mth.sin(t * 2.9f), 0.35f * cloud * Mth.cos(t * 3.7f), 0);
         }
-        space.draw(g, view, stage, partial, t, eye, aim, 0.05f * Mth.sin(sway * 0.8f) + 0.10f * come, 58 + 8 * go * (1 - come), sun, Math.max(0.004f, 0.017f - 0.004f * Math.max(rank(from), rank(to))), bodies, terra, saturn ? new float[]{0.95f, 0.78f, 0.50f, warm} : new float[]{0.95f, 0.62f, 0.40f, warm}, 0, behind);
+        space.draw(g, view, stage, partial, t, eye, aim, 0.05f * Mth.sin(sway * 0.8f) + 0.10f * come, 58 + 8 * go * (1 - come), sun, Math.max(0.004f, 0.017f - 0.0027f * last), bodies, terra, last == 5 ? new float[]{0.30f, 0.52f, 1.0f, warm} : last == 4 ? new float[]{0.55f, 0.92f, 0.95f, warm} : last == 3 ? new float[]{0.95f, 0.78f, 0.50f, warm} : new float[]{0.95f, 0.62f, 0.40f, warm}, 0, behind);
     }
 
     private boolean landing;

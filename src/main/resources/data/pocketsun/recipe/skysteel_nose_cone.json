@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " P ",
+  "PGP",
+  "PCP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:skysteel_plate"
+  },
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  },
+  "C": {
+   "item": "pocketsun:caelium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:skysteel_nose_cone",
+  "count": 1
+ }
+}

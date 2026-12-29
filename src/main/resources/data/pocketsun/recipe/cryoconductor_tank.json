@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "TLT",
+  "PGP",
+  "TLT"
+ ],
+ "key": {
+  "T": {
+   "item": "pocketsun:cryoconductor_ingot"
+  },
+  "L": {
+   "item": "pocketsun:liquid_helium_cell"
+  },
+  "P": {
+   "item": "pocketsun:skysteel_plate"
+  },
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  }
+ },
+ "result": {
+  "id": "pocketsun:cryoconductor_tank",
+  "count": 1
+ }
+}

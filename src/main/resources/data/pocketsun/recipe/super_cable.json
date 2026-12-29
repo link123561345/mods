@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PPP",
+  "CCC",
+  "PPP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:biopolymer"
+  },
+  "C": {
+   "item": "pocketsun:cryoconductor_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:super_cable",
+  "count": 16
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "NAN",
+  "CFC",
+  "NAN"
+ ],
+ "key": {
+  "N": {
+   "item": "pocketsun:neptunium_ingot"
+  },
+  "A": {
+   "item": "pocketsun:abyssal_ingot"
+  },
+  "C": {
+   "item": "pocketsun:caelium_ingot"
+  },
+  "F": {
+   "item": "pocketsun:fusion_reactor"
+  }
+ },
+ "result": {
+  "id": "pocketsun:annihilation_reactor",
+  "count": 1
+ }
+}

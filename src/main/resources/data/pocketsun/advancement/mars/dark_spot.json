@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:abyssal_plating"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.dark_spot"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.dark_spot.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/neptune"
+}

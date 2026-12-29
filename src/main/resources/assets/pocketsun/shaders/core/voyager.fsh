@@ -281,7 +281,7 @@ vec3 globe(vec3 back, vec3 rd, vec3 c, float r, vec3 sun, float kind, float spin
     return h.y > 0.5 ? moon(turn((rd * h.x - c) / r, spin), turn(sun, spin), kind) : back;
 }
 
-// спутники Урана и Тритон: 0 - Миранда, 1 - Ариэль, 2 - Умбриэль, 3 - Титания, 4 - Оберон, 5 - Тритон
+// спутники Урана и Тритон: 0 - Миранда, 1 - Ариэль, 2 - Умбриэль, 3 - Титания, 4 - Оберон, 5 - Тритон, 6 - Протей
 vec3 far_moon(vec3 n, vec3 sun, float kind) {
     float a = fbm(n * 2.8 + kind * 9.0, 5), b = fbm(n * 10.0 + kind * 4.0, 5);
     vec2 big = pock(n * 3.2 + kind * 2.0, 21.0), small = pock(n * 8.5 + kind, 28.0);
@@ -316,6 +316,12 @@ vec3 far_moon(vec3 n, vec3 sun, float kind) {
             float d = length(n - normalize(hash3(vec3(float(i), 7.0, 2.0)) * vec3(1.6, 1.6, 0.5) + vec3(-0.8, -0.8, 0.6)));
             c = mix(c, vec3(0.80, 0.76, 0.73), 0.6 * smoothstep(0.34, 0.10, d) * (0.5 + b)); c = mix(c, vec3(0.09, 0.07, 0.07), smoothstep(0.075, 0.055, d));
         }
+    } else if (kind > 5.5) {
+        // Протей: почти чёрный, угловатый, с кратером Фарос в полдиска
+        c = mix(vec3(0.17, 0.16, 0.155), vec3(0.31, 0.29, 0.275), a) * hole * hole;
+        float f = length(n - normalize(vec3(-0.30, 0.34, 0.80)));
+        c *= 1.0 - 0.45 * smoothstep(0.62, 0.50, f) * smoothstep(0.0, 0.40, f) + 0.45 * exp(-pow((f - 0.66) * 13.0, 2.0));
+        c *= 0.86 + 0.28 * step(0.5, fract(a * 4.0 + n.x * 1.3));
     } else {
         // Тритон: розовая шапка с чёрными следами гейзеров и дынная корка
         float cap = n.y * -1.0 + 0.16 * (a - 0.5) + 0.10 * (b - 0.5), cell = fbm(n * 17.0, 3);

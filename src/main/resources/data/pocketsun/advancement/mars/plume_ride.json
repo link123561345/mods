@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:cryo_geyser"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.plume_ride"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.plume_ride.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/enceladus"
+}

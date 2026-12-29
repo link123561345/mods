@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PSP",
+  "GCG",
+  "PSP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:ringsteel_plate"
+  },
+  "G": {
+   "item": "pocketsun:kronium_ingot"
+  },
+  "C": {
+   "item": "pocketsun:amplifier_5"
+  },
+  "S": {
+   "item": "pocketsun:ringsteel_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:amplifier_6",
+  "count": 1
+ }
+}

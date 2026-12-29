@@ -234,6 +234,7 @@ public final class MarsMobs {
         event.put(Mars.MARTIAN.get(), Martian.attributes().build());
         event.put(Mars.TARDIGRADE.get(), Wild.Tardigrade.attributes().build());
         event.put(Mars.ICE_TARDIGRADE.get(), Wild.Tardigrade.attributes().add(Attributes.MAX_HEALTH, 16).build());
+        event.put(Mars.COMB_JELLY.get(), IceDecor.Comb.attributes().build());
         event.put(Mars.LUMEN_JELLY_MOB.get(), TitanLife.Jelly.attributes().build());
         event.put(Mars.SHELLBACK.get(), TitanLife.Shellback.attributes().build());
         event.put(Mars.SKITTER.get(), TitanLife.Skitter.attributes().build());
@@ -257,7 +258,7 @@ public final class MarsMobs {
         event.register(Mars.ICE_TARDIGRADE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (type, level, reason, pos, random) -> level.getBlockState(pos.below()).is(Mars.CRYO_MOSS.get()) || reason == net.minecraft.world.entity.MobSpawnType.SPAWN_EGG, free);
         for (EntityType<? extends net.minecraft.world.entity.Mob> type : java.util.List.of(Mars.LUMEN_JELLY_MOB.get(), Mars.SHELLBACK.get(), Mars.SKITTER.get(), Mars.TUBE_WORM.get())) event.register(type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, TitanLife::under, free);
         event.register(Mars.STALKER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (type, level, reason, pos, random) -> level.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL && TitanLife.under(type, level, reason, pos, random) && (reason == net.minecraft.world.entity.MobSpawnType.SPAWN_EGG || TitanLife.lone(level, pos)), free);
-        for (EntityType<? extends net.minecraft.world.entity.Mob> type : java.util.List.of(Mars.GLIMFISH.get(), Mars.LEVIATHAN.get())) event.register(type, SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, TitanLife::under, free);
+        for (EntityType<? extends net.minecraft.world.entity.Mob> type : java.util.List.of(Mars.GLIMFISH.get(), Mars.LEVIATHAN.get(), Mars.COMB_JELLY.get())) event.register(type, SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, TitanLife::under, free);
         event.register(Mars.SILICON_WORM.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, free);
         event.register(Mars.WISP.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, free);
         event.register(Mars.CRAWLER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);

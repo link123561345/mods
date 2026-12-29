@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "I I",
+  " R ",
+  "I I"
+ ],
+ "key": {
+  "I": {
+   "item": "pocketsun:skysteel_ingot"
+  },
+  "R": {
+   "item": "pocketsun:titanium_rod"
+  }
+ },
+ "result": {
+  "id": "pocketsun:caelian_upgrade",
+  "count": 1
+ }
+}

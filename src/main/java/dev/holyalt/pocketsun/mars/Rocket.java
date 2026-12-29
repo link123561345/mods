@@ -66,15 +66,20 @@ public final class Rocket {
             List.of(need(Mars.RINGSTEEL_PLATE, 24), need(Mars.FIN_6, 4), need(Mars.NOSE_6, 1)),
             List.of(need(Mars.CANISTER, 16), new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 32), need(Mars.FILTER_6, 4)),
             List.of(need(Mars.ENGINE_6, 2), need(Mars.TANK_6, 2), need(Mars.HELION_ROD, 8)),
-            List.of(need(Mars.CORE_6, 1), need(Mars.KRONIUM, 4), need(Mars.KRONIAN_PLATING, 16)));
+            List.of(need(Mars.CORE_6, 1), need(Mars.KRONIUM, 4), need(Mars.KRONIAN_PLATING, 16)),
+            // седьмой уровень: небесная сталь, каэлий и сверхионные стержни
+            List.of(need(Mars.SKYSTEEL_PLATE, 24), need(Mars.FIN_7, 4), need(Mars.NOSE_7, 1)),
+            List.of(need(Mars.CANISTER, 16), new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 32), need(Mars.FILTER_7, 4)),
+            List.of(need(Mars.ENGINE_7, 2), need(Mars.TANK_7, 2), need(Mars.SUPERIONIC_ROD, 8)),
+            List.of(need(Mars.CORE_7, 1), need(Mars.CAELIUM, 4), need(Mars.SKYSTEEL_PLATING, 16)));
     /** Сколько этапов занимает ракета первого уровня. */
     public static final int FIRST = 4;
     /** С какого этапа ракета второго и третьего уровня готова. */
-    public static final int SECOND = 8, THIRD = 12, FOURTH = 16, FIFTH = 20, SIXTH = 24;
+    public static final int SECOND = 8, THIRD = 12, FOURTH = 16, FIFTH = 20, SIXTH = 24, SEVENTH = 28;
 
     /** Уровень готовой ракеты: недоделанное улучшение летать не мешает. */
     public static int tier(int stage) {
-        return stage >= SIXTH ? 6 : stage >= FIFTH ? 5 : stage >= FOURTH ? 4 : stage >= THIRD ? 3 : stage >= SECOND ? 2 : 1;
+        return stage >= SEVENTH ? 7 : stage >= SIXTH ? 6 : stage >= FIFTH ? 5 : stage >= FOURTH ? 4 : stage >= THIRD ? 3 : stage >= SECOND ? 2 : 1;
     }
 
     /** Первый этап того уровня, который сейчас собирают (или последнего готового). */
@@ -260,6 +265,7 @@ public final class Rocket {
 
     /** Пятый уровень: тёмно-синий йовиевый корпус, бирюзовые жилы, кольцевой магнит у двигателей и острые кили. */
     private static BlockState fifth(int stage, int x, int h, int z, boolean landed) {
+        if (stage > SIXTH) return seventh(stage, x, h, z, landed);
         if (stage > FIFTH) return sixth(stage, x, h, z, landed);
         BlockState was = part(FOURTH, x, h, z, landed), plate = Mars.JOVIAN_PLATING.get().defaultBlockState(), panel = Mars.JOVIAN_PANEL.get().defaultBlockState(), glow = Mars.JOVIUM_BLOCK.get().defaultBlockState();
         double d = Math.sqrt(x * x + z * z);
@@ -271,6 +277,20 @@ public final class Rocket {
         if (was.is(Mars.SOLAR_PANEL_BLOCK.get())) return panel;
         if (h >= 17) return stage < FIFTH || was.is(Mars.DIAMOND_GLASS.get()) ? was : h == 20 ? panel : plate;
         if (was.is(Mars.SOLAR_PLATING.get())) return Math.abs(x) == 3 && Math.abs(z) == 3 ? stage > 18 ? plate : was : (x == 0 || z == 0) && h % 3 == 0 && stage > 17 ? panel : plate;
+        return was;
+    }
+
+    /** Седьмой уровень: тёмная небесная сталь с бирюзовыми швами и три кольца сверхпроводника вокруг двигателей. */
+    private static BlockState seventh(int stage, int x, int h, int z, boolean landed) {
+        BlockState was = part(SIXTH, x, h, z, landed), plate = Mars.SKYSTEEL_PLATING.get().defaultBlockState(), panel = Mars.SKYSTEEL_PANEL.get().defaultBlockState(), core = Mars.CAELIUM_BLOCK.get().defaultBlockState();
+        double d = Math.sqrt(x * x + z * z);
+        boolean ring = h == 5 || h == 9 || h == 13;
+        if (stage > 27 && ring && d > 3.6 && d <= 4.9 && !(x < 0 && Math.abs(z) < 2)) return d > 4.3 ? core : panel;
+        if (was == null || was.isAir()) return was;
+        if (was.is(Mars.KRONIUM_BLOCK.get())) return core;
+        if (was.is(Mars.RING_CERAMIC_BLOCK.get())) return stage > 26 ? panel : was;
+        if (was.is(Mars.KRONIAN_PANEL.get())) return panel;
+        if (was.is(Mars.KRONIAN_PLATING.get())) return h >= 17 && stage < SEVENTH ? was : plate;
         return was;
     }
 

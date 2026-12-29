@@ -26,7 +26,8 @@ final class MoonShape {
             case CALLISTO -> valhalla(x, z) < 640 ? 2 : spires(f, x, z) > 0.5 ? 1 : 0;
             case TITAN -> lakes(f, x, z) > 0.5 ? 2 : xanadu(f, x, z) > 0.5 ? 1 : 0;
             case RHEA -> tirawa(x, z) < 1.1 ? 2 : Math.abs(cliff(f, x, z)) < 22 ? 1 : 0;
-            default -> Math.abs(equator(f, x, z)) < 50 ? 2 : dark(f, x, z) > 0.5 ? 1 : 0;
+            case IAPETUS -> Math.abs(equator(f, x, z)) < 50 ? 2 : dark(f, x, z) > 0.5 ? 1 : 0;
+            default -> IceShape.zone(world, f, x, z);
         };
     }
 
@@ -39,7 +40,8 @@ final class MoonShape {
             case CALLISTO -> callisto(f, x, z);
             case TITAN -> titan(f, x, z);
             case RHEA -> rhea(f, x, z);
-            default -> iapetus(f, x, z);
+            case IAPETUS -> iapetus(f, x, z);
+            default -> IceShape.height(world, f, x, z);
         };
         return Math.max(12, Math.min(236, h));
     }

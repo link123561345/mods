@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PGP",
+  "SCS",
+  "PGP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:phobosite_plate"
+  },
+  "G": {
+   "item": "pocketsun:deimos_crystal"
+  },
+  "C": {
+   "item": "pocketsun:amplifier_1"
+  },
+  "S": {
+   "item": "pocketsun:phobosite_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:amplifier_2",
+  "count": 1
+ }
+}

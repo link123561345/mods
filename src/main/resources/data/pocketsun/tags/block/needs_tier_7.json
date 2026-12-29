@@ -1,3 +1,9 @@
 {
- "values": []
+ "values": [
+  "pocketsun:niobium_ore",
+  "pocketsun:yttrium_ore",
+  "pocketsun:caelium_block",
+  "pocketsun:skysteel_plating",
+  "pocketsun:skysteel_panel"
+ ]
 }

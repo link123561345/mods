@@ -323,13 +323,15 @@ vec4 storms(vec3 d, float near) {
 // спуск к Юпитеру: полосы аммиачных облаков, под ними рыжая глубина
 vec3 plunge(vec2 p, float k) {
     // у Сатурна облака медовые, и ни одного смерча
-    float ring = Path.w > 1.5 ? 1.0 : 0.0;
-    vec3 c = mix(mix(vec3(0.86, 0.76, 0.62), vec3(0.96, 0.86, 0.62), ring), mix(vec3(0.46, 0.26, 0.15), vec3(0.62, 0.46, 0.26), ring), smoothstep(0.0, 1.0, k * 0.8 - p.y * 0.35));
+    // а у Урана и Нептуна ледяные: бирюза и синева
+    float ring = Path.w > 1.5 ? 1.0 : 0.0, cold = Path.w > 2.5 ? 1.0 : 0.0, blue = Path.w > 3.5 ? 1.0 : 0.0;
+    vec3 hi = mix(mix(vec3(0.86, 0.76, 0.62), vec3(0.96, 0.86, 0.62), ring), mix(vec3(0.62, 0.92, 0.92), vec3(0.26, 0.48, 0.92), blue), cold), lo = mix(mix(vec3(0.46, 0.26, 0.15), vec3(0.62, 0.46, 0.26), ring), mix(vec3(0.16, 0.46, 0.54), vec3(0.04, 0.10, 0.38), blue), cold);
+    vec3 c = mix(hi, lo, smoothstep(0.0, 1.0, k * 0.8 - p.y * 0.35));
     for (int i = 0; i < 7; i++) {
         float run = Time * 0.30 + float(i) / 7.0, z = fract(run), id = floor(run) * 7.0 + float(i);
         vec2 q = p * mix(5.0, 0.30, z * z) + vec2(id * 3.7, id * 1.9);
         float n = fbm(vec3(q.x * 0.8, q.y * 2.2 + 0.5 * sin(q.x), id), 5), a = smoothstep(0.42, 0.72, n) * smoothstep(0.0, 0.22, z) * smoothstep(1.0, 0.72, z);
-        c = mix(c, mix(mix(vec3(1.0, 0.96, 0.88), vec3(1.0, 0.95, 0.80), ring), mix(vec3(0.72, 0.42, 0.24), vec3(0.82, 0.66, 0.40), ring), hash(vec3(id, 5.0, 1.0)) * 0.8) * (0.65 + 0.55 * n), a * 0.76);
+        c = mix(c, mix(mix(mix(vec3(1.0, 0.96, 0.88), vec3(1.0, 0.95, 0.80), ring), vec3(0.94, 1.0, 1.0), cold), mix(mix(vec3(0.72, 0.42, 0.24), vec3(0.82, 0.66, 0.40), ring), hi * 0.8, cold), hash(vec3(id, 5.0, 1.0)) * 0.8) * (0.65 + 0.55 * n), a * 0.76);
     }
     // сквозь разрывы видно два красных смерча: большой и малый
     float open_ = smoothstep(0.0, 0.25, k) * smoothstep(1.15, 0.7, k) * (1.0 - ring);
