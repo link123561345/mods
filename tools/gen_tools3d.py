@@ -57,8 +57,8 @@ class Shape:
 def euler(m):                                                     # углы для поворота X·Y·Z
     y = np.arcsin(np.clip(m[0, 2], -1, 1)); return [round(float(np.degrees(v)), 2) for v in (np.arctan2(-m[1, 2], m[2, 2]), y, np.arctan2(-m[0, 1], m[0, 0]))]
 def R(ax, d): c, s_ = np.cos(np.radians(d)), np.sin(np.radians(d)); return np.array({"x": [[1, 0, 0], [0, c, -s_], [0, s_, c]], "y": [[c, 0, s_], [0, 1, 0], [-s_, 0, c]], "z": [[c, -s_, 0], [s_, c, 0], [0, 0, 1]]}[ax])
-SHOW = {"thirdperson_righthand": {"rotation": [0, -90, 10], "translation": [0, 5.2, .6], "scale": [.78]*3}, "thirdperson_lefthand": {"rotation": [0, 90, -10], "translation": [0, 5.2, .6], "scale": [.78]*3},
-        "firstperson_righthand": {"rotation": [0, -90, -20], "translation": [1.13, 4.0, 1.13], "scale": [.64]*3}, "firstperson_lefthand": {"rotation": [0, 90, 20], "translation": [1.13, 4.0, 1.13], "scale": [.64]*3},
+SHOW = {"thirdperson_righthand": {"rotation": [0, -90, 10], "translation": [0, 5.0, .6], "scale": [.68]*3}, "thirdperson_lefthand": {"rotation": [0, 90, -10], "translation": [0, 5.0, .6], "scale": [.68]*3},
+        "firstperson_righthand": {"rotation": [0, -90, -20], "translation": [1.13, 2.4, 1.13], "scale": [.46]*3}, "firstperson_lefthand": {"rotation": [0, 90, 20], "translation": [1.13, 2.4, 1.13], "scale": [.46]*3},
         "gui": {"rotation": euler(R("z", -45)@R("x", 14)@R("y", -28)), "translation": [-.6, -.6, 0], "scale": [.78]*3}, "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [.5]*3}, "fixed": {"rotation": euler(R("y", 180)@R("z", -45)), "translation": [0, 0, 0], "scale": [.85]*3}}
 def shaft(s, top=11, low=-10):
     t = s.tier

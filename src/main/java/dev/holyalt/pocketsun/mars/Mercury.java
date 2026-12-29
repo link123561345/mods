@@ -76,9 +76,14 @@ public final class Mercury {
 
     /** Сколько камня над этим местом. Высоту берём вокруг, поэтому дно ямы или колодца тоже считается глубиной. */
     public static int depth(Level level, BlockPos pos) {
-        int sum = 0;
-        for (int[] d : new int[][]{{12, 0}, {-12, 0}, {0, 12}, {0, -12}}) sum += level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX() + d[0], pos.getZ() + d[1]);
-        return sum / 4 - pos.getY();
+        int sum = 0, n = 0;
+        for (int[] d : new int[][]{{12, 0}, {-12, 0}, {0, 12}, {0, -12}, {0, 0}}) {
+            // незагруженный кусок отдаёт нулевую высоту; середину берём, только если больше нечего
+            if (d[0] == 0 && d[1] == 0 && n > 0 || !level.hasChunk(pos.getX() + d[0] >> 4, pos.getZ() + d[1] >> 4)) continue;
+            sum += level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX() + d[0], pos.getZ() + d[1]);
+            n++;
+        }
+        return n == 0 ? 0 : sum / n - pos.getY();
     }
 
     /** Температура в точке: снаружи солнце или ночь, в жилом слое почти ровно, у ядра под четыреста градусов. */

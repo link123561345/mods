@@ -4,7 +4,7 @@ M_ZONES = ("crater_plains", "caloris_basin", "fault_scarps", "eternal_shadow", "
 for n in M_ZONES:
     if os.path.exists(f"src/main/resources/data/pocketsun/worldgen/biome/{n}.json"): os.remove(f"src/main/resources/data/pocketsun/worldgen/biome/{n}.json")
 exec(open("tools/gen_third.py").read())
-MR = ["3a3632", "524c46", "6b645c", "857d73", "a0978b", "bab1a4"]; MG = ["2c2a29", "3f3c3a", "524e4a", "67625c", "7c766f"]; MB = ["16171c", "22242b", "30333c", "40444f", "525764"]; HS = ["7c8c98", "98a8b2", "b4c2ca", "cedae0", "e6eef2"]
+MR = ["3a3632", "524c46", "6b645c", "857d73", "a0978b", "bab1a4"]; MG = ["2c2a29", "3f3c3a", "524e4a", "67625c", "7c766f"]; MB = ["16171c", "22242b", "30333c", "40444f", "525764"]; HS = ["68727a", "7c878e", "919ca2", "a6b0b4", "bcc4c6"]
 IC = ["5c98b8", "84bcd4", "acd8e8", "d0eef6", "f4fdff"]; CI = ["2e2a2c", "4a4446", "686062", "8a8082", "aca2a2", "d0c8c6"]; SS = ["a08860", "c8b48c", "e6d8b8", "f6eeda", "ffffff", "ffffff"]; GO = ["8c5a14", "c08824", "f0b83c", "ffdc78", "fff6cc"]
 mb = {"mercury_rock": pits(soft(MR[:5], 5001, .15, .8), 5002, 9, .70, 1.10), "mercury_regolith": pits(soft(MG, 5005, 0, .7), 5006, 5, .80, 1.12), "mercury_basalt": crack(soft(MB, 5009, .1, .8), 5010, "0e0f13", "646a78", 6), "hollow_stone": pits(soft(HS, 5013, 0, .75), 5014, 8, .74, 1.05), "ancient_ice": crack(soft(IC, 5017, .3, .7), 5018, "4c88a8", "ffffff", 5)}
 # железо ядра: видманштеттеновы фигуры - пластины в трёх направлениях
