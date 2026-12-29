@@ -276,11 +276,6 @@ public class Rover extends PathfinderMob {
     }
 
     @Override
-    public boolean canBreatheUnderwater() {
-        return kind == Kind.NAUTILUS;
-    }
-
-    @Override
     public boolean canDrownInFluidType(net.neoforged.neoforge.fluids.FluidType type) {
         return kind != Kind.NAUTILUS && super.canDrownInFluidType(type);
     }

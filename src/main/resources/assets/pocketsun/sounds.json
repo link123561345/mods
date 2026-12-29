@@ -350,5 +350,32 @@
    "pocketsun:leviathan_song"
   ],
   "subtitle": "subtitles.pocketsun.leviathan_song"
+ },
+ "music_uranus": {
+  "sounds": [
+   {
+    "name": "pocketsun:uranus_new",
+    "stream": true,
+    "volume": 0.85
+   }
+  ]
+ },
+ "music_neptune": {
+  "sounds": [
+   {
+    "name": "pocketsun:neptune_new",
+    "stream": true,
+    "volume": 0.85
+   }
+  ]
+ },
+ "music_ice": {
+  "sounds": [
+   {
+    "name": "pocketsun:ice_new",
+    "stream": true,
+    "volume": 0.85
+   }
+  ]
  }
 }
