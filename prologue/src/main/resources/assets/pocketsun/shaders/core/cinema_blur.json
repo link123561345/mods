@@ -1,0 +1,27 @@
+{
+ "blend": {
+  "func": "add",
+  "srcrgb": "1",
+  "dstrgb": "0"
+ },
+ "vertex": "pocketsun:cinema",
+ "fragment": "pocketsun:cinema_blur",
+ "samplers": [
+  {
+   "name": "SceneSampler"
+  }
+ ],
+ "uniforms": [
+  {
+   "name": "Look",
+   "type": "float",
+   "count": 4,
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ]
+}

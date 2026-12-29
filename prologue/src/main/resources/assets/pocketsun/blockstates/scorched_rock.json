@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "heat=0": {
+   "model": "pocketsun:block/scorched_rock_0"
+  },
+  "heat=1": {
+   "model": "pocketsun:block/scorched_rock_1"
+  },
+  "heat=2": {
+   "model": "pocketsun:block/scorched_rock_2"
+  }
+ }
+}

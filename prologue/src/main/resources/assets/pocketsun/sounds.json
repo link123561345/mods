@@ -1,0 +1,97 @@
+{
+ "music_0": {
+  "sounds": [
+   {
+    "name": "pocketsun:music_0",
+    "stream": true
+   }
+  ]
+ },
+ "music_1": {
+  "sounds": [
+   {
+    "name": "pocketsun:music_1",
+    "stream": true
+   }
+  ]
+ },
+ "music_2": {
+  "sounds": [
+   {
+    "name": "pocketsun:music_2",
+    "stream": true
+   }
+  ]
+ },
+ "music_3": {
+  "sounds": [
+   {
+    "name": "pocketsun:music_3",
+    "stream": true
+   }
+  ]
+ },
+ "last_seconds": {
+  "sounds": [
+   {
+    "name": "pocketsun:last_seconds",
+    "stream": true
+   }
+  ]
+ },
+ "earth_crack": {
+  "sounds": [
+   {
+    "name": "pocketsun:earth_crack",
+    "stream": true
+   }
+  ]
+ },
+ "earth_boom": {
+  "sounds": [
+   {
+    "name": "pocketsun:earth_boom",
+    "stream": true
+   }
+  ]
+ },
+ "moon_boom": {
+  "sounds": [
+   {
+    "name": "pocketsun:moon_boom",
+    "stream": true
+   }
+  ]
+ },
+ "finale": {
+  "sounds": [
+   {
+    "name": "pocketsun:finale",
+    "stream": true
+   }
+  ]
+ },
+ "shockwave": {
+  "sounds": [
+   {
+    "name": "pocketsun:shockwave",
+    "stream": false
+   }
+  ]
+ },
+ "rocket_land": {
+  "sounds": [
+   "pocketsun:rocket_land"
+  ]
+ },
+ "hatch": {
+  "sounds": [
+   "pocketsun:hatch"
+  ]
+ },
+ "entry": {
+  "sounds": [
+   "pocketsun:entry"
+  ]
+ }
+}

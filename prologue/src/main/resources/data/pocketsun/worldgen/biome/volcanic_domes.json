@@ -1,0 +1,18 @@
+{
+ "has_precipitation": false,
+ "temperature": 2.0,
+ "downfall": 0.0,
+ "effects": {
+  "fog_color": 9060400,
+  "sky_color": 8140842,
+  "water_color": 4161480,
+  "water_fog_color": 797776,
+  "ambient_sound": {
+   "sound_id": "pocketsun:venus_wind"
+  }
+ },
+ "spawners": {},
+ "spawn_costs": {},
+ "carvers": {},
+ "features": []
+}
