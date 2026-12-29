@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PMP",
+  "PGP",
+  "PMP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:solar_steel_plate"
+  },
+  "M": {
+   "item": "pocketsun:magnesium_ingot"
+  },
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  }
+ },
+ "result": {
+  "id": "pocketsun:stellar_tank",
+  "count": 1
+ }
+}

@@ -40,6 +40,7 @@ final class BaseRenderers {
         public void render(Machine.Entity machine, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
             if (machine.getLevel() == null) return;
             if (machine.kind == Machine.Kind.WIND) spin(ROTOR, machine.getBlockState().getValue(Machine.LIT) ? Breeze.angle(partial) + machine.getBlockPos().getX() * 37 : machine.getBlockPos().getX() * 37, pose, buffers, light);
+            if (machine.kind == Machine.Kind.FORGE && machine.getBlockState().getValue(Machine.LIT)) beams(machine, partial, pose, buffers);
             if (machine.kind != Machine.Kind.DRILL) return;
             boolean on = machine.getBlockState().getValue(Machine.LIT);
             float t = Math.floorMod(machine.getLevel().getGameTime(), 72000L) + partial;
@@ -53,11 +54,46 @@ final class BaseRenderers {
             pose.popPose();
         }
 
+        /** Где стоят зеркала вокруг каждой кузницы: пересчитываем раз в две секунды. */
+        private static final java.util.Map<net.minecraft.core.BlockPos, java.util.List<net.minecraft.core.BlockPos>> MIRRORS = new java.util.HashMap<>();
+        private static long scanned;
+
+        /** Лучи от зеркал сходятся над тиглем. */
+        private static void beams(Machine.Entity forge, float partial, PoseStack pose, MultiBufferSource buffers) {
+            long now = forge.getLevel().getGameTime();
+            net.minecraft.core.BlockPos at = forge.getBlockPos();
+            if (Math.abs(now - scanned) > 40) {
+                MIRRORS.clear();
+                scanned = now;
+            }
+            var mirrors = MIRRORS.computeIfAbsent(at.immutable(), key -> {
+                java.util.List<net.minecraft.core.BlockPos> found = new java.util.ArrayList<>();
+                int r = Machine.MIRRORS;
+                for (var p : net.minecraft.core.BlockPos.betweenClosed(key.offset(-r, -3, -r), key.offset(r, 5, r))) if (forge.getLevel().getBlockState(p).is(Mars.HELIOSTAT.get())) found.add(p.subtract(key).immutable());
+                return found;
+            });
+            var out = buffers.getBuffer(RenderType.lightning());
+            var m = pose.last().pose();
+            float t = now % 72000 + partial, beat = 0.85f + 0.15f * Mth.sin(t * 0.4f), tx = 0.5f, ty = 1.12f, tz = 0.5f;
+            for (var p : mirrors) {
+                float x = p.getX() + 0.5f, y = p.getY() + 0.95f, z = p.getZ() + 0.5f;
+                net.minecraft.world.phys.Vec3 way = new net.minecraft.world.phys.Vec3(tx - x, ty - y, tz - z), side = way.cross(new net.minecraft.world.phys.Vec3(0, 1, 0)).normalize(), up = side.cross(way).normalize();
+                for (int k = 0; k < 2; k++) {
+                    var s = k == 0 ? side : up;
+                    float a = 0.20f, b = 0.05f;
+                    out.addVertex(m, x + (float) s.x * a, y + (float) s.y * a, z + (float) s.z * a).setColor(255, 214, 130, (int) (34 * beat));
+                    out.addVertex(m, x - (float) s.x * a, y - (float) s.y * a, z - (float) s.z * a).setColor(255, 214, 130, (int) (34 * beat));
+                    out.addVertex(m, tx - (float) s.x * b, ty - (float) s.y * b, tz - (float) s.z * b).setColor(255, 240, 200, (int) (120 * beat));
+                    out.addVertex(m, tx + (float) s.x * b, ty + (float) s.y * b, tz + (float) s.z * b).setColor(255, 240, 200, (int) (120 * beat));
+                }
+            }
+        }
+
         /** Ротор ветряка выше самого блока. */
         @Override
         public net.minecraft.world.phys.AABB getRenderBoundingBox(Machine.Entity machine) {
             net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(machine.getBlockPos());
-            return machine.kind == Machine.Kind.WIND ? box.expandTowards(0, 1.1, 0).inflate(0.3) : box;
+            return machine.kind == Machine.Kind.FORGE ? box.inflate(Machine.MIRRORS) : machine.kind == Machine.Kind.WIND ? box.expandTowards(0, 1.1, 0).inflate(0.3) : box;
         }
     }
 

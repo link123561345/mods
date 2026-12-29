@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:mercury_rock"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.mercury"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.mercury.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/rocket3"
+}

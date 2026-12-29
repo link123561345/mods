@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:climate_module"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.climate"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.climate.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/mercury"
+}

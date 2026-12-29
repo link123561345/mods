@@ -56,6 +56,10 @@ public class MarsData extends SavedData {
     public int venusWeather = Venus.CALM, venusLeft, venusNext = 2400, venusPlan;
     public BlockPos venusFire;
 
+    /** Меркурий: вспышка на Солнце, сколько она продлится, сколько до следующей, сдвиг солнца и была ли уже посадка. */
+    public int mercuryWeather = Mercury.CALM, mercuryLeft, mercuryNext = 9000, mercuryShift;
+    public boolean mercuryLit;
+
     /** Грузовые площадки и ракеты между ними. */
     public final java.util.List<Cargo.Dock> docks = new java.util.ArrayList<>();
     final java.util.List<Cargo.Trip> trips = new java.util.ArrayList<>();
@@ -126,6 +130,13 @@ public class MarsData extends SavedData {
             data.venusPlan = tag.getInt("venusPlan");
         }
         if (tag.contains("venusFire")) data.venusFire = BlockPos.of(tag.getLong("venusFire"));
+        if (tag.contains("mercuryNext")) {
+            data.mercuryWeather = tag.getInt("mercuryWeather");
+            data.mercuryLeft = tag.getInt("mercuryLeft");
+            data.mercuryNext = tag.getInt("mercuryNext");
+            data.mercuryShift = tag.getInt("mercuryShift");
+            data.mercuryLit = tag.getBoolean("mercuryLit");
+        }
         data.radiation = tag.getBoolean("radiation");
         data.expedition = tag.getString("expedition");
         if (tag.contains("freight")) Cargo.load(data, tag.getCompound("freight"), registries);
@@ -185,6 +196,11 @@ public class MarsData extends SavedData {
         tag.putInt("venusNext", venusNext);
         tag.putInt("venusPlan", venusPlan);
         if (venusFire != null) tag.putLong("venusFire", venusFire.asLong());
+        tag.putInt("mercuryWeather", mercuryWeather);
+        tag.putInt("mercuryLeft", mercuryLeft);
+        tag.putInt("mercuryNext", mercuryNext);
+        tag.putInt("mercuryShift", mercuryShift);
+        tag.putBoolean("mercuryLit", mercuryLit);
         tag.putBoolean("radiation", radiation);
         tag.putString("expedition", expedition);
         if (!docks.isEmpty() || !trips.isEmpty()) tag.put("freight", Cargo.save(this, registries));

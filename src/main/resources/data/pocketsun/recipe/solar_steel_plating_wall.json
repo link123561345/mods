@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:solar_steel_plating"
+  }
+ },
+ "result": {
+  "id": "pocketsun:solar_steel_plating_wall",
+  "count": 6
+ }
+}

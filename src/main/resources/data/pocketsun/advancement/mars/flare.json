@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:stellar_block"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.flare"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.flare.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/mercury"
+}

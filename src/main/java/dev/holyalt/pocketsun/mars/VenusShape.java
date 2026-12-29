@@ -16,11 +16,11 @@ final class VenusShape {
         return v * v * (3 - 2 * v);
     }
 
-    private static double lerp(double k, double a, double b) {
+    static double lerp(double k, double a, double b) {
         return a + (b - a) * k;
     }
 
-    private static double hash(Field f, int x, int z, int salt) {
+    static double hash(Field f, int x, int z, int salt) {
         long bits = Double.doubleToLongBits(f.at(x * 137.31 + salt * 11.7, salt * 3.3, z * 151.77 - salt * 7.1)) * 0x9E3779B97F4A7C15L;
         bits ^= bits >>> 31;
         return (bits >>> 9 & 0xFFFF) / 65535.0;

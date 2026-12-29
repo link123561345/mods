@@ -1,18 +1,13 @@
 {
- "type": "minecraft:crafting_shaped",
- "category": "misc",
- "pattern": [
-  "PP",
-  "PS",
-  " S"
- ],
- "key": {
-  "P": {
-   "item": "pocketsun:refractory_ingot"
-  },
-  "S": {
-   "item": "pocketsun:titanium_rod"
-  }
+ "type": "minecraft:smithing_transform",
+ "template": {
+  "item": "pocketsun:refractory_upgrade"
+ },
+ "base": {
+  "item": "pocketsun:tungsten_axe"
+ },
+ "addition": {
+  "item": "pocketsun:refractory_ingot"
  },
  "result": {
   "id": "pocketsun:refractory_axe",

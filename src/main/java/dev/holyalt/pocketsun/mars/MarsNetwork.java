@@ -319,7 +319,7 @@ public final class MarsNetwork {
 
     @SubscribeEvent
     public static void capabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, Mars.MACHINE_ENTITY.get(), (machine, side) -> machine.energy);
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, Mars.MACHINE_ENTITY.get(), (machine, side) -> machine.kind == Machine.Kind.FORGE ? null : machine.energy);
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, Mars.TITAN_ENTITY.get(), (titan, side) -> titan.energy);
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, Mars.TITAN_ENTITY.get(), (titan, side) -> titan.items);
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, Mars.CARGO_ENTITY.get(), (cargo, side) -> cargo.outside());

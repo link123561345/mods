@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:solar_pickaxe"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.solar_tools"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.solar_tools.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:solar_pickaxe"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/solar_steel"
+}

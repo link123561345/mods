@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "pocketsun:block/solar_steel_plating_slab"
+  },
+  "type=top": {
+   "model": "pocketsun:block/solar_steel_plating_slab_top"
+  },
+  "type=double": {
+   "model": "pocketsun:block/solar_steel_plating"
+  }
+ }
+}

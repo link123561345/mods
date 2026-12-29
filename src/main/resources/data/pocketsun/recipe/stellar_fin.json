@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " P",
+  "PP",
+  "PS"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:solar_steel_plate"
+  },
+  "S": {
+   "item": "pocketsun:stellar_alloy"
+  }
+ },
+ "result": {
+  "id": "pocketsun:stellar_fin",
+  "count": 4
+ }
+}

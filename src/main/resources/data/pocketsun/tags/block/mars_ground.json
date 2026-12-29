@@ -57,6 +57,18 @@
   "pocketsun:venus_crystal_ore",
   "pocketsun:venus_titanium_ore",
   "pocketsun:venus_iron_ore",
-  "pocketsun:glazed_basalt"
+  "pocketsun:glazed_basalt",
+  "pocketsun:mercury_rock",
+  "pocketsun:mercury_regolith",
+  "pocketsun:mercury_basalt",
+  "pocketsun:hollow_stone",
+  "pocketsun:ancient_ice",
+  "pocketsun:core_iron",
+  "pocketsun:hot_core",
+  "pocketsun:magnesium_ore",
+  "pocketsun:chromium_ore",
+  "pocketsun:graphite_ore",
+  "pocketsun:mercury_diamond_ore",
+  "pocketsun:core_ore"
  ]
 }

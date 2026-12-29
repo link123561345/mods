@@ -107,6 +107,14 @@ final class Voyage extends Screen {
     private void venus(float k, float t) {
         if (SunShaders.beyond == null) return;
         float part, at;
+        if (from == Flight.MERCURY || to == Flight.MERCURY) {
+            // от Венеры к Меркурию и обратно: облаков на пути нет
+            boolean out = to == Flight.MERCURY;
+            float half = k < 0.46f ? k / 0.46f : (k - 0.46f) / 0.54f;
+            SunShaders.beyond.safeGetUniform("Path").set(k < 0.46f == out ? 1f : 2f, out ? half : 1 - half, terra, 0f);
+            view.draw(SunShaders.beyond, width, height, t / 20, lookX, lookY);
+            return;
+        }
         if (to == Flight.VENUS) {
             part = k < 0.26f ? 0 : k < 0.68f ? 1 : 4;
             at = k < 0.26f ? k / 0.26f : k < 0.68f ? (k - 0.26f) / 0.42f : dive(k);
@@ -129,7 +137,7 @@ final class Voyage extends Screen {
         float t = age + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), k = Math.min(1, t / way);
         g.fill(0, 0, width, height, 0xFF000000);
         g.flush();
-        boolean far = from == Flight.VENUS || to == Flight.VENUS;
+        boolean near = from == Flight.MERCURY || to == Flight.MERCURY, far = near || from == Flight.VENUS || to == Flight.VENUS;
         if (far) venus(k, t);
         else if (SunShaders.voyage != null) {
             // x - откуда, y - куда, z - какая доля пути пройдена, w - насколько Марс ожил
@@ -137,7 +145,7 @@ final class Voyage extends Screen {
             view.draw(SunShaders.voyage, width, height, t / 20, lookX, lookY);
         }
         // сама ракета, собранная из блоков, проплывает перед планетой; в облаках её трясёт
-        float shake = far ? dive(k) : 0;
+        float shake = far && !near ? dive(k) : 0;
         var pose = g.pose();
         pose.pushPose();
         float s = height / 62f;
@@ -158,7 +166,7 @@ final class Voyage extends Screen {
         dev.holyalt.pocketsun.client.Glass.name(g, width, height * 7 / 10, name.getString(), Component.translatable("pocketsun.flight.way").getString(), t / 20 - 2, (way - t) / 20 - 0.5f);
         pose.popPose();
         float dark = Math.max(1 - t / 14, (t - way + 12) / 12);
-        if (far) for (float cut : to == Flight.VENUS ? new float[]{0.26f, 0.68f} : new float[]{0.30f, 0.62f}) dark = Math.max(dark, 1 - Math.abs(k - cut) * way / 9);
+        if (far) for (float cut : near ? new float[]{0.46f} : to == Flight.VENUS ? new float[]{0.26f, 0.68f} : new float[]{0.30f, 0.62f}) dark = Math.max(dark, 1 - Math.abs(k - cut) * way / 9);
         if (dark > 0.02f) {
             pose.pushPose();
             pose.translate(0, 0, 900);

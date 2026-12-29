@@ -292,19 +292,19 @@ public final class Venus {
     /** Вырастить здесь нельзя ничего, даже под куполом. */
     @SubscribeEvent
     public static void grow(CropGrowEvent.Pre event) {
-        if (event.getLevel() instanceof Level level && here(level)) event.setResult(CropGrowEvent.Pre.Result.DO_NOT_GROW);
+        if (event.getLevel() instanceof Level level && (here(level) || Mercury.here(level))) event.setResult(CropGrowEvent.Pre.Result.DO_NOT_GROW);
     }
 
     @SubscribeEvent
     public static void tree(BlockGrowFeatureEvent event) {
-        if (event.getLevel() instanceof Level level && here(level)) event.setCanceled(true);
+        if (event.getLevel() instanceof Level level && (here(level) || Mercury.here(level))) event.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void meal(BonemealEvent event) {
-        if (!here(event.getLevel())) return;
+        if (!here(event.getLevel()) && !Mercury.here(event.getLevel())) return;
         event.setCanceled(true);
-        if (event.getPlayer() != null && !event.getLevel().isClientSide) event.getPlayer().displayClientMessage(Component.translatable("pocketsun.venus.barren"), true);
+        if (event.getPlayer() != null && !event.getLevel().isClientSide) event.getPlayer().displayClientMessage(Component.translatable(here(event.getLevel()) ? "pocketsun.venus.barren" : "pocketsun.mercury.barren"), true);
     }
 
     // ------------------------------------------------------------------ погода
@@ -379,6 +379,7 @@ public final class Venus {
 
     /** Для команды: событие начнётся через столько секунд, а метеостанция успеет о нём сказать. */
     public static boolean later(ServerLevel level, String name, int seconds) {
+        if (Mercury.here(level)) return Mercury.set(level, name, seconds);
         int kind = java.util.List.of(NAMES).indexOf(name);
         if (!here(level) || kind <= 0) return false;
         MarsData data = MarsData.get(level.getServer());
@@ -453,11 +454,12 @@ public final class Venus {
 
     /** Какая погода бывает в этом мире: подсказки для команды. */
     public static java.util.List<String> kinds(ServerLevel level) {
-        return here(level) ? java.util.List.of(NAMES) : Weather.NAMES;
+        return here(level) ? java.util.List.of(NAMES) : Mercury.here(level) ? Mercury.NAMES : Weather.NAMES;
     }
 
     /** Погода по команде: на Венере своя, в остальных мирах марсианская. */
     public static boolean set(ServerLevel level, String name) {
+        if (Mercury.here(level)) return Mercury.set(level, name, 0);
         if (!here(level)) return Weather.set(level.getServer(), name);
         int kind = java.util.List.of(NAMES).indexOf(name);
         if (kind < 0) return false;

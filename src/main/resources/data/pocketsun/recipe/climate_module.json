@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PTP",
+  "CFC",
+  "PRP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:refractory_plate"
+  },
+  "T": {
+   "item": "pocketsun:thermo_plate"
+  },
+  "C": {
+   "item": "pocketsun:coolant_cell"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "R": {
+   "item": "pocketsun:refractory_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:climate_module",
+  "count": 1
+ }
+}

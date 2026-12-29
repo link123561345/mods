@@ -46,15 +46,20 @@ public final class Rocket {
             List.of(need(Mars.REFRACTORY_PLATE, 24), need(Mars.FIN_3, 4), need(Mars.NOSE_3, 1)),
             List.of(need(Mars.CANISTER, 16), new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 32), need(Mars.FILTER_3, 4)),
             List.of(need(Mars.ENGINE_3, 2), need(Mars.TANK_3, 2), need(Mars.EMBER_ROD, 8)),
-            List.of(need(Mars.CORE_3, 1), need(Mars.BISMUTH_BLOCK, 4), need(Mars.REFRACTORY_PLATING, 16)));
+            List.of(need(Mars.CORE_3, 1), need(Mars.BISMUTH_BLOCK, 4), need(Mars.REFRACTORY_PLATING, 16)),
+            // четвёртый уровень: солнечная сталь и звёздный сплав с Меркурия
+            List.of(need(Mars.SOLAR_PLATE, 24), need(Mars.FIN_4, 4), need(Mars.NOSE_4, 1)),
+            List.of(need(Mars.CANISTER, 16), new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 32), need(Mars.FILTER_4, 4)),
+            List.of(need(Mars.ENGINE_4, 2), need(Mars.TANK_4, 2), need(Mars.MAGNESIUM_ROD, 8)),
+            List.of(need(Mars.CORE_4, 1), need(Mars.STELLAR, 4), need(Mars.SOLAR_PLATING, 16)));
     /** Сколько этапов занимает ракета первого уровня. */
     public static final int FIRST = 4;
     /** С какого этапа ракета второго и третьего уровня готова. */
-    public static final int SECOND = 8, THIRD = 12;
+    public static final int SECOND = 8, THIRD = 12, FOURTH = 16;
 
     /** Уровень готовой ракеты: недоделанное улучшение летать не мешает. */
     public static int tier(int stage) {
-        return stage >= THIRD ? 3 : stage >= SECOND ? 2 : 1;
+        return stage >= FOURTH ? 4 : stage >= THIRD ? 3 : stage >= SECOND ? 2 : 1;
     }
 
     /** Первый этап того уровня, который сейчас собирают (или последнего готового). */
@@ -209,6 +214,7 @@ public final class Rocket {
 
     /** Третий уровень: на том же корпусе тёмный сплав, раскалённые кристаллы, четыре ускорителя по углам и высокие стабилизаторы. */
     private static BlockState third(int stage, int x, int h, int z, boolean landed) {
+        if (stage > THIRD) return fourth(stage, x, h, z, landed);
         BlockState was = part(SECOND, x, h, z, landed), ember = Mars.EMBER_BLOCK.get().defaultBlockState(), block = Mars.REFRACTORY_BLOCK.get().defaultBlockState();
         double d = Math.sqrt(x * x + z * z);
         if (stage > 10 && Math.abs(x) == 3 && Math.abs(z) == 3 && h < 12) return h == 0 ? Mars.BASALT.get().defaultBlockState() : h == 1 || h == 11 ? ember : h % 5 == 0 ? Mars.HEAT_TILES.get().defaultBlockState() : Mars.TUNGSTEN_BLOCK.get().defaultBlockState();
@@ -219,6 +225,21 @@ public final class Rocket {
         if (was.is(Mars.CRYSTAL_BLOCK.get())) return stage > 9 ? ember : was;
         if (was.is(Mars.PHOBOSITE_BLOCK.get())) return block;
         return was.is(Mars.PHOBOSITE_PLATING.get()) ? Mars.REFRACTORY_PLATING.get().defaultBlockState() : was;
+    }
+
+    /** Четвёртый уровень: светлая солнечная сталь, золотые пояса, ускорители во всю высоту и кольцо стёкол под носом. */
+    private static BlockState fourth(int stage, int x, int h, int z, boolean landed) {
+        BlockState was = part(THIRD, x, h, z, landed), plate = Mars.SOLAR_PLATING.get().defaultBlockState(), star = Mars.STELLAR_BLOCK.get().defaultBlockState();
+        double d = Math.sqrt(x * x + z * z);
+        if (stage > 14 && Math.abs(x) == 3 && Math.abs(z) == 3 && h < 15) return h == 0 ? Mars.HEAT_TILES.get().defaultBlockState() : h == 1 || h == 14 || h == 8 ? star : plate;
+        if (stage > 14 && h < 5 && h > 0 && Math.abs(x) == 4 && Math.abs(z) == 4) return h == 4 ? star : Mars.SOLAR_BLOCK.get().defaultBlockState();
+        if (was == null || was.isAir()) return was;
+        if (h < 11 && d > 3.5) return h == 10 || h == 6 && d > 4.2 ? star : Mars.SOLAR_BLOCK.get().defaultBlockState();
+        if (h >= 17) return stage < 16 ? was : h == 18 ? Mars.DIAMOND_GLASS.get().defaultBlockState() : h == 17 || h > 21 ? star : plate;
+        if (was.is(Mars.EMBER_BLOCK.get())) return stage > 13 ? star : was;
+        if (was.is(Mars.HULL_GLASS.get())) return stage > 13 ? Mars.DIAMOND_GLASS.get().defaultBlockState() : was;
+        if (was.is(Mars.REFRACTORY_BLOCK.get())) return Mars.SOLAR_BLOCK.get().defaultBlockState();
+        return was.is(Mars.REFRACTORY_PLATING.get()) ? h % 4 == 0 ? Mars.SOLAR_PANEL_BLOCK.get().defaultBlockState() : plate : was;
     }
 
     /** Длина сцены сборки до последней детали. */
@@ -233,11 +254,11 @@ public final class Rocket {
         for (ServerPlayer other : level.players()) {
             MarsEvents.award(other, "hull");
             if (data.stage == FIRST) MarsEvents.award(other, "ready");
-            if (data.stage == SECOND || data.stage == THIRD) {
+            if (data.stage >= SECOND && data.stage % FIRST == 0) {
                 // вся ракета улучшена: финал главы
                 MarsEvents.award(other, "rocket" + tier(data.stage));
                 other.addTag("pocketsun_beyond");
-                if (data.stage == THIRD) other.addTag("pocketsun_beyond3");
+                if (data.stage > SECOND) other.addTag("pocketsun_beyond" + tier(data.stage));
                 // стол закрываем сами: рассказ о Венере и Меркурии начинается сразу
                 if (other.containerMenu != other.inventoryMenu) other.closeContainer();
                 net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(other, new MarsNetwork.Cut(9, Flight.base(data), tier(data.stage), ""));

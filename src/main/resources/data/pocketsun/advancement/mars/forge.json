@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:solar_forge"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.forge"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.forge.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:solar_forge"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/mercury"
+}

@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "pocketsun:block/core_iron",
+    "y": 0
+   },
+   {
+    "model": "pocketsun:block/core_iron",
+    "y": 90
+   },
+   {
+    "model": "pocketsun:block/core_iron",
+    "y": 180
+   },
+   {
+    "model": "pocketsun:block/core_iron",
+    "y": 270
+   }
+  ]
+ }
+}

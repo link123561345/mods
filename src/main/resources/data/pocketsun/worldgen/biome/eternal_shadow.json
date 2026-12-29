@@ -1,0 +1,45 @@
+{
+ "has_precipitation": false,
+ "temperature": 0.8,
+ "downfall": 0.0,
+ "effects": {
+  "fog_color": 0,
+  "sky_color": 0,
+  "water_color": 4161480,
+  "water_fog_color": 797776,
+  "music": {
+   "sound": {
+    "sound_id": "pocketsun:music_mercury"
+   },
+   "min_delay": 1800,
+   "max_delay": 5000,
+   "replace_current_music": true
+  }
+ },
+ "spawners": {},
+ "spawn_costs": {},
+ "carvers": {},
+ "features": [
+  [],
+  [],
+  [
+   "pocketsun:mercury_boulder"
+  ],
+  [],
+  [],
+  [],
+  [
+   "pocketsun:ore_magnesium",
+   "pocketsun:ore_chromium",
+   "pocketsun:ore_graphite",
+   "pocketsun:ore_mercury_diamond",
+   "pocketsun:ore_core"
+  ],
+  [
+   "pocketsun:mercury_carve"
+  ],
+  [],
+  [],
+  []
+ ]
+}

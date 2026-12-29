@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GGG",
+  "CMC",
+  " C "
+ ],
+ "key": {
+  "G": {
+   "item": "minecraft:glass_pane"
+  },
+  "C": {
+   "item": "pocketsun:chromium_ingot"
+  },
+  "M": {
+   "item": "pocketsun:magnesium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:heliostat",
+  "count": 2
+ }
+}

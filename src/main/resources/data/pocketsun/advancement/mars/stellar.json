@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:stellar_alloy"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.stellar"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.stellar.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:stellar_alloy"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/solar_steel"
+}

@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " P ",
+  "PGP",
+  "PSP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:solar_steel_plate"
+  },
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  },
+  "S": {
+   "item": "pocketsun:stellar_alloy"
+  }
+ },
+ "result": {
+  "id": "pocketsun:stellar_nose_cone",
+  "count": 1
+ }
+}

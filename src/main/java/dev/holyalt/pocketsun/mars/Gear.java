@@ -13,7 +13,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
@@ -31,6 +32,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -42,12 +44,28 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /** Инструменты и мечи третьего уровня: из тугоплавкого сплава, рения и висмута. */
 @EventBusSubscriber(modid = "pocketsun")
 public final class Gear {
-    private static final Tier HOT = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 4600, 13, 6, 16, () -> Ingredient.of(Mars.REFRACTORY.get()));
-    private static final Tier SHARP = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2600, 10, 4, 24, () -> Ingredient.of(Mars.BISMUTH.get()));
-    private static final Tier HEAVY = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 6400, 8, 5, 10, () -> Ingredient.of(Mars.RHENIUM.get()));
+    private static final Tier HOT = new SimpleTier(wrong(4), 4600, 13, 6, 16, () -> Ingredient.of(Mars.REFRACTORY.get()));
+    private static final Tier SOLAR = new SimpleTier(wrong(5), 6800, 15, 7.5f, 20, () -> Ingredient.of(Mars.SOLAR_STEEL.get()));
+    private static final Tier SHARP = new SimpleTier(wrong(3), 2600, 10, 4, 24, () -> Ingredient.of(Mars.BISMUTH.get()));
+    private static final Tier HEAVY = new SimpleTier(wrong(4), 6400, 8, 5, 10, () -> Ingredient.of(Mars.RHENIUM.get()));
     /** Грань, по которой игрок бьёт: по ней ложится квадрат молота. */
     private static final Map<Player, Direction> FACES = new WeakHashMap<>();
     private static boolean busy;
+
+    /** Что инструменту этого уровня ещё не по зубам: титан, фобосит, вольфрам, тугоплавкий сплав, солнечная сталь. */
+    static TagKey<Block> wrong(int level) {
+        return TagKey.create(Registries.BLOCK, Mars.id("incorrect_for_tier_" + level));
+    }
+
+    /** Набор, которым на кузнечном столе улучшают инструмент прошлого уровня: чары остаются. */
+    private static void upgrade(DeferredRegister.Items items, String name) {
+        items.register(name + "_upgrade", () -> new Item(new Item.Properties().stacksTo(16)) {
+            @Override
+            public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+                tip(stack, lines);
+            }
+        });
+    }
 
     private static Item.Properties hot() {
         return new Item.Properties().fireResistant().rarity(Rarity.RARE);
@@ -67,6 +85,11 @@ public final class Gear {
         items.register("refractory_axe", () -> new AxeItem(HOT, hot().attributes(AxeItem.createAttributes(HOT, 5, -3))));
         items.register("refractory_shovel", () -> new ShovelItem(HOT, hot().attributes(ShovelItem.createAttributes(HOT, 1.5f, -3))));
         items.register("refractory_sword", () -> new Blade(HOT, hot().attributes(SwordItem.createAttributes(HOT, 3, -2.4f)), true));
+        items.register("solar_pickaxe", () -> new Vein(hot().rarity(Rarity.EPIC).attributes(PickaxeItem.createAttributes(SOLAR, 1, -2.8f))));
+        items.register("solar_axe", () -> new AxeItem(SOLAR, hot().rarity(Rarity.EPIC).attributes(AxeItem.createAttributes(SOLAR, 5, -3))));
+        items.register("solar_shovel", () -> new ShovelItem(SOLAR, hot().rarity(Rarity.EPIC).attributes(ShovelItem.createAttributes(SOLAR, 1.5f, -3))));
+        items.register("solar_sword", () -> new Blade(SOLAR, hot().rarity(Rarity.EPIC).attributes(SwordItem.createAttributes(SOLAR, 3, -2.2f)), true));
+        for (String name : List.of("phobosite", "tungsten", "refractory", "solar")) upgrade(items, name);
         items.register("bismuth_sabre", () -> new Blade(SHARP, hot().attributes(SwordItem.createAttributes(SHARP, 2, -1.7f)), false));
         items.register("rhenium_hammer", () -> new Hammer(hot().attributes(PickaxeItem.createAttributes(HEAVY, 5, -3.2f))));
     }
@@ -74,7 +97,7 @@ public final class Gear {
     /** Кирка плавит руду на месте; если красться, добыча остаётся сырой. */
     @SubscribeEvent
     public static void smelt(BlockDropsEvent event) {
-        if (!(event.getBreaker() instanceof Player player) || player.isShiftKeyDown() || !BuiltInRegistries.ITEM.getKey(event.getTool().getItem()).equals(Mars.id("refractory_pickaxe"))) return;
+        if (!(event.getBreaker() instanceof Player player) || player.isShiftKeyDown() || !List.of(Mars.id("refractory_pickaxe"), Mars.id("solar_pickaxe")).contains(BuiltInRegistries.ITEM.getKey(event.getTool().getItem()))) return;
         ServerLevel level = event.getLevel();
         boolean any = false;
         for (ItemEntity drop : event.getDrops()) {
@@ -129,6 +152,41 @@ public final class Gear {
                 from = next;
             }
             if (from != target) level.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1, 1.6f);
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+            tip(stack, lines);
+        }
+    }
+
+    /** Кирка из солнечной стали выбирает всю жилу, до двенадцати блоков. Если красться, ломает один. */
+    static class Vein extends PickaxeItem {
+        Vein(Properties properties) {
+            super(SOLAR, properties);
+        }
+
+        @Override
+        public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity miner) {
+            boolean done = super.mineBlock(stack, level, state, pos, miner);
+            if (busy || !(miner instanceof ServerPlayer player) || player.isShiftKeyDown() || !state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES)) return done;
+            busy = true;
+            try {
+                java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>(List.of(pos.immutable()));
+                for (int left = 11; left > 0 && !queue.isEmpty(); ) {
+                    BlockPos from = queue.poll();
+                    for (BlockPos at : BlockPos.betweenClosed(from.offset(-1, -1, -1), from.offset(1, 1, 1))) {
+                        if (left <= 0 || stack.isEmpty() || !level.getBlockState(at).is(state.getBlock())) continue;
+                        BlockPos next = at.immutable();
+                        if (!player.gameMode.destroyBlock(next)) continue;
+                        queue.add(next);
+                        left--;
+                    }
+                }
+            } finally {
+                busy = false;
+            }
+            return done;
         }
 
         @Override

@@ -33,7 +33,7 @@ public class JeiCompat implements IModPlugin {
     private static final RecipeType<Work> PRESSING = RecipeType.create("pocketsun", "pressing", Work.class);
     private static final RecipeType<Work> REFINING = RecipeType.create("pocketsun", "refining", Work.class);
 
-    private static final RecipeType<Work> PACKING = RecipeType.create("pocketsun", "packing", Work.class);
+    private static final RecipeType<Work> PACKING = RecipeType.create("pocketsun", "packing", Work.class), MELTING = RecipeType.create("pocketsun", "melting", Work.class);
     private static final RecipeType<Work> SABATIER = RecipeType.create("pocketsun", "sabatier", Work.class);
 
     private static final RecipeType<Work> ACID = RecipeType.create("pocketsun", "acid", Work.class);
@@ -47,15 +47,16 @@ public class JeiCompat implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
-        registration.addRecipeCategories(new Category(PRESSING, Mars.COMPRESSOR.get(), gui), new Category(REFINING, Mars.REFINERY.get(), gui), new Category(SABATIER, Mars.SABATIER.get(), gui), new Category(PACKING, Mars.PACKER.get(), gui), new Category(ACID, Mars.ACID_COLLECTOR.get(), gui), new Category(ASSEMBLY, Mars.ASSEMBLY_TABLE.get(), gui));
+        registration.addRecipeCategories(new Category(PRESSING, Mars.COMPRESSOR.get(), gui), new Category(REFINING, Mars.REFINERY.get(), gui), new Category(SABATIER, Mars.SABATIER.get(), gui), new Category(PACKING, Mars.PACKER.get(), gui), new Category(MELTING, Mars.SOLAR_FORGE.get(), gui), new Category(ACID, Mars.ACID_COLLECTOR.get(), gui), new Category(ASSEMBLY, Mars.ASSEMBLY_TABLE.get(), gui));
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        registration.addRecipes(PRESSING, List.of(new ItemStack(Mars.INGOT.get()), new ItemStack(Items.IRON_INGOT), new ItemStack(Items.COPPER_INGOT), new ItemStack(Mars.PHOBOSITE.get()), new ItemStack(Mars.TUNGSTEN.get()), new ItemStack(Mars.REFRACTORY.get())).stream()
+        registration.addRecipes(PRESSING, List.of(new ItemStack(Mars.INGOT.get()), new ItemStack(Items.IRON_INGOT), new ItemStack(Items.COPPER_INGOT), new ItemStack(Mars.PHOBOSITE.get()), new ItemStack(Mars.TUNGSTEN.get()), new ItemStack(Mars.REFRACTORY.get()), new ItemStack(Mars.SOLAR_STEEL.get())).stream()
                 .map(in -> new Work(List.of(in), Machine.pressed(in), 80, 20)).toList());
+        registration.addRecipes(MELTING, Machine.MELTS.stream().map(m -> new Work(List.of(new ItemStack(m.a().get()), new ItemStack(m.b().get())), new ItemStack(m.out().get()), 160, 0)).toList());
         registration.addRecipes(REFINING, List.of(new Work(List.of(new ItemStack(Mars.HELIUM_CRYSTAL.get()), new ItemStack(Mars.SULFUR_DUST.get(), 2)), new ItemStack(Mars.FUEL_CELL.get()), 160, 40)));
-        registration.addRecipes(PACKING, List.of(new Work(List.of(new ItemStack(Mars.DEIMOS_CRYSTAL.get(), 4), new ItemStack(Mars.EMPTY_ROD.get())), new ItemStack(Mars.CRYSTAL_ROD.get()), 240, 120), new Work(List.of(new ItemStack(Mars.VENUS_CRYSTAL.get(), 4), new ItemStack(Mars.EMPTY_ROD.get())), new ItemStack(Mars.EMBER_ROD.get()), 240, 120)));
+        registration.addRecipes(PACKING, List.of(new Work(List.of(new ItemStack(Mars.DEIMOS_CRYSTAL.get(), 4), new ItemStack(Mars.EMPTY_ROD.get())), new ItemStack(Mars.CRYSTAL_ROD.get()), 240, 120), new Work(List.of(new ItemStack(Mars.VENUS_CRYSTAL.get(), 4), new ItemStack(Mars.EMPTY_ROD.get())), new ItemStack(Mars.EMBER_ROD.get()), 240, 120), new Work(List.of(new ItemStack(Mars.MAGNESIUM.get(), 4), new ItemStack(Mars.EMPTY_ROD.get())), new ItemStack(Mars.MAGNESIUM_ROD.get()), 240, 120)));
         registration.addRecipes(SABATIER, List.of(new Work(List.of(new ItemStack(Mars.ICE.get()), new ItemStack(Mars.NICKEL.get())), new ItemStack(Mars.METHANE_CELL.get()), 200, 90)));
         registration.addRecipes(ACID, List.of(new Work(List.of(new ItemStack(Items.GLASS_BOTTLE)), new ItemStack(Mars.ACID_FLASK.get()), 360, 30)));
         registration.addRecipes(ASSEMBLY, java.util.Arrays.stream(dev.holyalt.pocketsun.mars.Rover.Kind.values()).map(kind -> new Work(kind.parts().stream().map(part -> part.icon().get().copyWithCount(part.count())).toList(),
@@ -84,6 +85,7 @@ public class JeiCompat implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(Mars.REFINERY.get()), REFINING);
         registration.addRecipeCatalyst(new ItemStack(Mars.SABATIER.get()), SABATIER);
         registration.addRecipeCatalyst(new ItemStack(Mars.PACKER.get()), PACKING);
+        registration.addRecipeCatalyst(new ItemStack(Mars.SOLAR_FORGE.get()), MELTING);
         registration.addRecipeCatalyst(new ItemStack(Mars.ACID_COLLECTOR.get()), ACID);
         registration.addRecipeCatalyst(new ItemStack(Mars.ASSEMBLY_TABLE.get()), ASSEMBLY);
     }

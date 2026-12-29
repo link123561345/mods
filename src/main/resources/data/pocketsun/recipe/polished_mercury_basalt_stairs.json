@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "#  ",
+  "## ",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:polished_mercury_basalt"
+  }
+ },
+ "result": {
+  "id": "pocketsun:polished_mercury_basalt_stairs",
+  "count": 4
+ }
+}

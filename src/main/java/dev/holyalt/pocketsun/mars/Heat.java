@@ -22,6 +22,7 @@ public final class Heat {
 
     static void clear() {
         COOLERS.clear();
+        CLIMATE.clear();
     }
 
     static void cool(Level level, BlockPos pos) {
@@ -38,9 +39,27 @@ public final class Heat {
         return false;
     }
 
+    private static final Map<ResourceKey<Level>, Map<BlockPos, Long>> CLIMATE = new HashMap<>();
+    /** На сколько блоков хватает климат-модуля. */
+    public static final int COMFORT = 12;
+
+    static void comfort(Level level, BlockPos pos) {
+        CLIMATE.computeIfAbsent(level.dimension(), key -> new HashMap<>()).put(pos.immutable(), level.getGameTime() + 5);
+    }
+
+    static boolean conditioned(Level level, BlockPos pos) {
+        Map<BlockPos, Long> near = CLIMATE.get(level.dimension());
+        if (near == null) return false;
+        long now = level.getGameTime();
+        near.values().removeIf(until -> until < now);
+        for (BlockPos at : near.keySet()) if (at.closerThan(pos, COMFORT + 0.6)) return true;
+        return false;
+    }
+
     /** Температура мира в этом месте, в градусах. */
     static int ambient(ServerLevel level, BlockPos pos) {
         if (Venus.here(level)) return Venus.celsius(pos.getY());
+        if (Mercury.here(level)) return Mercury.celsius(level, pos);
         if (level.dimension() == Mars.LEVEL) return Math.round(-60 + 0.75f * MarsData.get(level.getServer()).warmth);
         if (Space.moon(level)) return -110;
         return level.dimensionType().ultraWarm() ? 480 : 15;
@@ -57,6 +76,7 @@ public final class Heat {
         if (state.is(Mars.COOLER.get()) && state.getValue(Machine.LIT)) return -80;
         if (state.is(Blocks.BLUE_ICE)) return -60;
         if (state.is(Mars.ICE.get()) || state.is(BlockTags.ICE)) return -40;
+        if (state.is(Mars.ANCIENT_ICE.get())) return -180;
         if (state.is(BlockTags.SNOW)) return -10;
         if (state.getFluidState().is(FluidTags.WATER)) return 15;
         return ambient(level, pos);

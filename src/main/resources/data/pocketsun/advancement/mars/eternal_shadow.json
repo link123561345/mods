@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:ancient_ice"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.eternal_shadow"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.eternal_shadow.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/mercury"
+}

@@ -14,9 +14,9 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 /** Небесные тела, куда летает ракета, и рельеф спутников. */
 public final class Space {
     public static final ResourceKey<Level> PHOBOS = key("phobos"), DEIMOS = key("deimos"), VENUS = key("venus"), MERCURY = key("mercury");
-    /** Места посадки по номерам. Меркурий ждёт ракеты третьего уровня. */
-    public static final List<ResourceKey<Level>> PLACES = List.of(Mars.LEVEL, PHOBOS, DEIMOS, VENUS);
-    public static final List<String> NAMES = List.of("mars", "phobos", "deimos", "venus");
+    /** Места посадки по номерам. */
+    public static final List<ResourceKey<Level>> PLACES = List.of(Mars.LEVEL, PHOBOS, DEIMOS, VENUS, MERCURY);
+    public static final List<String> NAMES = List.of("mars", "phobos", "deimos", "venus", "mercury");
 
     private static ResourceKey<Level> key(String name) {
         return ResourceKey.create(Registries.DIMENSION, Mars.id(name));
@@ -34,7 +34,7 @@ public final class Space {
 
     /** Любое место, откуда домой, на Марс, можно попасть только ракетой. */
     public static boolean away(Level level) {
-        return moon(level) || level.dimension() == VENUS;
+        return moon(level) || level.dimension() == VENUS || level.dimension() == MERCURY;
     }
 
     /** На сколько слабее земного притяжение. Настоящее на спутниках почти нулевое, но тогда ходить было бы нельзя. */

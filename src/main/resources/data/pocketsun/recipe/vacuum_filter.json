@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " G ",
+  "MIM",
+  " P "
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:graphite"
+  },
+  "M": {
+   "item": "pocketsun:magnesium_ingot"
+  },
+  "I": {
+   "item": "pocketsun:ancient_ice"
+  },
+  "P": {
+   "item": "pocketsun:solar_steel_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:vacuum_filter",
+  "count": 2
+ }
+}

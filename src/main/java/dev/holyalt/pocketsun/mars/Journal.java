@@ -36,13 +36,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 @EventBusSubscriber(modid = "pocketsun")
 public final class Journal {
     /** Разделы и что в них бывает. */
-    public static final List<String> TABS = List.of("mars", "under", "moons", "venus", "sky");
+    public static final List<String> TABS = List.of("mars", "under", "moons", "venus", "mercury", "sky");
     public static final List<List<String>> PLACES = List.of(
             List.of("landing", "home", "rust_plains", "dune_sea", "valles_canyon", "tharsis_highlands", "olympus_plateau", "table_mountains", "salt_flats", "polar_cap", "rift", "village"),
             List.of("frozen_caves", "lichen_caves", "aurorite_caves", "ancient_base", "mine", "sun_temple", "ark", "catacombs", "observatory", "frost_crypt", "citadel"),
             List.of("phobos_plains", "deimos_plains"),
             List.of("lava_plains", "volcanic_domes", "folded_plateau", "deep_chasm", "metal_peaks", "crater", "lava_tube"),
-            List.of("dust_storm", "discharge", "meteor_shower", "aurora", "dry_snow", "ice_fog", "quake", "acid_rain", "thunder", "gale", "eruption"));
+            List.of("crater_plains", "caloris_basin", "fault_scarps", "bright_hollows", "eternal_shadow", "core_well", "iron_core"),
+            List.of("dust_storm", "discharge", "meteor_shower", "aurora", "dry_snow", "ice_fog", "quake", "acid_rain", "thunder", "gale", "eruption", "solar_flare"));
     public static final List<String> RECORDS = List.of("days", "walk", "drive", "flights", "fly", "cargo", "outside", "ores", "high", "low", "hot", "cold", "storms", "quakes", "deaths");
     private static final List<String> RUINS = List.of("ancient_base", "mine", "sun_temple", "ark", "catacombs", "observatory", "frost_crypt", "citadel");
     private static final List<String> MARS_SKY = List.of("dry_snow", "ice_fog", "aurora", "meteor_shower", "discharge"), VENUS_SKY = List.of("acid_rain", "thunder", "gale", "eruption");
@@ -127,7 +128,7 @@ public final class Journal {
         trace.outside = air ? 0 : trace.outside + 1;
         best(num, "outside", trace.outside, true);
         List<String> here = here(player, data);
-        boolean storm = here.contains("dust_storm") || here.contains("thunder") || here.contains("gale") || here.contains("acid_rain") || here.contains("eruption"), quake = here.contains("quake");
+        boolean storm = here.contains("dust_storm") || here.contains("thunder") || here.contains("gale") || here.contains("acid_rain") || here.contains("eruption") || here.contains("solar_flare"), quake = here.contains("quake");
         if (storm && !trace.storm) count(player, "storms", 1);
         if (quake && !trace.quake) count(player, "quakes", 1);
         trace.storm = storm;
@@ -160,6 +161,12 @@ public final class Journal {
             if (cone != null && Math.hypot(pos.getX() - cone[0], pos.getZ() - cone[1]) < 42 && pos.getY() > cone[3] - 24) found.add("crater");
             int kind = data.venusWeather - Venus.CALM - 1;
             if (sky && kind >= 0 && kind < VENUS_SKY.size()) found.add(VENUS_SKY.get(kind));
+        }
+        if (Mercury.here(level)) {
+            if (pos.getY() < MercuryShape.CORE - 2) found.add("iron_core");
+            double[] well = MercuryShape.nearest(Mercury.field(level), pos.getX(), pos.getZ(), 14);
+            if (well != null && pos.getY() < 90) found.add("core_well");
+            if (sky && data.mercuryWeather == Mercury.FLARE) found.add("solar_flare");
         }
         if (Oxygen.sealed(level, BlockPos.containing(player.getEyePosition())) && !found.contains("ancient_base")) found.add("home");
         return found;
@@ -195,7 +202,7 @@ public final class Journal {
             tag.put("flights", list);
             count(player, "flights", 1);
             // миллионы километров: до спутников рукой подать, до Венеры в тысячи раз дальше
-            count(player, "fly", from == Flight.VENUS || to == Flight.VENUS ? 119.7 : from == 2 || to == 2 ? 0.0235 : 0.0094);
+            count(player, "fly", from == Flight.MERCURY || to == Flight.MERCURY ? 50.3 : from == Flight.VENUS || to == Flight.VENUS ? 119.7 : from == 2 || to == 2 ? 0.0235 : 0.0094);
         }
     }
 

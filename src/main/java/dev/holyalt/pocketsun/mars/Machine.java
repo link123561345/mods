@@ -53,7 +53,11 @@ public class Machine extends BaseEntityBlock {
     public enum Kind {
         SOLAR(20000), COMBUSTION(20000), COMPRESSOR(12000), OXYGEN(12000), REFINERY(20000), BATTERY(400000), LAMP(8000), DRILL(40000), SABATIER(24000), PACKER(40000),
         /** Ветряк, термоэлемент, охладитель и сборщик кислоты появляются на Венере, но работают не только там. */
-        WIND(20000), THERMO(20000), COOLER(24000), ACID(24000);
+        WIND(20000), THERMO(20000), COOLER(24000), ACID(24000),
+        /** Солнечная кузница: вместо заряда у неё жар в градусах. */
+        FORGE(3500),
+        /** Климат-модуль: греет или студит подземную комнату на Меркурии. */
+        CLIMATE(40000);
 
         public final int capacity;
 
@@ -212,6 +216,14 @@ public class Machine extends BaseEntityBlock {
         }
     }
 
+    /** Что плавит солнечная кузница: два предмета, результат и нужный жар. */
+    public record Melt(java.util.function.Supplier<? extends net.minecraft.world.level.ItemLike> a, java.util.function.Supplier<? extends net.minecraft.world.level.ItemLike> b, java.util.function.Supplier<? extends net.minecraft.world.level.ItemLike> out, int heat) {
+    }
+
+    /** На сколько блоков от кузницы ставят зеркала. */
+    public static final int MIRRORS = 8;
+    public static final java.util.List<Melt> MELTS = java.util.List.of(new Melt(Mars.CHROMIUM, Mars.GRAPHITE, Mars.SOLAR_STEEL, 1400), new Melt(Mars.HULL_GLASS, () -> Items.DIAMOND, Mars.DIAMOND_GLASS, 2000), new Melt(Mars.SOLAR_STEEL, Mars.RAW_CORE, Mars.STELLAR, 2800));
+
     /** Пластина для слитка или пустая стопка. */
     public static ItemStack pressed(ItemStack in) {
         if (in.is(Mars.INGOT.get())) return new ItemStack(Mars.TITANIUM_PLATE.get());
@@ -220,11 +232,12 @@ public class Machine extends BaseEntityBlock {
         if (in.is(Mars.PHOBOSITE.get())) return new ItemStack(Mars.PHOBOSITE_PLATE.get());
         if (in.is(Mars.TUNGSTEN.get())) return new ItemStack(Mars.TUNGSTEN_PLATE.get());
         if (in.is(Mars.REFRACTORY.get())) return new ItemStack(Mars.REFRACTORY_PLATE.get());
+        if (in.is(Mars.SOLAR_STEEL.get())) return new ItemStack(Mars.SOLAR_PLATE.get());
         return ItemStack.EMPTY;
     }
 
     static int ice(ItemStack stack) {
-        if (stack.is(Mars.ICE.get().asItem()) || stack.is(Items.ICE)) return 3600;
+        if (stack.is(Mars.ICE.get().asItem()) || stack.is(Items.ICE) || stack.is(Mars.ANCIENT_ICE.get().asItem())) return 3600;
         if (stack.is(Items.PACKED_ICE)) return 32400;
         if (stack.is(Items.SNOW_BLOCK)) return 1200;
         // из серной кислоты выделяют воду, а из воды кислород: единственный местный воздух на Венере
@@ -296,7 +309,7 @@ public class Machine extends BaseEntityBlock {
                     case 2 -> kind == Kind.THERMO ? sides[1] : total;
                     case 3 -> rate;
                     case 4 -> kind == Kind.SABATIER ? tank.getFluidAmount() : cells;
-                    default -> kind == Kind.SABATIER || kind == Kind.ACID ? intake ? 1 : 0 : sealed ? 1 : 0;
+                    default -> kind == Kind.FORGE || kind == Kind.CLIMATE ? need : kind == Kind.SABATIER || kind == Kind.ACID ? intake ? 1 : 0 : sealed ? 1 : 0;
                 };
             }
 
@@ -333,9 +346,10 @@ public class Machine extends BaseEntityBlock {
                 case OXYGEN -> slot == 0 && ice(stack) > 0;
                 case REFINERY -> slot == 0 && stack.is(Mars.HELIUM_CRYSTAL.get()) || slot == 1 && stack.is(Mars.SULFUR_DUST.get());
                 case SABATIER -> slot == 0 && ice(stack) > 0 && !stack.is(Mars.ACID_FLASK.get()) || slot == 1 && stack.is(Mars.NICKEL.get());
-                case PACKER -> slot == 0 && (stack.is(Mars.DEIMOS_CRYSTAL.get()) || stack.is(Mars.VENUS_CRYSTAL.get())) || slot == 1 && stack.is(Mars.EMPTY_ROD.get());
+                case PACKER -> slot == 0 && (stack.is(Mars.DEIMOS_CRYSTAL.get()) || stack.is(Mars.VENUS_CRYSTAL.get()) || stack.is(Mars.MAGNESIUM.get())) || slot == 1 && stack.is(Mars.EMPTY_ROD.get());
                 case ACID -> slot == 0 && stack.is(Items.GLASS_BOTTLE);
-                case SOLAR, BATTERY, LAMP, DRILL, WIND, THERMO, COOLER -> false;
+                case FORGE -> slot < 2 && MELTS.stream().anyMatch(m -> stack.is((slot == 0 ? m.a : m.b).get().asItem()));
+                case SOLAR, BATTERY, LAMP, DRILL, WIND, THERMO, COOLER, CLIMATE -> false;
             };
         }
 
@@ -353,6 +367,8 @@ public class Machine extends BaseEntityBlock {
                 Static.sparks((ServerLevel) level, pos);
                 for (Player player : level.players()) if (player.blockPosition().closerThan(pos, 48)) player.displayClientMessage(Component.translatable("pocketsun.static.machine", state.getBlock().getName()), true);
             }
+            // вспышка на Солнце закорачивает всё, что стоит под открытым небом, кроме панелей и кузницы
+            if (entity.kind != Kind.BATTERY && entity.kind != Kind.SOLAR && entity.kind != Kind.FORGE && (level.getGameTime() + pos.asLong()) % 40 == 0 && Mercury.here(level) && MarsData.get(level.getServer()).mercuryWeather == Mercury.FLARE && level.canSeeSky(pos.above())) entity.jam(100);
             if (entity.jam > 0) {
                 entity.rate = 0;
                 if (--entity.jam % 25 == 0) ((ServerLevel) level).sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 5, 0.35, 0.35, 0.35, 0.1);
@@ -374,6 +390,8 @@ public class Machine extends BaseEntityBlock {
                 case THERMO -> entity.heat((ServerLevel) level, pos);
                 case COOLER -> entity.chill((ServerLevel) level, pos);
                 case ACID -> entity.condense((ServerLevel) level, pos);
+                case FORGE -> entity.melt((ServerLevel) level, pos);
+                case CLIMATE -> entity.condition((ServerLevel) level, pos);
             };
             if (entity.kind.generator() || entity.kind == Kind.BATTERY) entity.share(level, pos);
             if (level.getGameTime() % 20 == 0) level.updateNeighbourForOutputSignal(pos, state.getBlock());
@@ -563,7 +581,8 @@ public class Machine extends BaseEntityBlock {
 
         private boolean solar(ServerLevel level, BlockPos pos) {
             rate = 0;
-            if (level.canSeeSky(pos.above())) {
+            if (Mercury.here(level)) rate = level.canSeeSky(pos.above()) ? (int) Math.round((getBlockState().is(Mars.SOLAR_3.get()) ? 72 : 24) * Mercury.light(level, pos)) : 0;
+            else if (level.canSeeSky(pos.above())) {
                 boolean third = getBlockState().is(Mars.SOLAR_3.get());
                 double height = Math.cos(level.getTimeOfDay(1) * Math.PI * 2);
                 rate = (int) Math.max(0, Math.round((third ? 72 : 24) * Math.min(1, height * 1.6)));
@@ -613,6 +632,44 @@ public class Machine extends BaseEntityBlock {
             return true;
         }
 
+        /** Кузница: зеркала вокруг собирают свет в тигель. Жар зависит от их числа и высоты Солнца, энергия не нужна. */
+        private boolean melt(ServerLevel level, BlockPos pos) {
+            if (level.getGameTime() % 40 == 0) {
+                cells = 0;
+                for (BlockPos p : BlockPos.betweenClosed(pos.offset(-MIRRORS, -3, -MIRRORS), pos.offset(MIRRORS, 5, MIRRORS))) if (level.getBlockState(p).is(Mars.HELIOSTAT.get()) && level.canSeeSky(p.above())) cells++;
+            }
+            double sun = Mercury.here(level) ? Mercury.light(level, pos) : level.dimension() == Mars.LEVEL && MarsData.get(level.getServer()).storm == 0 || Space.moon(level) ? Math.max(0, Math.cos(level.getTimeOfDay(1) * Math.PI * 2)) : 0;
+            int heat = energy.getEnergyStored(), aim = (int) Math.min(kind.capacity, 20 + Math.min(16, cells) * 88 * sun);
+            energy.set(heat < aim ? Math.min(aim, heat + 5) : Math.max(aim, heat - 3));
+            Melt made = MELTS.stream().filter(m -> items.getStackInSlot(0).is(m.a.get().asItem()) && items.getStackInSlot(1).is(m.b.get().asItem())).findFirst().orElse(null);
+            need = made == null ? 0 : made.heat;
+            boolean lit = work(made != null && heat >= made.heat ? new ItemStack(made.out.get()) : ItemStack.EMPTY, 160, 0, () -> {
+                items.extractItem(0, 1, false);
+                items.extractItem(1, 1, false);
+            });
+            rate = heat;
+            if (lit && level.getGameTime() % 30 == 0) level.playSound(null, pos, SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS, 0.7f, 0.6f);
+            return lit;
+        }
+
+        /** Климат-модуль работает только в жилом слое: у поверхности и у ядра разница слишком велика. */
+        private boolean condition(ServerLevel level, BlockPos pos) {
+            if (level.getGameTime() % 20 == 0 || need == 0) {
+                boolean mercury = Mercury.here(level);
+                cells = mercury ? Mercury.depth(level, pos) : -999;
+                need = !mercury ? 4 : cells < Mercury.SHALLOW ? 2 : cells > Mercury.DEEP ? 3 : java.util.Arrays.stream(Direction.values()).anyMatch(side -> Oxygen.sealed(level, pos.relative(side))) ? 1 : 5;
+            }
+            rate = 0;
+            if (need != 1 || energy.getEnergyStored() < 40) return false;
+            energy.set(energy.getEnergyStored() - 40);
+            rate = 40;
+            Heat.comfort(level, pos);
+            return true;
+        }
+
+        /** Какой жар нужен тому, что лежит в кузнице; у климат-модуля - почему он стоит. */
+        private int need;
+
         private boolean press() {
             return work(pressed(items.getStackInSlot(0)), 80, 20, () -> items.extractItem(0, 1, false));
         }
@@ -628,7 +685,7 @@ public class Machine extends BaseEntityBlock {
         /** Четыре кристалла прессуются в один пустой стержень. */
         private boolean pack() {
             boolean ready = items.getStackInSlot(0).getCount() >= 4 && !items.getStackInSlot(1).isEmpty();
-            return work(ready ? new ItemStack(items.getStackInSlot(0).is(Mars.VENUS_CRYSTAL.get()) ? Mars.EMBER_ROD.get() : Mars.CRYSTAL_ROD.get()) : ItemStack.EMPTY, 240, 120, () -> {
+            return work(ready ? new ItemStack(items.getStackInSlot(0).is(Mars.MAGNESIUM.get()) ? Mars.MAGNESIUM_ROD.get() : items.getStackInSlot(0).is(Mars.VENUS_CRYSTAL.get()) ? Mars.EMBER_ROD.get() : Mars.CRYSTAL_ROD.get()) : ItemStack.EMPTY, 240, 120, () -> {
                 items.extractItem(0, 4, false);
                 items.extractItem(1, 1, false);
             });

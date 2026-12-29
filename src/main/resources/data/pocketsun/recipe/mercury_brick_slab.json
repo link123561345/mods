@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:mercury_bricks"
+  }
+ },
+ "result": {
+  "id": "pocketsun:mercury_brick_slab",
+  "count": 6
+ }
+}

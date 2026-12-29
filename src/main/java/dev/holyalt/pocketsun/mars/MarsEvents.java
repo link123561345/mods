@@ -89,6 +89,16 @@ public final class MarsEvents {
             if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.venusWeather == Venus.GALE, data.venusWeather, 0, Venus.celsius(player.getY()), Math.max(0, Venus.pressure(player.getY())), shield));
             return;
         }
+        if (Mercury.here(player.level())) {
+            if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, data.mercuryWeather == Mercury.FLARE, data.mercuryWeather, 0, Mercury.celsius(player.serverLevel(), BlockPos.containing(player.getEyePosition())), data.mercuryShift, shield));
+            // у ядра и в полярной тени открываются достижения
+            if (player.tickCount % 40 == 0 && player.isAlive() && !player.isSpectator()) {
+                if (Mercury.equipped(player.level(), BlockPos.containing(player.getEyePosition()))) award(player, "climate");
+                if (player.getY() < MercuryShape.CORE - 4) award(player, "core");
+                if (player.level().getBiome(player.blockPosition()).is(Mercury.SHADOW)) award(player, "eternal_shadow");
+            }
+            return;
+        }
         Static.player(player, mars && data.storm > 0, safe && !(player.getVehicle() instanceof Rover));
         if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, mars && data.storm > 0, mars ? data.weather : 0, player.getData(Mars.CHARGE.get()), Math.round(data.terra * 10), data.aim > 0 ? data.mirrors : 0, shield));
     }

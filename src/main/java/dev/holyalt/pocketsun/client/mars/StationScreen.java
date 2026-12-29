@@ -55,7 +55,7 @@ public class StationScreen extends Screen implements MarsScreens.Smooth {
     }
 
     private static Component kind(boolean venus, int code) {
-        return Component.translatable("pocketsun.station.kind." + (venus ? Venus.NAMES[Math.max(0, Math.min(4, code - Venus.CALM))] : code == 0 ? "clear" : "storm"));
+        return Component.translatable("pocketsun.station.kind." + (venus ? Venus.NAMES[Math.max(0, Math.min(4, code - Venus.CALM))] : code >= dev.holyalt.pocketsun.mars.Mercury.CALM ? dev.holyalt.pocketsun.mars.Mercury.NAMES.get(Math.min(2, code - dev.holyalt.pocketsun.mars.Mercury.CALM)) : code == 0 ? "clear" : "storm"));
     }
 
     private static int tone(int code) {
@@ -63,7 +63,7 @@ public class StationScreen extends Screen implements MarsScreens.Smooth {
             case Venus.ACID -> 0xFFD8E45C;
             case Venus.STORM -> 0xFFB8A8FF;
             case Venus.GALE, 1 -> 0xFFFFC070;
-            case Venus.ERUPTION -> 0xFFFF6A40;
+            case Venus.ERUPTION, dev.holyalt.pocketsun.mars.Mercury.FLARE -> 0xFFFF6A40;
             default -> Glass.GREEN;
         };
     }
@@ -84,7 +84,7 @@ public class StationScreen extends Screen implements MarsScreens.Smooth {
             return;
         }
         // сейчас
-        boolean calm = v[2] == 0 || v[2] == Venus.CALM;
+        boolean calm = v[2] == 0 || v[2] == Venus.CALM || v[2] == dev.holyalt.pocketsun.mars.Mercury.CALM;
         Glass.panel(g, tx, y + 26, tw, 36, 7, calm ? 0 : 0.5f, 0xA0142030, calm ? 0xFF2F5468 : tone(v[2]));
         Glass.write(g, Glass.small(Component.translatable("pocketsun.station.now")), tx + 8, y + 31, Glass.DIM);
         Glass.write(g, Glass.text(kind(venus, v[2])), tx + 8, y + 43, tone(v[2]));
@@ -98,7 +98,7 @@ public class StationScreen extends Screen implements MarsScreens.Smooth {
         // приборы
         int ly = y + 112;
         ly = line(g, tx, ly, tw, "temperature", v[6] + " °C", 0xFFFFB060);
-        ly = line(g, tx, ly, tw, "pressure", venus ? v[7] / 10 + " " + Component.translatable("pocketsun.venus.atm").getString() : "0.006 " + Component.translatable("pocketsun.venus.atm").getString(), 0xFFD8C8A8);
+        ly = line(g, tx, ly, tw, "pressure", venus ? v[7] / 10 + " " + Component.translatable("pocketsun.venus.atm").getString() : v[0] == 4 ? "0 " + Component.translatable("pocketsun.venus.atm").getString() : "0.006 " + Component.translatable("pocketsun.venus.atm").getString(), 0xFFD8C8A8);
         ly = line(g, tx, ly, tw, "wind", Component.translatable("pocketsun.station.speed", v[9]).getString(), 0xFFB8E4F8);
         if (v[10] == 1) line(g, tx, ly, tw, "fire", Component.translatable("pocketsun.station.metres", (int) Math.hypot(v[11], v[12])).getString(), Glass.RED);
         else if (v[16] == 1) line(g, tx, ly, tw, "tube", Component.translatable("pocketsun.station.metres", (int) Math.hypot(v[17], v[18])).getString(), Glass.CYAN);

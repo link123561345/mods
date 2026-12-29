@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:solar_steel_ingot"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.solar_steel"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.solar_steel.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:solar_steel_ingot"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/forge"
+}

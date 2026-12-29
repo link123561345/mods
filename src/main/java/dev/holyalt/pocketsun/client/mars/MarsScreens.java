@@ -248,7 +248,7 @@ public final class MarsScreens {
             }
             build.active = ready;
             build.setMessage(Component.translatable(project == 0 ? "pocketsun.rocket.load" : "pocketsun.table.build"));
-            Component about = project == 0 ? state.near() ? Component.translatable(needs.isEmpty() ? "pocketsun.rocket.ready.sub" : state.stage() >= Rocket.SECOND ? "pocketsun.table.rocket.third" : state.stage() >= Rocket.FIRST ? "pocketsun.table.rocket.second" : "pocketsun.table.rocket.tip") : Component.translatable("pocketsun.table.far")
+            Component about = project == 0 ? state.near() ? Component.translatable(needs.isEmpty() ? "pocketsun.rocket.ready.sub" : state.stage() >= Rocket.THIRD ? "pocketsun.table.rocket.fourth" : state.stage() >= Rocket.SECOND ? "pocketsun.table.rocket.third" : state.stage() >= Rocket.FIRST ? "pocketsun.table.rocket.second" : "pocketsun.table.rocket.tip") : Component.translatable("pocketsun.table.far")
                     : !state.near() ? Component.translatable("pocketsun.table.far") : Component.translatable("item.pocketsun." + dev.holyalt.pocketsun.mars.Rover.Kind.values()[project - 1].id + ".tip");
             int ty = by + bh + 5;
             for (FormattedCharSequence row : font.split(Glass.small(about), bw)) {
@@ -288,10 +288,12 @@ public final class MarsScreens {
                 if (second) g.fill(cx - i, base - h - 1, cx + i, base - h, h > 54 && h < 58 || h > 72 || h == 32 || h == 42 ? 0xFFFF9CE0 : h % 9 == 0 ? 0xFF63626A : 0xFF9C9BA4);
                 // третий уровень: тёмный сплав и раскалённые швы
                 if (third) g.fill(cx - i, base - h - 1, cx + i, base - h, h > 54 && h < 58 || h > 72 || h == 32 || h == 42 ? 0xFFFFB040 : h % 9 == 0 ? 0xFF3A2620 : 0xFF6E4A3C);
+                // четвёртый: светлая сталь и золото
+                if (stage >= part + Rocket.THIRD) g.fill(cx - i, base - h - 1, cx + i, base - h, h > 54 && h < 58 || h > 72 || h == 32 || h == 42 ? 0xFFFFE890 : h % 9 == 0 ? 0xFFB89860 : 0xFFE8E0D0);
                 if (built) g.fill(cx + i - 3, base - h - 1, cx + i, base - h, 0x40000000);
                 if (h < 18) {
-                    g.fill(cx - 8 - (18 - h) / 3, base - h - 1, cx - 8, base - h, stage > 8 ? 0xFF7C5040 : stage > 6 ? 0xFF9C9BA4 : stage > 0 ? 0xFFC2562A : 0xFF3C74A8);
-                    g.fill(cx + 8, base - h - 1, cx + 8 + (18 - h) / 3, base - h, stage > 8 ? 0xFF4A3028 : stage > 6 ? 0xFF63626A : stage > 0 ? 0xFF8E3524 : 0xFF3C74A8);
+                    g.fill(cx - 8 - (18 - h) / 3, base - h - 1, cx - 8, base - h, stage > 12 ? 0xFFD8CCB4 : stage > 8 ? 0xFF7C5040 : stage > 6 ? 0xFF9C9BA4 : stage > 0 ? 0xFFC2562A : 0xFF3C74A8);
+                    g.fill(cx + 8, base - h - 1, cx + 8 + (18 - h) / 3, base - h, stage > 12 ? 0xFFA08C64 : stage > 8 ? 0xFF4A3028 : stage > 6 ? 0xFF63626A : stage > 0 ? 0xFF8E3524 : 0xFF3C74A8);
                 }
             }
         }
@@ -333,13 +335,14 @@ public final class MarsScreens {
             var m2 = new net.minecraft.world.item.Item[]{Mars.NOSE_2.get(), Mars.FILTER_2.get(), Mars.PHOBOSITE_PLATE.get(), Mars.FIN_2.get(), Mars.TANK_2.get(), Mars.ENGINE_2.get()};
             net.minecraft.world.item.Item[] icons2 = {m2[0], m2[1], Mars.CANISTER.get(), m2[2], m2[2], m2[3], m2[4], m2[3], m2[5]};
             var m3 = new net.minecraft.world.item.Item[]{Mars.NOSE_3.get(), Mars.FILTER_3.get(), Mars.CANISTER.get(), Mars.REFRACTORY_PLATE.get(), Mars.REFRACTORY_PLATE.get(), Mars.FIN_3.get(), Mars.TANK_3.get(), Mars.FIN_3.get(), Mars.ENGINE_3.get()};
+            var m4 = new net.minecraft.world.item.Item[]{Mars.NOSE_4.get(), Mars.FILTER_4.get(), Mars.CANISTER.get(), Mars.SOLAR_PLATE.get(), Mars.SOLAR_PLATE.get(), Mars.FIN_4.get(), Mars.TANK_4.get(), Mars.FIN_4.get(), Mars.ENGINE_4.get()};
             int first = Rocket.first(state.stage());
             cells[0][2] = 0;
             for (int i = 0; i < cells.length; i++) {
                 int px = cx - 8 + cells[i][0], py = y + cells[i][1];
                 boolean built = cells[i][2] < state.stage() - first;
                 Glass.panel(g, px - 1, py - 1, 18, 18, 4, 0, 0xA0162230, 0xFF3A6480);
-                g.renderItem(new ItemStack(first >= Rocket.SECOND ? m3[i] : first >= Rocket.FIRST ? icons2[i] : icons[i]), px, py);
+                g.renderItem(new ItemStack(first >= Rocket.THIRD ? m4[i] : first >= Rocket.SECOND ? m3[i] : first >= Rocket.FIRST ? icons2[i] : icons[i]), px, py);
                 if (!built) g.fill(net.minecraft.client.renderer.RenderType.guiOverlay(), px, py, px + 16, py + 16, 0xB0211E29);
                 else g.fill(px, py + 15, px + 16, py + 16, 0xFF58FF8C);
             }

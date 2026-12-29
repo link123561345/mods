@@ -86,7 +86,7 @@ public final class CargoScreen extends AbstractContainerScreen<Cargo.Menu> {
     }
 
     private static Component name(CompoundTag dock) {
-        return dock.getString("name").isEmpty() ? Component.translatable("pocketsun.body." + Space.NAMES.get(Mth.clamp(dock.getInt("place"), 0, 3))).append(" " + dock.getInt("n")) : Component.literal(dock.getString("name"));
+        return dock.getString("name").isEmpty() ? Component.translatable("pocketsun.body." + Space.NAMES.get(Mth.clamp(dock.getInt("place"), 0, Space.NAMES.size() - 1))).append(" " + dock.getInt("n")) : Component.literal(dock.getString("name"));
     }
 
     private static String clock(int seconds) {

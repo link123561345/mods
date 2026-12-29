@@ -297,5 +297,32 @@
    }
   ],
   "subtitle": "subtitles.pocketsun.jet_loop"
+ },
+ "music_mercury": {
+  "sounds": [
+   {
+    "name": "pocketsun:music_mercury",
+    "stream": true,
+    "volume": 0.8
+   }
+  ]
+ },
+ "flare_alarm": {
+  "sounds": [
+   "pocketsun:flare_alarm"
+  ],
+  "subtitle": "subtitles.pocketsun.flare_alarm"
+ },
+ "flare_hit": {
+  "sounds": [
+   "pocketsun:flare_hit"
+  ],
+  "subtitle": "subtitles.pocketsun.flare_hit"
+ },
+ "core_hum": {
+  "sounds": [
+   "pocketsun:core_hum"
+  ],
+  "subtitle": "subtitles.pocketsun.core_hum"
  }
 }

@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "pocketsun:stellar_block"
+  }
+ ],
+ "result": {
+  "id": "pocketsun:stellar_alloy",
+  "count": 9
+ }
+}

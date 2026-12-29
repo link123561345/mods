@@ -92,9 +92,12 @@ public final class MarsClient {
             alarm(mc);
             if (VenusClient.here(mc)) VenusClient.tick(mc, status);
             else VenusClient.off();
+            if (MercuryClient.here(mc)) MercuryClient.tick(mc, status);
+            else MercuryClient.off();
             return;
         }
         VenusClient.off();
+        MercuryClient.off();
         if (!onMars() || mc.player == null) {
             Tracks.clear();
             shown = -1;
@@ -196,8 +199,8 @@ public final class MarsClient {
     /** Уровень скафандра, топлива и ракеты в подсказке предмета. */
     @SubscribeEvent
     public static void tier(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) {
-        int tier = event.getItemStack().is(Mars.TIER_1) ? 1 : event.getItemStack().is(Mars.TIER_2) ? 2 : event.getItemStack().is(Mars.TIER_3) ? 3 : 0;
-        if (tier > 0) event.getToolTip().add(1, Component.translatable("pocketsun.tier", tier).withStyle(tier == 1 ? net.minecraft.ChatFormatting.GOLD : tier == 2 ? net.minecraft.ChatFormatting.LIGHT_PURPLE : net.minecraft.ChatFormatting.RED));
+        int tier = event.getItemStack().is(Mars.TIER_1) ? 1 : event.getItemStack().is(Mars.TIER_2) ? 2 : event.getItemStack().is(Mars.TIER_3) ? 3 : event.getItemStack().is(Mars.TIER_4) ? 4 : 0;
+        if (tier > 0) event.getToolTip().add(1, Component.translatable("pocketsun.tier", tier).withStyle(tier == 1 ? net.minecraft.ChatFormatting.GOLD : tier == 2 ? net.minecraft.ChatFormatting.LIGHT_PURPLE : tier == 3 ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.YELLOW));
     }
 
     private static boolean dark;
@@ -327,6 +330,7 @@ public final class MarsClient {
         g.blit(VISOR, 0, 0, g.guiWidth(), g.guiHeight(), 0, 0, 256, 144, 256, 144);
         if (storm > 0.02f) g.fill(0, 0, g.guiWidth(), g.guiHeight(), (int) (46 * storm) << 24 | 0xB0683A);
         if (VenusClient.here(mc)) VenusClient.visor(g, mc);
+        if (MercuryClient.here(mc)) MercuryClient.visor(g, mc);
         if (status != null && !status.safe() && status.air() < 1200) {
             int a = (int) (50 + 40 * Math.sin(mc.level.getGameTime() * 0.35)) << 24 | 0xC02A1C;
             int e = g.guiHeight() / 7;
@@ -395,9 +399,10 @@ public final class MarsClient {
         String text = status.safe() ? Math.round(f * 100) + "%" : String.format("%d:%02d", seconds / 60, seconds % 60);
         int color = blink ? 0xFFFF5040 : filling ? 0xFF7CE8FF : status.safe() ? 0xFF58FF8C : 0xFFC0FBFF;
         g.drawString(mc.font, text, x + (w - mc.font.width(text)) / 2, y + h + 2, color);
-        if (status.storm() && !VenusClient.here(mc)) g.fill(x + 8, y + h + 13, x + w - 8, y + h + 15, mc.level.getGameTime() / 8 % 2 == 0 ? 0xFFF0A830 : 0xFF6A4A18);
+        if (status.storm() && !VenusClient.here(mc) && !MercuryClient.here(mc)) g.fill(x + 8, y + h + 13, x + w - 8, y + h + 15, mc.level.getGameTime() / 8 % 2 == 0 ? 0xFFF0A830 : 0xFF6A4A18);
         // радиация: знак и время, которое ещё держит защита
         if (VenusClient.here(mc)) VenusClient.hud(mc, g, status, x, y + h + 14);
+        else if (MercuryClient.here(mc)) MercuryClient.hud(mc, g, status, x, y + h + 14);
         else if (status.shield() >= 0) {
             int left = status.shield() / 20, ry = y + h + (status.storm() ? 18 : 14);
             boolean bad = left < 60, flash = bad && mc.level.getGameTime() / 6 % 2 == 0;
@@ -608,6 +613,7 @@ public final class MarsClient {
             event.register(Mars.id("mars"), new Sky());
             event.register(Mars.id("moon"), new MoonSky());
             event.register(Mars.id("venus"), new VenusClient.Sky());
+            event.register(Mars.id("mercury"), new MercuryClient.Sky());
         }
 
         /** Если стоит Ad Astra, марсианские блоки берут текстуры прямо из него. */

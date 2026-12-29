@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:core_ore"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.core"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.core.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/mercury"
+}

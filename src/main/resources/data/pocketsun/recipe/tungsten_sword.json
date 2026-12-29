@@ -1,18 +1,13 @@
 {
- "type": "minecraft:crafting_shaped",
- "category": "misc",
- "pattern": [
-  "P",
-  "P",
-  "S"
- ],
- "key": {
-  "P": {
-   "item": "pocketsun:tungsten_ingot"
-  },
-  "S": {
-   "item": "pocketsun:titanium_rod"
-  }
+ "type": "minecraft:smithing_transform",
+ "template": {
+  "item": "pocketsun:tungsten_upgrade"
+ },
+ "base": {
+  "item": "pocketsun:phobosite_sword"
+ },
+ "addition": {
+  "item": "pocketsun:tungsten_ingot"
  },
  "result": {
   "id": "pocketsun:tungsten_sword",

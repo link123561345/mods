@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PP",
+  "PP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:solar_steel_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:solar_steel_plating",
+  "count": 16
+ }
+}

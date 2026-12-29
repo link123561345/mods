@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "CRC",
+  "TBT",
+  "CCC"
+ ],
+ "key": {
+  "C": {
+   "item": "pocketsun:chromium_ingot"
+  },
+  "R": {
+   "item": "pocketsun:refractory_block"
+  },
+  "T": {
+   "item": "pocketsun:refractory_plate"
+  },
+  "B": {
+   "item": "minecraft:blast_furnace"
+  }
+ },
+ "result": {
+  "id": "pocketsun:solar_forge",
+  "count": 1
+ }
+}

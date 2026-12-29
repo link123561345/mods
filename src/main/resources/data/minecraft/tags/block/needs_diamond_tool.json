@@ -20,6 +20,17 @@
   "pocketsun:refractory_block",
   "pocketsun:refractory_plating",
   "pocketsun:refractory_panel",
-  "pocketsun:ember_crystal_block"
+  "pocketsun:ember_crystal_block",
+  "pocketsun:magnesium_ore",
+  "pocketsun:chromium_ore",
+  "pocketsun:graphite_ore",
+  "pocketsun:mercury_diamond_ore",
+  "pocketsun:core_iron",
+  "pocketsun:hot_core",
+  "pocketsun:core_ore",
+  "pocketsun:stellar_block",
+  "pocketsun:diamond_glass",
+  "pocketsun:solar_steel_block",
+  "pocketsun:solar_steel_plating"
  ]
 }

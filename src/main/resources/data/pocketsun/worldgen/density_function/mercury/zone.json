@@ -1,0 +1,11 @@
+{
+ "type": "minecraft:flat_cache",
+ "argument": {
+  "type": "minecraft:cache_2d",
+  "argument": {
+   "type": "pocketsun:mercury_relief",
+   "noise": "pocketsun:mercury",
+   "part": "zone"
+  }
+ }
+}

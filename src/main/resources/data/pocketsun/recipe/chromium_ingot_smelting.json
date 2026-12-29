@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:smelting",
+ "category": "misc",
+ "ingredient": {
+  "item": "pocketsun:raw_chromium"
+ },
+ "result": {
+  "id": "pocketsun:chromium_ingot"
+ },
+ "experience": 2,
+ "cookingtime": 200
+}

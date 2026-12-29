@@ -38,6 +38,8 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             case ACID -> 0xFFD0E040;
             case THERMO -> 0xFFFF80B8;
             case WIND -> 0xFFD8ECF8;
+            case FORGE -> 0xFFFFC040;
+            case CLIMATE -> 0xFF70F0B8;
             default -> 0xFF58D0F4;
         };
     }
@@ -53,7 +55,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         // новый цикл начинается с нуля сразу, остальное перетекает
         float done = real < 0.06f ? real : MenuMotion.smooth("done", real, 0.75f), charge = MenuMotion.smooth("energy", energy * kind.unit() / (float) kind.capacity, 0.7f);
         MarsUi.battery(g, x + BAT_X, y + BAT_Y, BAT_W, BAT_H, charge);
-        boolean on = rate != 0;
+        boolean on = kind == Machine.Kind.FORGE ? progress > 0 : rate != 0;
         // где стоит кольцо, зависит от того, где слоты
         float cx = x + 74, cy = y + 44, r = 21, value = done;
         String centre = Math.round(done * 100) + "%";
@@ -65,7 +67,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 MarsUi.flow(g, x + 61, cy, x + 65, cy, tone, on, t);
                 MarsUi.flow(g, x + 99, cy, x + 103, cy, tone, on, t);
             }
-            case REFINERY, SABATIER, PACKER -> {
+            case REFINERY, SABATIER, PACKER, FORGE -> {
                 cx = x + 79;
                 cy = y + 48;
                 r = 18;
@@ -100,7 +102,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 value = MenuMotion.smooth("rate", Math.min(1, rate / (kind == Machine.Kind.SOLAR && menu.machine.getBlockState().is(dev.holyalt.pocketsun.mars.Mars.SOLAR.get()) ? 24f : 80f)), 0.85f);
                 centre = "+" + rate;
             }
-            case LAMP, COOLER -> {
+            case LAMP, COOLER, CLIMATE -> {
                 value = on ? 1 : 0;
                 centre = on ? "−" + rate : "0";
             }
@@ -143,6 +145,8 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         if (kind == Machine.Kind.WIND && menu.data.get(4) > 0) return Component.translatable("pocketsun.wind.crowd", rate, menu.data.get(4)).getString();
         if (kind == Machine.Kind.THERMO && rate == 0) return Component.translatable("pocketsun.thermo.none").getString();
         if (kind == Machine.Kind.COOLER) return rate == 0 ? Component.translatable("pocketsun.cooler.off").getString() : Component.translatable("pocketsun.cooler.on", rate, dev.holyalt.pocketsun.mars.Heat.REACH).getString();
+        if (kind == Machine.Kind.FORGE) return Component.translatable(menu.data.get(5) > rate ? "pocketsun.forge.cold" : "pocketsun.forge.heat", rate, menu.data.get(5) > rate ? menu.data.get(5) : menu.data.get(4)).getString();
+        if (kind == Machine.Kind.CLIMATE) return Component.translatable("pocketsun.climate." + (rate > 0 ? 0 : menu.data.get(5) == 1 ? 6 : menu.data.get(5)), menu.data.get(4)).getString();
         if (kind == Machine.Kind.BATTERY) return (rate > 0 ? "+" : "") + rate + " FE/t";
         return (kind.generator() ? "+" : "−") + rate + " FE/t";
     }

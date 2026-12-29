@@ -216,16 +216,16 @@ public class Cargo extends BaseEntityBlock {
 
     /** Сколько единиц топлива в одной ячейке. */
     static int worth(ItemStack stack) {
-        return stack.is(Mars.METHANE_CELL.get()) || stack.is(Mars.FUEL_CELL.get()) ? 1 : stack.is(Mars.CRYSTAL_ROD.get()) ? 3 : 0;
+        return stack.is(Mars.METHANE_CELL.get()) || stack.is(Mars.FUEL_CELL.get()) ? 1 : stack.is(Mars.CRYSTAL_ROD.get()) ? 3 : stack.is(Mars.EMBER_ROD.get()) || stack.is(Mars.MAGNESIUM_ROD.get()) ? 6 : 0;
     }
 
     /** Сколько ячеек уйдёт на рейс и сколько тиков он длится без взлёта и посадки. */
     static int cost(int from, int to) {
-        return from == Flight.VENUS != (to == Flight.VENUS) ? 2 : 1;
+        return from >= Flight.VENUS || to >= Flight.VENUS ? from == to ? 1 : 2 : 1;
     }
 
     static int way(int from, int to) {
-        return from == to ? 300 : from == Flight.VENUS || to == Flight.VENUS ? 3600 : 1200;
+        return from == to ? 300 : from >= Flight.VENUS || to >= Flight.VENUS ? 3600 : 1200;
     }
 
     private static boolean burn(Dock dock, int need, boolean simulate) {

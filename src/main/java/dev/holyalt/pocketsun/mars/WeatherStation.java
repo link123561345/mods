@@ -95,12 +95,13 @@ public class WeatherStation extends BaseEntityBlock {
     /** Что идёт сейчас, сколько секунд осталось, что начнётся дальше (-1 - ещё неизвестно) и через сколько секунд. */
     private static int[] forecast(ServerLevel level, MarsData data) {
         if (Venus.here(level)) return new int[]{data.venusWeather, data.venusLeft / 20, data.venusWeather != Venus.CALM || data.venusPlan == 0 ? -1 : data.venusPlan, Math.max(0, data.venusNext / 20)};
+        if (Mercury.here(level)) return new int[]{data.mercuryWeather == Mercury.FLARE ? Mercury.FLARE : Mercury.CALM, data.mercuryLeft / 20, data.mercuryWeather == Mercury.WARNING ? Mercury.FLARE : -1, Math.max(0, data.mercuryNext / 20)};
         if (level.dimension() == Mars.LEVEL) return new int[]{data.storm > 0 ? 1 : 0, data.storm / 20, data.storm > 0 || data.nextStorm > 1200 || data.terra >= Terra.RAIN ? -1 : 1, Math.max(0, data.nextStorm / 20)};
         return new int[]{0, 0, -1, 0};
     }
 
     private static boolean works(ServerLevel level, BlockPos pos) {
-        return level.canSeeSky(pos.above()) && (Venus.here(level) || level.dimension() == Mars.LEVEL);
+        return level.canSeeSky(pos.above()) && (Venus.here(level) || Mercury.here(level) || level.dimension() == Mars.LEVEL);
     }
 
     private static void watch(Level world, BlockPos pos, BlockState state, Entity entity) {
@@ -108,7 +109,7 @@ public class WeatherStation extends BaseEntityBlock {
         ServerLevel level = (ServerLevel) world;
         MarsData data = MarsData.get(level.getServer());
         int[] f = forecast(level, data);
-        boolean calm = f[0] == 0 || f[0] == Venus.CALM, soon = f[2] >= 0, alarm = works(level, pos) && (!calm || soon);
+        boolean calm = f[0] == 0 || f[0] == Venus.CALM || f[0] == Mercury.CALM, soon = f[2] >= 0, alarm = works(level, pos) && (!calm || soon);
         if (alarm != state.getValue(POWERED)) level.setBlock(pos, state.setValue(POWERED, alarm), 3);
         if (!alarm || !calm) {
             entity.told = 99;
@@ -122,7 +123,7 @@ public class WeatherStation extends BaseEntityBlock {
         level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 1.6f, 1.2f);
         for (ServerPlayer player : level.players()) {
             if (!player.blockPosition().closerThan(pos, REACH)) continue;
-            Component what = Component.translatable("pocketsun.station.kind." + (Venus.here(level) ? Venus.NAMES[f[2] - Venus.CALM] : "storm"));
+            Component what = Component.translatable("pocketsun.station.kind." + (Venus.here(level) ? Venus.NAMES[f[2] - Venus.CALM] : Mercury.here(level) ? "mercury_flare" : "storm"));
             player.displayClientMessage(Component.translatable("pocketsun.station.soon", f[3], what), true);
             player.playNotifySound(SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 0.8f, mark == 10 ? 1.7f : 1.2f);
             // место будущего извержения пишем в чат, чтобы успеть уйти
@@ -162,7 +163,7 @@ public class WeatherStation extends BaseEntityBlock {
         boolean fire = venus && data.venusFire != null && (data.venusWeather == Venus.ERUPTION || data.venusPlan == Venus.ERUPTION);
         double[] cone = venus ? VenusShape.nearest(Venus.field(level), pos.getX(), pos.getZ(), 900) : null;
         int[] hole = venus && open ? Tubes.entrance(level, pos) : null;
-        PacketDistributor.sendToPlayer(player, new MarsNetwork.Forecast(open, new int[]{venus ? 3 : level.dimension() == Mars.LEVEL ? 0 : -1, works(level, pos) ? 1 : 0, f[0], f[1], f[2], f[3], Heat.ambient(level, pos), venus ? Venus.pressure(pos.getY()) : 0,
+        PacketDistributor.sendToPlayer(player, new MarsNetwork.Forecast(open, new int[]{venus ? 3 : Mercury.here(level) ? 4 : level.dimension() == Mars.LEVEL ? 0 : -1, works(level, pos) ? 1 : 0, f[0], f[1], f[2], f[3], Heat.ambient(level, pos), venus ? Venus.pressure(pos.getY()) : 0,
                 wind, (int) Math.round(Machine.Entity.breeze(level, pos.getY()) * (venus ? 0.12 : 1.1)), fire ? 1 : 0, fire ? data.venusFire.getX() - pos.getX() : 0, fire ? data.venusFire.getZ() - pos.getZ() : 0,
                 cone == null ? 0 : (int) cone[2], cone == null ? 0 : (int) cone[0] - pos.getX(), cone == null ? 0 : (int) cone[1] - pos.getZ(), hole == null ? 0 : 1, hole == null ? 0 : hole[0] - pos.getX(), hole == null ? 0 : hole[1] - pos.getZ()}));
     }

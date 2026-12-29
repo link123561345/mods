@@ -29,6 +29,9 @@
   "pocketsun:polished_venus_basalt_slab",
   "pocketsun:tungsten_plating_slab",
   "pocketsun:refractory_plating_slab",
-  "pocketsun:refractory_panel_slab"
+  "pocketsun:refractory_panel_slab",
+  "pocketsun:mercury_brick_slab",
+  "pocketsun:polished_mercury_basalt_slab",
+  "pocketsun:solar_steel_plating_slab"
  ]
 }
