@@ -50,7 +50,9 @@ public final class Base {
     public enum Kit {
         HABITAT, GREENHOUSE, TUNNEL,
         /** Вольфрамовый купол для Венеры. */
-        VAULT
+        VAULT,
+        /** Комната под камнем для Меркурия: шахта с лестницей, шлюз, климат-модуль. */
+        BUNKER
     }
 
     // ------------------------------------------------------------------ чертежи
@@ -190,6 +192,63 @@ public final class Base {
         return p;
     }
 
+    /** На сколько блоков ниже входа лежит пол бункера: середина жилого слоя Меркурия. */
+    static final int DOWN = 20;
+
+    /**
+     * Бункер: наверху будка с лестницей и солнечные панели, внизу шлюз и комната девять на девять.
+     * Воздух держат стены; кабель идёт снаружи, за обшивкой, а в комнату ток попадает через аккумуляторы, вделанные в стену.
+     */
+    private static Plan bunker(BlockPos center, Direction back) {
+        Plan p = new Plan(center, back);
+        Block wall = Mars.HULL.get(), floor = Mars.HULL_TILES.get(), lamp = Mars.HULL_LIGHT.get(), air = Blocks.AIR;
+        // площадка наверху и воздух над ней
+        for (int a = 1; a <= 11; a++) for (int b = -2; b <= 2; b++) {
+            for (int y = 1; y <= 4; y++) p.put(a, DOWN + y, b, air, 2);
+            p.put(a, DOWN, b, a > 6 && Math.abs(b) < 2 ? floor : wall, 6 + a);
+        }
+        // будка, потом шахта сверху вниз
+        for (int a = 7; a <= 9; a++) for (int b = -1; b <= 1; b++) {
+            for (int y = DOWN + 3; y >= 0; y--) {
+                boolean hole = a == 8 && b == 0 && y > 0 && y < DOWN + 3 || a == 9 && b == 0 && (y == DOWN + 1 || y == DOWN + 2);
+                int t = 14 + (DOWN + 3 - y) * 2;
+                p.put(a, y, b, hole ? air : y == DOWN + 3 && a == 8 && b == 0 || a == 9 && b == 0 && y < DOWN && y % 6 == 3 ? lamp : y == DOWN + 3 && a == 9 ? Mars.HAZARD.get() : wall, t);
+            }
+        }
+        BlockState ladder = Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, p.side.getOpposite());
+        for (int y = DOWN + 1; y >= 1; y--) p.put(8, y, 0, ladder, 70 + (DOWN - y));
+        // комната
+        for (int a = -5; a <= 5; a++) for (int b = -5; b <= 5; b++) for (int y = -1; y <= 5; y++) {
+            boolean side = Math.abs(a) == 5 || Math.abs(b) == 5, edge = side || y <= 0 || y == 5;
+            boolean light = y == 5 && Math.abs(a) == 2 && Math.abs(b) == 2 || side && y == 3 && (Math.abs(a) == 5 ? Math.abs(b) == 3 && a < 0 : Math.abs(a) == 3);
+            p.put(a, y, b, !edge ? air : light ? lamp : y == 0 && !side ? floor : side && y == 1 && (a + b & 1) == 0 ? Mars.HAZARD.get() : wall, edge ? 66 + (5 - y) * 5 + Math.abs(b) : 60);
+        }
+        // шлюз между шахтой и комнатой
+        for (int b = -1; b <= 1; b++) for (int y = -1; y <= 3; y++) p.put(6, y, b, b == 0 && (y == 1 || y == 2) ? air : b == 0 && y == 3 ? lamp : wall, 100);
+        for (int a = 5; a <= 7; a += 2) for (int y = 1; y <= 2; y++) p.put(a, y, 0, air, 100);
+        p.door(5, 0, 118);
+        p.door(7, 0, 122);
+        // ток: панели, кабель за обшивкой, два аккумулятора в стене
+        Block cable = Mars.CABLE.get();
+        for (int a = 2; a <= 6; a++) p.put(a, DOWN + 1, 0, cable, 80 + a);
+        for (int a = 2; a <= 6; a++) for (int b = -1; b <= 1; b += 2) p.put(a, DOWN + 1, b, Mars.SOLAR.get(), 90 + a * 2);
+        for (int y = DOWN; y >= 4; y--) p.put(6, y, 0, cable, 90 + (DOWN - y));
+        p.put(6, 4, -1, cable, 112);
+        for (int y = 4; y >= 1; y--) p.put(6, y, -2, cable, 113);
+        for (int y = 1; y <= 2; y++) p.put(5, y, -2, Mars.BATTERY.get().defaultBlockState().setValue(Machine.FACING, back.getOpposite()), 116);
+        p.put(4, 1, -2, Mars.GENERATOR.get().defaultBlockState().setValue(Machine.FACING, back.getOpposite()), 126);
+        p.put(4, 2, -2, Mars.CLIMATE.get().defaultBlockState().setValue(Machine.FACING, back.getOpposite()), 130);
+        // обстановка
+        p.put(4, 1, 3, Mars.MONITOR.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, back.getOpposite()), 132);
+        p.put(4, 1, 2, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, back.getOpposite()), 132);
+        BlockState bed = Blocks.ORANGE_BED.defaultBlockState().setValue(BedBlock.FACING, back.getOpposite());
+        p.put(-3, 1, -4, bed, 134);
+        p.put(-4, 1, -4, bed.setValue(BedBlock.PART, BedPart.HEAD), 134);
+        p.put(-1, 1, 4, Blocks.CRAFTING_TABLE, 134);
+        p.put(-2, 1, 4, Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, p.side.getOpposite()), 134);
+        return p;
+    }
+
     static boolean hull(BlockState state) {
         return state.is(Mars.TUNGSTEN_PLATING.get()) || state.is(Mars.TUNGSTEN_GLASS.get()) || state.is(Mars.TUNGSTEN_LIGHT.get()) || state.is(Mars.HEAT_TILES.get()) || state.is(Mars.HULL.get()) || state.is(Mars.HULL_GLASS.get()) || state.is(Mars.HULL_LIGHT.get()) || state.is(Mars.HULL_TILES.get());
     }
@@ -238,10 +297,13 @@ public final class Base {
     }
 
     /** Чертёж целиком ложится на природный грунт и ничего чужого не ломает. */
-    private static boolean fits(Level level, Plan plan, boolean tunnel) {
+    private static boolean fits(Level level, Plan plan, Kit kit) {
+        boolean tunnel = kit == Kit.TUNNEL;
         for (Step step : plan.steps.values()) {
             BlockState old = level.getBlockState(step.pos);
             if (!level.isLoaded(step.pos) || level.getBlockEntity(step.pos) != null) return false;
+            // бункер режется сквозь любую породу, но не сквозь коренную и не сквозь чужую обшивку
+            if (kit == Kit.BUNKER && !hull(old) && old.getDestroySpeed(level, step.pos) >= 0 && (step.pos.getY() < plan.center.getY() + DOWN || !old.isSolid())) continue;
             if (old.isAir() || old.canBeReplaced() || MarsFeatures.ground(old) || step.pos.getY() < plan.center.getY() && old.isSolid() && !hull(old) || tunnel && hull(old)) continue;
             return false;
         }
@@ -349,9 +411,10 @@ public final class Base {
                 // туда, куда щёлкнули, встанет наружная дверь
                 Direction way = context.getHorizontalDirection();
                 BlockPos mid = context.getClickedPos().relative(way, R + 3);
-                plan = kit == Kit.VAULT ? vault(mid, way.getOpposite()) : dome(mid, way.getOpposite(), kit == Kit.GREENHOUSE);
+                if (kit == Kit.BUNKER) mid = context.getClickedPos().relative(way, 10).below(DOWN);
+                plan = kit == Kit.BUNKER ? bunker(mid, way.getOpposite()) : kit == Kit.VAULT ? vault(mid, way.getOpposite()) : dome(mid, way.getOpposite(), kit == Kit.GREENHOUSE);
             }
-            if (plan == null || !fits(level, plan, kit == Kit.TUNNEL)) {
+            if (plan == null || !fits(level, plan, kit)) {
                 player.displayClientMessage(Component.translatable(plan == null && kit == Kit.TUNNEL ? "pocketsun.kit.wall" : "pocketsun.kit.blocked"), true);
                 return InteractionResult.FAIL;
             }
@@ -359,7 +422,7 @@ public final class Base {
             JOBS.add(new Job((ServerLevel) level, plan, kit));
             context.getItemInHand().consume(1, player);
             level.playSound(null, context.getClickedPos(), SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 1.2f, 0.6f);
-            MarsEvents.award(server, "dome");
+            if (kit != Kit.BUNKER) MarsEvents.award(server, "dome");
             if (kit == Kit.VAULT) MarsEvents.award(server, "vault");
             return InteractionResult.CONSUME;
         }

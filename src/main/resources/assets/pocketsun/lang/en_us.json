@@ -1457,5 +1457,8 @@
  "advancement.pocketsun.climate": "Home Under Stone",
  "advancement.pocketsun.climate.desc": "Prepare a room under Mercury where you can live",
  "pocketsun.guide.39.title": "Life Under Stone",
- "pocketsun.guide.39.text": "Where to live: 10 to 36 blocks deep. The depth is shown on the left, green means it fits.\nYou need: a sealed room, an oxygen distributor with ice and a climate module, 40 FE per tick.\nModule: keeps 12 blocks around warm and restores the suit quickly.\nDeeper: the core heats the rock. Below 40 blocks it is hot even in a suit.\nPower: put panels on the surface and run a cable down. You need a battery for the night."
+ "pocketsun.guide.39.text": "Where to live: 10 to 36 blocks deep. The depth is shown on the left, green means it fits.\nYou need: a sealed room, an oxygen distributor with ice and a climate module, 40 FE per tick. The easiest way is the folding bunker: it digs the shaft and installs all of this by itself.\nModule: keeps 12 blocks around warm and restores the suit quickly.\nDeeper: the core heats the rock. Below 40 blocks it is hot even in a suit.\nPower: put panels on the surface and run a cable down. You need a battery for the night.",
+ "item.pocketsun.bunker_kit": "Folding Bunker",
+ "item.pocketsun.bunker_kit.tip1": "A ladder shaft, an airlock and a room 20 blocks down: climate, air and power included.",
+ "item.pocketsun.bunker_kit.tip2": "Click level ground. The top needs 11 by 5 blocks for its solar panels."
 }

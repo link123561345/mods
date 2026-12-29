@@ -101,7 +101,7 @@ for t_, (was, ing_) in PREV.items():
 for t_ in ("pickaxes", "axes", "shovels", "swords"): more(R+f"data/minecraft/tags/item/{t_}.json", ["solar_"+t_[:-1]])
 shaped("solar_steel_block", ["PPP", "PPP", "PPP"], {"P": SOL}); shapeless("solar_steel_from_block", ["solar_steel_block"], SOL, 9); shaped("stellar_block", ["PPP", "PPP", "PPP"], {"P": STE}); shapeless("stellar_from_block", ["stellar_block"], STE, 9)
 shaped("solar_steel_plating", ["PP", "PP"], {"P": SPL}, 16); shaped("solar_steel_panel", ["P", "P"], {"P": SPL}, 8)
-shaped("climate_module", ["PTP", "CFC", "PRP"], {"P": "refractory_plate", "T": "thermo_plate", "C": "coolant_cell", "F": "machine_frame", "R": RI}); shaped("heliostat", ["GGG", "CMC", " C "], {"G": "minecraft:glass_pane", "C": CHR, "M": MAG}, 2); shaped("solar_forge", ["CRC", "TBT", "CCC"], {"C": CHR, "R": "refractory_block", "T": "refractory_plate", "B": "minecraft:blast_furnace"})
+shaped("bunker_kit", ["PLP", "CKB", "PSP"], {"P": "refractory_plate", "L": "minecraft:ladder", "C": "climate_module", "K": "dome_kit", "B": "battery_bank", "S": "solar_panel"}); shaped("climate_module", ["PTP", "CFC", "PRP"], {"P": "refractory_plate", "T": "thermo_plate", "C": "coolant_cell", "F": "machine_frame", "R": RI}); shaped("heliostat", ["GGG", "CMC", " C "], {"G": "minecraft:glass_pane", "C": CHR, "M": MAG}, 2); shaped("solar_forge", ["CRC", "TBT", "CCC"], {"C": CHR, "R": "refractory_block", "T": "refractory_plate", "B": "minecraft:blast_furnace"})
 shaped("stellar_fin", [" P", "PP", "PS"], {"P": SPL, "S": STE}, 4); shaped("stellar_nose_cone", [" P ", "PGP", "PSP"], {"P": SPL, "G": "diamond_glass", "S": STE}); shaped("vacuum_filter", [" G ", "MIM", " P "], {"G": "graphite", "M": MAG, "I": "ancient_ice", "P": SPL}, 2)
 shaped("stellar_engine", ["PSP", "CEC", "SSS"], {"P": SPL, "S": STE, "C": CHR, "E": "tungsten_block"}); shaped("stellar_tank", ["PMP", "PGP", "PMP"], {"P": SPL, "M": MAG, "G": "diamond_glass"}); shaped("giant_navigation_core", ["GSG", "SDS", "GSG"], {"G": "graphite", "S": STE, "D": "diamond_glass"})
 tag("item", "tier_4", ["solar_steel_ingot", "stellar_alloy", "stellar_fin", "stellar_nose_cone", "vacuum_filter", "stellar_engine", "stellar_tank", "giant_navigation_core", "magnesium_fuel_rod", "solar_forge", "heliostat", "solar_upgrade", "solar_pickaxe", "solar_axe", "solar_shovel", "solar_sword"])
@@ -138,5 +138,13 @@ for k, n in enumerate(M_ZONES):
     dump(BIO+n+".json", {"has_precipitation": False, "temperature": 0.8, "downfall": 0.0, "effects": {"fog_color": 0, "sky_color": 0, "water_color": int("3f7fc8", 16), "water_fog_color": int("0c2c50", 16), "music": {"sound": {"sound_id": i("music_mercury")}, "min_delay": 1800, "max_delay": 5000, "replace_current_music": True}}, "spawners": {}, "spawn_costs": {}, "carvers": {}, "features": ft})
     c0 = -.8+.4*(0, 1, 2, 3, 4)[k]; ent.append({"biome": i(n), "parameters": {"temperature": 0.0, "humidity": 0.0, "continentalness": [round(c0-.2, 3), round(c0+.2, 3)], "erosion": 0.0, "weirdness": 0.0, "depth": 0.0, "offset": 0.0}})
 dump(D+"dimension/mercury.json", {"type": i("mercury"), "generator": {"type": "minecraft:noise", "settings": i("mercury"), "biome_source": {"type": "minecraft:multi_noise", "biomes": ent}}})
+# --- значок бункера: будка наверху, шахта и освещённая комната под камнем
+a = np.zeros((16, 16, 3)); al = np.ones((16, 16)); r_ = np.random.default_rng(9)
+for y in range(16):
+    for x in range(16): a[y, x] = rgb("6a6460" if r_.random() < .3 else "544e4c" if r_.random() < .6 else "443f40")
+al[:4] = 0; a[4] = rgb("a89c90"); al[0:4, 9:14] = 1; a[0:4, 9:14] = rgb("8b8994"); a[0, 9:14] = rgb("d0d0dc"); a[1:4, 11] = rgb("1d1a24"); a[1, 12] = rgb("ffd070"); a[3, 1:8] = rgb("2c5c98"); al[3, 1:8] = 1; a[3, 1:8:2] = rgb("5a9ce0")
+a[4:14, 10:13] = rgb("2b2834"); a[4:13, 11] = rgb("8a6a40"); a[5:13:2, 11] = rgb("c8a060"); a[8:15, 1:10] = rgb("8b8994"); a[14, 1:13] = rgb("504d5b"); a[9:13, 2:9] = rgb("ffe8b0"); a[9, 2:9] = rgb("fff8e0"); a[12, 2:9] = rgb("d8b070"); a[11:13, 2:4] = rgb("f08030"); a[10:13, 7:9] = rgb("3b3846"); a[11, 7] = rgb("70f0b8"); a[11:13, 9] = rgb("3b3846")
+save("item", "bunker_kit", a, al); item_flat("bunker_kit")
 exec(open("tools/gen_tools3d.py").read())
+exec(open("tools/gen_textures5.py").read())
 print("mercury ok")

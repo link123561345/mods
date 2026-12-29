@@ -82,38 +82,19 @@
  "music_mars": {
   "sounds": [
    {
-    "name": "pocketsun:music_mars",
-    "stream": true
+    "name": "pocketsun:mars_new_1",
+    "stream": true,
+    "volume": 0.85
    },
    {
-    "name": "pocketsun:mars_song_1",
+    "name": "pocketsun:mars_new_2",
     "stream": true,
-    "weight": 2,
-    "volume": 0.8
+    "volume": 0.85
    },
    {
-    "name": "pocketsun:mars_song_2",
+    "name": "pocketsun:mars_new_3",
     "stream": true,
-    "weight": 2,
-    "volume": 0.8
-   },
-   {
-    "name": "pocketsun:mars_song_3",
-    "stream": true,
-    "weight": 2,
-    "volume": 0.8
-   },
-   {
-    "name": "pocketsun:mars_song_4",
-    "stream": true,
-    "weight": 2,
-    "volume": 0.8
-   },
-   {
-    "name": "pocketsun:mars_song_5",
-    "stream": true,
-    "weight": 2,
-    "volume": 0.8
+    "volume": 0.85
    }
   ]
  },
@@ -148,15 +129,9 @@
  "music_caves": {
   "sounds": [
    {
-    "name": "pocketsun:music_caves",
+    "name": "pocketsun:caves_new",
     "stream": true,
-    "weight": 2,
-    "volume": 0.8
-   },
-   {
-    "name": "pocketsun:mars_song_3",
-    "stream": true,
-    "volume": 0.8
+    "volume": 0.85
    }
   ]
  },
@@ -250,19 +225,14 @@
  "music_venus": {
   "sounds": [
    {
-    "name": "pocketsun:music_venus_1",
+    "name": "pocketsun:venus_new_1",
     "stream": true,
-    "volume": 0.8
+    "volume": 0.85
    },
    {
-    "name": "pocketsun:music_venus_2",
+    "name": "pocketsun:venus_new_2",
     "stream": true,
-    "volume": 0.8
-   },
-   {
-    "name": "pocketsun:music_venus_3",
-    "stream": true,
-    "volume": 0.8
+    "volume": 0.85
    }
   ]
  },
@@ -303,7 +273,12 @@
    {
     "name": "pocketsun:music_mercury",
     "stream": true,
-    "volume": 0.8
+    "volume": 0.85
+   },
+   {
+    "name": "pocketsun:mercury_new",
+    "stream": true,
+    "volume": 0.85
    }
   ]
  },
@@ -324,5 +299,14 @@
    "pocketsun:core_hum"
   ],
   "subtitle": "subtitles.pocketsun.core_hum"
+ },
+ "music_moons": {
+  "sounds": [
+   {
+    "name": "pocketsun:moons_new",
+    "stream": true,
+    "volume": 0.85
+   }
+  ]
  }
 }

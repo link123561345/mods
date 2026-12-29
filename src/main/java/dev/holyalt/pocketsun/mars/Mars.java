@@ -335,6 +335,8 @@ public final class Mars {
     public static final DeferredItem<Item> TUNNEL_KIT = ITEMS.register("tunnel_kit", () -> new Base.Packed(Base.Kit.TUNNEL, new Item.Properties().stacksTo(16)));
     /** Купол из вольфрама: единственный, который выдерживает Венеру. */
     public static final DeferredItem<Item> VAULT_KIT = ITEMS.register("vault_kit", () -> new Base.Packed(Base.Kit.VAULT, new Item.Properties().stacksTo(4).rarity(Rarity.RARE).fireResistant()));
+    /** Бункер: готовая комната под камнем, единственный дом на Меркурии. */
+    public static final DeferredItem<Item> BUNKER_KIT = ITEMS.register("bunker_kit", () -> new Base.Packed(Base.Kit.BUNKER, new Item.Properties().stacksTo(4).rarity(Rarity.RARE).fireResistant()));
     public static final DeferredItem<Item> DEPTH_CRYSTAL = ITEMS.register("depth_crystal", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
     public static final DeferredBlock<Cable> CABLE = block("cable", () -> new Cable(metal(1).noOcclusion()));
     public static final DeferredBlock<Block> FRAME = plain("machine_frame", () -> metal(3));

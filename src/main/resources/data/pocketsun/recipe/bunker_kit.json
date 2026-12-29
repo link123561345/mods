@@ -1,0 +1,33 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PLP",
+  "CKB",
+  "PSP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:refractory_plate"
+  },
+  "L": {
+   "item": "minecraft:ladder"
+  },
+  "C": {
+   "item": "pocketsun:climate_module"
+  },
+  "K": {
+   "item": "pocketsun:dome_kit"
+  },
+  "B": {
+   "item": "pocketsun:battery_bank"
+  },
+  "S": {
+   "item": "pocketsun:solar_panel"
+  }
+ },
+ "result": {
+  "id": "pocketsun:bunker_kit",
+  "count": 1
+ }
+}

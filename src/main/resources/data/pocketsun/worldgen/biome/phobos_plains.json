@@ -9,7 +9,7 @@
   "water_fog_color": 797776,
   "music": {
    "sound": {
-    "sound_id": "pocketsun:music_caves"
+    "sound_id": "pocketsun:music_moons"
    },
    "min_delay": 1500,
    "max_delay": 6000,
