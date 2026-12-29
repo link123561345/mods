@@ -256,7 +256,7 @@ final class Voyage extends Screen {
             deep(g, k, t, partialTick);
             pose.pushPose();
             pose.translate(0, 0, 860);
-            if (space.jolt > 0.02f) g.fill(0, 0, width, height, (int) (70 * space.jolt) << 24 | 0xFF5030);
+            if (space.jolt > 0.02f) g.fill(0, 0, width, height, (int) (26 * space.jolt) << 24 | 0xFF5030);
             float hint = rings() && to == Flight.SATURN ? 0.52f : 0.17f;
             if ((Flight.rocks(from, to) || rings()) && k > hint - 0.03f && k < hint + 0.20f) dev.holyalt.pocketsun.client.Glass.centre(g, dev.holyalt.pocketsun.client.Glass.text(Component.translatable("pocketsun.flight.steer")), width / 2f, height * 0.16f, 0xFFBFF0FF);
             if (space.hits > 0 && field(k)) dev.holyalt.pocketsun.client.Glass.centre(g, dev.holyalt.pocketsun.client.Glass.small(Component.translatable("pocketsun.flight.hits", space.hits)), width / 2f, height * 0.21f, 0xFFFF8060);

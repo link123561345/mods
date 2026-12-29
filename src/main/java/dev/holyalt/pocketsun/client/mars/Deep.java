@@ -288,7 +288,46 @@ final class Deep {
         Matrix4f tail = new Matrix4f(look).mul(model);
         float beat = 1 + 0.10f * Mth.sin(t * 1.9f) + 0.06f * Mth.sin(t * 4.3f);
         SunRenderer.plume(tail, 0, 0, 0, (17 + speed * 3) * beat, 2.3f, t / 20);
+        // сзади струя видна с торца, поэтому у сопла ещё и круглый свет
+        Vector3f at = tail.transformPosition(new Vector3f(0, -1.2f, 0));
+        glow(at, 7.5f * beat, 0xFF7A28, 120);
+        glow(at, 3.4f * beat, 0xFFD890, 210);
+        glow(at, 1.5f, 0xFFFFFF, 255);
+        for (int i = 0; i < 4; i++) {
+            at = tail.transformPosition(new Vector3f(i < 2 ? -3 : 3, -0.4f, i % 2 == 0 ? -3 : 3));
+            glow(at, 2.2f * beat, 0xFFA040, 150);
+        }
         for (int i = 0; i < 4; i++) SunRenderer.plume(tail, i < 2 ? -3 : 3, 0.4f, i % 2 == 0 ? -3 : 3, 8 * beat, 0.8f, t / 20 + i * 0.3f);
+    }
+
+    /** Мягкое круглое пятно света, повёрнутое к камере. at уже в её осях. */
+    private static void glow(Vector3f at, float r, int color, int alpha) {
+        RenderSystem.enableBlend();
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        Matrix4f none = new Matrix4f();
+        // сдвигаем к камере, чтобы корма не срезала половину круга
+        Vector3f p = new Vector3f(at).add(new Vector3f(at).normalize().mul(-1.6f));
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        int red = color >> 16 & 255, green = color >> 8 & 255, blue = color & 255, n = 28;
+        for (int ring = 0; ring < 3; ring++) {
+            // яркость спадает не по прямой: середина плотная, край еле виден
+            float r0 = r * new float[]{0, 0.28f, 0.60f}[ring], r1 = r * new float[]{0.28f, 0.60f, 1}[ring];
+            int a0 = (int) (alpha * new float[]{1, 0.42f, 0.11f}[ring]), a1 = (int) (alpha * new float[]{0.42f, 0.11f, 0}[ring]);
+            for (int i = 0; i < n; i++) {
+                float u = Mth.TWO_PI * i / n, v = Mth.TWO_PI * (i + 1) / n;
+                float[][] q = {{Mth.cos(u) * r0, Mth.sin(u) * r0, a0}, {Mth.cos(u) * r1, Mth.sin(u) * r1, a1}, {Mth.cos(v) * r1, Mth.sin(v) * r1, a1}, {Mth.cos(v) * r0, Mth.sin(v) * r0, a0}};
+                for (int k : new int[]{0, 1, 2, 0, 2, 3}) b.addVertex(none, p.x + q[k][0], p.y + q[k][1], p.z).setColor(red, green, blue, (int) q[k][2]);
+            }
+        }
+        BufferUploader.drawWithShader(b.buildOrThrow());
+        RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
     }
 
     // ------------------------------------------------------------------ сетки камней

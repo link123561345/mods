@@ -345,7 +345,7 @@ public final class Flight {
         BlockPos pad = to == 0 ? Rocket.base(data.crash) : data.pads[to];
         target.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(pad), 4, pad);
         for (ServerPlayer player : crew) Safe.hold(player, UP + way(data.place, to) + DOWN + 100);
-        for (ServerPlayer player : crew) PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(7, base, ship.getId() * 100 + to, ""));
+        for (ServerPlayer player : crew) PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(7, base, ship.getId() * 100 + to, data.place + " " + data.stage + " " + data.terra));
     }
 
     /** Вызов с Марса: пустая ракета возвращается сама. */

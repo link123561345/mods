@@ -2097,7 +2097,7 @@
  "pocketsun.saturn.storm.sub": "In one minute. Get your cylinders ready.",
  "pocketsun.saturn.storm.over": "The helium rain has stopped",
  "pocketsun.condenser.2": "Works only on Saturn",
- "pocketsun.condenser.3": "Too high: place it at %s or lower",
+ "pocketsun.condenser.3": "Needs height %s or lower",
  "pocketsun.condenser.4": "No open air next to it",
  "pocketsun.pump.2": "Needs 9 methane blocks beneath",
  "pocketsun.rings.1": "Ring %s: %s s left",

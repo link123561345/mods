@@ -183,7 +183,7 @@ pocketsun.saturn.storm.over|Гелиевый дождь кончился|The hel
 pocketsun.scoop.2|Работает только на Юпитере и Сатурне|Works only on Jupiter and Saturn|Працює лише на Юпітері та Сатурні
 pocketsun.laser.2|Работает только на Юпитере и Сатурне|Works only on Jupiter and Saturn|Працює лише на Юпітері та Сатурні
 pocketsun.condenser.2|Работает только на Сатурне|Works only on Saturn|Працює лише на Сатурні
-pocketsun.condenser.3|Слишком высоко: ставьте на %s или ниже|Too high: place it at %s or lower|Зависоко: ставте на %s або нижче
+pocketsun.condenser.3|Нужна высота %s или ниже|Needs height %s or lower|Потрібна висота %s або нижче
 pocketsun.condenser.4|Рядом нет открытого воздуха|No open air next to it|Поруч немає відкритого повітря
 pocketsun.pump.2|Под насосом нужно 9 блоков метана|Needs 9 methane blocks beneath|Під насосом потрібно 9 блоків метану
 pocketsun.rings.1|Кольцо %s: ещё %s с|Ring %s: %s s left|Кільце %s: ще %s с

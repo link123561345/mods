@@ -2097,7 +2097,7 @@
  "pocketsun.saturn.storm.sub": "Через минуту. Готовьте баллоны.",
  "pocketsun.saturn.storm.over": "Гелиевый дождь кончился",
  "pocketsun.condenser.2": "Работает только на Сатурне",
- "pocketsun.condenser.3": "Слишком высоко: ставьте на %s или ниже",
+ "pocketsun.condenser.3": "Нужна высота %s или ниже",
  "pocketsun.condenser.4": "Рядом нет открытого воздуха",
  "pocketsun.pump.2": "Под насосом нужно 9 блоков метана",
  "pocketsun.rings.1": "Кольцо %s: ещё %s с",

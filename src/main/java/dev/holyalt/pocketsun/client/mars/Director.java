@@ -175,7 +175,12 @@ public final class Director {
         if (mc.screen instanceof Frame) mc.setScreen(null);
         if (mc.player != null) mc.setCameraEntity(mc.player);
         // после взлёта сразу космос, и так до самой посадки
-        if (was != null && was.kind() == 7 && mc.level != null && mc.player != null) Voyage.begin(was.a() % 100);
+        if (was != null && was.kind() == 7 && mc.level != null && mc.player != null) {
+            // откуда и на какой ракете: пассажир мог и не открывать пульт
+            String[] told = was.text().split(" ");
+            if (told.length == 3) Voyage.remember(Integer.parseInt(told[0]), Integer.parseInt(told[1]), (float) Double.parseDouble(told[2]) / 100);
+            Voyage.begin(was.a() % 100);
+        }
     }
 
     // ------------------------------------------------------------------ сборка ракеты
