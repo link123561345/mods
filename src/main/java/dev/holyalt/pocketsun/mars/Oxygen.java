@@ -118,6 +118,6 @@ public final class Oxygen {
     /** Баллоны в нагруднике: первый скафандр держит десять минут, второй двадцать, третий тридцать. */
     public static int capacity(Player player) {
         var chest = player.getItemBySlot(EquipmentSlot.CHEST);
-        return BASE + (chest.is(Mars.CHESTPLATE_6.get()) ? 84000 : chest.is(Mars.CHESTPLATE_5.get()) ? 54000 : chest.is(Mars.CHESTPLATE_4.get()) ? 40000 : chest.is(Mars.CHESTPLATE_3.get()) ? 30000 : chest.is(Mars.CHESTPLATE_2.get()) ? 18000 : chest.is(Mars.CHESTPLATE.get()) ? 6000 : 0) + (player.getInventory().hasAnyMatching(stack -> stack.is(Mars.BREATH_AMULET.get())) ? 1200 : 0);
+        return BASE + (chest.is(Mars.CHESTPLATE_7.get()) ? 120000 : chest.is(Mars.CHESTPLATE_6.get()) ? 84000 : chest.is(Mars.CHESTPLATE_5.get()) ? 54000 : chest.is(Mars.CHESTPLATE_4.get()) ? 40000 : chest.is(Mars.CHESTPLATE_3.get()) ? 30000 : chest.is(Mars.CHESTPLATE_2.get()) ? 18000 : chest.is(Mars.CHESTPLATE.get()) ? 6000 : 0) + (player.getInventory().hasAnyMatching(stack -> stack.is(Mars.BREATH_AMULET.get())) ? 1200 : 0);
     }
 }

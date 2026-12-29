@@ -1,0 +1,57 @@
+{
+ "type": "pocketsun:pluto",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "pocketsun:pluto",
+  "biome_source": {
+   "type": "minecraft:multi_noise",
+   "biomes": [
+    {
+     "biome": "pocketsun:pluto_highlands",
+     "parameters": {
+      "temperature": 0.0,
+      "humidity": 0.0,
+      "continentalness": [
+       -1.0,
+       -0.6
+      ],
+      "erosion": 0.0,
+      "weirdness": 0.0,
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "pocketsun:pluto_sputnik",
+     "parameters": {
+      "temperature": 0.0,
+      "humidity": 0.0,
+      "continentalness": [
+       -0.6,
+       -0.2
+      ],
+      "erosion": 0.0,
+      "weirdness": 0.0,
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "pocketsun:pluto_blades",
+     "parameters": {
+      "temperature": 0.0,
+      "humidity": 0.0,
+      "continentalness": [
+       -0.2,
+       0.2
+      ],
+      "erosion": 0.0,
+      "weirdness": 0.0,
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    }
+   ]
+  }
+ }
+}

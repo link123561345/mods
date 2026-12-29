@@ -457,12 +457,18 @@ public final class Venus {
         if (Jupiter.here(level) || Saturn.here(level)) return java.util.List.of(Saturn.here(level) ? "helium_rain" : "red_storm");
         if (IceGiant.here(level)) return java.util.List.of(IceGiant.neptune(level) ? "dark_spot" : "diamond_rain");
         if (level.dimension() == Space.TITAN) return java.util.List.of("methane_rain");
+        if (Dwarfs.sky(level) >= 0) return java.util.List.of(Dwarfs.sky(level) == 0 ? "nitrogen_wind" : "air_fall");
         return here(level) ? java.util.List.of(NAMES) : Mercury.here(level) ? java.util.List.of("mercury_calm", "mercury_warning", "mercury_flare", "dawn_crack", "core_storm") : Weather.NAMES;
     }
 
     /** Погода по команде: на Венере своя, в остальных мирах марсианская. */
     public static boolean set(ServerLevel level, String name) {
         if (Mercury.here(level)) return Mercury.set(level, name, 0);
+        if (Dwarfs.sky(level) >= 0) {
+            if (!kinds(level).contains(name)) return false;
+            MarsData.get(level.getServer()).dwarfNext[Dwarfs.sky(level)] = 1;
+            return true;
+        }
         if (IceGiant.here(level) || level.dimension() == Space.TITAN) {
             if (!kinds(level).contains(name)) return false;
             if (IceGiant.here(level)) MarsData.get(level.getServer()).iceNext[IceGiant.neptune(level) ? 1 : 0] = 1;

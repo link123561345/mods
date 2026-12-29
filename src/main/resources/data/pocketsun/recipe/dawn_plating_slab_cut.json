@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "pocketsun:dawn_plating"
+ },
+ "result": {
+  "id": "pocketsun:dawn_plating_slab",
+  "count": 2
+ }
+}

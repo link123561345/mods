@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:pluto_ice"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.wright_mons"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.wright_mons.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/pluto"
+}

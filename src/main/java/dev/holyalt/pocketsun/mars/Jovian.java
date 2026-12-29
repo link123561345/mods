@@ -52,6 +52,14 @@ public final class Jovian {
             new Process(Machine.Kind.COLLIDER, Mars.HELION_ROD, 1, Mars.SUPERIONIC_ICE, 2, Mars.STORM_DIAMOND, 1, Mars.SUPERIONIC_ROD, 1, 600, 900),
             new Process(Machine.Kind.COLLIDER, Mars.NEPTUNIUM_FRAGMENT, 1, Mars.SUPERIONIC_ICE, 2, Mars.LIQUID_NITROGEN, 2, Mars.NEPTUNIUM, 1, 400, 1200),
             new Process(Machine.Kind.COLLIDER, Mars.METALLIC_HYDROGEN, 1, Mars.STORM_DIAMOND, 1, Mars.LIQUID_NITROGEN, 1, Mars.ANTIMATTER, 1, 800, 2000),
+            // пояс Койпера: стержень на антиматерии, рассветная сталь и пять реликвий
+            new Process(Machine.Kind.COLLIDER, Mars.SUPERIONIC_ROD, 1, Mars.ANTIMATTER, 1, Mars.STORM_DIAMOND, 1, Mars.ANTIMATTER_ROD, 1, 600, 1600),
+            new Process(Machine.Kind.PLASMA, Mars.LUTETIUM, 1, Mars.HOLMIUM, 1, Mars.HYDROGEN, 2, Mars.DAWNSTEEL, 2, 300, 600),
+            new Process(Machine.Kind.COLLIDER, Mars.SAMPLES.get(0), 4, Mars.PLUTONIUM, 4, Mars.LIQUID_NITROGEN, 2, Mars.RELICS.get(0), 1, 800, 3000),
+            new Process(Machine.Kind.COLLIDER, Mars.SAMPLES.get(1), 4, Mars.CESIUM, 4, Mars.STORM_DIAMOND, 2, Mars.RELICS.get(1), 1, 800, 3000),
+            new Process(Machine.Kind.COLLIDER, Mars.SAMPLES.get(2), 4, Mars.LUTETIUM, 4, Mars.CAELIUM, 1, Mars.RELICS.get(2), 1, 800, 3000),
+            new Process(Machine.Kind.COLLIDER, Mars.SAMPLES.get(3), 4, Mars.SELENIUM, 4, Mars.STORM_DIAMOND, 2, Mars.RELICS.get(3), 1, 800, 3000),
+            new Process(Machine.Kind.COLLIDER, Mars.SAMPLES.get(4), 4, Mars.HOLMIUM, 4, Mars.NEPTUNIUM, 1, Mars.RELICS.get(4), 1, 800, 3000),
             new Process(Machine.Kind.SYNTH, Mars.METALLIC_HYDROGEN, 1, Mars.HELIUM3, 1, null, 0, Mars.PLASMA_ROD, 1, 400, 200));
 
     static Process find(Machine.Kind kind, ItemStack a, ItemStack b, ItemStack c) {

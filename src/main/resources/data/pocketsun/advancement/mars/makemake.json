@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:methane_pebbles"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.makemake"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.makemake.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/rocket8"
+}

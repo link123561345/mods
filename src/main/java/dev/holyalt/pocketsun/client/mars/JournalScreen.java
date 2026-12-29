@@ -108,7 +108,7 @@ public final class JournalScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (button == 0 && mx >= x + 8 && mx < x + SIDE) {
-            int row = (int) Math.floor((my - y - 32) / 24);
+            int row = (int) Math.floor((my - y - 32) / row());
             if (row >= 0 && row < Journal.TABS.size() + 2) {
                 scroll = aim = 0;
                 turn(row, null);
@@ -123,6 +123,11 @@ public final class JournalScreen extends Screen {
             }
         }
         return super.mouseClicked(mx, my, button);
+    }
+
+    /** Высота одной вкладки: все должны поместиться. */
+    private int row() {
+        return Math.min(24, (h - 40) / (Journal.TABS.size() + 2));
     }
 
     private CompoundTag places() {
@@ -146,15 +151,15 @@ public final class JournalScreen extends Screen {
         Component day = Glass.text(Component.translatable("pocketsun.journal.day", (int) num("days")));
         Glass.write(g, day, x + w - 14 - font.width(day), y + 11, Glass.DIM);
         for (int i = 0; i < Journal.TABS.size() + 2; i++) {
-            int ty = y + 32 + i * 24;
-            boolean here = i == tab, hover = mouseX >= x + 8 && mouseX < x + SIDE && mouseY >= ty && mouseY < ty + 21;
+            int ty = y + 32 + i * row();
+            boolean here = i == tab, hover = mouseX >= x + 8 && mouseX < x + SIDE && mouseY >= ty && mouseY < ty + row() - 3;
             boolean group = i < Journal.TABS.size();
-            Glass.panel(g, x + 8, ty, SIDE - 8, 21, 6, here ? 0.7f : hover ? 0.4f : 0, here ? 0xE0183246 : 0xA0101A26, here ? Glass.CYAN : 0xFF2F5468);
-            Glass.write(g, Glass.small(Component.translatable("pocketsun.journal.tab." + (group ? Journal.TABS.get(i) : i == Journal.TABS.size() ? "records" : "flights"))), x + 15, ty + 6.5f, here ? 0xFFFFFFFF : Glass.WHITE);
+            Glass.panel(g, x + 8, ty, SIDE - 8, row() - 3, 6, here ? 0.7f : hover ? 0.4f : 0, here ? 0xE0183246 : 0xA0101A26, here ? Glass.CYAN : 0xFF2F5468);
+            Glass.write(g, Glass.small(Component.translatable("pocketsun.journal.tab." + (group ? Journal.TABS.get(i) : i == Journal.TABS.size() ? "records" : "flights"))), x + 15, ty + row() / 2f - 5.5f, here ? 0xFFFFFFFF : Glass.WHITE);
             if (group) {
                 int n = found(i), all = Journal.PLACES.get(i).size();
                 Component c = Glass.small(Component.literal(n + "/" + all));
-                Glass.write(g, c, x + SIDE - 7 - font.width(c), ty + 7, n == all ? Glass.GREEN : Glass.DIM);
+                Glass.write(g, c, x + SIDE - 7 - font.width(c), ty + row() / 2f - 5, n == all ? Glass.GREEN : Glass.DIM);
             }
         }
         int gx = x + SIDE + 12, gy = y + 30, gw = w - SIDE - 24, gh = h - 40;

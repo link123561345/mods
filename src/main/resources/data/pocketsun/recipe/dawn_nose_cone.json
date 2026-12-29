@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " P ",
+  "PLP",
+  "PSP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:dawnsteel_plate"
+  },
+  "L": {
+   "item": "pocketsun:makemake_lens"
+  },
+  "S": {
+   "item": "pocketsun:selenium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:dawn_nose_cone",
+  "count": 1
+ }
+}

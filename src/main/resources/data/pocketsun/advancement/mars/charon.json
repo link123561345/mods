@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:charon_ice"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.charon"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.charon.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/pluto"
+}

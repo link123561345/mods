@@ -25,6 +25,7 @@ final class SuitModels {
     static {
         for (String part : java.util.List.of("head", "chest", "legs", "feet")) for (int tier = 4; tier < 6; tier++) SHAPES.put(part + tier, SHAPES.get(part + "3"));
         SHAPES.putAll(Map.of("head6", SuitShapes::head6, "chest6", SuitShapes::chest6, "legs6", SuitShapes::legs6, "feet6", SuitShapes::feet6));
+        SHAPES.putAll(Map.of("head7", SuitShapes::head7, "chest7", SuitShapes::chest7, "legs7", SuitShapes::legs7, "feet7", SuitShapes::feet7));
     }
 
     private static ModelLayerLocation layer(String name) {
@@ -59,6 +60,7 @@ final class SuitModels {
             }
         }, Mars.METHANE_TYPE.get());
         event.registerItem(new Shape(2), Mars.HELMET_2.get(), Mars.CHESTPLATE_2.get(), Mars.LEGGINGS_2.get(), Mars.BOOTS_2.get());
+        event.registerItem(new Shape(7), Mars.HELMET_7.get(), Mars.CHESTPLATE_7.get(), Mars.LEGGINGS_7.get(), Mars.BOOTS_7.get());
         event.registerItem(new Shape(6), Mars.HELMET_6.get(), Mars.CHESTPLATE_6.get(), Mars.LEGGINGS_6.get(), Mars.BOOTS_6.get());
         event.registerItem(new Shape(5), Mars.HELMET_5.get(), Mars.CHESTPLATE_5.get(), Mars.LEGGINGS_5.get(), Mars.BOOTS_5.get());
         event.registerItem(new Shape(4), Mars.HELMET_4.get(), Mars.CHESTPLATE_4.get(), Mars.LEGGINGS_4.get(), Mars.BOOTS_4.get());

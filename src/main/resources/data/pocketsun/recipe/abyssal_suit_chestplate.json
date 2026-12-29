@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PLP",
+  "SHS",
+  "PNP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:abyssal_plate"
+  },
+  "N": {
+   "item": "pocketsun:neptunium_ingot"
+  },
+  "S": {
+   "item": "pocketsun:biopolymer"
+  },
+  "H": {
+   "item": "pocketsun:kronian_suit_chestplate"
+  },
+  "L": {
+   "item": "pocketsun:liquid_nitrogen_cell"
+  }
+ },
+ "result": {
+  "id": "pocketsun:abyssal_suit_chestplate",
+  "count": 1
+ }
+}

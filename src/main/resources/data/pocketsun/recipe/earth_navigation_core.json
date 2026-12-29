@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "CDC",
+  "RKR",
+  "CDC"
+ ],
+ "key": {
+  "C": {
+   "item": "pocketsun:cesium_ingot"
+  },
+  "D": {
+   "item": "pocketsun:dawnsteel_ingot"
+  },
+  "R": {
+   "item": "pocketsun:earth_record"
+  },
+  "K": {
+   "item": "pocketsun:pluto_navigation_core"
+  }
+ },
+ "result": {
+  "id": "pocketsun:earth_navigation_core",
+  "count": 1
+ }
+}

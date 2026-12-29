@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:blasting",
+ "category": "misc",
+ "ingredient": {
+  "item": "pocketsun:raw_plutonium"
+ },
+ "result": {
+  "id": "pocketsun:plutonium_ingot"
+ },
+ "experience": 2.8,
+ "cookingtime": 100
+}

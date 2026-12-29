@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "SDS",
+  "CKC",
+  "SDS"
+ ],
+ "key": {
+  "S": {
+   "item": "pocketsun:scandium_ingot"
+  },
+  "D": {
+   "item": "pocketsun:storm_diamond"
+  },
+  "C": {
+   "item": "pocketsun:neptunium_ingot"
+  },
+  "K": {
+   "item": "pocketsun:neptune_navigation_core"
+  }
+ },
+ "result": {
+  "id": "pocketsun:pluto_navigation_core",
+  "count": 1
+ }
+}

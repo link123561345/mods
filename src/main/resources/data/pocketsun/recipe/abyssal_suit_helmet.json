@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PNP",
+  "SHS",
+  "PGP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:abyssal_plate"
+  },
+  "N": {
+   "item": "pocketsun:neptunium_ingot"
+  },
+  "S": {
+   "item": "pocketsun:biopolymer"
+  },
+  "H": {
+   "item": "pocketsun:kronian_suit_helmet"
+  },
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  }
+ },
+ "result": {
+  "id": "pocketsun:abyssal_suit_helmet",
+  "count": 1
+ }
+}

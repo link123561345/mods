@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:eris_apple"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.eris_apple"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.eris_apple.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:eris_apple"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/eris"
+}

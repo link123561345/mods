@@ -204,22 +204,70 @@ vec3 host(vec3 back, vec3 d, vec3 at, float size, vec3 up, vec3 sun, bool blue) 
     return c;
 }
 
-// облачные палубы под платформой: три слоя, чем ниже, тем темнее
+// плоский шум вдвое дешевле объёмного: облачному морю третья координата не нужна
+float flat_(vec2 p) {
+    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    vec4 h = fract((vec4(i.x, i.x + 1.0, i.x, i.x + 1.0) * 0.1031 + vec4(i.y, i.y, i.y + 1.0, i.y + 1.0) * 0.1737)); h = fract(h * (h + 33.33) * (h * 7.13 + 3.7));
+    return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
+}
+
+float rolls(vec2 p, int octaves) {
+    float v = 0.0, a = 0.5, sum = 0.0;
+    for (int i = 0; i < octaves; i++) { v += a * flat_(p); sum += a; p = p * mat2(1.62, 1.22, -1.22, 1.62) + 17.1; a *= 0.5; }
+    return v / sum;
+}
+
+// высота вершин облаков в точке: гряды, башни и промоины. big - без мелочи, для луча и теней
+float tops(vec2 q, bool blue, float wind, bool big) {
+    q.x += Time * wind;
+    vec2 s = blue ? q * vec2(0.0034, 0.0125) : q * vec2(0.0062, 0.0088);
+    float warp = rolls(s * 0.8 + 3.0, 2), roll = rolls(vec2(s.x + warp * 1.7, s.y + warp * 2.3 + Time * 0.003) + 40.0, big ? 3 : 5), tower = smoothstep(0.50, 0.82, rolls(s * 2.1 + warp + 80.0, 2));
+    if (big) return clamp(roll * 0.95 + tower * 0.41, 0.0, 1.3);
+    // цветная капуста на башнях, длинные волокна между ними
+    float puff = 1.0 - abs(2.0 * rolls(q * 0.045 + warp * 4.0 + Time * 0.01, 4) - 1.0);
+    return clamp(roll * 0.95 + tower * (0.30 + 0.22 * puff) + (puff - 0.5) * 0.10, 0.0, 1.3);
+}
+
+// тёмное пятно и его белый спутник плывут по облакам далеко внизу. x - тень, y - белая кайма
+vec2 spot(vec2 q) {
+    vec2 u = (q - vec2(420.0, 620.0)) / vec2(330.0, 170.0); float l = length(u), w = rolls(q * 0.012 + 7.0, 4);
+    vec2 v = (q - vec2(-380.0, 520.0)) / vec2(120.0, 44.0);
+    return vec2(smoothstep(1.05, 0.55, l + 0.35 * (w - 0.5)), exp(-pow((l + 0.3 * (w - 0.5) - 1.08) / 0.13, 2.0)) * smoothstep(0.5, -0.8, u.y) + 0.9 * smoothstep(1.0, 0.3, length(v) + 0.6 * (w - 0.5)));
+}
+
+// облачное море под платформой: луч шагает сквозь слой, свет приходит от Солнца
 vec3 floors(vec3 c, vec3 d, vec3 hor, float day, bool blue, vec3 sun) {
     if (d.y > -0.004) return c;
-    c = mix(blue ? vec3(0.010, 0.022, 0.070) : vec3(0.02, 0.07, 0.09), blue ? vec3(0.04, 0.11, 0.34) : vec3(0.10, 0.34, 0.40), day);
-    for (int k = 2; k >= 0; k--) {
-        float h = Fire.y - (k == 0 ? 92.0 : k == 1 ? 26.0 : -80.0), wind = (blue ? 26.0 : 6.0) - float(k) * (blue ? 6.0 : 1.5);
-        if (h < 2.0) continue;
-        vec2 q = d.xz / -d.y * h + Fire.xz;
-        // у Нептуна облака вытянуты ветром в длинные струи
-        vec2 s = blue ? q * vec2(0.34, 1.15) : q * vec2(0.62, 0.80);
-        float far = length(q - Fire.xz), n = deck(s, 40.0 + float(k) * 5.0, wind), side = deck(s + vec2(sun.x, 0.0) * 12.0, 40.0 + float(k) * 5.0, wind);
-        float cover = smoothstep(k == 0 ? 0.52 : k == 1 ? 0.38 : 0.12, k == 0 ? 0.74 : k == 1 ? 0.58 : 0.32, n), light = clamp(0.70 + (n - side) * 4.0 + (n - 0.5) * 0.6, 0.25, 1.35);
-        vec3 tone = blue ? (k == 0 ? vec3(0.80, 0.90, 1.0) : k == 1 ? vec3(0.20, 0.40, 0.86) : vec3(0.09, 0.20, 0.60)) : (k == 0 ? vec3(0.88, 0.99, 0.98) : k == 1 ? vec3(0.50, 0.82, 0.85) : vec3(0.24, 0.58, 0.66));
-        float flash = Look.y * exp(-pow(length(q - Fire.xz - vec2(-70.0, 50.0)) / 100.0, 2.0));
-        c = mix(c, tone * light * (0.16 + 0.80 * day) + vec3(0.70, 0.82, 1.0) * flash, cover * (k == 0 ? 0.80 : 1.0));
-        c = mix(c, hor * 0.92, 1.0 - exp(-far * 0.00055));
+    vec3 deep = mix(blue ? vec3(0.008, 0.018, 0.060) : vec3(0.014, 0.055, 0.075), blue ? vec3(0.030, 0.085, 0.300) : vec3(0.080, 0.300, 0.370), day);
+    vec3 lit = blue ? vec3(0.66, 0.80, 1.0) : vec3(0.90, 1.0, 0.99), body = blue ? vec3(0.14, 0.32, 0.84) : vec3(0.38, 0.76, 0.81);
+    float high = Fire.y - 88.0, low = Fire.y - 14.0, wind = blue ? 26.0 : 6.0;
+    c = deep;
+    if (high > 1.0) {
+        // у горизонта луч скользит вдоль слоя: дальше считаем только верх облаков
+        float a = high / -d.y, len = min((low - high) / -d.y, 420.0), thin = 1.0, sum = 0.0, h = 0.0, far = 0.0; vec2 q = vec2(0.0); vec3 got = vec3(0.0);
+        float jit = 0.30 + 0.40 * hash(vec3(gl_FragCoord.xy, 7.0)), t = a, lean = 0.6 + 0.4 * dot(normalize(d.xz + vec2(0.0001)), normalize(sun.xz + vec2(0.0001)));
+        for (int i = 0; i < 16; i++) {
+            float k = (float(i) + jit) / 16.0; t = a + len * k * (0.35 + 0.65 * k); q = Fire.xz + d.xz * t;
+            float y = (Fire.y + d.y * t - 14.0) / 74.0, top = tops(q, blue, wind, true), over = top - y;
+            // чем глубже под вершиной, тем темнее; наверху цветная капуста светится
+            float dens = smoothstep(-0.02, 0.24, over) * (0.30 + 0.70 * k), light = exp(-max(over, 0.0) * 2.4);
+            vec3 tone = mix(body * 0.42, mix(body, lit, smoothstep(0.34, 0.86, y + 0.12)), light);
+            got += tone * dens * thin; h += top * dens * thin; sum += dens * thin; far += t * dens * thin; thin *= 1.0 - dens;
+            if (thin < 0.03) break;
+        }
+        got /= max(sum, 0.001); h /= max(sum, 0.001); if (sum > 0.02) { t = far / sum; q = Fire.xz + d.xz * t; }
+        // склон к Солнцу светлый, от Солнца - в тени соседней башни
+        vec2 to = normalize(sun.xz + vec2(0.0001)) * 26.0; float side = clamp(0.80 - (tops(q + to, blue, wind, true) - tops(q, blue, wind, true)) * 3.0 + 0.55 * (tops(q, blue, wind, false) - tops(q, blue, wind, true) + 0.02) * 4.0, 0.34, 1.32);
+        got = side < 1.0 ? mix(body * 0.42, got, 0.10 + 0.90 * side) : got * (0.6 + 0.4 * side);
+        got = mix(got, body * (0.30 + 0.75 * smoothstep(0.35, 0.95, rolls(q * (blue ? vec2(0.0034, 0.0125) : vec2(0.0062, 0.0088)) * 1.6, 4))), smoothstep(700.0, 2600.0, t));
+        c = mix(deep, got * (0.07 + 1.05 * day), clamp(sum, 0.0, 1.0));
+        c += lit * 0.16 * pow(max(0.0, dot(d, sun)), 8.0) * day * smoothstep(0.6, 1.0, h);
+        if (blue) { vec2 sp = spot(q - Fire.xz * 0.0 + vec2(Time * 1.2, 0.0)); c = mix(c, vec3(0.020, 0.050, 0.210) * (0.25 + 0.9 * day), sp.x * 0.80); c += lit * sp.y * (0.06 + 0.55 * day) * (0.5 + 0.5 * h); }
+        // молнии внизу подсвечивают облака изнутри, даже когда не гремит
+        float cell = floor(Time * 1.6), seed = hash(vec3(cell, 2.0, 9.0)); vec2 at = (hash3(vec3(cell, 5.0, 1.0)).xy - 0.5) * 900.0;
+        float bolt = step(blue ? 0.72 : 0.84, seed) * (0.5 + 0.5 * sin(Time * 70.0)) * exp(-fract(Time * 1.6) * 5.0), own = Look.y;
+        c += vec3(0.62, 0.74, 1.0) * (bolt * 0.55 * exp(-dot(q - Fire.xz - at, q - Fire.xz - at) / 14000.0) + own * exp(-dot(q - Fire.xz - vec2(-70.0, 50.0), q - Fire.xz - vec2(-70.0, 50.0)) / 12000.0)) * (0.35 + 0.9 * (1.0 - h));
+        c = mix(c, hor * 0.92, 1.0 - exp(-t * (blue ? 0.00062 : 0.00078)));
     }
     return c;
 }
@@ -240,7 +288,9 @@ vec3 inside(vec3 d, bool blue) {
         vec3 on = eye + d * t, e = normalize(cross(axis, vec3(0.3, 0.1, 0.9))), o = cross(axis, e);
         float along = dot(-on, sun), shade = along > 0.0 ? smoothstep(0.96, 1.03, length(on + sun * along)) : 1.0;
         float h = hoop(length(on), clamp(t * 0.0011 / max(0.05, abs(into)), 0.0, 0.05), blue, atan(dot(on, e), dot(on, o)));
-        c += (blue ? vec3(0.62, 0.68, 0.86) : vec3(0.80, 0.92, 0.95)) * h * (blue ? 0.16 : 0.26) * (0.06 + 0.94 * shade) * (1.0 - 0.55 * air) * (1.0 - low) * (1.0 - 0.8 * storm) * (1.0 + 0.7 * (1.0 - day));
+        float rr = length(on), dust = blue ? 0.10 * smoothstep(1.50, 1.70, rr) * smoothstep(2.62, 2.50, rr) * (0.5 + 0.5 * noise(vec3(rr * 60.0, 1.0, 1.0))) : (0.16 + 0.20 * noise(vec3(rr * 90.0, 2.0, 1.0)) * noise(vec3(rr * 23.0, 5.0, 1.0))) * smoothstep(1.50, 1.64, rr) * smoothstep(2.10, 1.98, rr);
+        h += dust * smoothstep(0.03, 0.0, t * 0.0011 / max(0.05, abs(into)));
+        c += (blue ? vec3(0.62, 0.68, 0.86) : vec3(0.80, 0.92, 0.95)) * h * (blue ? 0.24 : 0.38) * (0.06 + 0.94 * shade) * (1.0 - 0.55 * air) * (1.0 - low) * (1.0 - 0.8 * storm) * (1.0 + 0.7 * (1.0 - day));
     }
     // спутники: у Урана пять больших, у Нептуна Тритон и Протей
     for (int k = 0; k < (blue ? 2 : 5); k++) {
@@ -251,6 +301,14 @@ vec3 inside(vec3 d, bool blue) {
         c = mix(c, b.rgb * 1.35 + c * (0.32 + 0.62 * day), b.a * (1.0 - low) * (1.0 - 0.75 * storm));
     }
     c += sunlight(d, sun, blue ? 0.0036 : 0.0050) * (blue ? 0.75 : 0.85) * (1.0 - 0.85 * storm) * (1.0 - low) + (blue ? vec3(0.45, 0.65, 1.0) : vec3(0.70, 0.95, 0.95)) * 0.16 * pow(max(0.0, dot(d, sun)), 7.0) * day;
+    float ang = acos(clamp(dot(d, sun), -1.0, 1.0));
+    c += (vec3(1.0, 0.94, 0.86) * exp(-pow((ang - 0.384) / 0.016, 2.0)) * 0.10 + vec3(1.0, 0.62, 0.44) * exp(-pow((ang - 0.366) / 0.010, 2.0)) * 0.05 + vec3(1.0) * exp(-pow((abs(atan(d.x - sun.x, d.y - sun.y)) - 1.5708) / 0.20, 2.0)) * exp(-pow((ang - 0.392) / 0.030, 2.0)) * 0.16) * day * (1.0 - storm) * (1.0 - low) * smoothstep(0.0, 0.08, d.y);
+    if (d.y > 0.0 && day < 0.98) {
+        vec3 pole = normalize(blue ? vec3(-0.70, 0.36, 0.62) : vec3(-0.62, 0.52, 0.58)); float r_ = acos(clamp(dot(d, pole), -1.0, 1.0)), th = atan(dot(d, normalize(cross(pole, vec3(0.0, 1.0, 0.0)))), dot(d, normalize(cross(pole, cross(pole, vec3(0.0, 1.0, 0.0))))));
+        float edge_ = 0.52 + 0.07 * sin(th * 3.0 + Time * 0.10) + 0.10 * (fbm(vec3(cos(th) * 2.0, sin(th) * 2.0, Time * 0.03), 4) - 0.5), ray = pow(fbm(vec3(th * 14.0, Time * 0.25, r_ * 1.5), 3), 1.6), v = (r_ - edge_) / 0.30;
+        float curtain = smoothstep(-0.05, 0.02, v) * exp(-max(v, 0.0) * 4.2) * (0.25 + 1.7 * ray);
+        c += mix(blue ? vec3(0.24, 0.55, 1.0) : vec3(0.30, 1.0, 0.80), vec3(0.78, 0.34, 1.0), clamp(v * 1.6, 0.0, 1.0)) * curtain * 0.42 * (1.0 - day) * (1.0 - 0.8 * storm) * (1.0 - low) * smoothstep(0.0, 0.14, d.y);
+    }
     // перистые облака метанового льда: у Нептуна несутся через всё небо
     if (d.y > 0.02) {
         vec2 q = d.xz / d.y * 190.0 + Fire.xz;

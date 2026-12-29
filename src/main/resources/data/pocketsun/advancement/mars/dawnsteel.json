@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:dawnsteel_ingot"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.dawnsteel"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.dawnsteel.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:dawnsteel_ingot"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/eris_apple"
+}

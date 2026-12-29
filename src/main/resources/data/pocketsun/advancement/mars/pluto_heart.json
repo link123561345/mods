@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:pluto_heart"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.pluto_heart"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.pluto_heart.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:pluto_heart"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/pluto"
+}

@@ -149,9 +149,11 @@ vec3 jupiter(vec3 n, vec3 sun) {
 
 
 // тела: x, y, радиус, номер вида
-uniform vec4 Body0; uniform vec4 Body1; uniform vec4 Body2; uniform vec4 Body3; uniform vec4 Body4; uniform vec4 Body5; uniform vec4 Body6; uniform vec4 Body7; uniform vec4 Body8; uniform vec4 Body9; uniform vec4 Body10;
+uniform vec4 Body0; uniform vec4 Body1; uniform vec4 Body2; uniform vec4 Body3; uniform vec4 Body4; uniform vec4 Body5; uniform vec4 Body6; uniform vec4 Body7; uniform vec4 Body8; uniform vec4 Body9; uniform vec4 Body10; uniform vec4 Body11; uniform vec4 Body12; uniform vec4 Body13; uniform vec4 Body14; uniform vec4 Body15;
 // пояс астероидов: внутренний и внешний край, выбран ли
 uniform vec4 Belt;
+// пояс Койпера за Нептуном: так же
+uniform vec4 Kuiper;
 // середина орбит, их сплющенность, подсвеченная орбита
 uniform vec4 Core;
 uniform vec4 OrbA;
@@ -293,6 +295,49 @@ vec3 far_moon(vec3 n, vec3 sun, float kind) {
     return c * (0.012 + 1.25 * smoothstep(-0.04, 0.8, dot(n, sun)));
 }
 
+// карлики пояса Койпера: 0 - Плутон, 1 - Харон, 2 - Хаумеа, 3 - Макемаке, 4 - Эрида, 5 - их маленькие спутники
+vec3 dwarf(vec3 n, vec3 sun, float kind) {
+    float a = fbm(n * 2.7 + kind * 11.0, 5), b = fbm(n * 9.5 + kind * 5.0, 5), front = smoothstep(-0.05, 0.20, n.z);
+    vec2 big = pock(n * 3.3 + kind * 3.0, 41.0), small = pock(n * 8.8 + kind, 48.0);
+    float hole = (1.0 - 0.24 * big.x + 0.20 * big.y) * (1.0 - 0.16 * small.x + 0.16 * small.y);
+    vec3 c;
+    if (kind < 0.5) {
+        // Плутон: светлое сердце, тёмное пятно Ктулху вдоль экватора, желтоватый север
+        c = mix(vec3(0.52, 0.40, 0.31), vec3(0.80, 0.67, 0.53), a) * hole;
+        c = mix(c, vec3(0.86, 0.75, 0.55), smoothstep(0.45, 0.85, n.y + 0.2 * (b - 0.5)) * 0.7);
+        float belt = smoothstep(0.30, 0.10, abs(n.y + 0.20 + 0.10 * sin(n.x * 4.0)) + 0.34 * (b - 0.5) + 0.25 * (a - 0.5));
+        c = mix(c, vec3(0.235, 0.115, 0.075) * (0.7 + 0.6 * b), belt * (1.0 - 0.75 * smoothstep(0.05, 0.60, n.x) * front));
+        vec2 q = (n.xy - vec2(0.16, 0.02)) / 0.50 * mat2(0.96, 0.27, -0.27, 0.96) + 0.16 * vec2(a - 0.5, b - 0.5);
+        float h = dot(q, q) - 1.0, heart = smoothstep(0.10, -0.10, h * h * h - q.x * q.x * q.y * q.y * q.y) * front;
+        float west = smoothstep(0.10, -0.06, q.x), cell = pow(1.0 - abs(2.0 * fbm(n * 26.0, 3) - 1.0), 9.0);
+        c = mix(c, mix(vec3(0.92, 0.82, 0.70) * (0.84 + 0.30 * b), vec3(0.99, 0.94, 0.84) * (1.0 - 0.10 * cell), west), heart);
+        // горы из водяного льда по западному берегу
+        c *= 1.0 - 0.35 * smoothstep(0.45, 0.60, b) * exp(-pow((h + 0.02) / 0.10, 2.0)) * west * front;
+    } else if (kind < 1.5) {
+        // Харон: серый, красная шапка Мордор и каньон поперёк всего шара
+        c = mix(vec3(0.38, 0.37, 0.37), vec3(0.62, 0.60, 0.58), a) * hole;
+        c = mix(c, vec3(0.52, 0.50, 0.49) * (0.9 + 0.2 * b), smoothstep(-0.02, -0.16, n.y + 0.08 * (a - 0.5)) * 0.7);
+        c = mix(c, vec3(0.40, 0.215, 0.150) * (0.8 + 0.5 * b), smoothstep(0.52, 0.86, n.y + 0.22 * (b - 0.5)));
+        float rift = n.y - 0.04 - 0.13 * sin(n.x * 3.0 + 0.6) - 0.34 * (fbm(n * 5.0 + 3.0, 5) - 0.5), wide = 0.020 + 0.050 * a;
+        c *= 1.0 - 0.55 * exp(-pow(rift / wide, 2.0)) * (0.6 + 0.8 * b) + 0.28 * exp(-pow((rift + wide * 1.9) / 0.020, 2.0)) - 0.22 * smoothstep(0.022, 0.004, abs(fbm(n * vec3(3.0, 5.0, 3.0) + 9.0, 4) - 0.5)) * smoothstep(0.30, 0.05, abs(rift));
+    } else if (kind < 2.5) {
+        // Хаумеа: чистый кристаллический лёд и одно тёмно-красное пятно
+        c = mix(vec3(0.72, 0.74, 0.78), vec3(0.97, 0.98, 1.0), a) * (0.90 + 0.10 * hole) * (0.92 + 0.16 * b);
+        c = mix(c, vec3(0.42, 0.17, 0.12), smoothstep(0.42, 0.20, length(n - normalize(vec3(0.42, 0.10, 0.88))) + 0.12 * (b - 0.5)) * 0.85);
+        c += 0.12 * pow(1.0 - abs(2.0 * fbm(n * 14.0, 3) - 1.0), 10.0);
+    } else if (kind < 3.5) {
+        // Макемаке: ржавый метановый лёд с тёмными тёплыми пятнами
+        c = mix(vec3(0.62, 0.36, 0.25), vec3(0.93, 0.68, 0.50), a) * (0.92 + 0.08 * hole);
+        c = mix(c, vec3(1.0, 0.86, 0.70), smoothstep(0.55, 0.78, b) * 0.5);
+        c = mix(c, vec3(0.22, 0.12, 0.10), smoothstep(0.62, 0.74, fbm(n * 3.6 + 31.0, 4)) * 0.8);
+    } else if (kind < 4.5) {
+        // Эрида: белее свежего снега, трещины едва видны
+        c = mix(vec3(0.84, 0.84, 0.84), vec3(1.02, 1.01, 0.98), a) * (0.95 + 0.05 * hole);
+        c *= 1.0 - 0.13 * smoothstep(0.060, 0.0, abs(fbm(n * 4.6 + 60.0, 5) - 0.5)) * smoothstep(0.40, 0.65, a) + 0.10 * (b - 0.5) - 0.06 * smoothstep(0.5, 0.7, b);
+    } else c = mix(vec3(0.30, 0.29, 0.29), vec3(0.60, 0.58, 0.56), a) * hole;
+    return c * (0.010 + 1.25 * smoothstep(-0.04, 0.8, dot(n, sun)));
+}
+
 vec3 rocky(vec3 n, vec3 sun, float kind) {
     vec3 a = normalize(cross(n, vec3(0.2, 1.0, 0.1))), b = cross(n, a), q = n * 0.62 + kind;
     float h = scars(q), e = 0.01;
@@ -324,6 +369,8 @@ vec3 light(vec4 b) {
 
 // край тела: планеты круглые, спутники Марса угловатые
 float edge(vec2 o, vec4 b) {
+    // Хаумеа от быстрого вращения вытянута в яйцо и кувыркается
+    if (b.w > 43.5 && b.w < 44.5) { float t = atan(o.y, o.x) - Time * 0.5, w = 0.72 + 0.28 * abs(cos(Time * 0.35)); return b.z * w * 0.62 / sqrt(pow(0.62 * cos(t), 2.0) + pow(w * sin(t), 2.0)); }
     if (b.w < 8.5 || b.w > 10.5) return b.z;
     float a = atan(o.y, o.x);
     return b.z * (0.86 + 0.20 * fbm(vec3(cos(a) * 1.3 + b.w, sin(a) * 1.3, 2.0), 3)) * (1.0 - 0.10 * abs(sin(a)));
@@ -345,6 +392,7 @@ vec3 surface(vec2 o, vec4 b, float shape) {
     else if (kind < 4.5) c = mars(n, s, Star.w, Time * 0.03 + 1.2);
     else if (kind < 5.5) c = jupiter(n, s);
     else if (kind < 8.5) c = giant(n, s, kind);
+    else if (kind > 41.5) c = dwarf(n, s, kind - 42.0);
     else if (kind > 29.5) c = far_moon(n, s, kind - 30.0);
     else if (kind > 10.5) c = moon(n, s, kind - 11.0);
     else c = rocky(n, s, kind);
@@ -389,6 +437,22 @@ void main() {
             color += vec3(0.10, 0.09, 0.08) * sin(u * 3.14159) * (0.5 + Belt.z);
         }
     }
+    // за Нептуном второй пояс, шире и холоднее
+    if (Kuiper.x > 0.0) {
+        vec2 q = (p - Core.xy) / vec2(1.0, Core.z);
+        float l = length(q), wide = Kuiper.y - Kuiper.x, u = (l - Kuiper.x) / wide;
+        if (u > 0.0 && u < 1.0) {
+            for (int k = 0; k < 2; k++) {
+                float t = atan(q.y, q.x) + Time * (0.012 - 0.004 * float(k)), n = k == 0 ? 330.0 : 150.0, m = k == 0 ? 7.0 : 3.0;
+                vec2 g = vec2((t / 6.28318 + 0.5) * n, u * m), id = floor(g);
+                vec3 r = hash3(vec3(mod(id.x, n), id.y, 13.0 + float(k)));
+                vec2 o = (g - id - 0.25 - 0.5 * r.xy) * vec2(l * 6.28318 / n, wide / m * Core.z);
+                float size = (k == 0 ? 0.6 : 1.2) * px * (0.6 + r.z);
+                color += mix(vec3(0.50, 0.62, 0.80), vec3(0.45, 0.88, 1.0), Kuiper.z * 0.7) * exp(-dot(o, o) / (size * size)) * (0.25 + 0.75 * r.z) * (0.8 + 0.8 * Kuiper.z) * step(0.25, r.x);
+            }
+            color += vec3(0.035, 0.050, 0.080) * sin(u * 3.14159) * (0.5 + Kuiper.z);
+        }
+    }
     // дорога: дуга с бегущими огнями
     if (Path.x > -90.0) {
         vec2 mid = (Path.xy + Path.zw) * 0.5 + vec2(-(Path.w - Path.y), Path.z - Path.x) * 0.22;
@@ -404,12 +468,12 @@ void main() {
         float run = smoothstep(0.55, 1.0, fract(at * 9.0 - Time * 0.9));
         color += vec3(1.0, 0.72, 0.34) * (line(best, px * 1.3) * (0.35 + 0.9 * run) + line(best, px * 6.0) * 0.14);
     }
-    vec4 all[11] = vec4[11](Body0, Body1, Body2, Body3, Body4, Body5, Body6, Body7, Body8, Body9, Body10);
+    vec4 all[16] = vec4[16](Body0, Body1, Body2, Body3, Body4, Body5, Body6, Body7, Body8, Body9, Body10, Body11, Body12, Body13, Body14, Body15);
     // кто в этой точке ближе всех: тела идут от дальних к ближним
     int hit = -1;
     vec4 near = vec4(0.0);
     float rim = 1.0;
-    for (int i = 0; i < 11; i++) {
+    for (int i = 0; i < 16; i++) {
         vec4 q = all[i];
         vec2 o = p - q.xy;
         if (q.z <= 0.0 || length(o) > q.z * 1.1 + px) continue;
@@ -417,7 +481,7 @@ void main() {
         if (length(o) < shape + px) { hit = i; near = q; rim = shape; }
     }
     vec3 skin = hit < 0 ? vec3(0.0) : surface(p - near.xy, near, rim);
-    for (int i = 0; i < 11; i++) {
+    for (int i = 0; i < 16; i++) {
         vec4 q = all[i];
         if (q.z <= 0.0) continue;
         vec2 o = p - q.xy;

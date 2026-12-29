@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:haumea_crystal"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.shard_field"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.shard_field.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/haumea"
+}

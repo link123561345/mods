@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " P ",
+  "PGP",
+  "PCP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:abyssal_plate"
+  },
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  },
+  "C": {
+   "item": "pocketsun:neptunium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:abyssal_nose_cone",
+  "count": 1
+ }
+}

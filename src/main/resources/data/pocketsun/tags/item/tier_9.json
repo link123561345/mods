@@ -1,0 +1,30 @@
+{
+ "values": [
+  "pocketsun:relic_drill",
+  "pocketsun:plutonium_ingot",
+  "pocketsun:cesium_ingot",
+  "pocketsun:lutetium_ingot",
+  "pocketsun:selenium_ingot",
+  "pocketsun:holmium_ingot",
+  "pocketsun:dawnsteel_ingot",
+  "pocketsun:pluto_sample",
+  "pocketsun:charon_sample",
+  "pocketsun:haumea_sample",
+  "pocketsun:makemake_sample",
+  "pocketsun:eris_sample",
+  "pocketsun:pluto_heart",
+  "pocketsun:charon_key",
+  "pocketsun:haumea_flywheel",
+  "pocketsun:makemake_lens",
+  "pocketsun:eris_apple",
+  "pocketsun:dawnsteel_plate",
+  "pocketsun:dawn_fin",
+  "pocketsun:dawn_nose_cone",
+  "pocketsun:dawn_filter",
+  "pocketsun:dawn_engine",
+  "pocketsun:earth_navigation_core",
+  "pocketsun:dawn_block",
+  "pocketsun:dawn_plating",
+  "pocketsun:dawn_panel"
+ ]
+}

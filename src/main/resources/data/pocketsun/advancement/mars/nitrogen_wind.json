@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:pluto_tholin"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.nitrogen_wind"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.nitrogen_wind.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/pluto"
+}

@@ -97,7 +97,9 @@ public class Machine extends BaseEntityBlock {
         /** Аннигиляционный реактор: самый сильный источник тока во всей системе. */
         ANNIHILATOR(4000000),
         /** Криохранилище энергии: в сто раз больше обычного аккумулятора. */
-        VAULT(40000000);
+        VAULT(40000000),
+        /** Реликтовый бур: достаёт керны карликовых планет. У каждой свой нрав и свои условия. */
+        RELIC(1200000);
 
         public final int capacity;
 
@@ -311,7 +313,7 @@ public class Machine extends BaseEntityBlock {
                 level.addParticle(ParticleTypes.END_ROD, pos.getX() + 0.5 + random.nextGaussian() * 0.6, pos.getY() + 3 + random.nextDouble() * 2, pos.getZ() + 0.5 + random.nextGaussian() * 0.6, 0, -0.16, 0);
                 if (random.nextInt(9) == 0) level.playLocalSound(pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.9f, 1.4f, false);
             }
-            case MAGNET, COLLIDER, ANNIHILATOR -> {
+            case MAGNET, COLLIDER, ANNIHILATOR, RELIC -> {
                 double a = random.nextDouble() * Math.PI * 2, r = 0.75;
                 level.addParticle(kind == Kind.ANNIHILATOR ? ParticleTypes.END_ROD : kind == Kind.COLLIDER ? ParticleTypes.REVERSE_PORTAL : ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5 + Math.cos(a) * r, pos.getY() + 0.6 + random.nextDouble() * 0.5, pos.getZ() + 0.5 + Math.sin(a) * r, -Math.sin(a) * 0.08, 0.01, Math.cos(a) * 0.08);
                 if (random.nextInt(8) == 0) level.playLocalSound(pos, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.8f, kind == Kind.MAGNET ? 0.6f : 1.8f, false);
@@ -353,6 +355,8 @@ public class Machine extends BaseEntityBlock {
         if (in.is(Mars.TUNGSTEN.get())) return new ItemStack(Mars.TUNGSTEN_PLATE.get());
         if (in.is(Mars.REFRACTORY.get())) return new ItemStack(Mars.REFRACTORY_PLATE.get());
         if (in.is(Mars.SOLAR_STEEL.get())) return new ItemStack(Mars.SOLAR_PLATE.get());
+        if (in.is(Mars.ABYSSAL.get())) return new ItemStack(Mars.ABYSSAL_PLATE.get());
+        if (in.is(Mars.DAWNSTEEL.get())) return new ItemStack(Mars.DAWN_PLATE.get());
         if (in.is(Mars.SKYSTEEL.get())) return new ItemStack(Mars.SKYSTEEL_PLATE.get());
         if (in.is(Mars.RINGSTEEL.get())) return new ItemStack(Mars.RINGSTEEL_PLATE.get());
         if (in.is(Mars.GALILEAN.get())) return new ItemStack(Mars.GALILEAN_PLATE.get());
@@ -497,7 +501,7 @@ public class Machine extends BaseEntityBlock {
                 case FUSION -> slot == 0 && stack.is(Mars.HELIUM3.get()) || slot == 1 && (stack.is(Mars.HYDROGEN.get()) || stack.is(Mars.DEUTERIUM.get()));
                 case LASER, SCOPE -> slot == 0 && stack.is(Mars.CRYOFLUID.get());
                 case ANNIHILATOR -> slot == 0 && stack.is(Mars.ANTIMATTER.get()) || slot == 1 && stack.is(Mars.HYDROGEN.get());
-                case SOLAR, BATTERY, LAMP, DRILL, WIND, THERMO, COOLER, CLIMATE, CATCHER, MAGNET, VAULT -> false;
+                case SOLAR, BATTERY, LAMP, DRILL, WIND, THERMO, COOLER, CLIMATE, CATCHER, MAGNET, VAULT, RELIC -> false;
             };
         }
 
@@ -562,6 +566,7 @@ public class Machine extends BaseEntityBlock {
                 case CATCHER -> entity.gather(level, pos);
                 case MAGNET -> entity.induce(level, pos);
                 case ANNIHILATOR -> entity.annihilate();
+                case RELIC -> entity.core(level, pos);
                 case CONDENSER -> entity.drip(level, pos);
                 case PUMP -> entity.draw(level, pos);
                 case RINGS -> entity.reap(level, pos);
@@ -1000,7 +1005,7 @@ public class Machine extends BaseEntityBlock {
         private boolean induce(ServerLevel level, BlockPos pos) {
             if (level.getGameTime() % 20 == 0 || need == 0) {
                 int place = Space.PLACES.indexOf(level.dimension()), system = Flight.system(place);
-                need = system >= Flight.ICE ? 1 : 2;
+                need = system == Flight.ICE || system == Flight.ICE + 1 ? 1 : 2;
                 cells = 0;
                 for (BlockPos p : BlockPos.betweenClosed(pos.offset(-3, -1, -3), pos.offset(3, 1, 3))) if (!p.equals(pos) && level.getBlockState(p).is(Mars.FIELD_GENERATOR.get())) cells++;
                 // на спутниках поле слабее, чем у самой планеты
@@ -1010,6 +1015,13 @@ public class Machine extends BaseEntityBlock {
             }
             energy.set(energy.getEnergyStored() + rate);
             return rate > 0;
+        }
+
+        /** Реликтовый бур: need из Dwarfs.relic. Керн выходит за минуту, на Эриде без снегопада впятеро медленнее. */
+        private boolean core(ServerLevel level, BlockPos pos) {
+            if (level.getGameTime() % 20 == 0 || need == 0) need = Dwarfs.relic(level, pos);
+            if (need == 7 && level.getGameTime() % 5 != 0) return progress > 0;
+            return work(need == 1 || need == 7 ? Dwarfs.sample(level) : ItemStack.EMPTY, 1200, 1600, () -> { });
         }
 
         /** Реактор на антиматерии: одна ячейка и баллон водорода горят две минуты. */

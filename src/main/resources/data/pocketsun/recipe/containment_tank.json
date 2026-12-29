@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "TMT",
+  "PGP",
+  "TMT"
+ ],
+ "key": {
+  "T": {
+   "item": "pocketsun:cryoconductor_ingot"
+  },
+  "M": {
+   "item": "pocketsun:magnet_coil"
+  },
+  "P": {
+   "item": "pocketsun:abyssal_plate"
+  },
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  }
+ },
+ "result": {
+  "id": "pocketsun:containment_tank",
+  "count": 1
+ }
+}

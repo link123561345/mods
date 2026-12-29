@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:mordor_tholin"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.serenity"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.serenity.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/charon"
+}

@@ -377,5 +377,14 @@
     "volume": 0.85
    }
   ]
+ },
+ "music_kuiper": {
+  "sounds": [
+   {
+    "name": "pocketsun:kuiper_new",
+    "stream": true,
+    "volume": 0.85
+   }
+  ]
  }
 }

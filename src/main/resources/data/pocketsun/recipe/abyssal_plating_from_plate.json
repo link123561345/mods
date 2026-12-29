@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PP",
+  "PP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:abyssal_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:abyssal_plating",
+  "count": 16
+ }
+}

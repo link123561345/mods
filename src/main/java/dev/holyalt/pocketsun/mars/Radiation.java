@@ -18,6 +18,7 @@ public final class Radiation {
 
     /** Скафандры по уровням: второй и третий для Марса и Венеры, четвёртый для пояса и Юпитера, пятый для Сатурна, шестой ещё дальше. */
     private static int worn(net.minecraft.world.item.ItemStack stack) {
+        if (stack.is(Mars.HELMET_7.get()) || stack.is(Mars.CHESTPLATE_7.get()) || stack.is(Mars.LEGGINGS_7.get()) || stack.is(Mars.BOOTS_7.get())) return 7;
         if (stack.is(Mars.HELMET_6.get()) || stack.is(Mars.CHESTPLATE_6.get()) || stack.is(Mars.LEGGINGS_6.get()) || stack.is(Mars.BOOTS_6.get())) return 6;
         if (stack.is(Mars.HELMET_5.get()) || stack.is(Mars.CHESTPLATE_5.get()) || stack.is(Mars.LEGGINGS_5.get()) || stack.is(Mars.BOOTS_5.get())) return 5;
         if (stack.is(Mars.HELMET_4.get()) || stack.is(Mars.CHESTPLATE_4.get()) || stack.is(Mars.LEGGINGS_4.get()) || stack.is(Mars.BOOTS_4.get())) return 4;
@@ -25,9 +26,9 @@ public final class Radiation {
         return stack.is(Mars.HELMET_2.get()) || stack.is(Mars.CHESTPLATE_2.get()) || stack.is(Mars.LEGGINGS_2.get()) || stack.is(Mars.BOOTS_2.get()) ? 2 : 0;
     }
 
-    /** Уровень скафандра, если он надет целиком: от 0 до 6. Детали разных уровней считаются по слабейшей. */
+    /** Уровень скафандра, если он надет целиком: от 0 до 7. Детали разных уровней считаются по слабейшей. */
     public static int tier(Player player) {
-        int least = 6;
+        int least = 7;
         for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) least = Math.min(least, worn(player.getItemBySlot(slot)));
         return least;
     }
@@ -35,7 +36,7 @@ public final class Radiation {
     /** Какой скафандр рассчитан на этот мир дальше Марса. */
     static int wanted(Level level) {
         int place = Space.PLACES.indexOf(level.dimension());
-        return place >= Flight.URANUS ? 6 : place >= Flight.SATURN ? 5 : place >= Flight.BELT ? 4 : 0;
+        return place >= Flight.PLUTO ? 7 : place >= Flight.URANUS ? 6 : place >= Flight.SATURN ? 5 : place >= Flight.BELT ? 4 : 0;
     }
 
     /** Надет весь комплект второго уровня или лучше. */

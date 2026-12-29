@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PCP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:abyssal_plate"
+  },
+  "C": {
+   "item": "pocketsun:storm_diamond"
+  }
+ },
+ "result": {
+  "id": "pocketsun:abyssal_panel",
+  "count": 8
+ }
+}

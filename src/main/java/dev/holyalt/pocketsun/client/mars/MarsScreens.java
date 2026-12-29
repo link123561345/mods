@@ -248,7 +248,7 @@ public final class MarsScreens {
             }
             build.active = ready;
             build.setMessage(Component.translatable(project == 0 ? "pocketsun.rocket.load" : "pocketsun.table.build"));
-            Component about = project == 0 ? state.near() ? Component.translatable(needs.isEmpty() ? "pocketsun.rocket.ready.sub" : state.stage() >= Rocket.SIXTH ? "pocketsun.table.rocket.seventh" : state.stage() >= Rocket.FIFTH ? "pocketsun.table.rocket.sixth" : state.stage() >= Rocket.FOURTH ? "pocketsun.table.rocket.fifth" : state.stage() >= Rocket.THIRD ? "pocketsun.table.rocket.fourth" : state.stage() >= Rocket.SECOND ? "pocketsun.table.rocket.third" : state.stage() >= Rocket.FIRST ? "pocketsun.table.rocket.second" : "pocketsun.table.rocket.tip") : Component.translatable("pocketsun.table.far")
+            Component about = project == 0 ? state.near() ? Component.translatable(needs.isEmpty() ? "pocketsun.rocket.ready.sub" : state.stage() >= Rocket.EIGHTH ? "pocketsun.table.rocket.ninth" : state.stage() >= Rocket.SEVENTH ? "pocketsun.table.rocket.eighth" : state.stage() >= Rocket.SIXTH ? "pocketsun.table.rocket.seventh" : state.stage() >= Rocket.FIFTH ? "pocketsun.table.rocket.sixth" : state.stage() >= Rocket.FOURTH ? "pocketsun.table.rocket.fifth" : state.stage() >= Rocket.THIRD ? "pocketsun.table.rocket.fourth" : state.stage() >= Rocket.SECOND ? "pocketsun.table.rocket.third" : state.stage() >= Rocket.FIRST ? "pocketsun.table.rocket.second" : "pocketsun.table.rocket.tip") : Component.translatable("pocketsun.table.far")
                     : !state.near() ? Component.translatable("pocketsun.table.far") : Component.translatable("item.pocketsun." + dev.holyalt.pocketsun.mars.Rover.Kind.values()[project - 1].id + ".tip");
             int ty = by + bh + 5;
             for (FormattedCharSequence row : font.split(Glass.small(about), bw)) {
@@ -337,6 +337,8 @@ public final class MarsScreens {
             var m3 = new net.minecraft.world.item.Item[]{Mars.NOSE_3.get(), Mars.FILTER_3.get(), Mars.CANISTER.get(), Mars.REFRACTORY_PLATE.get(), Mars.REFRACTORY_PLATE.get(), Mars.FIN_3.get(), Mars.TANK_3.get(), Mars.FIN_3.get(), Mars.ENGINE_3.get()};
             var m4 = new net.minecraft.world.item.Item[]{Mars.NOSE_4.get(), Mars.FILTER_4.get(), Mars.CANISTER.get(), Mars.SOLAR_PLATE.get(), Mars.SOLAR_PLATE.get(), Mars.FIN_4.get(), Mars.TANK_4.get(), Mars.FIN_4.get(), Mars.ENGINE_4.get()};
             var m5 = new net.minecraft.world.item.Item[]{Mars.NOSE_5.get(), Mars.FILTER_5.get(), Mars.CANISTER.get(), Mars.GALILEAN_PLATE.get(), Mars.GALILEAN_PLATE.get(), Mars.FIN_5.get(), Mars.TANK_5.get(), Mars.FIN_5.get(), Mars.ENGINE_5.get()};
+            var m8 = new net.minecraft.world.item.Item[]{Mars.NOSE_8.get(), Mars.FILTER_8.get(), Mars.CANISTER.get(), Mars.ABYSSAL_PLATE.get(), Mars.ABYSSAL_PLATE.get(), Mars.FIN_8.get(), Mars.TANK_8.get(), Mars.FIN_8.get(), Mars.ENGINE_8.get()};
+            var m9 = new net.minecraft.world.item.Item[]{Mars.NOSE_9.get(), Mars.FILTER_9.get(), Mars.CANISTER.get(), Mars.DAWN_PLATE.get(), Mars.DAWN_PLATE.get(), Mars.FIN_9.get(), Mars.RELICS.get(2).get(), Mars.FIN_9.get(), Mars.ENGINE_9.get()};
             var m7 = new net.minecraft.world.item.Item[]{Mars.NOSE_7.get(), Mars.FILTER_7.get(), Mars.CANISTER.get(), Mars.SKYSTEEL_PLATE.get(), Mars.SKYSTEEL_PLATE.get(), Mars.FIN_7.get(), Mars.TANK_7.get(), Mars.FIN_7.get(), Mars.ENGINE_7.get()};
             var m6 = new net.minecraft.world.item.Item[]{Mars.NOSE_6.get(), Mars.FILTER_6.get(), Mars.CANISTER.get(), Mars.RINGSTEEL_PLATE.get(), Mars.RINGSTEEL_PLATE.get(), Mars.FIN_6.get(), Mars.TANK_6.get(), Mars.FIN_6.get(), Mars.ENGINE_6.get()};
             int first = Rocket.first(state.stage());
@@ -345,7 +347,7 @@ public final class MarsScreens {
                 int px = cx - 8 + cells[i][0], py = y + cells[i][1];
                 boolean built = cells[i][2] < state.stage() - first;
                 Glass.panel(g, px - 1, py - 1, 18, 18, 4, 0, 0xA0162230, 0xFF3A6480);
-                g.renderItem(new ItemStack(first >= Rocket.SIXTH ? m7[i] : first >= Rocket.FIFTH ? m6[i] : first >= Rocket.FOURTH ? m5[i] : first >= Rocket.THIRD ? m4[i] : first >= Rocket.SECOND ? m3[i] : first >= Rocket.FIRST ? icons2[i] : icons[i]), px, py);
+                g.renderItem(new ItemStack(first >= Rocket.EIGHTH ? m9[i] : first >= Rocket.SEVENTH ? m8[i] : first >= Rocket.SIXTH ? m7[i] : first >= Rocket.FIFTH ? m6[i] : first >= Rocket.FOURTH ? m5[i] : first >= Rocket.THIRD ? m4[i] : first >= Rocket.SECOND ? m3[i] : first >= Rocket.FIRST ? icons2[i] : icons[i]), px, py);
                 if (!built) g.fill(net.minecraft.client.renderer.RenderType.guiOverlay(), px, py, px + 16, py + 16, 0xB0211E29);
                 else g.fill(px, py + 15, px + 16, py + 16, 0xFF58FF8C);
             }

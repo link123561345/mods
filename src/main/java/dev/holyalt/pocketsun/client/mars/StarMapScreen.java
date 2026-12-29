@@ -26,7 +26,7 @@ public class StarMapScreen extends Screen {
     }
 
     /** Орбита пояса астероидов: её рисует шейдер россыпью точек, а не линией. */
-    private static final float RING = 0.535f;
+    private static final float RING = 0.440f, OUTER = 0.930f;
     private static final Body[] MARS = {new Body("mars", 4, 0, 0.38f, 0, 1, 0), new Body("phobos", 9, 0.60f, 0.078f, 0.9f, 1, 1), new Body("deimos", 10, 0.97f, 0.056f, 0.35f, 1, 2)};
     private static final Body[] VENUS = {new Body("venus", 2, 0, 0.39f, 0, 2, Flight.VENUS)};
     private static final Body[] MERCURY = {new Body("mercury", 1, 0, 0.34f, 0, 3, Flight.MERCURY)};
@@ -35,10 +35,12 @@ public class StarMapScreen extends Screen {
     private static final Body[] SATURN = {new Body("saturn", 6, 0, 0.23f, 0, 5, Flight.SATURN), new Body("rhea", 17, 0.60f, 0.050f, 1.0f, 5, Flight.RHEA), new Body("titan", 16, 0.80f, 0.080f, 0.55f, 5, Flight.TITAN), new Body("iapetus", 18, 1.0f, 0.048f, 0.22f, 5, Flight.IAPETUS), new Body("enceladus", 20, 0.46f, 0.034f, 1.5f, 5, Flight.ENCELADUS)};
     private static final Body[] URANUS = {new Body("uranus", 7, 0, 0.30f, 0, 6, Flight.URANUS), new Body("miranda", 30, 0.56f, 0.050f, 1.2f, 6, Flight.MIRANDA), new Body("titania", 33, 0.92f, 0.072f, 0.45f, 6, Flight.TITANIA)};
     private static final Body[] NEPTUNE = {new Body("neptune", 8, 0, 0.30f, 0, 7, Flight.NEPTUNE), new Body("proteus", 36, 0.56f, 0.046f, 1.1f, 7, Flight.PROTEUS), new Body("triton", 35, 0.92f, 0.082f, -0.5f, 7, Flight.TRITON)};
+    private static final Body[] PLUTO = {new Body("pluto", 42, 0, 0.30f, 0, 8, Flight.PLUTO), new Body("charon", 43, 0.62f, 0.150f, 0.6f, 8, Flight.CHARON)}, HAUMEA = {new Body("haumea", 44, 0, 0.32f, 0, 8, Flight.HAUMEA)}, MAKEMAKE = {new Body("makemake", 45, 0, 0.32f, 0, 8, Flight.MAKEMAKE)}, ERIS = {new Body("eris", 46, 0, 0.32f, 0, 8, Flight.ERIS)};
     /** Обзорные карты по номеру системы. */
-    private static final String[] HOSTS = {"mars", "belt", "jupiter", "saturn", "uranus", "neptune"};
-    private static final Body[] SYSTEM = {new Body("sun", 0, 0, 0.078f, 0, 0, -1), new Body("mercury", 1, 0.180f, 0.020f, 2.0f, 3, Flight.MERCURY), new Body("venus", 2, 0.270f, 0.034f, 1.4f, 2, Flight.VENUS), new Body("earth", 3, 0.362f, 0.034f, 1.1f, 0, -1),
-            new Body("mars", 4, 0.455f, 0.030f, 0.85f, 1, 0), new Body("belt", 9, RING, 0.015f, 0.62f, 4, Flight.BELT), new Body("ceres", 11, RING, 0.019f, 0.62f, 4, Flight.CERES), new Body("jupiter", 5, 0.640f, 0.070f, 0.45f, 4, Flight.JUPITER), new Body("saturn", 6, 0.780f, 0.052f, 0.32f, 5, Flight.SATURN), new Body("uranus", 7, 0.892f, 0.037f, 0.22f, 6, Flight.URANUS), new Body("neptune", 8, 1.0f, 0.036f, 0.17f, 7, Flight.NEPTUNE)};
+    private static final String[] HOSTS = {"mars", "belt", "jupiter", "saturn", "uranus", "neptune", "kuiper"};
+    private static final Body[] SYSTEM = {new Body("sun", 0, 0, 0.068f, 0, 0, -1), new Body("mercury", 1, 0.150f, 0.018f, 2.0f, 3, Flight.MERCURY), new Body("venus", 2, 0.224f, 0.030f, 1.4f, 2, Flight.VENUS), new Body("earth", 3, 0.300f, 0.030f, 1.1f, 0, -1),
+            new Body("mars", 4, 0.374f, 0.027f, 0.85f, 1, 0), new Body("belt", 9, RING, 0.014f, 0.62f, 4, Flight.BELT), new Body("ceres", 11, RING, 0.018f, 0.62f, 4, Flight.CERES), new Body("jupiter", 5, 0.530f, 0.062f, 0.45f, 4, Flight.JUPITER), new Body("saturn", 6, 0.648f, 0.046f, 0.32f, 5, Flight.SATURN), new Body("uranus", 7, 0.744f, 0.034f, 0.22f, 6, Flight.URANUS), new Body("neptune", 8, 0.836f, 0.034f, 0.17f, 7, Flight.NEPTUNE),
+            new Body("pluto", 42, OUTER, 0.026f, 0.10f, 8, Flight.PLUTO), new Body("haumea", 44, OUTER, 0.024f, 0.10f, 8, Flight.HAUMEA), new Body("makemake", 45, OUTER, 0.022f, 0.10f, 8, Flight.MAKEMAKE), new Body("eris", 46, OUTER + 0.055f, 0.024f, 0.07f, 8, Flight.ERIS)};
     private static final int SIDE = 130, CARD = 64;
     private static final int[] TONES = {0xFF58C8FF, 0xFFFFC45C, 0xFFFF7A48};
     private static final String[] SUPPLY = {"air", "food", "fuel"};
@@ -74,7 +76,7 @@ public class StarMapScreen extends Screen {
     }
 
     private Body[] bodies() {
-        return wide ? SYSTEM : here() == Flight.VENUS ? VENUS : here() == Flight.MERCURY ? MERCURY : new Body[][]{MARS, BELT, JUPITER, SATURN, URANUS, NEPTUNE}[Flight.system(here())];
+        return wide ? SYSTEM : here() == Flight.VENUS ? VENUS : here() == Flight.MERCURY ? MERCURY : here() == Flight.HAUMEA ? HAUMEA : here() == Flight.MAKEMAKE ? MAKEMAKE : here() == Flight.ERIS ? ERIS : new Body[][]{MARS, BELT, JUPITER, SATURN, URANUS, NEPTUNE, PLUTO}[Flight.system(here())];
     }
 
     // ------------------------------------------------------------------ раскладка
@@ -166,7 +168,7 @@ public class StarMapScreen extends Screen {
 
     /** Где тело сейчас на экране. */
     private float[] at(Body body) {
-        double a = time() * 0.006 * body.speed + body.orbit * 23 + (body.kind == 11 && wide ? 2.4 : 0) + (wide ? 0 : 1.2);
+        double a = time() * 0.006 * body.speed + body.orbit * 23 + (body.kind == 11 && wide ? 2.4 : 0) + (body.kind > 42 && wide ? (body.kind - 42) * 1.45 : 0) + (wide ? 0 : 1.2);
         return new float[]{midX() + (float) Math.cos(a) * reach() * body.orbit * open(), midY() + (float) Math.sin(a) * reach() * flat() * body.orbit * open()};
     }
 
@@ -188,7 +190,7 @@ public class StarMapScreen extends Screen {
     private boolean home(Body body) {
         if (body.place == here()) return true;
         int system = Flight.system(here());
-        return system == 0 ? body.name.equals("mars") && here() < 3 : system == 1 ? Flight.asteroid(body.place) : body.name.equals(HOSTS[system]);
+        return system == 0 ? body.name.equals("mars") && here() < 3 : system == 1 ? Flight.asteroid(body.place) : system == Flight.KUIPER ? here() == Flight.CHARON && body.place == Flight.PLUTO : body.name.equals(HOSTS[system]);
     }
 
     private int under(double mouseX, double mouseY) {
@@ -281,7 +283,7 @@ public class StarMapScreen extends Screen {
         Integer[] order = new Integer[all.length];
         for (int i = 0; i < order.length; i++) order[i] = i;
         Arrays.sort(order, Comparator.comparingDouble(i -> at(all[i])[1]));
-        for (int k = 0; k < 11; k++) {
+        for (int k = 0; k < 16; k++) {
             if (k < order.length) {
                 Body body = all[order[k]];
                 float[] p = at(body);
@@ -290,7 +292,7 @@ public class StarMapScreen extends Screen {
         }
         float[] orbits = new float[8];
         int line = -1;
-        for (int i = 0, n = 0; i < all.length; i++) if (all[i].orbit > 0 && all[i].orbit != RING) {
+        for (int i = 0, n = 0; i < all.length; i++) if (all[i].orbit > 0 && all[i].orbit != RING && !(wide && all[i].orbit >= OUTER)) {
             if (i == chosen) line = n;
             orbits[n++] = all[i].orbit * reach() * open() * unit;
         }
@@ -298,6 +300,7 @@ public class StarMapScreen extends Screen {
         shader.safeGetUniform("OrbB").set(orbits[4], orbits[5], orbits[6], orbits[7]);
         boolean picked = chosen >= 0 && (all[chosen].name.equals("belt") || all[chosen].name.equals("ceres"));
         shader.safeGetUniform("Belt").set(wide ? (RING - 0.026f) * reach() * open() * unit : 0f, (RING + 0.026f) * reach() * open() * unit, picked ? 1f : 0f, 0f);
+        shader.safeGetUniform("Kuiper").set(wide ? (OUTER - 0.045f) * reach() * open() * unit : 0f, (OUTER + 0.070f) * reach() * open() * unit, wide && chosen >= 0 && all[chosen].place >= Flight.PLUTO ? 1f : 0f, 0f);
         shader.safeGetUniform("Core").set(sceneX(midX()), sceneY(midY()), flat(), (float) line);
         shader.safeGetUniform("Star").set(sceneX(midX()), sceneY(midY()), wide ? 1f : 0f, here() >= Flight.VENUS && !wide ? 0f : terra());
         if (chosen >= 0) {
@@ -324,7 +327,7 @@ public class StarMapScreen extends Screen {
         int[] v = state.values();
         Glass.panel(g, 6, 6, SIDE - 6, height - 12, 9, 0.25f);
         Glass.write(g, Glass.text(title), 16, 13, Glass.WHITE);
-        Glass.write(g, Glass.small(Component.translatable("pocketsun.flight.tier", tier())), 16, 25, tier() == 7 ? 0xFF7CF0FF : tier() == 6 ? 0xFFFFE27A : tier() == 5 ? 0xFF90FFE8 : tier() == 4 ? 0xFFFFF0A0 : tier() == 3 ? 0xFFFFB060 : tier() == 2 ? 0xFFE8A8FF : Glass.AMBER);
+        Glass.write(g, Glass.small(Component.translatable("pocketsun.flight.tier", tier())), 16, 25, tier() == 9 ? 0xFFFFD8B8 : tier() == 8 ? 0xFF8CA8FF : tier() == 7 ? 0xFF7CF0FF : tier() == 6 ? 0xFFFFE27A : tier() == 5 ? 0xFF90FFE8 : tier() == 4 ? 0xFFFFF0A0 : tier() == 3 ? 0xFFFFB060 : tier() == 2 ? 0xFFE8A8FF : Glass.AMBER);
         Glass.write(g, Glass.small(Component.translatable("pocketsun.flight.here", Component.translatable("pocketsun.body." + Space.NAMES.get(v[1])))), 16, 35, Glass.DIM);
         int place = chosen < 0 ? -1 : bodies()[chosen].place, cost = place >= 0 && Flight.route(v[1], place, v[0]) ? Flight.spend(v[1], place, v[0]) : 0;
         int step = step(), size = Math.min(step - 4, 46);
@@ -338,7 +341,7 @@ public class StarMapScreen extends Screen {
             Glass.write(g, Glass.small(Component.translatable("pocketsun.flight." + SUPPLY[i])), 18 + size, y + size / 2f + 9, Glass.DIM);
             fill[i].active = have < 1000;
         }
-        Glass.block(g, Glass.small(Component.translatable(tier() >= 7 ? "pocketsun.flight.fill7" : tier() >= 4 ? "pocketsun.flight.fill4" : tier() == 3 ? "pocketsun.flight.fill3" : tier() == 2 ? "pocketsun.flight.fill2" : "pocketsun.flight.fill")), 16, gauge(3) + 2, SIDE - 26, 8, height - 18, 0xFF6C8294);
+        Glass.block(g, Glass.small(Component.translatable(tier() >= 8 ? "pocketsun.flight.fill8" : tier() >= 7 ? "pocketsun.flight.fill7" : tier() >= 4 ? "pocketsun.flight.fill4" : tier() == 3 ? "pocketsun.flight.fill3" : tier() == 2 ? "pocketsun.flight.fill2" : "pocketsun.flight.fill")), 16, gauge(3) + 2, SIDE - 26, 8, height - 18, 0xFF6C8294);
     }
 
     private void card(GuiGraphics g) {
@@ -348,7 +351,7 @@ public class StarMapScreen extends Screen {
         fly.active = false;
         fly.visible = chosen >= 0;
         if (chosen < 0) {
-            Glass.block(g, Glass.text(Component.translatable(tier() >= 4 ? tier() >= 7 ? "pocketsun.flight.pick8" : here() >= Flight.URANUS ? "pocketsun.flight.pick7" : here() >= Flight.SATURN ? "pocketsun.flight.pick6" : Flight.orbit(here()) || here() == Flight.JUPITER ? "pocketsun.flight.pick5" : "pocketsun.flight.pick4" : tier() == 3 ? "pocketsun.flight.pick3" : tier() == 2 ? "pocketsun.flight.pick2" : "pocketsun.flight.pick")), x + 14, y + 13, w - 28, 11, y + CARD - 14, Glass.DIM);
+            Glass.block(g, Glass.text(Component.translatable(tier() >= 4 ? tier() >= 8 ? "pocketsun.flight.pick9" : tier() >= 7 ? "pocketsun.flight.pick8" : here() >= Flight.URANUS ? "pocketsun.flight.pick7" : here() >= Flight.SATURN ? "pocketsun.flight.pick6" : Flight.orbit(here()) || here() == Flight.JUPITER ? "pocketsun.flight.pick5" : "pocketsun.flight.pick4" : tier() == 3 ? "pocketsun.flight.pick3" : tier() == 2 ? "pocketsun.flight.pick2" : "pocketsun.flight.pick")), x + 14, y + 13, w - 28, 11, y + CARD - 14, Glass.DIM);
             return;
         }
         Body body = bodies()[chosen];

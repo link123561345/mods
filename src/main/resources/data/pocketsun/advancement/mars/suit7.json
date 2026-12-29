@@ -1,0 +1,36 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:abyssal_suit_helmet"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.suit7"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.suit7.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:abyssal_suit_helmet"
+     },
+     {
+      "items": "pocketsun:abyssal_suit_chestplate"
+     },
+     {
+      "items": "pocketsun:abyssal_suit_leggings"
+     },
+     {
+      "items": "pocketsun:abyssal_suit_boots"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/abyssal"
+}

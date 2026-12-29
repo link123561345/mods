@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:makemake_lens"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.makemake_lens"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.makemake_lens.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:makemake_lens"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/makemake"
+}

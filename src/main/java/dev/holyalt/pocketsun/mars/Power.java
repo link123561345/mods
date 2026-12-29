@@ -12,8 +12,8 @@ import net.minecraft.world.item.TooltipFlag;
  * и умножает его ток, а станок с ним во столько же раз быстрее работает и во столько же больше берёт.
  */
 public final class Power {
-    /** Во сколько раз усиливает уровень: 0 - без усилителя, дальше Марс, спутники, Венера, Меркурий, Юпитер, Сатурн, Уран. */
-    private static final int[] TIMES = {1, 2, 3, 4, 5, 6, 8, 10};
+    /** Во сколько раз усиливает уровень: 0 - без усилителя, дальше Марс, спутники, Венера, Меркурий, Юпитер, Сатурн, Уран, Нептун. */
+    private static final int[] TIMES = {1, 2, 3, 4, 5, 6, 8, 10, 13};
     public static final int LEVELS = TIMES.length - 1;
 
     public static int times(int level) {

@@ -57,6 +57,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             case COLLIDER -> 0xFF9C8CFF;
             case ANNIHILATOR -> 0xFFFF9CF0;
             case VAULT -> 0xFF5CA8FF;
+            case RELIC -> 0xFFFFC8A0;
             default -> 0xFF58D0F4;
         };
     }
@@ -140,7 +141,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 value = MenuMotion.smooth("saturn", menu.data.get(4) / 4f, 0.85f);
                 centre = menu.data.get(4) + "/4";
             }
-            case DRILL, CATCHER -> {
+            case DRILL, CATCHER, RELIC -> {
                 cx = x + 62;
                 cy = y + 46;
                 MarsUi.flow(g, x + 84, y + 48, x + 103, y + 48, tone, on, t);
@@ -179,7 +180,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             case ACID, LAMP, PACKER, COMPRESSOR, DRILL -> MarsUi.motes(g, cx, cy, r * 0.8f, 0, 1, tone, 6, t);
             case SCOOP, PUMP, RINGS, GEYSER -> MarsUi.motes(g, cx, cy, r, 0, -1, tone, 9, t);
             case CONDENSER, CATCHER -> MarsUi.motes(g, cx, cy, r, 0, 1, tone, 9, t);
-            case PLASMA, SYNTH, FUSION, SINTER, CASCADE, COLLIDER, ANNIHILATOR, MAGNET -> MarsUi.motes(g, cx, cy, r * 1.2f, 0, -1, tone, 12, t * 1.6f);
+            case PLASMA, SYNTH, FUSION, SINTER, CASCADE, COLLIDER, ANNIHILATOR, MAGNET, RELIC -> MarsUi.motes(g, cx, cy, r * 1.2f, 0, -1, tone, 12, t * 1.6f);
             case LASER -> MarsUi.motes(g, cx, cy, r, 0, 1, tone, 14, t * 2.4f);
             case WIND -> MarsUi.motes(g, cx, cy, 44, 1, 0, tone, 11, t * (1 + rate / 30f));
             case COOLER -> MarsUi.motes(g, cx, cy, r * 1.6f, 0, 1, 0xFFE4FBFF, 10, t * 0.6f);
@@ -235,6 +236,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         if (kind == Machine.Kind.LASER) return Component.translatable("pocketsun.laser." + Math.max(1, menu.data.get(5)), menu.data.get(4), rate).getString();
         if (kind == Machine.Kind.SCOPE) return Component.translatable("pocketsun.scope." + (menu.data.get(4) >= 4 ? 0 : Math.max(1, menu.data.get(5)))).getString();
         if (kind == Machine.Kind.GEYSER) return Component.translatable("pocketsun.geyser." + Math.max(1, menu.data.get(5)), rate).getString();
+        if (kind == Machine.Kind.RELIC) return Component.translatable("pocketsun.relic." + Math.max(1, menu.data.get(5)), rate).getString();
         if (kind == Machine.Kind.CATCHER && menu.data.get(5) > 1) return Component.translatable("pocketsun.catcher." + menu.data.get(5)).getString();
         if (kind == Machine.Kind.MAGNET && menu.data.get(5) > 1) return Component.translatable("pocketsun.magnet.none").getString();
         if (kind.stores()) return (rate > 0 ? "+" : "") + rate + " FE/t";

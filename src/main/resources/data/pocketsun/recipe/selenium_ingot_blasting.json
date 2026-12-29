@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:blasting",
+ "category": "misc",
+ "ingredient": {
+  "item": "pocketsun:raw_selenium"
+ },
+ "result": {
+  "id": "pocketsun:selenium_ingot"
+ },
+ "experience": 2.8,
+ "cookingtime": 100
+}

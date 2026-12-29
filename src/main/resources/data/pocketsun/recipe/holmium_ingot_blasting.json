@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:blasting",
+ "category": "misc",
+ "ingredient": {
+  "item": "pocketsun:raw_holmium"
+ },
+ "result": {
+  "id": "pocketsun:holmium_ingot"
+ },
+ "experience": 2.8,
+ "cookingtime": 100
+}

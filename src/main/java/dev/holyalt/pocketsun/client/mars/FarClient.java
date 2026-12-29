@@ -42,8 +42,8 @@ public final class FarClient {
     @SubscribeEvent
     public static void tick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        boolean titan = mc.level != null && mc.level.dimension() == dev.holyalt.pocketsun.mars.Space.TITAN, giant = mc.level != null && dev.holyalt.pocketsun.mars.IceGiant.here(mc.level);
-        if (!titan && !giant || mc.player == null) {
+        boolean titan = mc.level != null && mc.level.dimension() == dev.holyalt.pocketsun.mars.Space.TITAN, giant = mc.level != null && dev.holyalt.pocketsun.mars.IceGiant.here(mc.level), dwarf = mc.level != null && dev.holyalt.pocketsun.mars.Dwarfs.here(mc.level);
+        if (!titan && !giant && !dwarf || mc.player == null) {
             wet = 0;
             return;
         }
@@ -54,6 +54,19 @@ public final class FarClient {
         net.minecraft.core.BlockPos eye = net.minecraft.core.BlockPos.containing(mc.gameRenderer.getMainCamera().getPosition());
         if (titan) {
             Rain.tick(mc, wet * 0.7f);
+            return;
+        }
+        if (dwarf) {
+            // Плутон: позёмка стелется по ветру. Эрида: крупные хлопья воздуха опускаются почти отвесно
+            boolean pluto = mc.level.dimension() == dev.holyalt.pocketsun.mars.Space.PLUTO;
+            double turn = mc.level.getGameTime() * 0.004;
+            for (int i = 0; i < 26 * wet; i++) {
+                double x = eye.getX() + (random.nextDouble() - 0.5) * 34, z = eye.getZ() + (random.nextDouble() - 0.5) * 34;
+                int ground = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
+                double y = pluto ? ground + 0.1 + random.nextDouble() * random.nextDouble() * 5 : eye.getY() - 3 + random.nextDouble() * 14;
+                if (y > ground) mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE, x, y, z, pluto ? Math.cos(turn) * 0.55 : random.nextGaussian() * 0.02, pluto ? 0.03 : -0.06, pluto ? Math.sin(turn) * 0.55 : random.nextGaussian() * 0.02);
+            }
+            if (mc.level.getGameTime() % 150 == 0) dev.holyalt.pocketsun.client.Sounds.play("storm", net.minecraft.sounds.SoundSource.WEATHER, (pluto ? 0.22f : 0.10f) * wet);
             return;
         }
         // алмазы падают редкими искрами и звенят о палубу
@@ -138,7 +151,7 @@ public final class FarClient {
         private final int world;
         private float near;
 
-        /** 0 - пояс, 1 - Юпитер, дальше Церера и четыре спутника, 7 - Сатурн, 8 - Титан, 9 - Рея, 10 - Япет, 12 - Энцелад; 13 - Уран, 14 - Миранда, 15 - Титания, 16 - Нептун, 17 - Тритон, 18 - Протей. */
+        /** 0 - пояс, 1 - Юпитер, дальше Церера и четыре спутника, 7 - Сатурн, 8 - Титан, 9 - Рея, 10 - Япет, 12 - Энцелад; 13 - Уран, 14 - Миранда, 15 - Титания, 16 - Нептун, 17 - Тритон, 18 - Протей; 19-23 - Плутон, Харон, Хаумеа, Макемаке, Эрида. */
         Sky(int world) {
             super(Float.NaN, true, SkyType.NORMAL, false, false);
             jupiter = world == 1;
@@ -177,7 +190,7 @@ public final class FarClient {
 
         @Override
         public boolean renderSky(ClientLevel level, int ticks, float partial, Matrix4f view, Camera camera, Matrix4f projection, boolean foggy, Runnable setupFog) {
-            ShaderInstance shader = world > 12 ? SunShaders.iceSky : SunShaders.farSky;
+            ShaderInstance shader = world > 18 ? SunShaders.dwarfSky : world > 12 ? SunShaders.iceSky : SunShaders.farSky;
             if (shader == null || foggy) return true;
             Vec3 at = camera.getPosition();
             // под корой неба нет: остаётся цвет тумана
@@ -190,7 +203,7 @@ public final class FarClient {
             // красная буря подходит и отступает плавно
             float aim = MarsClient.status() != null ? MarsClient.status().storm() ? 1 : MarsClient.status().weather() == 1 ? 0.35f : 0 : 0;
             near += (aim - near) * 0.004f;
-            shader.safeGetUniform("Look").set((float) world, Math.max(0, level.getSkyFlashTime() - partial) > 0 ? 1f : 0f, near, level.getTimeOfDay(partial));
+            shader.safeGetUniform("Look").set((float) world, Math.max(0, level.getSkyFlashTime() - partial) > 0 ? 1f : 0f, near, world == 21 ? dev.holyalt.pocketsun.mars.Dwarfs.spin(level, partial) : level.getTimeOfDay(partial));
             shader.safeGetUniform("Fire").set((float) at.x, (float) at.y, (float) at.z, 0f);
             RenderSystem.setShader(() -> shader);
             MarsClient.Sky.cube(255, 255, 255);
@@ -201,6 +214,8 @@ public final class FarClient {
         public void adjustLightmapColors(ClientLevel level, float partial, float darken, float flicker, float sky, int x, int y, Vector3f colors) {
             // Солнце здесь слабое: в поясе свет холодный и резкий, у Юпитера тёплый, отражённый облаками
             float k = y / 15f, dim = jupiter ? 0.30f : world == 13 ? 0.30f : world == 16 ? 0.40f : world == 18 ? 0.50f : world > 13 ? 0.34f : world == 7 ? 0.34f : world == 8 ? 0.42f : world > 1 ? 0.22f : 0.12f;
+            // на карликах Солнце лишь яркая звезда; на Хаумеа день и ночь меняются за четыре минуты
+            if (world > 18) dim = world == 21 ? 0.40f + 0.38f * (1 - Mth.clamp(Mth.cos(dev.holyalt.pocketsun.mars.Dwarfs.spin(level, partial) * Mth.TWO_PI) * 2.2f + 0.4f, 0, 1)) : world == 23 ? 0.36f : world == 22 ? 0.44f : 0.42f;
             float lamp = x / 15f, keep = 1 - k * dim * (1 - lamp);
             if (jupiter) colors.set(Math.min(1, colors.x * keep), colors.y * keep * (1 - 0.07f * k), colors.z * keep * (1 - 0.20f * k));
             else if (world == 7) colors.set(Math.min(1, colors.x * keep), colors.y * keep * (1 - 0.05f * k), colors.z * keep * (1 - 0.22f * k));
@@ -210,6 +225,8 @@ public final class FarClient {
             else if (world == 13) colors.set(colors.x * keep * (1 - 0.20f * k), Math.min(1, colors.y * keep), Math.min(1, colors.z * keep));
             else if (world == 16) colors.set(colors.x * keep * (1 - 0.30f * k), colors.y * keep * (1 - 0.10f * k), Math.min(1, colors.z * keep * (1 + 0.10f * k)));
             else if (world == 17) colors.set(Math.min(1, colors.x * keep), colors.y * keep * (1 - 0.05f * k), Math.min(1, colors.z * keep * (1 + 0.03f * k)));
+            else if (world == 19) colors.set(colors.x * keep, colors.y * keep, Math.min(1, colors.z * keep * (1 + 0.05f * k)));
+            else if (world == 22) colors.set(Math.min(1, colors.x * keep * (1 + 0.05f * k)), colors.y * keep * (1 - 0.03f * k), colors.z * keep * (1 - 0.08f * k));
             else if (world == 3) colors.set(Math.min(1, colors.x * keep * (1 + 0.05f * k)), colors.y * keep, colors.z * keep * (1 - 0.12f * k));
             else colors.set(colors.x * keep * (1 - 0.05f * k), colors.y * keep, Math.min(1, colors.z * keep * (1 + 0.04f * k)));
         }

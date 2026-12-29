@@ -20,10 +20,10 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 @EventBusSubscriber(modid = "pocketsun", bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
 final class Beyond extends Screen {
     /** Начало каждой части в тиках: Марс, Венера, Меркурий, Юпитер, титр. */
-    private static final int[] SECOND = {0, 130, 270, 400, 560, 700}, THIRD = {0, 150, 300, 460}, FOURTH = {0, 150, 320, 480}, FIFTH = {0, 170, 340, 520}, SIXTH = {0, 180, 360, 540, 720}, SEVENTH = {0, 180, 360, 540, 720};
+    private static final int[] SECOND = {0, 130, 270, 400, 560, 700}, THIRD = {0, 150, 300, 460}, FOURTH = {0, 150, 320, 480}, FIFTH = {0, 170, 340, 520}, SIXTH = {0, 180, 360, 540, 720}, SEVENTH = {0, 180, 360, 540, 720}, EIGHTH = {0, 180, 360, 540, 740}, NINTH = {0, 190, 380, 580, 800};
     private static boolean waiting;
     private static int tier = 2;
-    private final int[] parts = tier == 7 ? SEVENTH : tier == 6 ? SIXTH : tier == 5 ? FIFTH : tier == 4 ? FOURTH : tier == 3 ? THIRD : SECOND;
+    private final int[] parts = tier == 9 ? NINTH : tier == 8 ? EIGHTH : tier == 7 ? SEVENTH : tier == 6 ? SIXTH : tier == 5 ? FIFTH : tier == 4 ? FOURTH : tier == 3 ? THIRD : SECOND;
     private final ScaledScene view = new ScaledScene();
     private int age;
     private float lookX, lookY;
@@ -98,7 +98,12 @@ final class Beyond extends Screen {
         int place = parts == FIFTH ? title || part == 1 ? 3 : 6 : parts == FOURTH ? Math.min(3, part + 2) : parts == THIRD ? Math.min(2, part + 1) : title ? 1 : part;
         g.fill(0, 0, width, height, 0xFF000000);
         g.flush();
-        if ((parts == SIXTH || parts == SEVENTH) && SunShaders.voyager != null) {
+        if ((parts == EIGHTH || parts == NINTH) && SunShaders.kuiper != null) {
+            // восьмая ракета уходит от Нептуна к карликам, девятая собрана у Эриды и смотрит на Землю
+            SunShaders.kuiper.safeGetUniform("Path").set((float) (parts == EIGHTH ? new int[]{6, 0, 3, 4} : new int[]{4, 2, 7, 7})[part], title ? 0.3f + 0.7f * k : k, 0f, 0f);
+            view.draw(SunShaders.kuiper, width, height, t / 20, lookX, lookY);
+            place = part == 0 ? 2 : part == 1 ? 1 : 4;
+        } else if ((parts == SIXTH || parts == SEVENTH) && SunShaders.voyager != null) {
             // после Сатурна показываем снимки дальних миров: их уже видел «Вояджер»
             SunShaders.voyager.safeGetUniform("Path").set((float) new int[]{parts == SEVENTH ? 17 : 8, parts == SEVENTH ? 26 : 18, parts == SEVENTH ? 28 : 25, parts == SEVENTH ? 29 : 25}[part], 1f, 1f, title ? 1 + k : k);
             view.draw(SunShaders.voyager, width, height, t / 20, 0, 0);
@@ -117,7 +122,7 @@ final class Beyond extends Screen {
         pose.pushPose();
         pose.translate(0, 0, 900);
         if (dark > 0.02f) g.fill(0, 0, width, height, (int) (255 * Math.min(1, dark)) << 24);
-        String key = parts == SEVENTH ? "pocketsun.beyond7." : parts == SIXTH ? "pocketsun.beyond6." : parts == FIFTH ? "pocketsun.beyond5." : parts == FOURTH ? "pocketsun.beyond4." : parts == THIRD ? "pocketsun.beyond3." : "pocketsun.beyond.";
+        String key = parts == NINTH ? "pocketsun.beyond9." : parts == EIGHTH ? "pocketsun.beyond8." : parts == SEVENTH ? "pocketsun.beyond7." : parts == SIXTH ? "pocketsun.beyond6." : parts == FIFTH ? "pocketsun.beyond5." : parts == FOURTH ? "pocketsun.beyond4." : parts == THIRD ? "pocketsun.beyond3." : "pocketsun.beyond.";
         if (!title) caption(g, key + (part + 1), t - parts[part] - 18, parts[part + 1] - 10 - t);
         else dev.holyalt.pocketsun.client.Glass.name(g, width, height * 6 / 10, Component.translatable(key + "title").getString(), Component.translatable(key + "end").getString(), (t - parts[last]) / 20, (end - t) / 20);
         pose.popPose();
@@ -147,7 +152,7 @@ final class Beyond extends Screen {
         pose.mulPose(Axis.YP.rotationDegrees(t * 0.6f));
         pose.translate(0, -12, 0);
         com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
-        ShipRenderer.draw(pose, g.bufferSource(), parts == SEVENTH ? 28 : parts == SIXTH ? 24 : parts == FIFTH ? 20 : parts == FOURTH ? 16 : parts == THIRD ? 12 : 8, LightTexture.FULL_BRIGHT);
+        ShipRenderer.draw(pose, g.bufferSource(), parts == NINTH ? 36 : parts == EIGHTH ? 32 : parts == SEVENTH ? 28 : parts == SIXTH ? 24 : parts == FIFTH ? 20 : parts == FOURTH ? 16 : parts == THIRD ? 12 : 8, LightTexture.FULL_BRIGHT);
         g.flush();
         pose.popPose();
     }

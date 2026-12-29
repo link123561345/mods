@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:clathrate_ice"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.aerostat"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.aerostat.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/uranus"
+}

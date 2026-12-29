@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:abyssal_plate"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.abyssal"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.abyssal.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:abyssal_plate"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/neptune"
+}

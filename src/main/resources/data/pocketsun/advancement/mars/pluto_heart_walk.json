@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:nitrogen_ice"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.pluto_heart_walk"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.pluto_heart_walk.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/pluto"
+}

@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " P",
+  "PP",
+  "PC"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:abyssal_plate"
+  },
+  "C": {
+   "item": "pocketsun:neptunium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:abyssal_fin",
+  "count": 4
+ }
+}

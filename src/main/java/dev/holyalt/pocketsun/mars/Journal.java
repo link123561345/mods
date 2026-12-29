@@ -36,7 +36,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 @EventBusSubscriber(modid = "pocketsun")
 public final class Journal {
     /** Разделы и что в них бывает. */
-    public static final List<String> TABS = List.of("mars", "under", "moons", "venus", "mercury", "far", "jovian", "saturn", "ice", "sky");
+    public static final List<String> TABS = List.of("mars", "under", "moons", "venus", "mercury", "far", "jovian", "saturn", "ice", "kuiper", "sky");
     public static final List<List<String>> PLACES = List.of(
             List.of("landing", "home", "rust_plains", "dune_sea", "valles_canyon", "tharsis_highlands", "olympus_plateau", "table_mountains", "salt_flats", "polar_cap", "rift", "village"),
             List.of("frozen_caves", "lichen_caves", "aurorite_caves", "ancient_base", "mine", "sun_temple", "ark", "catacombs", "observatory", "frost_crypt", "citadel"),
@@ -46,8 +46,9 @@ public final class Journal {
             List.of("belt_stone", "belt_carbon", "belt_metal", "belt_ice", "ceres_plains", "occator", "ahuna_mons", "jupiter_clouds"),
             List.of("io_plains", "io_rings", "io_frost", "io_patera", "europa_plains", "europa_lineae", "europa_chaos", "europa_rift", "europa_ocean", "ganymede_dark", "ganymede_grooves", "ganymede_peaks", "callisto_plains", "callisto_spires", "valhalla", "ice_grotto"),
             List.of("saturn_clouds", "titan_dunes", "titan_highlands", "titan_lakes", "titan_glow", "titan_reef", "titan_garden", "rhea_plains", "rhea_cliffs", "rhea_basin", "iapetus_bright", "iapetus_dark", "iapetus_ridge", "enceladus_snow", "enceladus_stripes", "enceladus_craters", "enceladus_ocean"),
-            List.of("uranus_clouds", "miranda_plains", "miranda_corona", "miranda_verona", "titania_plains", "titania_canyon", "titania_basin", "neptune_clouds", "triton_rind", "triton_cap", "triton_lakes", "proteus_plains", "proteus_pharos", "proteus_edges"),
-            List.of("dust_storm", "discharge", "meteor_shower", "aurora", "dry_snow", "ice_fog", "quake", "acid_rain", "thunder", "gale", "eruption", "solar_flare", "core_storm", "red_storm", "helium_rain", "methane_rain", "diamond_rain", "dark_spot"));
+            List.of("uranus_clouds", "miranda_plains", "miranda_corona", "miranda_verona", "titania_plains", "titania_canyon", "titania_basin", "neptune_clouds", "triton_rind", "triton_cap", "triton_lakes", "proteus_plains", "proteus_pharos", "proteus_edges", "aerostat"),
+            List.of("pluto_highlands", "pluto_sputnik", "pluto_blades", "charon_plains", "charon_serenity", "charon_mordor", "haumea_plains", "haumea_spot", "haumea_shards", "makemake_plains", "makemake_tholin", "makemake_warm", "eris_plains", "eris_ridges", "eris_rift"),
+            List.of("dust_storm", "discharge", "meteor_shower", "aurora", "dry_snow", "ice_fog", "quake", "acid_rain", "thunder", "gale", "eruption", "solar_flare", "core_storm", "red_storm", "helium_rain", "methane_rain", "diamond_rain", "dark_spot", "nitrogen_wind", "air_fall"));
     public static final List<String> RECORDS = List.of("days", "walk", "drive", "flights", "fly", "cargo", "outside", "ores", "high", "low", "hot", "cold", "storms", "quakes", "deaths");
     private static final List<String> RUINS = List.of("ancient_base", "mine", "sun_temple", "ark", "catacombs", "observatory", "frost_crypt", "citadel");
     private static final List<String> MARS_SKY = List.of("dry_snow", "ice_fog", "aurora", "meteor_shower", "discharge"), VENUS_SKY = List.of("acid_rain", "thunder", "gale", "eruption");
@@ -177,6 +178,8 @@ public final class Journal {
         if (Galilean.world(level) == MoonShape.EUROPA && player.isInWater() && pos.getY() < 58) found.add("europa_ocean");
         if (Saturn.here(level) && data.saturnLeft > 0) found.add("helium_rain");
         if (Tide.raining(level)) found.add("methane_rain");
+        if (Dwarfs.rough(level)) found.add(Dwarfs.sky(level) == 0 ? "nitrogen_wind" : "air_fall");
+        if (IceGiant.here(level) && pos.closerThan(new BlockPos(168, Jupiter.DECK + 6, -2), 14)) found.add("aerostat");
         if (IceGiant.here(level) && IceGiant.rough(level)) found.add(IceGiant.neptune(level) ? "dark_spot" : "diamond_rain");
         if (Galilean.world(level) == IceShape.ENCELADUS && player.isInWater() && pos.getY() < 56) found.add("enceladus_ocean");
         if (Galilean.world(level) == MoonShape.TITAN && pos.getY() < TitanLife.CRUST) found.add(TitanLife.region(Galilean.field(level), pos.getX(), pos.getZ()));
@@ -218,7 +221,7 @@ public final class Journal {
             tag.put("flights", list);
             count(player, "flights", 1);
             // миллионы километров: до спутников рукой подать, до Венеры в тысячи раз дальше
-            count(player, "fly", Flight.orbit(from) || Flight.orbit(to) || Flight.ringed(from) || Flight.ringed(to) ? 1.2 : Math.max(Flight.system(from), Flight.system(to)) > 2 ? Math.abs(new double[]{228, 414, 778, 1433, 2870, 4500}[Flight.system(from)] - new double[]{228, 414, 778, 1433, 2870, 4500}[Flight.system(to)]) : Flight.asteroid(from) && Flight.asteroid(to) ? 14 : from == Flight.JUPITER || to == Flight.JUPITER ? 370 : Flight.asteroid(from) || Flight.asteroid(to) ? 180 : from == Flight.MERCURY || to == Flight.MERCURY ? 50.3 : from == Flight.VENUS || to == Flight.VENUS ? 119.7 : from == 2 || to == 2 ? 0.0235 : 0.0094);
+            count(player, "fly", Flight.orbit(from) || Flight.orbit(to) || Flight.ringed(from) || Flight.ringed(to) ? 1.2 : Math.max(Flight.system(from), Flight.system(to)) > 2 ? Math.abs(new double[]{228, 414, 778, 1433, 2870, 4500, 6200}[Flight.system(from)] - new double[]{228, 414, 778, 1433, 2870, 4500, 6200}[Flight.system(to)]) : Flight.asteroid(from) && Flight.asteroid(to) ? 14 : from == Flight.JUPITER || to == Flight.JUPITER ? 370 : Flight.asteroid(from) || Flight.asteroid(to) ? 180 : from == Flight.MERCURY || to == Flight.MERCURY ? 50.3 : from == Flight.VENUS || to == Flight.VENUS ? 119.7 : from == 2 || to == 2 ? 0.0235 : 0.0094);
         }
     }
 

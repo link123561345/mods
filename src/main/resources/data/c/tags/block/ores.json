@@ -47,6 +47,11 @@
   "pocketsun:niobium_ore",
   "pocketsun:yttrium_ore",
   "pocketsun:scandium_ore",
-  "pocketsun:vanadium_ore"
+  "pocketsun:vanadium_ore",
+  "pocketsun:plutonium_ore",
+  "pocketsun:cesium_ore",
+  "pocketsun:lutetium_ore",
+  "pocketsun:selenium_ore",
+  "pocketsun:holmium_ore"
  ]
 }

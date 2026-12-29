@@ -11,6 +11,25 @@
   "pocketsun:annihilation_reactor",
   "pocketsun:neptunium_block",
   "pocketsun:abyssal_plating",
-  "pocketsun:system_core"
+  "pocketsun:system_core",
+  "pocketsun:amplifier_8",
+  "pocketsun:abyssal_plate",
+  "pocketsun:abyssal_panel",
+  "pocketsun:abyssal_fin",
+  "pocketsun:abyssal_nose_cone",
+  "pocketsun:nitrogen_filter",
+  "pocketsun:antimatter_engine",
+  "pocketsun:containment_tank",
+  "pocketsun:pluto_navigation_core",
+  "pocketsun:antimatter_rod",
+  "pocketsun:abyssal_upgrade",
+  "pocketsun:abyssal_pickaxe",
+  "pocketsun:abyssal_axe",
+  "pocketsun:abyssal_shovel",
+  "pocketsun:abyssal_sword",
+  "pocketsun:abyssal_suit_helmet",
+  "pocketsun:abyssal_suit_chestplate",
+  "pocketsun:abyssal_suit_leggings",
+  "pocketsun:abyssal_suit_boots"
  ]
 }

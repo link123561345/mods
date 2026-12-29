@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PSP",
+  "GCG",
+  "PSP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:abyssal_plate"
+  },
+  "G": {
+   "item": "pocketsun:neptunium_ingot"
+  },
+  "C": {
+   "item": "pocketsun:amplifier_7"
+  },
+  "S": {
+   "item": "pocketsun:vanadium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:amplifier_8",
+  "count": 1
+ }
+}

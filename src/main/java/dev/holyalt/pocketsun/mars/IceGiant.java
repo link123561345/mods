@@ -68,6 +68,7 @@ public final class IceGiant {
     public static void level(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !here(level) || level.players().isEmpty()) return;
         Base.tick(level);
+        Isles.tick(level);
         MarsData data = MarsData.get(level.getServer());
         boolean neptune = neptune(level);
         int k = neptune ? 1 : 0;

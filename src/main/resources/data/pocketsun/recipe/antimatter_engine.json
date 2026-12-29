@@ -1,0 +1,33 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PCP",
+  "MAM",
+  "TET"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:abyssal_plate"
+  },
+  "C": {
+   "item": "pocketsun:neptunium_ingot"
+  },
+  "M": {
+   "item": "pocketsun:magnet_coil"
+  },
+  "A": {
+   "item": "pocketsun:antimatter_cell"
+  },
+  "T": {
+   "item": "pocketsun:cryoconductor_ingot"
+  },
+  "E": {
+   "item": "pocketsun:superionic_engine"
+  }
+ },
+ "result": {
+  "id": "pocketsun:antimatter_engine",
+  "count": 1
+ }
+}

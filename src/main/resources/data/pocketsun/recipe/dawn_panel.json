@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PCP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:dawnsteel_plate"
+  },
+  "C": {
+   "item": "pocketsun:selenium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:dawn_panel",
+  "count": 8
+ }
+}

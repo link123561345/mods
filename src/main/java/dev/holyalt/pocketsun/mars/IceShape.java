@@ -17,7 +17,8 @@ final class IceShape {
             case MIRANDA -> Math.abs(verona(f, x, z)) < 46 ? 2 : corona(f, x, z)[0] < 1 ? 1 : 0;
             case TITANIA -> gertrude(x, z) < 1.1 ? 2 : messina(f, x, z) < 1.12 ? 1 : 0;
             case TRITON -> cap(f, x, z) > 0.5 ? 1 : lake(f, x, z) < 1.1 ? 2 : 0;
-            default -> pharos(x, z) < 1.15 ? 1 : facet(f, x, z)[1] < 7 ? 2 : 0;
+            case PROTEUS -> pharos(x, z) < 1.15 ? 1 : facet(f, x, z)[1] < 7 ? 2 : 0;
+            default -> DwarfShape.zone(world, f, x, z);
         };
     }
 
@@ -27,7 +28,8 @@ final class IceShape {
             case MIRANDA -> miranda(f, x, z);
             case TITANIA -> titania(f, x, z);
             case TRITON -> triton(f, x, z);
-            default -> proteus(f, x, z);
+            case PROTEUS -> proteus(f, x, z);
+            default -> DwarfShape.height(world, f, x, z);
         }));
     }
 

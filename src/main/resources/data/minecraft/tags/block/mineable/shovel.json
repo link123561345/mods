@@ -25,6 +25,13 @@
   "pocketsun:titania_dust",
   "pocketsun:nitrogen_snow",
   "pocketsun:triton_soot",
-  "pocketsun:proteus_dust"
+  "pocketsun:proteus_dust",
+  "pocketsun:pluto_tholin",
+  "pocketsun:charon_dust",
+  "pocketsun:mordor_tholin",
+  "pocketsun:haumea_frost",
+  "pocketsun:haumea_red",
+  "pocketsun:methane_pebbles",
+  "pocketsun:eris_snow"
  ]
 }

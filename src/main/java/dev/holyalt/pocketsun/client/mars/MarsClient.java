@@ -199,8 +199,8 @@ public final class MarsClient {
     /** Уровень скафандра, топлива и ракеты в подсказке предмета. */
     @SubscribeEvent
     public static void tier(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) {
-        int tier = event.getItemStack().is(Mars.TIER_1) ? 1 : event.getItemStack().is(Mars.TIER_2) ? 2 : event.getItemStack().is(Mars.TIER_3) ? 3 : event.getItemStack().is(Mars.TIER_4) ? 4 : event.getItemStack().is(Mars.TIER_5) ? 5 : event.getItemStack().is(Mars.TIER_6) ? 6 : event.getItemStack().is(Mars.TIER_7) ? 7 : event.getItemStack().is(Mars.TIER_8) ? 8 : 0;
-        if (tier > 0) event.getToolTip().add(1, Component.translatable("pocketsun.tier", tier).withStyle(tier == 1 ? net.minecraft.ChatFormatting.GOLD : tier == 2 ? net.minecraft.ChatFormatting.LIGHT_PURPLE : tier == 3 ? net.minecraft.ChatFormatting.RED : tier == 4 ? net.minecraft.ChatFormatting.YELLOW : tier == 5 ? net.minecraft.ChatFormatting.AQUA : tier == 6 ? net.minecraft.ChatFormatting.WHITE : tier == 7 ? net.minecraft.ChatFormatting.DARK_AQUA : net.minecraft.ChatFormatting.BLUE));
+        int tier = event.getItemStack().is(Mars.TIER_1) ? 1 : event.getItemStack().is(Mars.TIER_2) ? 2 : event.getItemStack().is(Mars.TIER_3) ? 3 : event.getItemStack().is(Mars.TIER_4) ? 4 : event.getItemStack().is(Mars.TIER_5) ? 5 : event.getItemStack().is(Mars.TIER_6) ? 6 : event.getItemStack().is(Mars.TIER_7) ? 7 : event.getItemStack().is(Mars.TIER_8) ? 8 : event.getItemStack().is(Mars.TIER_9) ? 9 : 0;
+        if (tier > 0) event.getToolTip().add(1, Component.translatable("pocketsun.tier", tier).withStyle(tier == 1 ? net.minecraft.ChatFormatting.GOLD : tier == 2 ? net.minecraft.ChatFormatting.LIGHT_PURPLE : tier == 3 ? net.minecraft.ChatFormatting.RED : tier == 4 ? net.minecraft.ChatFormatting.YELLOW : tier == 5 ? net.minecraft.ChatFormatting.AQUA : tier == 6 ? net.minecraft.ChatFormatting.WHITE : tier == 7 ? net.minecraft.ChatFormatting.DARK_AQUA : tier == 8 ? net.minecraft.ChatFormatting.BLUE : net.minecraft.ChatFormatting.GOLD));
     }
 
     private static boolean dark;
@@ -618,7 +618,7 @@ public final class MarsClient {
             event.register(Mars.id("belt"), new FarClient.Sky(0));
             event.register(Mars.id("jupiter"), new FarClient.Sky(1));
             event.register(Mars.id("saturn"), new FarClient.Sky(7));
-            for (int i = 0; i < dev.holyalt.pocketsun.mars.Galilean.NAMES.size(); i++) event.register(Mars.id(dev.holyalt.pocketsun.mars.Galilean.NAMES.get(i)), new FarClient.Sky(i < 5 ? 2 + i : i < 8 ? 3 + i : new int[]{12, 14, 15, 17, 18}[i - 8]));
+            for (int i = 0; i < dev.holyalt.pocketsun.mars.Galilean.NAMES.size(); i++) event.register(Mars.id(dev.holyalt.pocketsun.mars.Galilean.NAMES.get(i)), new FarClient.Sky(i < 5 ? 2 + i : i < 8 ? 3 + i : new int[]{12, 14, 15, 17, 18, 19, 20, 21, 22, 23}[i - 8]));
             event.register(Mars.id("uranus"), new FarClient.Sky(13));
             event.register(Mars.id("neptune"), new FarClient.Sky(16));
         }

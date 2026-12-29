@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PNP",
+  "SHS",
+  "P P"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:abyssal_plate"
+  },
+  "N": {
+   "item": "pocketsun:neptunium_ingot"
+  },
+  "S": {
+   "item": "pocketsun:biopolymer"
+  },
+  "H": {
+   "item": "pocketsun:kronian_suit_leggings"
+  }
+ },
+ "result": {
+  "id": "pocketsun:abyssal_suit_leggings",
+  "count": 1
+ }
+}

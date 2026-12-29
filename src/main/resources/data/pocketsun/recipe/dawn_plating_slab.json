@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:dawn_plating"
+  }
+ },
+ "result": {
+  "id": "pocketsun:dawn_plating_slab",
+  "count": 6
+ }
+}

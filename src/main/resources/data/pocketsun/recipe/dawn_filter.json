@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " C ",
+  "SFS",
+  " C "
+ ],
+ "key": {
+  "C": {
+   "item": "pocketsun:cesium_ingot"
+  },
+  "S": {
+   "item": "pocketsun:selenium_ingot"
+  },
+  "F": {
+   "item": "pocketsun:nitrogen_filter"
+  }
+ },
+ "result": {
+  "id": "pocketsun:dawn_filter",
+  "count": 2
+ }
+}

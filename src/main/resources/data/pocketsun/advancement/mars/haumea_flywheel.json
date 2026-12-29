@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:haumea_flywheel"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.haumea_flywheel"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.haumea_flywheel.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:haumea_flywheel"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/haumea"
+}

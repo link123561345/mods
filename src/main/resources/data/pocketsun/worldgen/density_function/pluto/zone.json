@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:flat_cache",
+ "argument": {
+  "type": "minecraft:cache_2d",
+  "argument": {
+   "type": "pocketsun:galilean_relief",
+   "noise": "pocketsun:galilean",
+   "world": "pluto",
+   "part": "zone"
+  }
+ }
+}

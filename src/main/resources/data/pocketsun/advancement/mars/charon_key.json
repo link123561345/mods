@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:charon_key"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.charon_key"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.charon_key.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:charon_key"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/charon"
+}

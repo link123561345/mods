@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " N ",
+  "SFS",
+  " N "
+ ],
+ "key": {
+  "N": {
+   "item": "pocketsun:liquid_nitrogen_cell"
+  },
+  "S": {
+   "item": "pocketsun:scandium_ingot"
+  },
+  "F": {
+   "item": "pocketsun:biopolymer_filter"
+  }
+ },
+ "result": {
+  "id": "pocketsun:nitrogen_filter",
+  "count": 2
+ }
+}

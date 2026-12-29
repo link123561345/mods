@@ -71,15 +71,25 @@ public final class Rocket {
             List.of(need(Mars.SKYSTEEL_PLATE, 24), need(Mars.FIN_7, 4), need(Mars.NOSE_7, 1)),
             List.of(need(Mars.CANISTER, 16), new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 32), need(Mars.FILTER_7, 4)),
             List.of(need(Mars.ENGINE_7, 2), need(Mars.TANK_7, 2), need(Mars.SUPERIONIC_ROD, 8)),
-            List.of(need(Mars.CORE_7, 1), need(Mars.CAELIUM, 4), need(Mars.SKYSTEEL_PLATING, 16)));
+            List.of(need(Mars.CORE_7, 1), need(Mars.CAELIUM, 4), need(Mars.SKYSTEEL_PLATING, 16)),
+            // восьмой уровень: глубинный сплав, нептуний и стержни на антиматерии
+            List.of(need(Mars.ABYSSAL_PLATE, 24), need(Mars.FIN_8, 4), need(Mars.NOSE_8, 1)),
+            List.of(need(Mars.CANISTER, 16), new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 32), need(Mars.FILTER_8, 4)),
+            List.of(need(Mars.ENGINE_8, 2), need(Mars.TANK_8, 2), need(Mars.ANTIMATTER_ROD, 6)),
+            List.of(need(Mars.CORE_8, 1), need(Mars.NEPTUNIUM, 4), need(Mars.ABYSSAL_PLATING, 16)),
+            // девятый, последний: рассветная сталь и по реликвии с каждого карлика
+            List.of(need(Mars.DAWN_PLATE, 24), need(Mars.FIN_9, 4), need(Mars.NOSE_9, 1)),
+            List.of(need(Mars.CANISTER, 16), need(Mars.FILTER_9, 4), need(Mars.RELICS.get(0), 1)),
+            List.of(need(Mars.ENGINE_9, 2), need(Mars.RELICS.get(2), 1), need(Mars.ANTIMATTER_ROD, 8)),
+            List.of(need(Mars.CORE_9, 1), need(Mars.RELICS.get(1), 1), need(Mars.RELICS.get(4), 1)));
     /** Сколько этапов занимает ракета первого уровня. */
     public static final int FIRST = 4;
     /** С какого этапа ракета второго и третьего уровня готова. */
-    public static final int SECOND = 8, THIRD = 12, FOURTH = 16, FIFTH = 20, SIXTH = 24, SEVENTH = 28;
+    public static final int SECOND = 8, THIRD = 12, FOURTH = 16, FIFTH = 20, SIXTH = 24, SEVENTH = 28, EIGHTH = 32, NINTH = 36;
 
     /** Уровень готовой ракеты: недоделанное улучшение летать не мешает. */
     public static int tier(int stage) {
-        return stage >= SEVENTH ? 7 : stage >= SIXTH ? 6 : stage >= FIFTH ? 5 : stage >= FOURTH ? 4 : stage >= THIRD ? 3 : stage >= SECOND ? 2 : 1;
+        return stage >= NINTH ? 9 : stage >= EIGHTH ? 8 : stage >= SEVENTH ? 7 : stage >= SIXTH ? 6 : stage >= FIFTH ? 5 : stage >= FOURTH ? 4 : stage >= THIRD ? 3 : stage >= SECOND ? 2 : 1;
     }
 
     /** Первый этап того уровня, который сейчас собирают (или последнего готового). */
@@ -265,6 +275,8 @@ public final class Rocket {
 
     /** Пятый уровень: тёмно-синий йовиевый корпус, бирюзовые жилы, кольцевой магнит у двигателей и острые кили. */
     private static BlockState fifth(int stage, int x, int h, int z, boolean landed) {
+        if (stage > EIGHTH) return ninth(stage, x, h, z, landed);
+        if (stage > SEVENTH) return eighth(stage, x, h, z, landed);
         if (stage > SIXTH) return seventh(stage, x, h, z, landed);
         if (stage > FIFTH) return sixth(stage, x, h, z, landed);
         BlockState was = part(FOURTH, x, h, z, landed), plate = Mars.JOVIAN_PLATING.get().defaultBlockState(), panel = Mars.JOVIAN_PANEL.get().defaultBlockState(), glow = Mars.JOVIUM_BLOCK.get().defaultBlockState();
@@ -277,6 +289,37 @@ public final class Rocket {
         if (was.is(Mars.SOLAR_PANEL_BLOCK.get())) return panel;
         if (h >= 17) return stage < FIFTH || was.is(Mars.DIAMOND_GLASS.get()) ? was : h == 20 ? panel : plate;
         if (was.is(Mars.SOLAR_PLATING.get())) return Math.abs(x) == 3 && Math.abs(z) == 3 ? stage > 18 ? plate : was : (x == 0 || z == 0) && h % 3 == 0 && stage > 17 ? panel : plate;
+        return was;
+    }
+
+    /** Восьмой уровень: чёрно-синий глубинный сплав, по углам ловушки с антиматерией, на носу корона из нептуния. */
+    private static BlockState eighth(int stage, int x, int h, int z, boolean landed) {
+        BlockState was = part(SEVENTH, x, h, z, landed), plate = Mars.ABYSSAL_PLATING.get().defaultBlockState(), panel = Mars.ABYSSAL_PANEL.get().defaultBlockState(), core = Mars.NEPTUNIUM_BLOCK.get().defaultBlockState();
+        double d = Math.sqrt(x * x + z * z);
+        // ловушки: стеклянные колонны, внутри которых светится нептуний
+        if (stage > 30 && Math.abs(x) == 4 && Math.abs(z) == 4 && h < 13) return h == 0 || h == 12 ? plate : h == 1 || h == 6 || h == 11 ? core : Mars.DIAMOND_GLASS.get().defaultBlockState();
+        if (stage > 31 && h > 17 && h < 21 && d > 3.0 && d <= 4.4 && Math.min(Math.abs(x), Math.abs(z)) == 0) return h == 20 ? core : plate;
+        if (was == null || was.isAir()) return was;
+        if (was.is(Mars.CAELIUM_BLOCK.get())) return core;
+        if (was.is(Mars.SKYSTEEL_PANEL.get()) || was.is(Mars.RING_CERAMIC_BLOCK.get())) return panel;
+        // пояса седьмой ракеты остаются бирюзовыми
+        if (was.is(Mars.KRONIAN_PLATING.get())) return h >= 17 && stage < EIGHTH ? was : h == 11 ? Mars.SKYSTEEL_PLATING.get().defaultBlockState() : plate;
+        if (was.is(Mars.SKYSTEEL_PLATING.get())) return h >= 17 && stage < EIGHTH ? was : (h == 4 || h == 8 || h == 16) && stage > 29 ? panel : plate;
+        return was;
+    }
+
+    /** Девятый уровень: белая рассветная сталь, розовые жилы и нимб вокруг носа. Дальше улучшать некуда. */
+    private static BlockState ninth(int stage, int x, int h, int z, boolean landed) {
+        BlockState was = part(EIGHTH, x, h, z, landed), plate = Mars.DAWN_PLATING.get().defaultBlockState(), panel = Mars.DAWN_PANEL.get().defaultBlockState(), core = Mars.DAWN_BLOCK.get().defaultBlockState();
+        double d = Math.sqrt(x * x + z * z);
+        // нимб: кольцо шире корпуса на четырёх спицах
+        if (stage > 35 && h == 19 && d > 4.0 && d <= 5.4 && x > -6) return d > 4.6 ? core : Math.min(Math.abs(x), Math.abs(z)) < 1 || Math.abs(x) == Math.abs(z) ? plate : was;
+        if (stage > 34 && h < 14 && Math.abs(x) == 4 && Math.abs(z) == 4) return h == 13 ? core : h == 0 ? plate : h % 4 == 2 ? core : plate;
+        if (was == null || was.isAir()) return was;
+        if (was.is(Mars.NEPTUNIUM_BLOCK.get())) return core;
+        if (was.is(Mars.ABYSSAL_PANEL.get())) return panel;
+        if (was.is(Mars.SKYSTEEL_PLATING.get())) return panel;
+        if (was.is(Mars.ABYSSAL_PLATING.get())) return h >= 17 && stage < NINTH || h == 9 && stage < 35 ? was : plate;
         return was;
     }
 

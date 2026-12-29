@@ -122,7 +122,7 @@ public final class MarsEvents {
         }
         if (Galilean.here(player.level())) {
             Galilean.player(player);
-            if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, Tide.raining(player.serverLevel()), Tide.raining(player.serverLevel()) ? 2 : player.level().dimension() == Space.TITAN && data.titanNext <= Tide.WARN ? 1 : 0, 0, Galilean.celsius(player.level(), BlockPos.containing(player.getEyePosition())), 0, shield));
+            if (player.tickCount % 10 == 0) PacketDistributor.sendToPlayer(player, new MarsNetwork.Status(air, max, safe, Tide.raining(player.serverLevel()) || Dwarfs.rough(player.serverLevel()), Tide.raining(player.serverLevel()) || Dwarfs.rough(player.serverLevel()) ? 2 : player.level().dimension() == Space.TITAN && data.titanNext <= Tide.WARN || Dwarfs.warned(player.serverLevel()) ? 1 : 0, 0, Galilean.celsius(player.level(), BlockPos.containing(player.getEyePosition())), 0, shield));
             return;
         }
         Static.player(player, mars && data.storm > 0, safe && !(player.getVehicle() instanceof Rover));

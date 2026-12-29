@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:nitrogen_ice"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.pluto"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.pluto.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/rocket8"
+}

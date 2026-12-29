@@ -45,13 +45,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Flight {
     /** Длина взлёта, перелёта и посадки в тиках. */
     public static final int UP = 176, DOWN = 170, VENUS = 3, MERCURY = 4, BELT = 5, JUPITER = 6, CERES = 7, IO = 8, EUROPA = 9, GANYMEDE = 10, CALLISTO = 11, SATURN = 12, TITAN = 13, RHEA = 14, IAPETUS = 15, ENCELADUS = 16,
-            URANUS = 17, MIRANDA = 18, TITANIA = 19, NEPTUNE = 20, TRITON = 21, PROTEUS = 22;
-    /** Номер системы Урана: дальше неё только Нептун. */
-    public static final int ICE = 4;
+            URANUS = 17, MIRANDA = 18, TITANIA = 19, NEPTUNE = 20, TRITON = 21, PROTEUS = 22,
+            PLUTO = 23, CHARON = 24, HAUMEA = 25, MAKEMAKE = 26, ERIS = 27;
+    /** Номер системы Урана и всего пояса Койпера. */
+    public static final int ICE = 4, KUIPER = 6;
 
-    /** К какой планете относится место: 0 - Марс и всё ближе, 1 - пояс, 2 - Юпитер, 3 - Сатурн, 4 - Уран, 5 - Нептун. */
+    /** К какой планете относится место: 0 - Марс и всё ближе, 1 - пояс, 2 - Юпитер, 3 - Сатурн, 4 - Уран, 5 - Нептун, 6 - карлики пояса Койпера. */
     public static int system(int place) {
-        return place >= NEPTUNE ? 5 : place >= URANUS ? 4 : place >= SATURN ? 3 : asteroid(place) ? 1 : place >= JUPITER ? 2 : 0;
+        return place >= PLUTO ? KUIPER : place >= NEPTUNE ? 5 : place >= URANUS ? 4 : place >= SATURN ? 3 : asteroid(place) ? 1 : place >= JUPITER ? 2 : 0;
     }
 
     /** Газовые и ледяные гиганты: там садятся на платформу. */
@@ -61,18 +62,23 @@ public final class Flight {
 
     /** Какая ракета нужна, чтобы попасть в эту систему. */
     private static int fit(int system) {
-        return system >= 5 ? Rocket.SEVENTH : system == ICE ? Rocket.SIXTH : system == 3 ? Rocket.FIFTH : Rocket.FOURTH;
+        return system >= KUIPER ? Rocket.EIGHTH : system >= 5 ? Rocket.SEVENTH : system == ICE ? Rocket.SIXTH : system == 3 ? Rocket.FIFTH : Rocket.FOURTH;
     }
     private static final int IGNITE = 46, HIGH = 130;
 
     /** Сколько тиков длится перелёт: до Венеры дорога дольше. */
     public static int way(int from, int to) {
         int a = system(from), b = system(to);
-        if (a == b && a > 0) return 360;
+        if (a == b && a > 0) return apart(from, to) ? 620 : 360;
         // седьмая ракета летит напрямик через несколько систем
         if (Math.abs(a - b) > 1 && Math.max(a, b) > 2) return 940;
         if (Math.max(a, b) > 2) return 580 + 60 * Math.max(a, b);
         return from == JUPITER || to == JUPITER ? 640 : asteroid(from) || asteroid(to) ? 560 : from >= VENUS || to >= VENUS ? 430 : 230;
+    }
+
+    /** Два разных карлика: между ними миллиарды километров. Плутон и Харон кружат рядом. */
+    private static boolean apart(int from, int to) {
+        return from >= PLUTO && to >= PLUTO && Math.max(from, to) > CHARON;
     }
 
     /** Спутники Юпитера: туда летают только с платформы и друг с друга. */
@@ -82,7 +88,7 @@ public final class Flight {
 
     /** Спутники Сатурна и всех, кто дальше. */
     public static boolean ringed(int place) {
-        return place > SATURN && !giant(place);
+        return place > SATURN && place < PLUTO && !giant(place);
     }
 
     /** Камень в поясе или Церера, самый большой из них. */
@@ -103,6 +109,8 @@ public final class Flight {
         if (from == to) return false;
         if (from >= BELT || to >= BELT) {
             if (stage < Rocket.FOURTH) return false;
+            // за Нептун пробивается только ракета на антиматерии
+            if ((from >= PLUTO || to >= PLUTO) && stage < Rocket.EIGHTH) return false;
             // седьмой ракете пересадки не нужны: с Марса и из-за него она летит сразу куда угодно
             if (stage >= Rocket.SEVENTH && (from == 0 || from >= BELT) && (to == 0 || to >= BELT)) return true;
             // от планеты к соседней планете, внутри одной системы - куда угодно
@@ -126,7 +134,7 @@ public final class Flight {
     public static int spend(int from, int to, int stage) {
         // от Юпитера сразу на Марс летит только пустая ракета по вызову: дорога из двух частей
         int a = system(from), b = system(to);
-        if (from >= SATURN || to >= SATURN || a != b && Math.min(from, to) == 0 && Math.max(a, b) > 1 && to != 0) return a == b ? spare(NEAR, stage) : spare(Math.abs(ROAD[a] - ROAD[b]), stage) + (to == 0 && !giant(from) ? spare(NEAR, stage) : 0);
+        if (from >= SATURN || to >= SATURN || a != b && Math.min(from, to) == 0 && Math.max(a, b) > 1 && to != 0) return a == b ? spare(apart(from, to) ? 1100 : NEAR, stage) : spare(Math.abs(ROAD[a] - ROAD[b]), stage) + (to == 0 && !giant(from) ? spare(NEAR, stage) : 0);
         if (orbit(from) || orbit(to)) return spare(NEAR, stage) + (to == 0 ? spare(HOP, stage) * 2 : 0);
         if (asteroid(from) && asteroid(to)) return spare(NEAR, stage);
         if (from >= BELT || to >= BELT) return spare(HOP, stage) * (from == JUPITER && to == 0 ? 2 : 1);
@@ -139,17 +147,17 @@ public final class Flight {
     /** Между камнями пояса и между спутниками Юпитера рукой подать. */
     private static final int NEAR = 120;
     /** Дорога от Марса до каждой системы: от Юпитера до Сатурна дальше, чем от Солнца до Юпитера, а потом ещё дальше. */
-    private static final int[] ROAD = {0, 400, 800, 1700, 2800, 4100};
+    private static final int[] ROAD = {0, 400, 800, 1700, 2800, 4100, 5800};
 
     private static int spare(int cost, int stage) {
-        return stage >= Rocket.SEVENTH ? cost / 6 / 10 * 10 : stage >= Rocket.SIXTH ? cost / 4 / 10 * 10 : stage >= Rocket.FIFTH ? cost / 3 / 10 * 10 : stage >= Rocket.FOURTH ? cost / 2 / 10 * 10 : stage >= Rocket.THIRD ? cost * 2 / 3 / 10 * 10 : cost;
+        return stage >= Rocket.NINTH ? cost / 16 / 10 * 10 : stage >= Rocket.EIGHTH ? cost / 9 / 10 * 10 : stage >= Rocket.SEVENTH ? cost / 6 / 10 * 10 : stage >= Rocket.SIXTH ? cost / 4 / 10 * 10 : stage >= Rocket.FIFTH ? cost / 3 / 10 * 10 : stage >= Rocket.FOURTH ? cost / 2 / 10 * 10 : stage >= Rocket.THIRD ? cost * 2 / 3 / 10 * 10 : cost;
     }
 
     /** С каким запасом пульт выпускает: туда и обратно на Марс. */
     public static int need(int from, int to, int stage) {
         // к Юпитеру берут запас на обратную дорогу через пояс до самого Марса
         int a = system(from), b = system(to);
-        if (from >= SATURN || to >= SATURN || Math.abs(a - b) > 1) return a == b ? ringed(to) ? spare(NEAR, stage) * 2 : spare(NEAR, stage) : Math.min(900, spend(from, to, stage) * (b > a ? 2 : 1));
+        if (from >= SATURN || to >= SATURN || Math.abs(a - b) > 1) return a == b ? apart(from, to) ? spend(from, to, stage) * 2 : ringed(to) ? spare(NEAR, stage) * 2 : spare(NEAR, stage) : Math.min(900, spend(from, to, stage) * (b > a ? 2 : 1));
         if (orbit(from) || orbit(to)) return orbit(to) ? spare(NEAR, stage) * 2 : spare(NEAR, stage);
         if (asteroid(from) && asteroid(to)) return spare(NEAR, stage) + spare(HOP, stage);
         if (to == JUPITER) return spare(HOP, stage) * 3;
@@ -277,6 +285,12 @@ public final class Flight {
                 have = Math.min(1000, have + plasma * 500);
                 taken += plasma;
             }
+            // а одного аннигиляционного хватает на полный бак
+            if (data.stage >= Rocket.EIGHTH && have <= 700) {
+                int anti = Rocket.take(player, ANTI, 1);
+                if (anti > 0) have = 1000;
+                taken += anti;
+            }
         }
         int limit = (1000 - have + worth - 1) / worth, more = player.isCreative() ? limit : Rocket.take(player, second ? RODS : SUPPLIES.get(kind), limit);
         have = Math.min(1000, have + more * worth);
@@ -292,7 +306,7 @@ public final class Flight {
 
     /** Топливо второго уровня для ракеты второго уровня. */
     private static final Rocket.Need RODS = Rocket.need(Mars.CRYSTAL_ROD, 1), EMBERS = Rocket.need(Mars.EMBER_ROD, 1),
-            PLASMA = new Rocket.Need(null, () -> new net.minecraft.world.item.ItemStack(Mars.PLASMA_ROD.get()), s -> s.is(Mars.PLASMA_ROD.get()) || s.is(Mars.FUSION_ROD.get()) || s.is(Mars.HELION_ROD.get()) || s.is(Mars.SUPERIONIC_ROD.get()), 1),
+            ANTI = Rocket.need(Mars.ANTIMATTER_ROD, 1), PLASMA = new Rocket.Need(null, () -> new net.minecraft.world.item.ItemStack(Mars.PLASMA_ROD.get()), s -> s.is(Mars.PLASMA_ROD.get()) || s.is(Mars.FUSION_ROD.get()) || s.is(Mars.HELION_ROD.get()) || s.is(Mars.SUPERIONIC_ROD.get()), 1),
             STRONG = new Rocket.Need(null, () -> new net.minecraft.world.item.ItemStack(Mars.MAGNESIUM_ROD.get()), s -> s.is(Mars.MAGNESIUM_ROD.get()) || s.is(Mars.EMBER_ROD.get()), 1);
 
     /** Баллоны, любая еда, топливо первого уровня. */
@@ -438,7 +452,7 @@ public final class Flight {
         data.shielded |= tier >= 4;
         if (tier >= 5) data.saturn = Observatory.ALL;
         Rocket.raise(level, data, false);
-        String suit = new String[]{"spacesuit", "phobosite_suit", "refractory_suit", "stellar_suit", "jovian_suit", "kronian_suit", "kronian_suit"}[tier - 1], tool = new String[]{"titanium", "phobosite", "refractory", "solar", "jovian", "kronian", "caelian"}[tier - 1];
+        String suit = new String[]{"spacesuit", "phobosite_suit", "refractory_suit", "stellar_suit", "jovian_suit", "kronian_suit", "kronian_suit", "abyssal_suit", "abyssal_suit"}[tier - 1], tool = new String[]{"titanium", "phobosite", "refractory", "solar", "jovian", "kronian", "caelian", "abyssal", "abyssal"}[tier - 1];
         var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
         EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
         String[] parts = {"helmet", "chestplate", "leggings", "boots"};
@@ -688,7 +702,7 @@ public final class Flight {
         }
         // гейзер под самой ракетой никому не нужен
         if (place == ENCELADUS || place == TRITON) for (BlockPos p : BlockPos.betweenClosed(pad.offset(-13, -9, -13), pad.offset(13, 12, 13))) if (level.getBlockState(p).getBlock() instanceof Geyser) level.setBlock(p, (place == TRITON ? Mars.NITROGEN_SNOW : Mars.TIGER_ICE).get().defaultBlockState(), 2);
-        BlockState soil = (place == ENCELADUS ? Mars.ENCELADUS_ICE : place == MIRANDA ? Mars.MIRANDA_ICE : place == TITANIA ? Mars.TITANIA_ROCK : place == TRITON ? Mars.TRITON_ICE : place == PROTEUS ? Mars.PROTEUS_ROCK : place == 1 ? Mars.PHOBOS_REGOLITH : place == VENUS ? Mars.VENUS_ROCK : place == MERCURY ? Mars.MERCURY_ROCK : place == BELT ? Mars.ASTEROID_STONE : place == CERES ? Mars.CERES_ROCK : place == IO ? Mars.IO_ROCK : place == EUROPA ? Mars.EUROPA_ICE : place == GANYMEDE ? Mars.GANYMEDE_ROCK : place == CALLISTO ? Mars.CALLISTO_ROCK : place == TITAN ? Mars.TITAN_ICE : place == RHEA ? Mars.RHEA_ICE : place == IAPETUS ? Mars.IAPETUS_ICE : Mars.DEIMOS_REGOLITH).get().defaultBlockState();
+        BlockState soil = (place == PLUTO ? Mars.PLUTO_ICE : place == CHARON ? Mars.CHARON_ICE : place == HAUMEA ? Mars.HAUMEA_ICE : place == MAKEMAKE ? Mars.MAKEMAKE_ICE : place == ERIS ? Mars.ERIS_ICE : place == ENCELADUS ? Mars.ENCELADUS_ICE : place == MIRANDA ? Mars.MIRANDA_ICE : place == TITANIA ? Mars.TITANIA_ROCK : place == TRITON ? Mars.TRITON_ICE : place == PROTEUS ? Mars.PROTEUS_ROCK : place == 1 ? Mars.PHOBOS_REGOLITH : place == VENUS ? Mars.VENUS_ROCK : place == MERCURY ? Mars.MERCURY_ROCK : place == BELT ? Mars.ASTEROID_STONE : place == CERES ? Mars.CERES_ROCK : place == IO ? Mars.IO_ROCK : place == EUROPA ? Mars.EUROPA_ICE : place == GANYMEDE ? Mars.GANYMEDE_ROCK : place == CALLISTO ? Mars.CALLISTO_ROCK : place == TITAN ? Mars.TITAN_ICE : place == RHEA ? Mars.RHEA_ICE : place == IAPETUS ? Mars.IAPETUS_ICE : Mars.DEIMOS_REGOLITH).get().defaultBlockState();
         for (int x = -9; x <= 9; x++) for (int z = -9; z <= 9; z++) {
             double d = Math.sqrt(x * x + z * z);
             if (d > 9) continue;
@@ -701,6 +715,7 @@ public final class Flight {
                 if (d < 7.2) level.setBlock(at, soil, 2);
             }
         }
+        if (place >= PLUTO) Dwarfs.camp(level, pad, place);
     }
 
     // ------------------------------------------------------------------ ракета в полёте

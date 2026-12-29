@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "pocketsun:block/mordor_tholin",
+    "y": 0
+   },
+   {
+    "model": "pocketsun:block/mordor_tholin",
+    "y": 90
+   },
+   {
+    "model": "pocketsun:block/mordor_tholin",
+    "y": 180
+   },
+   {
+    "model": "pocketsun:block/mordor_tholin",
+    "y": 270
+   }
+  ]
+ }
+}

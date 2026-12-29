@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "pocketsun:dawn_block"
+  }
+ ],
+ "result": {
+  "id": "pocketsun:dawnsteel_ingot",
+  "count": 9
+ }
+}

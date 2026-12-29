@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:abyssal_pickaxe"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.abyssal_tools"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.abyssal_tools.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:abyssal_pickaxe"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/abyssal"
+}
