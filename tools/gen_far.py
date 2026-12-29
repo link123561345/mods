@@ -4,7 +4,7 @@ for n in ("belt_carbon", "belt_stone", "belt_metal", "belt_ice", "jupiter_clouds
     if os.path.exists(f"src/main/resources/data/pocketsun/worldgen/biome/{n}.json"): os.remove(f"src/main/resources/data/pocketsun/worldgen/biome/{n}.json")
 exec(open("tools/gen_mercury.py").read()); R = "src/main/resources/"
 # --- породы пояса
-AC = ["15151a", "212228", "2e3038", "3d4049", "50545e"]; AS = ["3c342e", "564a40", "726455", "8e7e6b", "aa9a84"]; AM = ["3c4048", "585e68", "767d88", "969da8", "b8bec6", "dde2e8"]
+AC = ["1c1c22", "2a2c34", "3a3d47", "4b4f5a", "60656f"]; AS = ["4a4038", "665a4e", "847564", "a2927c", "beae98"]; AM = ["3c4048", "585e68", "767d88", "969da8", "b8bec6", "dde2e8"]
 save("block", "asteroid_carbon", grain(crack(pits(soft(AC, 6001, .1, .85), 6002, 8, .70, 1.14), 6003, "0b0b0f", "6a7080", 4), 6004, .03)); save("block", "asteroid_stone", grain(pits(soft(AS, 6005, .15, .85), 6006, 11, .72, 1.12), 6007, .03))
 a = np.zeros((16, 16, 3)); r_ = np.random.default_rng(6011).random((16, 16))
 for y in range(16):

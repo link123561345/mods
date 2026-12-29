@@ -109,7 +109,7 @@ final class FarClient {
         @Override
         public void adjustLightmapColors(ClientLevel level, float partial, float darken, float flicker, float sky, int x, int y, Vector3f colors) {
             // Солнце здесь слабое: в поясе свет холодный и резкий, у Юпитера тёплый, отражённый облаками
-            float k = y / 15f, dim = jupiter ? 0.30f : 0.36f;
+            float k = y / 15f, dim = jupiter ? 0.30f : 0.12f;
             float lamp = x / 15f, keep = 1 - k * dim * (1 - lamp);
             if (jupiter) colors.set(Math.min(1, colors.x * keep), colors.y * keep * (1 - 0.07f * k), colors.z * keep * (1 - 0.20f * k));
             else colors.set(colors.x * keep * (1 - 0.05f * k), colors.y * keep, Math.min(1, colors.z * keep * (1 + 0.04f * k)));

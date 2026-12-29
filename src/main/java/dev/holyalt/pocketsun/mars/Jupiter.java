@@ -67,7 +67,8 @@ public final class Jupiter {
         for (int x = -R; x <= R; x++) for (int z = -R; z <= R; z++) {
             double d = Math.sqrt(x * x + z * z);
             if (d > R + 0.3) continue;
-            boolean rim = d > R - 0.8, beam = x == 0 || z == 0;
+            boolean rim = false, beam = x == 0 || z == 0;
+            for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) rim |= Math.hypot(x + i, z + k) > R + 0.3;
             put(level, pad.offset(x, -1, z), rim ? Mars.HAZARD.get() : Math.abs(d - 7) < 0.55 ? Mars.HULL_LIGHT.get() : beam ? Mars.SOLAR_PANEL_BLOCK.get() : Mars.SOLAR_PLATING.get());
             if (rim) {
                 // перила с проходами по четырём сторонам

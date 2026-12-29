@@ -35,9 +35,9 @@ pocketsun.shield.done|Магнитный экран установлен. Дор
 pocketsun.shield.has|В этой ракете экран уже стоит|This rocket already has a shield|У цій ракеті екран уже стоїть
 pocketsun.shield.early|Экран подходит только к ракете 4 уровня|The shield fits only a tier 4 rocket|Екран підходить лише до ракети 4 рівня
 pocketsun.belt.title|Пояс астероидов|The Asteroid Belt|Пояс астероїдів
-pocketsun.belt.title.sub|Осколки планеты, которая не сложилась|Pieces of a planet that never was|Уламки планети, яка не склалася
+pocketsun.belt.title.sub|Планета, которая не сложилась|A planet that never was|Планета, яка не склалася
 pocketsun.jupiter.title|Юпитер|Jupiter|Юпітер
-pocketsun.jupiter.title.sub|Под ногами шестьдесят тысяч километров неба|Sixty thousand kilometres of sky beneath you|Під ногами шістдесят тисяч кілометрів неба
+pocketsun.jupiter.title.sub|Земли под ногами больше нет|No ground beneath you|Землі під ногами більше немає
 pocketsun.jupiter.atm|атм|atm|атм
 pocketsun.belt.tether|Аварийный трос вернул вас к ракете: ушло две минуты воздуха|The emergency tether pulled you back: it cost two minutes of air|Аварійний трос повернув вас до ракети: пішло дві хвилини повітря
 pocketsun.mercury.creak|Камень трещит от жара: сейчас что-то обвалится!|The rock is cracking in the heat: something is about to fall!|Камінь тріщить від жару: зараз щось обвалиться!

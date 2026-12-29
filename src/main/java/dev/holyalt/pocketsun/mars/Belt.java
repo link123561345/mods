@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Belt {
     /** Верх камня с площадкой: он срезан старым столкновением. */
     public static final int TOP = 120;
-    private static final int CELL = 76;
+    private static final int CELL = 64;
     /** Породы: углеродная, каменная, железная, ледяная. */
     private static final double[] SHARES = {0.40, 0.70, 0.86, 1};
 
@@ -48,11 +48,11 @@ public final class Belt {
         int cx = Math.floorDiv(x, CELL), cy = Math.floorDiv(y, CELL), cz = Math.floorDiv(z, CELL);
         for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) for (int k = -1; k <= 1; k++) {
             int gx = cx + i, gy = cy + j, gz = cz + k;
-            if (part(seed, gx, gy, gz, 1) > 0.52) continue;
+            if (part(seed, gx, gy, gz, 1) > 0.60) continue;
             double px = (gx + 0.2 + 0.6 * part(seed, gx, gy, gz, 2)) * CELL, py = (gy + 0.2 + 0.6 * part(seed, gx, gy, gz, 3)) * CELL, pz = (gz + 0.2 + 0.6 * part(seed, gx, gy, gz, 4)) * CELL;
-            double r = 5 + 23 * Math.pow(part(seed, gx, gy, gz, 5), 2.4);
+            double r = 5 + 20 * Math.pow(part(seed, gx, gy, gz, 5), 2.4);
             // над площадкой небо свободно, а у границ мира камни не срезаны
-            if (Math.hypot(px, pz) < 78 + r || py - r < 14 || py + r > 236) continue;
+            if (Math.hypot(px, pz) < 70 + r || py - r < 14 || py + r > 236) continue;
             double ex = 0.8 + 0.5 * part(seed, gx, gy, gz, 6), ey = 0.7 + 0.5 * part(seed, gx, gy, gz, 7), ez = 0.8 + 0.5 * part(seed, gx, gy, gz, 8);
             double in = (1 + rough - Math.sqrt(Math.pow((x - px) / ex, 2) + Math.pow((y - py) / ey, 2) + Math.pow((z - pz) / ez, 2)) / r) * r;
             if (in <= best) continue;

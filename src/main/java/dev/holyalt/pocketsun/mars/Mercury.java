@@ -253,7 +253,7 @@ public final class Mercury {
     /** Нагретый склон недалеко от игрока, а если вокруг ровно - место для щели. */
     private static BlockPos aim(ServerLevel level, ServerPlayer near) {
         BlockPos best = null;
-        int steep = 6;
+        int steep = 4;
         for (int i = 0; i < 60; i++) {
             double a = level.random.nextDouble() * Math.PI * 2, far = 14 + level.random.nextDouble() * 22;
             BlockPos at = near.blockPosition().offset((int) (Math.cos(a) * far), 0, (int) (Math.sin(a) * far));
@@ -273,7 +273,7 @@ public final class Mercury {
                 steep = at.getY() - low;
                 best = at;
                 turn = to;
-            } else if (best == null && steep == 6 && far > 17) {
+            } else if (best == null && far > 17) {
                 best = at;
                 turn = Double.NaN;
             }
@@ -314,8 +314,8 @@ public final class Mercury {
             int half = 7 + random.nextInt(6);
             for (int s = -half; s <= half; s++) {
                 double off = Math.sin(s * 0.55 + bend) * 1.6, taper = 1 - Math.abs(s) / (half + 1.0);
-                int x = at.getX() + (int) Math.round(Math.cos(a) * s - Math.sin(a) * off), z = at.getZ() + (int) Math.round(Math.sin(a) * s + Math.cos(a) * off), deep = 2 + (int) (9 * taper);
-                for (int w = 0; w < (taper > 0.4 ? 3 : 2); w++) {
+                int x = at.getX() + (int) Math.round(Math.cos(a) * s - Math.sin(a) * off), z = at.getZ() + (int) Math.round(Math.sin(a) * s + Math.cos(a) * off), deep = 3 + (int) (11 * taper);
+                for (int w = 0; w < (taper > 0.5 ? 4 : 3); w++) {
                     p.set(x + (Math.abs(Math.cos(a)) < 0.7 ? w - 1 : 0), 0, z + (Math.abs(Math.cos(a)) < 0.7 ? 0 : w - 1));
                     int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ()) - 1;
                     if (Math.abs(top - at.getY()) > 7) continue;
@@ -323,7 +323,7 @@ public final class Mercury {
                         p.setY(y);
                         if (!MarsFeatures.ground(level.getBlockState(p))) break;
                         level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
-                        if (top - y > 1 && random.nextInt(7) == 0) vein(level, p.relative(net.minecraft.core.Direction.Plane.HORIZONTAL.getRandomDirection(random)), random);
+                        if (top - y > 1 && random.nextInt(4) == 0) vein(level, p.relative(net.minecraft.core.Direction.Plane.HORIZONTAL.getRandomDirection(random)), random);
                     }
                 }
                 level.sendParticles(ParticleTypes.POOF, x + 0.5, at.getY() + 1.2, z + 0.5, 4, 0.5, 0.3, 0.5, 0.05);

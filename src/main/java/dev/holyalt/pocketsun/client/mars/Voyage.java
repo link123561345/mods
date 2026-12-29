@@ -284,7 +284,7 @@ final class Voyage extends Screen {
             pose.translate(0, 0, 860);
             if (jolt > 0.02f) g.fill(0, 0, width, height, (int) (90 * jolt) << 24 | 0xFF5030);
             if (k > 0.10f && k < 0.40f) dev.holyalt.pocketsun.client.Glass.centre(g, dev.holyalt.pocketsun.client.Glass.text(Component.translatable("pocketsun.flight.steer")), width / 2f, height * 0.16f, 0xFFBFF0FF);
-            if (hits > 0) dev.holyalt.pocketsun.client.Glass.centre(g, dev.holyalt.pocketsun.client.Glass.small(Component.translatable("pocketsun.flight.hits", hits)), width / 2f, height * 0.21f, 0xFFFF8060);
+            if (hits > 0 && !rocks.isEmpty()) dev.holyalt.pocketsun.client.Glass.centre(g, dev.holyalt.pocketsun.client.Glass.small(Component.translatable("pocketsun.flight.hits", hits)), width / 2f, height * 0.21f, 0xFFFF8060);
             pose.popPose();
         }
         Shots.bars(g, width, height, 1);
@@ -292,7 +292,7 @@ final class Voyage extends Screen {
         // название поверх ракеты
         pose.pushPose();
         pose.translate(0, 0, 880);
-        dev.holyalt.pocketsun.client.Glass.name(g, width, height * 7 / 10, name.getString(), Component.translatable("pocketsun.flight.way").getString(), t / 20 - 2, (way - t) / 20 - 0.5f);
+        dev.holyalt.pocketsun.client.Glass.name(g, width, height * 7 / 10, name.getString(), Component.translatable("pocketsun.flight.way").getString(), t / 20 - 2, belt ? 7.5f - t / 20 : (way - t) / 20 - 0.5f);
         pose.popPose();
         float dark = Math.max(1 - t / 14, (t - way + 12) / 12);
         if (belt) for (float cut : planet() ? new float[]{0.62f, 0.84f} : new float[]{0.24f}) dark = Math.max(dark, 1 - Math.abs((to > from ? k : 1 - k) - cut) * way / 9);
