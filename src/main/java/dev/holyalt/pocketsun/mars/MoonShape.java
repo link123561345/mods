@@ -160,7 +160,7 @@ final class MoonShape {
             double lean = (x - bx * 26) * (hash(f, bx, bz, 262) - 0.5) * 0.35 + (z - bz * 26) * (hash(f, bx, bz, 263) - 0.5) * 0.35;
             h += c * (smooth((next - near - 1) / 3) * (4 + 9 * hash(f, bx, bz, 264) + lean) - 4);
         }
-        return lerp(t, h, 63.4);
+        return lerp(t, h, 69);
     }
 
     // ------------------------------------------------------------------ Ганимед

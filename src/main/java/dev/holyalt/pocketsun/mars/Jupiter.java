@@ -73,7 +73,7 @@ public final class Jupiter {
                 if (player.isCreative() || player.isSpectator() || player.isPassenger() || !level.canSeeSky(BlockPos.containing(player.getEyePosition())) || Flight.aboard(level, player.blockPosition().above())) continue;
                 // пригнувшись, на палубе можно устоять
                 if (player.tickCount % 5 != 0 || player.isShiftKeyDown() && player.onGround()) continue;
-                double force = (player.onGround() ? 0.26 : 0.09) * gust;
+                double force = (player.onGround() ? 0.85 : 0.22) * gust;
                 player.setDeltaMovement(player.getDeltaMovement().add(Math.cos(turn) * force, 0.01, Math.sin(turn) * force));
                 player.hurtMarked = true;
             }

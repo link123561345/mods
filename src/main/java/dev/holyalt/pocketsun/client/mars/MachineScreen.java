@@ -105,8 +105,8 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             }
             case PLASMA, SYNTH -> {
                 cx = x + 76;
-                cy = y + 46;
-                for (int i = -1; i < 2; i++) MarsUi.flow(g, x + 43, y + 48 + i * 18, x + 54, cy + i * 7, tone, on, t);
+                cy = y + 43;
+                for (int i = -1; i < 2; i++) MarsUi.flow(g, x + 43, y + 44 + i * 18, x + 54, cy + i * 7, tone, on, t);
                 MarsUi.flow(g, x + 98, cy, x + 107, cy, tone, on, t);
             }
             case FUSION -> {

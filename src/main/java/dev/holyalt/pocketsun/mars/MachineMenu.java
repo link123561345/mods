@@ -53,10 +53,10 @@ public class MachineMenu extends AbstractContainerMenu {
                 for (int i = 0; i < 3; i++) addSlot(new SlotItemHandler(machine.items, 2 + i, 104, 22 + i * 18));
             }
             case PLASMA, SYNTH -> {
-                addSlot(new SlotItemHandler(machine.items, 0, 26, 22));
-                addSlot(new SlotItemHandler(machine.items, 1, 26, 40));
-                addSlot(new SlotItemHandler(machine.items, 3, 26, 58));
-                addSlot(new SlotItemHandler(machine.items, 2, 108, 40));
+                addSlot(new SlotItemHandler(machine.items, 0, 26, 18));
+                addSlot(new SlotItemHandler(machine.items, 1, 26, 36));
+                addSlot(new SlotItemHandler(machine.items, 3, 26, 54));
+                addSlot(new SlotItemHandler(machine.items, 2, 108, 36));
             }
             case FUSION -> {
                 addSlot(new SlotItemHandler(machine.items, 0, 30, 28));
