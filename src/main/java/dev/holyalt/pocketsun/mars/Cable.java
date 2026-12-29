@@ -77,21 +77,54 @@ public class Cable extends PipeBlock implements EntityBlock {
             super(Mars.CABLE_ENTITY.get(), pos, state);
         }
 
+        /** Кабели, которые в этом тике уже посчитаны вместе со своей сетью. */
+        private static final java.util.Map<Level, Pass> PASSES = new java.util.WeakHashMap<>();
+        private static final int REACH = 1024;
+
+        private static final class Pass {
+            long time = -1;
+            final it.unimi.dsi.fastutil.longs.LongOpenHashSet done = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+        }
+
+        /** Вся связанная сеть считается разом: длина линии больше не съедает ток. Сначала станки, остаток - аккумуляторам. */
         static void tick(Level level, BlockPos pos, BlockState state, Entity entity) {
-            Machine.Cell mine = entity.energy;
-            for (Direction side : Direction.values()) {
-                if (mine.getEnergyStored() <= 0) return;
-                if (!state.getValue(PROPERTY_BY_DIRECTION.get(side))) continue;
-                if (level.getBlockEntity(pos.relative(side)) instanceof Entity other) {
-                    int flow = (mine.getEnergyStored() - other.energy.getEnergyStored()) / 2;
-                    if (flow <= 0) continue;
-                    other.energy.set(other.energy.getEnergyStored() + flow);
-                    mine.set(mine.getEnergyStored() - flow);
-                } else {
-                    IEnergyStorage other = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos.relative(side), side.getOpposite());
-                    if (other != null && other.canReceive()) mine.set(mine.getEnergyStored() - other.receiveEnergy(Math.min(400, mine.getEnergyStored()), false));
+            Pass pass = PASSES.computeIfAbsent(level, k -> new Pass());
+            if (pass.time != level.getGameTime()) {
+                pass.time = level.getGameTime();
+                pass.done.clear();
+            }
+            if (!pass.done.add(pos.asLong())) return;
+            java.util.List<Entity> net = new java.util.ArrayList<>();
+            java.util.List<IEnergyStorage> users = new java.util.ArrayList<>(), stores = new java.util.ArrayList<>();
+            net.add(entity);
+            int total = 0;
+            for (int k = 0; k < net.size(); k++) {
+                Entity cable = net.get(k);
+                total += cable.energy.getEnergyStored();
+                BlockState shape = cable.getBlockState();
+                for (Direction side : Direction.values()) {
+                    if (!shape.getValue(PROPERTY_BY_DIRECTION.get(side))) continue;
+                    BlockPos next = cable.worldPosition.relative(side);
+                    if (!level.isLoaded(next)) continue;
+                    BlockEntity there = level.getBlockEntity(next);
+                    if (there instanceof Entity other) {
+                        if (net.size() < REACH && pass.done.add(next.asLong())) net.add(other);
+                        continue;
+                    }
+                    IEnergyStorage other = level.getCapability(Capabilities.EnergyStorage.BLOCK, next, side.getOpposite());
+                    if (other != null && other.canReceive()) (there instanceof Machine.Entity machine && machine.kind == Machine.Kind.BATTERY ? stores : users).add(other);
                 }
             }
+            if (total <= 0) return;
+            total = give(stores, give(users, total));
+            int share = total / net.size(), rest = total % net.size();
+            for (Entity cable : net) cable.energy.set(share + (rest-- > 0 ? 1 : 0));
+        }
+
+        /** Делит ток поровну; что один не взял, достаётся следующим. Возвращает остаток. */
+        private static int give(java.util.List<IEnergyStorage> to, int total) {
+            for (int k = 0; k < to.size() && total > 0; k++) total -= to.get(k).receiveEnergy(Math.min(400, Math.max(1, total / (to.size() - k))), false);
+            return total;
         }
 
         @Override
