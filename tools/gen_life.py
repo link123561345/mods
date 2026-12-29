@@ -137,8 +137,10 @@ _face = face
 def mface(mat, w, h, side, rr):
     w, h = max(1, w), max(1, h)
     if mat in ("eye", "glow", "lamp"):
-        f = np.zeros((h, w, 3)); f[:] = rgb(GLOW_BY.get(name, GLOW[mat]) if mat == "glow" else GLOW[mat]); f[0, 0] = 255; return f
-    if mat == "eyeb": f = np.zeros((h, w, 3)); f[:] = rgb("1a1018"); f[0, 0] = 255; return f
+        f = np.zeros((h, w, 3)); f[:] = rgb(GLOW_BY.get(name, GLOW[mat]) if mat == "glow" else GLOW[mat])
+        if w*h > 2 or name not in GLOW_BY: f[0, 0] = 255
+        return f
+    if mat == "eyeb": f = np.zeros((h, w, 3)); f[:] = rgb("1a1018"); f[0, 0] = 60 if w*h < 3 and name in GLOW_BY else 255; return f
     p = MP[mat]; sh = {"up": 1, "down": -1}.get(side, 0); f = np.zeros((h, w, 3)); hard = mat in ("anc", "ancg", "blade", "bone", "silw", "white", "dark", "tang", "crate", "glassb")
     for y in range(h):
         for x in range(w):

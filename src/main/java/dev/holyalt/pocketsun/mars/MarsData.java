@@ -41,6 +41,8 @@ public class MarsData extends SavedData {
     /** Ракета: где стоит (0 - Марс, 1 - Фобос, 2 - Деймос), площадки на спутниках, запасы в десятых процента. */
     public int place, air = 1000, food = 1000, fuel = 1000;
     public final BlockPos[] pads = new BlockPos[Space.PLACES.size()];
+    /** Где площадку уже выровняли: второй раз землю не трогаем, вокруг могли построить базу. */
+    public int paved;
     /** Полёт: сколько тиков прошло (0 - стоит), куда, кто внутри и что стояло внутри. */
     public int flight, flightTo;
     public final java.util.Set<java.util.UUID> riders = new java.util.HashSet<>();
@@ -130,6 +132,8 @@ public class MarsData extends SavedData {
             data.fuel = tag.getInt("fuel");
         }
         for (int i = 0; i < data.pads.length; i++) if (tag.contains("pad" + i)) data.pads[i] = BlockPos.of(tag.getLong("pad" + i));
+        if (tag.contains("paved")) data.paved = tag.getInt("paved");
+        else for (int i = 0; i < data.pads.length; i++) if (data.pads[i] != null) data.paved |= 1 << i;
         data.flight = tag.getInt("flight");
         data.flightTo = tag.getInt("flightTo");
         for (var id : tag.getList("riders", net.minecraft.nbt.Tag.TAG_INT_ARRAY)) data.riders.add(net.minecraft.nbt.NbtUtils.loadUUID(id));
@@ -212,6 +216,7 @@ public class MarsData extends SavedData {
         tag.putInt("air", air);
         tag.putInt("food", food);
         tag.putInt("fuel", fuel);
+        tag.putInt("paved", paved);
         for (int i = 0; i < pads.length; i++) if (pads[i] != null) tag.putLong("pad" + i, pads[i].asLong());
         tag.putInt("flight", flight);
         tag.putInt("flightTo", flightTo);

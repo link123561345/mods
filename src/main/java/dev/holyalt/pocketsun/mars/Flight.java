@@ -22,6 +22,7 @@ import net.minecraft.world.Clearable;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -380,6 +381,60 @@ public final class Flight {
         return true;
     }
 
+    /** Для проверки: ракета сразу стоит на нужной планете, игрок внутри. Сцен и расхода запасов нет. */
+    public static int jump(ServerPlayer player, int to) {
+        MarsData data = MarsData.get(player.server);
+        ServerLevel from = level(player.server, data.place), target = to < 0 ? null : level(player.server, to);
+        if (!data.built || !data.touched || data.flight > 0 || from == null || target == null) return 0;
+        if (data.stage < 4) data.stage = 4;
+        from.getChunk(base(data));
+        data.cargo = lift(from, base(data), data.stage);
+        if (data.pads[to] == null && to > 0) data.pads[to] = site(target);
+        data.place = to;
+        BlockPos pad = base(data);
+        target.getChunk(pad);
+        pave(target, pad, to);
+        if (to == MERCURY && !data.mercuryLit) Mercury.arrive(target, data, pad);
+        Rocket.raise(target, pad, data.stage, true);
+        unload(target, pad, data.cargo);
+        data.cargo = new ListTag();
+        fit(target, pad, data.stage);
+        seat(player, target, pad);
+        data.setDirty();
+        return 1;
+    }
+
+    /** Для проверки: ракета, скафандр и инструменты нужного уровня. */
+    public static int kit(ServerPlayer player, int tier) {
+        MarsData data = MarsData.get(player.server);
+        if (!data.built || !data.touched || data.flight > 0) return 0;
+        ServerLevel level = level(player.server, data.place);
+        level.getChunk(base(data));
+        data.stage = tier * Rocket.FIRST;
+        data.air = data.food = data.fuel = 1000;
+        data.shielded |= tier >= 4;
+        if (tier >= 5) data.saturn = Observatory.ALL;
+        Rocket.raise(level, data, false);
+        String suit = new String[]{"spacesuit", "phobosite_suit", "refractory_suit", "stellar_suit", "jovian_suit", "kronian_suit"}[tier - 1], tool = new String[]{"titanium", "phobosite", "refractory", "solar", "jovian", "kronian"}[tier - 1];
+        var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        String[] parts = {"helmet", "chestplate", "leggings", "boots"};
+        for (int i = 0; i < 4; i++) {
+            var old = player.getItemBySlot(slots[i]).copy();
+            player.setItemSlot(slots[i], new net.minecraft.world.item.ItemStack(items.get(Mars.id(suit + "_" + parts[i]))));
+            if (!old.isEmpty()) player.getInventory().placeItemBackInInventory(old);
+        }
+        for (String kind : new String[]{"pickaxe", "axe", "shovel", "sword"}) {
+            var made = items.get(Mars.id(tool + "_" + kind));
+            if (made != net.minecraft.world.item.Items.AIR) player.getInventory().placeItemBackInInventory(new net.minecraft.world.item.ItemStack(made));
+        }
+        player.getInventory().placeItemBackInInventory(new net.minecraft.world.item.ItemStack(Mars.CANISTER.get(), 16));
+        player.getInventory().placeItemBackInInventory(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BAKED_POTATO, 64));
+        player.setData(Mars.AIR.get(), Oxygen.capacity(player));
+        data.setDirty();
+        return tier;
+    }
+
     private static Ship spawn(ServerLevel level, BlockPos base, double up, int stage) {
         Ship made = Mars.SHIP.get().create(level);
         made.moveTo(base.getX() + 0.5, base.getY() + up, base.getZ() + 0.5, 0, 0);
@@ -592,7 +647,10 @@ public final class Flight {
 
     /** Первая посадка выравнивает круг под ракетой, следующие находят его готовым. */
     private static void pave(ServerLevel level, BlockPos pad, int place) {
-        if (place == 0) return;
+        MarsData data = MarsData.get(level.getServer());
+        if (place == 0 || (data.paved & 1 << place) != 0) return;
+        data.paved |= 1 << place;
+        data.setDirty();
         if (place == JUPITER) {
             Jupiter.unfold(level, pad);
             return;

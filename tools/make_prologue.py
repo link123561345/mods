@@ -13,7 +13,7 @@ for f in ["Countdown", "HeatFront", "ScorchedBlock", "FinalePayload", "Network",
     for a, b in FIX: s = s.replace(a, b)
     if f == "PocketSun":
         s = cut(s, '        builder.push("mars");', "        CONFIG = builder.build();"); s = re.sub(r"    public static final ModConfigSpec\.(BooleanValue|DoubleValue) .*\n|    public static final ModConfigSpec\.IntValue HAZE_CHUNKS;\n", "", s)
-        s = cut(s, '\n                        .then(Commands.literal("weather")', ";\n    }\n}", "))")
+        s = cut(s, '\n                        .then(Commands.literal("kit")', ";\n    }\n}", "))")
     if f == "client/SunShaders":
         s = s.replace("marsSky, marsDust, moonSky, voyage, beyond", "marsSky"); s = re.sub(r'.*"(mars_dust|moon_sky|voyage|beyond|venus_sky|mercury_sky|far_sky|star_map|glass|telescope|deep|rock|voyager)".*\n', "", s); s = s.replace("    public static ShaderInstance venusSky, mercurySky, farSky, starMap, glass, telescope, deep, rock, voyager;\n", "")
         assert "venusSky" not in s and "starMap" not in s

@@ -454,12 +454,19 @@ public final class Venus {
 
     /** Какая погода бывает в этом мире: подсказки для команды. */
     public static java.util.List<String> kinds(ServerLevel level) {
+        if (Jupiter.here(level) || Saturn.here(level)) return java.util.List.of(Saturn.here(level) ? "helium_rain" : "red_storm");
         return here(level) ? java.util.List.of(NAMES) : Mercury.here(level) ? java.util.List.of("mercury_calm", "mercury_warning", "mercury_flare", "dawn_crack", "core_storm") : Weather.NAMES;
     }
 
     /** Погода по команде: на Венере своя, в остальных мирах марсианская. */
     public static boolean set(ServerLevel level, String name) {
         if (Mercury.here(level)) return Mercury.set(level, name, 0);
+        if (Jupiter.here(level) || Saturn.here(level)) {
+            if (!kinds(level).contains(name)) return false;
+            if (Saturn.here(level)) MarsData.get(level.getServer()).saturnNext = 1;
+            else MarsData.get(level.getServer()).jupiterNext = 1;
+            return true;
+        }
         if (!here(level)) return Weather.set(level.getServer(), name);
         int kind = java.util.List.of(NAMES).indexOf(name);
         if (kind < 0) return false;
