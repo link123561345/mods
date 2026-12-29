@@ -700,7 +700,8 @@ public final class MarsClient {
             event.register(BaseRenderers.CUPS);
             event.register(BaseRenderers.VANE);
             event.register(BaseRenderers.DRONE);
-            event.register(BaseRenderers.PROBE, BaseRenderers.VOYAGER);
+            event.register(BaseRenderers.PROBE);
+            event.register(BaseRenderers.VOYAGER);
             event.register(BaseRenderers.TUBE);
             event.register(BaseRenderers.NOSE);
         }
