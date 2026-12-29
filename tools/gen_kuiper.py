@@ -39,7 +39,7 @@ for k, sh in enumerate([[(8, 5, 1.6, 0)], [(8, 8, 1.9, 0), (5, 5, 1.3, -.15), (1
     save("block", f"storm_crystal_{k}", a, al); dump(A+f"models/block/storm_crystal_{k}.json", {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout", "textures": {"cross": i(f"block/storm_crystal_{k}")}})
 state("storm_crystal", {f"age={k}": {"model": i(f"block/storm_crystal_{k}")} for k in range(4)}); dump(A+"models/item/storm_crystal.json", {"parent": "minecraft:item/generated", "textures": {"layer0": i("block/storm_crystal_3")}})
 # ====================================================================== металлы и плиты: глубинный сплав и рассветная сталь
-DW = ["8c6458", "c49484", "e4c4b4", "f6e4da", "fffaf6", "ffffff"]; DG_ = ["c8485c", "f07c6c", "ffb088", "ffd8b0", "fff2dc", "ffffff"]
+DW = ["8c6458", "c49484", "e4c4b4", "f6e4da", "fffaf6", "ffffff"]; DG_ = ["f08c7c", "ffac90", "ffc8a8", "ffe0c8", "fff2e4", "ffffff"]
 glowblock("dawn_block", DG_, 9603, 1); plating("dawn_plating", ["a89c98", "c8bebc", "e0d8d6", "f0ebe9", "faf8f6", "ffffff"], "ffb088", 9611)
 def panel_(name, p, g3):
     a = canvas(p, 0); bevel(a, 0, 0, 15, 15, p, 3); rect(a, 2, 2, 13, 13, c_(p, 0)); bevel(a, 3, 3, 12, 12, p, 1)
@@ -48,6 +48,8 @@ def panel_(name, p, g3):
 panel_("abyssal_panel", AB, ("3c5cf0", "c0d4ff", "3c5cf0")); panel_("dawn_panel", ["8c8280", "b4a8a4", "d4cac6", "ece4e0", "faf6f4", "ffffff"], ("ff9c7c", "fff2dc", "ff9c7c"))
 KM_ = ["abyssal_panel", "dawn_plating", "dawn_panel", "dawn_block"]
 for n in KM_: model(n, "cube_all", {"all": n}); both(n)
+# светящиеся блоки ракет горят сами и в тени не тускнеют
+for n in ("dawn_block", "neptunium_block", "caelium_block"): dump(A+f"models/block/{n}.json", {"parent": "minecraft:block/block", "textures": {"all": i("block/"+n), "particle": i("block/"+n)}, "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": {f: {"texture": "#all", "cullface": f} for f in ("up", "down", "north", "south", "east", "west")}, "neoforge_data": {"block_light": 15, "sky_light": 15}}]})
 families(("dawn_plating",)); R = "src/main/resources/"
 # ====================================================================== реликтовый бур: тренога, полая коронка и керн внутри
 swirl("relic_core", ["2c1c18", "3c2a24", "4e3830", "60483e"], 9621); swirl("relic_core_on", ["f07c6c", "ffb088", "ffe0c0", "ffffff"], 9622); pulse("relic_core_on", .74, t=3)

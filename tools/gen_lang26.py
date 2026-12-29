@@ -140,7 +140,7 @@ pocketsun.eris.title|Эрида|Eris|Ерида
 pocketsun.eris.title.sub|Дальше только звёзды|Beyond this, only stars|Далі тільки зорі
 pocketsun.flight.near.kuiper|Рядом с ракетой|Near the rocket|Поруч із ракетою
 pocketsun.flight.pick9|Выберите любой мир от Марса до Эриды.|Pick any world from Mars to Eris.|Оберіть будь-який світ від Марса до Ериди.
-pocketsun.flight.fill8|«+» берёт баллоны, еду и стержни. Аннигиляционный наполняет бак целиком.|"+" takes canisters, food and rods. An antimatter rod fills the tank.|«+» бере балони, їжу та стрижні. Анігіляційний наповнює бак повністю.
+pocketsun.flight.fill8|«+» берёт баллоны, еду, стержни. Антиматерия наполнит бак.|"+" takes canisters, food, rods. Antimatter fills the tank.|«+» бере балони, їжу, стрижні. Антиматерія наповнить бак.
 pocketsun.rocket.stage29|Корпус|Hull|Корпус
 pocketsun.rocket.stage30|Жизнеобеспечение|Life support|Життєзабезпечення
 pocketsun.rocket.stage31|Топливо|Fuel|Паливо
