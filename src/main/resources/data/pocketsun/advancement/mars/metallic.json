@@ -11,6 +11,17 @@
   },
   "frame": "goal"
  },
- "criteria": false,
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:metallic_hydrogen"
+     }
+    ]
+   }
+  }
+ },
  "parent": "pocketsun:mars/gas"
 }

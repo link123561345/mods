@@ -196,7 +196,8 @@ final class Voyage extends Screen {
         Vector3f at = eye;
         bodies.sort(java.util.Comparator.comparingDouble(b -> -Math.hypot(Math.hypot(b.x() - at.x, b.y() - at.y), b.z() - at.z)));
         // от Солнца летим спиной к нему, к Солнцу - лицом
-        Vector3f sun = new Vector3f(-0.72f, 0.42f, out ? 0.42f : -0.34f).normalize();
+        // в первом плане свет падает сбоку, иначе и ракета, и планета были бы чёрными
+        Vector3f sun = mix(new Vector3f(-0.80f, 0.40f, -0.40f), new Vector3f(-0.72f, 0.42f, out ? 0.42f : -0.34f), go).normalize();
         float cloud = clouds(k), warm = giant(to) ? come * 0.35f : giant(from) ? (1 - go) * 0.35f : 0;
         boolean saturn = to >= Flight.SATURN || from >= Flight.SATURN;
         Runnable behind = cloud < 0 ? null : () -> {

@@ -214,6 +214,14 @@ public final class MarsItems {
                     level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 1, hole == null ? 0.6f : 1.6f);
                     return InteractionResultHolder.sidedSuccess(stack, false);
                 }
+                if (Galilean.world(level) == MoonShape.TITAN) {
+                    // на Титане сканер ведёт к колодцу в коре
+                    int[] hole = TitanLife.entrance(Galilean.field(server), player.getX(), player.getZ());
+                    BlockPos at = new BlockPos(hole[0], player.getBlockY(), hole[1]);
+                    player.displayClientMessage(Component.translatable("pocketsun.scanner.well", (int) Math.sqrt(at.distSqr(player.blockPosition())), side(player, at)), true);
+                    level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 1, 1.6f);
+                    return InteractionResultHolder.sidedSuccess(stack, false);
+                }
                 BlockPos found = level.dimension() == Mars.LEVEL ? server.findNearestMapStructure(player.isShiftKeyDown() ? Mars.RUINS : Mars.BASES, player.blockPosition(), 40, false) : null;
                 if (found == null) {
                     player.displayClientMessage(Component.translatable("pocketsun.scanner.none"), true);

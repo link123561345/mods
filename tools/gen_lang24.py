@@ -191,6 +191,7 @@ pocketsun.rings.2|Работает только на Сатурне|Works only o
 pocketsun.rings.3|Небо над причалом закрыто|The sky above is blocked|Небо над причалом закрите
 pocketsun.rings.4|Дрону нужен баллон водорода|The drone needs a hydrogen cell|Дрону потрібен балон водню
 pocketsun.rings.5|Заберите пыль: трюм занят|Take the dust: the hold is full|Заберіть пил: трюм зайнятий
+pocketsun.scanner.well|Колодец под кору: %s блоков на %s|Well through the crust: %s blocks %s|Колодязь під кору: %s блоків на %s
 pocketsun.voyager.go|«Вояджер» ушёл. Он не вернётся, но раз в 20 минут будет присылать снимок.|Voyager is away. It will never return, but it will send a photo every 20 minutes.|«Вояджер» пішов. Він не повернеться, але раз на 20 хвилин надсилатиме знімок.
 pocketsun.voyager.new|Снимок %s из %s с «Вояджера»: %s|Photo %s of %s from Voyager: %s|Знімок %s із %s з «Вояджера»: %s
 pocketsun.voyager.count|Снимков: %s из %s|Photos: %s of %s|Знімків: %s із %s
@@ -314,7 +315,7 @@ G = """#43|Пояс астероидов|Asteroid belt|Пояс астероїд
 Метановый насос ставят прямо на озеро: под ним должно быть девять блоков метана.|Place the methane pump right on a lake, with nine methane blocks beneath it.|Метановий насос ставлять просто на озеро: під ним має бути дев'ять блоків метану.
 Тантал лежит в породе ниже дюн. Нужна галилеева кирка.|Tantalum lies in the rock beneath the dunes. You need a Galilean pickaxe.|Тантал лежить у породі під дюнами. Потрібна галілеєва кирка.
 #64|Под корой Титана|Beneath Titan's crust|Під корою Титана
-Вниз ведут колодцы. Ближайший в 75 блоках от посадки, на юго-восток.|Wells lead down. The nearest is 75 blocks south-east of the landing site.|Униз ведуть колодязі. Найближчий за 75 блоків від посадки, на південний схід.
+Вниз ведут колодцы. Ближайший показывает сканер.|Wells lead down. The scanner points to the nearest one.|Униз ведуть колодязі. Найближчий показує сканер.
 Там тепло, есть вода и свет. Лампионы, искроножки, панцирники, трубочники, мерцохвосты и левиафаны мирные, кромкорог нет.|It is warm there, with water and light. Lumen jellies, skitters, shellbacks, tube worms, glimfish and leviathans are peaceful. The cave stalker is not.|Там тепло, є вода й світло. Лампіони, іскроніжки, панцирники, трубковики, мерехтохвости й левіафани мирні, кромкоріг ні.
 Угостите панцирника янтарной луковицей: он даст смолу. Она нужна для скафандра и фильтров.|Feed a shellback an amber bulb and it gives resin, needed for the suit and filters.|Пригостіть панцирника бурштиновою цибулиною: він дасть смолу. Вона потрібна для скафандра й фільтрів.
 #65|Рея и Япет|Rhea and Iapetus|Рея та Япет

@@ -11,6 +11,17 @@
   },
   "frame": "task"
  },
- "criteria": false,
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:jovian_gas"
+     }
+    ]
+   }
+  }
+ },
  "parent": "pocketsun:mars/jupiter"
 }

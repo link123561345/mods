@@ -2256,7 +2256,7 @@
  "pocketsun.guide.63.title": "Titan",
  "pocketsun.guide.63.text": "Place the methane pump right on a lake, with nine methane blocks beneath it.\nTantalum lies in the rock beneath the dunes. You need a Galilean pickaxe.",
  "pocketsun.guide.64.title": "Beneath Titan's crust",
- "pocketsun.guide.64.text": "Wells lead down. The nearest is 75 blocks south-east of the landing site.\nIt is warm there, with water and light. Lumen jellies, skitters, shellbacks, tube worms, glimfish and leviathans are peaceful. The cave stalker is not.\nFeed a shellback an amber bulb and it gives resin, needed for the suit and filters.",
+ "pocketsun.guide.64.text": "Wells lead down. The scanner points to the nearest one.\nIt is warm there, with water and light. Lumen jellies, skitters, shellbacks, tube worms, glimfish and leviathans are peaceful. The cave stalker is not.\nFeed a shellback an amber bulb and it gives resin, needed for the suit and filters.",
  "pocketsun.guide.65.title": "Rhea and Iapetus",
  "pocketsun.guide.65.text": "Rhea holds hafnium, Iapetus ruthenium. Neither has air, but radiation is weaker than at Saturn.\nOnly from Iapetus are the rings not edge-on. Climb the ridge at night.",
  "pocketsun.guide.66.title": "Saturn's alloys",
@@ -2265,5 +2265,6 @@
  "pocketsun.guide.67.text": "Build the dish, two batteries and the golden record, then launch the craft from a probe pad at Jupiter or Saturn.\nA new photo arrives every 20 minutes, 30 in all. View them on the tablet: click a photo to fill the screen.",
  "pocketsun.guide.68.title": "Tier 6",
  "pocketsun.guide.68.text": "The cascade makes helion rods from a fusion rod, deuterium ice and liquid methane. The rocket needs eight.\nThe Kronian suit is built on top of the Jovian one. The Kronian pickaxe takes veins of up to 48 blocks.\nUranus and Neptune open in the next chapter.",
- "subtitles.pocketsun.leviathan_song": "A leviathan sings"
+ "subtitles.pocketsun.leviathan_song": "A leviathan sings",
+ "pocketsun.scanner.well": "Well through the crust: %s blocks %s"
 }

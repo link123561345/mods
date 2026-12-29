@@ -6,6 +6,7 @@ for z_ in J_ZONES.values():
     for n in z_:
         if os.path.exists(f"src/main/resources/data/pocketsun/worldgen/biome/{n}.json"): os.remove(f"src/main/resources/data/pocketsun/worldgen/biome/{n}.json")
 exec(open("tools/gen_far.py").read()); R = "src/main/resources/"
+def has(x): return {"done": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": i(x)}]}}}      # gen_textures5 занимает это имя под проверку файла
 rnd = lambda s: np.random.default_rng(s).random((16, 16))
 def veins(a, seed, cols, n=3, wide=1):
     """Извилистые трещины через весь блок, стыкуются на краях."""
@@ -56,7 +57,7 @@ for n in ("cryo_sprout", "spore_bulb"):
 # ледяная тихоходка: та же выкройка, шкура голубая и полупрозрачная на вид
 im = np.array(Image.open(A+"textures/entity/tardigrade.png").convert("RGBA")).astype(float); l_ = im[..., :3].mean(2)/255
 for y, x in zip(*np.where(im[..., 3] > 0)): im[y, x, :3] = rgb(["12303c", "1f5464", "3c8494", "78bcc8", "b8e8ee", "f4ffff"][min(5, int(l_[y, x]**.9*6.6))])
-Image.fromarray(im.astype("uint8"), "RGBA").save(A+"textures/entity/ice_tardigrade.png"); egg("ice_tardigrade_spawn_egg", "3c8494", "f4ffff")
+Image.fromarray(im.astype("uint8"), "RGBA").save(A+"textures/entity/ice_tardigrade.png"); egg("ice_tardigrade_spawn_egg", "3c8494", "f4ffff"); item_flat("ice_tardigrade_spawn_egg")
 # ====================================================================== металл и плиты пятого уровня
 JV = ["0c1430", "17244c", "243a6e", "385694", "5c80bc", "a4c8ec"]; GA = ["26343c", "3c505a", "5a7480", "809ca6", "aec8ce", "e4f6f6"]; TQ = ["0c5c5c", "14988c", "34e0c4", "9cfff0", "ffffff"]; AMB_ = "ffb040"
 a = canvas(GA, 3); bevel(a, 0, 0, 15, 15, GA, 4); bevel(a, 3, 3, 12, 12, GA, 2); bevel(a, 6, 6, 9, 9, GA, 5); [a.__setitem__((y, x), rgb("34e0c4")) for x, y in ((2, 2), (13, 2), (2, 13), (13, 13))]; save("block", "galilean_block", grain(a, 7121, .03))

@@ -20,11 +20,41 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /** Пояс астероидов и Юпитер глазами игрока. */
-final class FarClient {
+@EventBusSubscriber(modid = "pocketsun", value = Dist.CLIENT)
+public final class FarClient {
+    /** Насколько камера ушла под кору Титана: 0 - снаружи, 1 - в пещерах. */
+    private static float under(double y) {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level == null || mc.level.dimension() != dev.holyalt.pocketsun.mars.Space.TITAN ? 0 : Mth.clamp((float) (TitanLife.CRUST + 4 - y) / 10, 0, 1);
+    }
+
+    /** В пещерах вместо рыжей дымки зелёная темнота. */
+    @SubscribeEvent
+    public static void fogColor(ViewportEvent.ComputeFogColor event) {
+        float k = under(event.getCamera().getPosition().y);
+        if (k <= 0 || event.getCamera().getFluidInCamera() != net.minecraft.world.level.material.FogType.NONE) return;
+        event.setRed(Mth.lerp(k, event.getRed(), 0.022f));
+        event.setGreen(Mth.lerp(k, event.getGreen(), 0.075f));
+        event.setBlue(Mth.lerp(k, event.getBlue(), 0.080f));
+    }
+
+    @SubscribeEvent
+    public static void fog(ViewportEvent.RenderFog event) {
+        float k = under(event.getCamera().getPosition().y);
+        if (k <= 0 || event.getCamera().getFluidInCamera() != net.minecraft.world.level.material.FogType.NONE) return;
+        event.setFarPlaneDistance(Mth.lerp(k, event.getFarPlaneDistance(), Math.min(event.getFarPlaneDistance(), 104)));
+        event.setNearPlaneDistance(Mth.lerp(k, event.getNearPlaneDistance(), 14));
+        event.setCanceled(true);
+    }
+
     static boolean here(Minecraft mc) {
         return mc.level != null && (Belt.here(mc.level) || Jupiter.here(mc.level) || Saturn.here(mc.level) || Galilean.here(mc.level));
     }
@@ -114,6 +144,8 @@ final class FarClient {
             ShaderInstance shader = SunShaders.farSky;
             if (shader == null || foggy) return true;
             Vec3 at = camera.getPosition();
+            // под корой неба нет: остаётся цвет тумана
+            if (under(at.y) > 0.6f) return true;
             shader.safeGetUniform("ViewMat").set(view);
             shader.safeGetUniform("Time").set((level.getGameTime() % 240000 + partial) / 20);
             // куда смотрим, вспышка молнии; место камеры сдвигает облака под ногами

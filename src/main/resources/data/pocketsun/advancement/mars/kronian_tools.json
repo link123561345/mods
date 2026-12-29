@@ -11,6 +11,17 @@
   },
   "frame": "goal"
  },
- "criteria": false,
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:kronian_pickaxe"
+     }
+    ]
+   }
+  }
+ },
  "parent": "pocketsun:mars/kronium"
 }

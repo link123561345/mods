@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "pocketsun:item/skitter_spawn_egg"
+ }
+}

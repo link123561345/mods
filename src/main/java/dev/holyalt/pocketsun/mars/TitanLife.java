@@ -85,6 +85,21 @@ public final class TitanLife {
         return best;
     }
 
+    /** Середина ближайшего колодца: её показывает сканер. */
+    static int[] entrance(Field f, double x, double z) {
+        int[] best = {62, 44};
+        double near = Math.hypot(x - 62, z - 44);
+        int cx = (int) Math.floor(x / 300), cz = (int) Math.floor(z / 300);
+        for (int i = -2; i <= 2; i++) for (int k = -2; k <= 2; k++) if (hash(f, cx + i, cz + k, 500) < 0.6) {
+            double wx = (cx + i + 0.2 + 0.6 * hash(f, cx + i, cz + k, 501)) * 300, wz = (cz + k + 0.2 + 0.6 * hash(f, cx + i, cz + k, 502)) * 300;
+            if (Math.hypot(x - wx, z - wz) < near) {
+                near = Math.hypot(x - wx, z - wz);
+                best = new int[]{(int) wx, (int) wz};
+            }
+        }
+        return best;
+    }
+
     private static double floor(Field f, double x, double z) {
         double n = f.at(x * 0.42 + 300, 50, z * 0.42), sea = VenusShape.smooth((n - 0.06) / 0.10), hole = VenusShape.smooth((14 - well(f, x, z)) / 7);
         double h = 25 + 6 * f.at(x * 1.1, 51, z * 1.1) + 2.5 * f.at(x * 3.4, 52, z * 3.4) - 12 * sea + 13 * sea * VenusShape.smooth((f.at(x * 1.7, 56, z * 1.7) - 0.22) / 0.1);
@@ -208,6 +223,11 @@ public final class TitanLife {
     /** Все жители подземелья появляются только под корой. */
     static boolean under(EntityType<?> type, LevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         return reason == MobSpawnType.SPAWN_EGG || pos.getY() < CRUST - 4 && (level.getBlockState(pos.below()).is(Mars.GROUND) || level.getFluidState(pos).is(FluidTags.WATER));
+    }
+
+    /** Хищник держит свою охотничью землю: второго рядом не бывает. */
+    static boolean lone(LevelAccessor level, BlockPos pos) {
+        return level.getEntitiesOfClass(Stalker.class, new net.minecraft.world.phys.AABB(pos).inflate(44, 30, 44)).size() < 2;
     }
 
     // ------------------------------------------------------------------ растения
