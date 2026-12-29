@@ -37,6 +37,8 @@ public final class Belt {
         return (mix(seed, x, y, z, salt) >>> 11) / (double) (1L << 53);
     }
 
+    private static final double[][] NEAR = {{88, 126, -34, 15, 2}, {-80, 112, 52, 13, 3}};
+
     /** Насколько точка внутри ближайшего камня (больше нуля - внутри) и какой он породы. */
     static double[] rock(VenusShape.Field f, int x, int y, int z) {
         long seed = Double.doubleToLongBits(f.at(137.3, 11.7, 151.9));
@@ -45,6 +47,14 @@ public final class Belt {
         double dy = (y - (TOP - 34)) / 40.0, d = Math.sqrt((x * x + z * z) / (54.0 * 54) + dy * dy);
         double best = Math.min((1 + rough * 0.7 - d) * 40, (TOP - y) * 0.8);
         int kind = 1;
+        // железный и ледяной камни всегда видны с площадки: без платины и льда дальше не уйти
+        for (double[] near : NEAR) {
+            double in = (1 + rough - Math.sqrt(Math.pow(x - near[0], 2) + Math.pow((y - near[1]) * 1.25, 2) + Math.pow(z - near[2], 2)) / near[3]) * near[3];
+            if (in > best) {
+                best = in;
+                kind = (int) near[4];
+            }
+        }
         int cx = Math.floorDiv(x, CELL), cy = Math.floorDiv(y, CELL), cz = Math.floorDiv(z, CELL);
         for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) for (int k = -1; k <= 1; k++) {
             int gx = cx + i, gy = cy + j, gz = cz + k;

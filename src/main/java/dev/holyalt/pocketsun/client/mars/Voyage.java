@@ -179,7 +179,7 @@ final class Voyage extends Screen {
             float z = rock.z - 0.021f * partial;
             if (z < 0.03f || z < 0.16f != front) continue;
             // у ракеты камень в своём месте, вдали сходится к точке, откуда летит
-            float near = Math.min(3.4f, 0.16f / z), px = cx + (rock.x * near) * width, py = cy + (rock.y * near) * height, s = height * 0.075f * rock.size * near;
+            float near = Math.min(2.3f, 0.16f / z), px = cx + (rock.x * near) * width, py = cy + (rock.y * near) * height, s = height * 0.075f * rock.size * near;
             if (px < -s * 3 || px > width + s * 3 || py < -s * 3 || py > height + s * 3) continue;
             pose.pushPose();
             pose.translate(px, py, front ? 700 : 100 + 200 * near);
