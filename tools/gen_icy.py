@@ -15,10 +15,7 @@ for n, a in IB.items(): new[n] = grain(a, 9090, .025); save("block", n, new[n])
 a = soft(MII, 9053, .1, .7)
 for y in range(16): a[y] = a[y]*(1.16 if y % 8 in (1, 2) else .70 if y % 8 in (5, 6) else .96)
 new["miranda_ridge_ice"] = grain(a, 9054, .02); save("block", "miranda_ridge_ice", new["miranda_ridge_ice"])
-a = np.zeros((16, 16, 3)); al = np.full((16, 16), .86); r_ = rnd(9057)
-for y in range(16):
-    for x in range(16):
-        w_ = np.sin(x*np.pi/8*1+1.5*np.sin(y*np.pi/8))+.6*np.sin(y*np.pi/4+x*np.pi/8); a[y, x] = rgb(["2c7ca4", "4ca8cc", "84d4ec", "c0f0fc", "ffffff"][int(np.clip((w_+1.6)/3.2*4.6+(r_[y, x]-.5)*.8, 0, 4))])
+a = crack(soft(["6cb4d4", "84c4de", "9cd4e8", "b8e4f2", "d4f2fa"], 9057, .10, .55), 9058, "4c98c0", "ecfbff", 3); al = np.full((16, 16), .90)          # спокойный лёд: на стене каньона узор не должен рябить
 save("block", "tiger_ice", a, al)
 a = np.array(KB["titan_mud"]) if False else soft(["20201f", "2c2b2a", "3a3836", "4a4744", "5c5854"], 9061, .1, .8)
 for cx, cy, r in ((4, 4, 2.6), (11, 3, 2.0), (8, 10, 3.0), (13, 12, 1.9), (2, 12, 2.0)):
@@ -31,7 +28,7 @@ IO = {"germanium_ore": (["f4fff4", "a4c0b0", "4c6c60"], "gem", "enceladus_rock")
 for n, (p, s_, b_) in IO.items(): save("block", n, ore3(p, s_, b_))
 for n in [*IB, *IO, "miranda_ridge_ice", "nodule_bed"]: model(n, "cube_all", {"all": n}); both(n)
 model("tiger_ice", "cube_all", {"all": "tiger_ice"}, "translucent"); both("tiger_ice")
-for n in IB: dump(A+f"blockstates/{n}.json", {"variants": {"": [{"model": i("block/"+n), "y": y} for y in (0, 90, 180, 270)]}})
+for n in [*IB, "tiger_ice"]: dump(A+f"blockstates/{n}.json", {"variants": {"": [{"model": i("block/"+n), "y": y} for y in (0, 90, 180, 270)]}})
 def geyser_top(name, base, ring, core):
     a = np.array(new[base]).copy()
     for y in range(16):

@@ -70,7 +70,6 @@ public final class FarClient {
         Minecraft mc = Minecraft.getInstance();
         if (wet < 0.03f || mc.level == null || event.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
         if (mc.level.dimension() == dev.holyalt.pocketsun.mars.Space.TITAN) Rain.render(event, wet, 1, 0.62f, 0.28f);
-        else Rain.render(event, wet * 0.55f, 0.75f, 0.95f, 1);
     }
 
     /** В пещерах вместо рыжей дымки зелёная темнота. */
@@ -183,6 +182,8 @@ public final class FarClient {
             Vec3 at = camera.getPosition();
             // под корой неба нет: остаётся цвет тумана
             if (under(at.y) > 0.6f) return true;
+            // и в подлёдном океане тоже: за дымкой только тёмная вода, а не звёзды
+            if ((world == 12 || world == 3) && at.y < 60 && camera.getFluidInCamera() == net.minecraft.world.level.material.FogType.WATER) return true;
             shader.safeGetUniform("ViewMat").set(view);
             shader.safeGetUniform("Time").set((level.getGameTime() % 240000 + partial) / 20);
             // куда смотрим, вспышка молнии; место камеры сдвигает облака под ногами
@@ -199,7 +200,7 @@ public final class FarClient {
         @Override
         public void adjustLightmapColors(ClientLevel level, float partial, float darken, float flicker, float sky, int x, int y, Vector3f colors) {
             // Солнце здесь слабое: в поясе свет холодный и резкий, у Юпитера тёплый, отражённый облаками
-            float k = y / 15f, dim = jupiter ? 0.30f : world == 13 ? 0.30f : world == 16 ? 0.40f : world > 13 ? 0.34f : world == 7 ? 0.34f : world == 8 ? 0.42f : world > 1 ? 0.22f : 0.12f;
+            float k = y / 15f, dim = jupiter ? 0.30f : world == 13 ? 0.30f : world == 16 ? 0.40f : world == 18 ? 0.50f : world > 13 ? 0.34f : world == 7 ? 0.34f : world == 8 ? 0.42f : world > 1 ? 0.22f : 0.12f;
             float lamp = x / 15f, keep = 1 - k * dim * (1 - lamp);
             if (jupiter) colors.set(Math.min(1, colors.x * keep), colors.y * keep * (1 - 0.07f * k), colors.z * keep * (1 - 0.20f * k));
             else if (world == 7) colors.set(Math.min(1, colors.x * keep), colors.y * keep * (1 - 0.05f * k), colors.z * keep * (1 - 0.22f * k));

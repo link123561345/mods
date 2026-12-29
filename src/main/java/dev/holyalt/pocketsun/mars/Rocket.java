@@ -285,12 +285,13 @@ public final class Rocket {
         BlockState was = part(SIXTH, x, h, z, landed), plate = Mars.SKYSTEEL_PLATING.get().defaultBlockState(), panel = Mars.SKYSTEEL_PANEL.get().defaultBlockState(), core = Mars.CAELIUM_BLOCK.get().defaultBlockState();
         double d = Math.sqrt(x * x + z * z);
         boolean ring = h == 5 || h == 9 || h == 13;
-        if (stage > 27 && ring && d > 3.6 && d <= 4.9 && !(x < 0 && Math.abs(z) < 2)) return d > 4.3 ? core : panel;
+        if (stage > 27 && ring && d > 3.6 && d <= 4.9 && !(x < 0 && Math.abs(z) < 2)) return d > 4.3 && Math.min(Math.abs(x), Math.abs(z)) < 1 ? core : plate;
         if (was == null || was.isAir()) return was;
         if (was.is(Mars.KRONIUM_BLOCK.get())) return core;
-        if (was.is(Mars.RING_CERAMIC_BLOCK.get())) return stage > 26 ? panel : was;
-        if (was.is(Mars.KRONIAN_PANEL.get())) return panel;
-        if (was.is(Mars.KRONIAN_PLATING.get())) return h >= 17 && stage < SEVENTH ? was : plate;
+        if (was.is(Mars.RING_CERAMIC_BLOCK.get())) return h % 4 == 2 && stage > 26 ? was : plate;
+        if (was.is(Mars.KRONIAN_PANEL.get())) return h == 7 || h == 15 ? panel : plate;
+        // светлые пояса кольцевой стали не дают корпусу слиться в одно пятно
+        if (was.is(Mars.KRONIAN_PLATING.get())) return h >= 17 && stage < SEVENTH || h == 3 || h == 11 || h == 12 ? was : plate;
         return was;
     }
 

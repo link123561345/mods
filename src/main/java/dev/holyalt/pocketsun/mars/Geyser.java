@@ -74,7 +74,7 @@ public class Geyser extends BaseEntityBlock {
                     return;
                 }
                 for (int i = 0; i < 1 + 6 * power; i++) {
-                    ParticleOptions kind = dark && random.nextInt(4) == 0 ? ParticleTypes.CAMPFIRE_SIGNAL_SMOKE : random.nextInt(3) == 0 ? ParticleTypes.SNOWFLAKE : ParticleTypes.CLOUD;
+                    ParticleOptions kind = dark && random.nextInt(14) == 0 ? ParticleTypes.CAMPFIRE_SIGNAL_SMOKE : random.nextInt(3) == 0 ? ParticleTypes.SNOWFLAKE : ParticleTypes.CLOUD;
                     double up = (dark ? 0.9 : 1.25) * power * (0.5 + 0.5 * random.nextDouble()) * (kind == ParticleTypes.CAMPFIRE_SIGNAL_SMOKE ? 0.4 : 1);
                     level.addAlwaysVisibleParticle(kind, true, x + random.nextGaussian() * 0.18, y + random.nextDouble() * 2, z + random.nextGaussian() * 0.18, random.nextGaussian() * 0.035 + (dark ? 0.05 : 0), up, random.nextGaussian() * 0.035);
                 }

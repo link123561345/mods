@@ -559,14 +559,14 @@ vec3 kronmoon(vec3 d) {
     float a = acos(clamp(dot(d, at), -1.0, 1.0));
     c += vec3(0.95, 0.80, 0.52) * 0.10 * exp(-max(0.0, a - size) * 14.0);
     if (a < size * 2.6) c = saturnAt(c, d, at / sin(size), 1.0, axis, sun);
-    if (encel && d.y < 0.62 && d.y > -0.02) {
+    if (encel && d.y < 0.62 && d.y > -0.40) {
         // фонтаны южного поля стоят завесой над горизонтом и светятся против Солнца
         float lon = atan(d.x, d.z), back = 0.30 + 1.9 * pow(max(0.0, dot(d, sun)), 5.0), v = 0.0;
         for (int k = 0; k < 9; k++) {
-            float x = lon - 1.25 - 0.115 * float(k) - 0.05 * sin(float(k) * 2.7) - (0.06 * sin(float(k) * 5.1)) * d.y * 2.0, wide = 0.010 + 0.075 * d.y, on = 0.55 + 0.45 * sin(Time * 0.35 + float(k) * 1.9);
-            v += exp(-pow(x / wide, 2.0)) * exp(-d.y * (4.6 + 1.5 * sin(float(k) * 3.3))) * on * (0.75 + 0.5 * noise(vec3(x * 60.0, d.y * 26.0 - Time * 0.9, float(k))));
+            float x = lon - 1.25 - 0.115 * float(k) - 0.05 * sin(float(k) * 2.7) - (0.06 * sin(float(k) * 5.1)) * d.y * 2.0, wide = 0.010 + 0.075 * max(d.y, 0.0), on = 0.55 + 0.45 * sin(Time * 0.35 + float(k) * 1.9);
+            v += exp(-pow(x / wide, 2.0)) * exp(-max(d.y, 0.0) * (4.6 + 1.5 * sin(float(k) * 3.3))) * on * (0.75 + 0.5 * noise(vec3(x * 60.0, d.y * 26.0 - Time * 0.9, float(k))));
         }
-        c += vec3(0.62, 0.78, 1.0) * v * 0.80 * back;
+        c += vec3(0.62, 0.78, 1.0) * v * 0.80 * back * smoothstep(-0.40, -0.05, d.y);
     }
     return c;
 }

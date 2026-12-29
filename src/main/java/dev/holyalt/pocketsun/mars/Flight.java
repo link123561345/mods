@@ -686,6 +686,8 @@ public final class Flight {
             IceGiant.unfold(level, pad);
             return;
         }
+        // гейзер под самой ракетой никому не нужен
+        if (place == ENCELADUS || place == TRITON) for (BlockPos p : BlockPos.betweenClosed(pad.offset(-13, -9, -13), pad.offset(13, 12, 13))) if (level.getBlockState(p).getBlock() instanceof Geyser) level.setBlock(p, (place == TRITON ? Mars.NITROGEN_SNOW : Mars.TIGER_ICE).get().defaultBlockState(), 2);
         BlockState soil = (place == ENCELADUS ? Mars.ENCELADUS_ICE : place == MIRANDA ? Mars.MIRANDA_ICE : place == TITANIA ? Mars.TITANIA_ROCK : place == TRITON ? Mars.TRITON_ICE : place == PROTEUS ? Mars.PROTEUS_ROCK : place == 1 ? Mars.PHOBOS_REGOLITH : place == VENUS ? Mars.VENUS_ROCK : place == MERCURY ? Mars.MERCURY_ROCK : place == BELT ? Mars.ASTEROID_STONE : place == CERES ? Mars.CERES_ROCK : place == IO ? Mars.IO_ROCK : place == EUROPA ? Mars.EUROPA_ICE : place == GANYMEDE ? Mars.GANYMEDE_ROCK : place == CALLISTO ? Mars.CALLISTO_ROCK : place == TITAN ? Mars.TITAN_ICE : place == RHEA ? Mars.RHEA_ICE : place == IAPETUS ? Mars.IAPETUS_ICE : Mars.DEIMOS_REGOLITH).get().defaultBlockState();
         for (int x = -9; x <= 9; x++) for (int z = -9; z <= 9; z++) {
             double d = Math.sqrt(x * x + z * z);
