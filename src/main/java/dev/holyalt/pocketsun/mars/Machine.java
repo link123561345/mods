@@ -511,7 +511,7 @@ public class Machine extends BaseEntityBlock {
                 case FUSION -> slot == 0 && stack.is(Mars.HELIUM3.get()) || slot == 1 && (stack.is(Mars.HYDROGEN.get()) || stack.is(Mars.DEUTERIUM.get()));
                 case LASER, SCOPE -> slot == 0 && stack.is(Mars.CRYOFLUID.get());
                 case ANNIHILATOR -> slot == 0 && stack.is(Mars.ANTIMATTER.get()) || slot == 1 && stack.is(Mars.HYDROGEN.get());
-                case SOLAR, BATTERY, LAMP, DRILL, WIND, THERMO, COOLER, CLIMATE, CATCHER, MAGNET, VAULT, RELIC -> false;
+                case SOLAR, BATTERY, LAMP, DRILL, WIND, THERMO, COOLER, CLIMATE, CATCHER, MAGNET, VAULT, RELIC, NODE -> false;
             };
         }
 
