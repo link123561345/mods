@@ -273,19 +273,32 @@ vec3 moons(vec3 rd, vec3 at, float r, vec3 sun, inout vec3 back) {
 }
 
 void main() {
-    vec3 rd = normalize(dir), sun = normalize(vec3(-0.62, 0.42, -0.66));
+    vec3 rd = normalize(dir), sun = normalize(vec3(-0.62, 0.42, -0.66)), ro = vec3(0.0);
+    bool home = Fire.w > 0.5;
+    if (home) {
+        // «вверх» - прочь от раны: ядро горит прямо под ногами
+        vec3 up = normalize(WOUND), t = normalize(cross(vec3(0.0, 0.0, 1.0), up)), b = cross(t, up);
+        rd = normalize(t * rd.x + up * rd.y + b * rd.z);
+        ro = up * 1.235 + (t * Fire.x + b * Fire.z) * 0.00030;
+    }
     // станция идёт по орбите: звёзды медленно поворачиваются
     vec3 color = heaven(spin3(rd, normalize(vec3(0.3, 1.0, 0.2)), Time * 0.0016)) * 1.15 + vec3(0.003, 0.003, 0.006);
     float c = dot(rd, sun);
     color += vec3(1.0, 0.95, 0.86) * (smoothstep(0.99965, 0.99985, c) * 6.0 + pow(max(0.0, c), 1800.0) * 1.6 + pow(max(0.0, c), 90.0) * 0.20 + pow(max(0.0, c), 9.0) * 0.045);
     color = moons(rd, vec3(-0.90, 0.30, 0.62) * 3.0, 0.21, sun, color);
     // Земля: центр ниже и южнее, шар занимает половину неба
-    vec3 ro = -normalize(vec3(0.10, -0.54, 0.80)) * 1.62;
+    if (!home) ro = -normalize(vec3(0.10, -0.54, 0.80)) * 1.62
     // камера ходит по станции: крошечный параллакс
-    ro += (Fire.xyz - vec3(-20.0, 122.0, 0.0)) * 0.00022;
+        + (Fire.xyz - vec3(-20.0, 122.0, 0.0)) * 0.00022;
     // мир шейдера развёрнут так, чтобы рана смотрела на станцию
     vec4 e = ruin(ro, rd, sun, true);
     color = mix(color, vec3(0.0), e.a) + e.rgb;
+    if (home) {
+        // когда осколок успокоился, жар спадает и проступают звёзды
+        float calm = Fire.w - 1.0, low = pow(1.0 - abs(dot(rd, normalize(WOUND))), 5.0);
+        color = mix(color, color * vec3(0.55, 0.62, 0.85), calm * 0.6);
+        color += mix(vec3(0.42, 0.15, 0.06), vec3(0.10, 0.16, 0.30), calm) * low * (0.55 + 0.45 * fbm(rd * 3.0 + Time * 0.01, 4));
+    }
     color = color / (0.86 + 0.36 * color);
     color += (hash(vec3(gl_FragCoord.xy, 1.0)) - 0.5) * 0.008;
     fragColor = vec4(color, 1.0);

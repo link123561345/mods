@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "lit=false,who=0": {
+   "model": "pocketsun:block/earth_anchor_0"
+  },
+  "lit=false,who=1": {
+   "model": "pocketsun:block/earth_anchor_1"
+  },
+  "lit=false,who=2": {
+   "model": "pocketsun:block/earth_anchor_2"
+  },
+  "lit=false,who=3": {
+   "model": "pocketsun:block/earth_anchor_3"
+  },
+  "lit=false,who=4": {
+   "model": "pocketsun:block/earth_anchor_4"
+  },
+  "lit=true,who=0": {
+   "model": "pocketsun:block/earth_anchor_0_on"
+  },
+  "lit=true,who=1": {
+   "model": "pocketsun:block/earth_anchor_1_on"
+  },
+  "lit=true,who=2": {
+   "model": "pocketsun:block/earth_anchor_2_on"
+  },
+  "lit=true,who=3": {
+   "model": "pocketsun:block/earth_anchor_3_on"
+  },
+  "lit=true,who=4": {
+   "model": "pocketsun:block/earth_anchor_4_on"
+  }
+ }
+}

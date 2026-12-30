@@ -91,6 +91,10 @@ public final class Director {
             OutpostClient.launch();
             return;
         }
+        if (cut.kind() == 13) {
+            RebirthScreen.open();
+            return;
+        }
         if (cut.kind() == 9) {
             Beyond.expect(cut.a());
             return;

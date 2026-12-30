@@ -101,6 +101,11 @@ public class MarsData extends SavedData {
     public int story;
     public long logs;
 
+    /** Концовка: глава из Ending, какие якоря горят, где дом на живой Земле и вернулись ли за стол остальные. */
+    public int ending, anchors;
+    public BlockPos home;
+    public boolean friends;
+
     /** Проверка защиты: радиация во всех мирах без воздуха. */
     public boolean radiation;
 
@@ -211,6 +216,10 @@ public class MarsData extends SavedData {
         if (tag.getIntArray("yardGiven").length == 3) data.yardGiven = tag.getIntArray("yardGiven");
         data.story = tag.getInt("story");
         data.logs = tag.getLong("logs");
+        data.ending = tag.getInt("ending");
+        data.anchors = tag.getInt("anchors");
+        if (tag.contains("home")) data.home = BlockPos.of(tag.getLong("home"));
+        data.friends = tag.getBoolean("friends");
         if (tag.contains("freight")) Cargo.load(data, tag.getCompound("freight"), registries);
         return data;
     }
@@ -222,6 +231,10 @@ public class MarsData extends SavedData {
         tag.putInt("yard", yard);
         tag.putIntArray("yardGiven", yardGiven);
         tag.putInt("story", story);
+        tag.putInt("ending", ending);
+        tag.putInt("anchors", anchors);
+        if (home != null) tag.putLong("home", home.asLong());
+        tag.putBoolean("friends", friends);
         tag.putLong("logs", logs);
         tag.putBoolean("chosen", chosen);
         tag.putLong("crash", crash.asLong());

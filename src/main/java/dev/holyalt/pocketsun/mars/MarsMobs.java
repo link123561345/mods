@@ -333,6 +333,7 @@ public final class MarsMobs {
 
     @SubscribeEvent
     public static void attributes(EntityAttributeCreationEvent event) {
+        event.put(Mars.CREWMATE.get(), net.minecraft.world.entity.Mob.createMobAttributes().build());
         event.put(Mars.CRAWLER.get(), Spider.createAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, 0.32).build());
         event.put(Mars.SENTINEL.get(), Zombie.createAttributes().add(Attributes.MAX_HEALTH, 32).add(Attributes.ATTACK_DAMAGE, 5).add(Attributes.ARMOR, 8)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.6).add(Attributes.MOVEMENT_SPEED, 0.22).add(Attributes.SPAWN_REINFORCEMENTS_CHANCE, 0).build());

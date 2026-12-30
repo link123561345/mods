@@ -260,6 +260,82 @@ public final class SunRenderer {
         RenderSystem.disableBlend();
     }
 
+    /**
+     * Последний осколок солнца над раной Земли. Всё в координатах от камеры. anchors - по пять чисел на якорь: место, горит ли,
+     * сколько его держат; strikes - по четыре: куда бьёт протуберанец и доля пути до удара.
+     */
+    public static void shard(Matrix4f view, float x, float y, float z, float ground, float radius, float blue, float time, float wave, float[][] anchors, float[][] strikes) {
+        if (SunShaders.corona == null || radius < 0.05f) return;
+        prepare();
+        float beat = (float) Math.pow(Math.max(0, Math.sin(time * Math.PI * 1.4)), 6), size = radius + beat * 0.10f * radius * 0.3f;
+        BufferBuilder b = begin();
+        ball(b, x, y, z, size, 1);
+        solid(b, view, time, blue);
+        b = begin();
+        billboard(b, x, y, z, size / 0.38f + beat * 0.6f, 255);
+        draw(b, SunShaders.corona, view, time, blue);
+        // протуберанцы: сперва круг на земле, потом дуга с неба
+        b = begin();
+        for (float[] s : strikes) {
+            if (s[3] < 0.45f) continue;
+            float head = Math.min(1, (s[3] - 0.45f) / 0.5f), px = x, py = y, pz = z;
+            for (int i = 1; i <= 14; i++) {
+                float k = i / 14f, up = (float) Math.sin(Math.PI * k) * (6 + radius);
+                float nx = x + (s[0] - x) * k, ny = y + (s[1] - y) * k + up, nz = z + (s[2] - z) * k;
+                if (k <= head + 0.07f) ribbon(b, px, py, pz, nx, ny, nz, 0.7f, 0.7f, k - 0.07f, k, (int) (head * 255), 255);
+                px = nx;
+                py = ny;
+                pz = nz;
+            }
+        }
+        // лучи горящих якорей держат осколок
+        for (float[] a : anchors) if (a[3] > 0.5f) for (int i = 0; i < 8; i++) {
+            float s0 = i / 8f, s1 = (i + 1) / 8f, w = 0.16f + 0.05f * (float) Math.sin(time * 6 + i);
+            ribbon(b, a[0] + (x - a[0]) * s0, a[1] + 1.2f + (y - a[1] - 1.2f) * s0, a[2] + (z - a[2]) * s0, a[0] + (x - a[0]) * s1, a[1] + 1.2f + (y - a[1] - 1.2f) * s1, a[2] + (z - a[2]) * s1, w, w, 0.4f, 0.6f, 255, 210);
+        }
+        draw(b, SunShaders.flare, view, time, 1);
+        b = begin();
+        if (wave > 0) {
+            float strong = Math.max(0.15f, 1 - wave / 40);
+            disk(b, x, ground + 0.35f, z, wave * 0.90f, wave + 0.9f, strong);
+            disk(b, x, ground + 1.0f, z, wave * 0.96f, wave + 0.4f, strong * 0.7f);
+        }
+        for (float[] s : strikes) disk(b, s[0], s[1] + 0.08f, s[2], 2.3f * (1 - s[3] * 0.85f), 2.5f, 0.35f + 0.65f * s[3]);
+        for (float[] a : anchors) {
+            disk(b, a[0], a[1] + 0.07f, a[2], 3.15f, 3.4f, a[3] > 0.5f ? 0.5f : 0.45f + 0.2f * (float) Math.sin(time * 4));
+            if (a[4] > 0 && a[3] < 0.5f) disk(b, a[0], a[1] + 0.09f, a[2], 0.5f, 0.5f + 2.7f * a[4], 0.9f);
+        }
+        sphere(b, x, y, z, radius * (1.5f + 0.5f * (time * 0.7f % 1)), (1 - time * 0.7f % 1) * 0.5f);
+        draw(b, SunShaders.pulse, view, time, blue);
+        inside(view, x, y, z, radius, time, blue);
+        finish();
+    }
+
+    /** Огонь в небе с хвостом: садится чей-то корабль. */
+    public static void lander(Matrix4f view, float x, float y, float z, float size, float tail, float time) {
+        if (SunShaders.corona == null) return;
+        prepare();
+        BufferBuilder b = begin();
+        billboard(b, x, y, z, size, 255);
+        draw(b, SunShaders.corona, view, time, 0.15f);
+        if (tail > 0.1f) plume(view, x, y, z, -tail, size * 0.16f, time);
+        finish();
+    }
+
+    private static void prepare() {
+        RenderSystem.enableBlend();
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+    }
+
+    private static void finish() {
+        RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+    }
+
     private static BufferBuilder begin() {
         return Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
     }

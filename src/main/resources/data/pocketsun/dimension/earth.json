@@ -1,0 +1,18 @@
+{
+ "type": "pocketsun:earth",
+ "generator": {
+  "type": "minecraft:flat",
+  "settings": {
+   "biome": "pocketsun:earth_wound",
+   "lakes": false,
+   "features": false,
+   "layers": [
+    {
+     "block": "minecraft:air",
+     "height": 1
+    }
+   ],
+   "structure_overrides": []
+  }
+ }
+}

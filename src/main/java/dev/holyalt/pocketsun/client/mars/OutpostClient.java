@@ -39,6 +39,11 @@ final class OutpostClient {
     // ------------------------------------------------------------------ небо
 
     static class Sky extends DimensionSpecialEffects {
+        /** 0 - орбита, 1 - у самой раны, 2 - рана успокоилась. */
+        float near() {
+            return 0;
+        }
+
         Sky() {
             super(Float.NaN, true, SkyType.NORMAL, false, false);
         }
@@ -80,7 +85,7 @@ final class OutpostClient {
             shader.safeGetUniform("ViewMat").set(view);
             shader.safeGetUniform("Time").set((level.getGameTime() % 240000 + partial) / 20);
             Vec3 at = camera.getPosition();
-            shader.safeGetUniform("Fire").set((float) at.x, (float) at.y, (float) at.z, 0f);
+            shader.safeGetUniform("Fire").set((float) at.x, (float) at.y, (float) at.z, near());
             RenderSystem.setShader(() -> shader);
             MarsClient.Sky.cube(255, 255, 255);
             return true;

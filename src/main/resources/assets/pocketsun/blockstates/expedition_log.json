@@ -156,6 +156,10 @@
    "model": "pocketsun:block/expedition_log",
    "y": 0
   },
+  "facing=north,log=40": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
   "facing=east,log=1": {
    "model": "pocketsun:block/expedition_log",
    "y": 90
@@ -309,6 +313,10 @@
    "y": 90
   },
   "facing=east,log=39": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=40": {
    "model": "pocketsun:block/expedition_log",
    "y": 90
   },
@@ -468,6 +476,10 @@
    "model": "pocketsun:block/expedition_log",
    "y": 180
   },
+  "facing=south,log=40": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
   "facing=west,log=1": {
    "model": "pocketsun:block/expedition_log",
    "y": 270
@@ -621,6 +633,10 @@
    "y": 270
   },
   "facing=west,log=39": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=40": {
    "model": "pocketsun:block/expedition_log",
    "y": 270
   }

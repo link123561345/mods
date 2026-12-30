@@ -202,7 +202,7 @@ public final class Hub {
 
     private static Contract offer(MarsData data, RandomSource random) {
         List<Integer> places = new ArrayList<>();
-        for (int p = 0; p < Space.PLACES.size(); p++) if (known(data, p)) places.add(p);
+        for (int p = 0; p < Flight.STATION; p++) if (known(data, p)) places.add(p);
         // дальние миры предлагаются чаще: на Марсе игрок всё уже видел
         int place = places.get(Math.max(random.nextInt(places.size()), random.nextInt(places.size())));
         Contract made = new Contract();

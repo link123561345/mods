@@ -395,5 +395,32 @@
     "volume": 0.85
    }
   ]
+ },
+ "music_shard": {
+  "sounds": [
+   {
+    "name": "pocketsun:shard",
+    "stream": true,
+    "volume": 0.8
+   }
+  ]
+ },
+ "music_rebirth": {
+  "sounds": [
+   {
+    "name": "pocketsun:rebirth",
+    "stream": true,
+    "volume": 1.0
+   }
+  ]
+ },
+ "music_home": {
+  "sounds": [
+   {
+    "name": "pocketsun:home",
+    "stream": true,
+    "volume": 0.9
+   }
+  ]
  }
 }

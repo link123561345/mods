@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "full=false": {
+   "model": "pocketsun:block/earth_cradle"
+  },
+  "full=true": {
+   "model": "pocketsun:block/earth_cradle_on"
+  }
+ }
+}

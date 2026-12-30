@@ -622,6 +622,7 @@ public final class MarsClient {
             event.register(Mars.id("uranus"), new FarClient.Sky(13));
             event.register(Mars.id("neptune"), new FarClient.Sky(16));
             event.register(Mars.id("station"), new OutpostClient.Sky());
+            event.register(Mars.id("earth"), new EndingClient.Sky());
         }
 
         /** Если стоит Ad Astra, марсианские блоки берут текстуры прямо из него. */
@@ -685,6 +686,7 @@ public final class MarsClient {
         @SubscribeEvent
         public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
             Mars.ROVERS.forEach((kind, type) -> event.registerEntityRenderer(type.get(), context -> new RoverRenderer(context, kind)));
+            event.registerEntityRenderer(Mars.CREWMATE.get(), EndingClient.Crew::new);
             event.registerEntityRenderer(Mars.METEOR.get(), MeteorRenderer::new);
             event.registerEntityRenderer(Mars.SHIP.get(), ShipRenderer::new);
             event.registerEntityRenderer(Mars.ENGINE_CAR.get(), MaglevRenderer::new);

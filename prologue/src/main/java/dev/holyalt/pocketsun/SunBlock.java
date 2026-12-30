@@ -20,6 +20,11 @@ public class SunBlock extends Block {
          context.getPlayer().displayClientMessage(net.minecraft.network.chat.Component.translatable("pocketsun.sun.ops"), true);
          return null;
       }
+      // после возвращения Земли второго раза не будет
+      if (level instanceof ServerLevel home && false) {
+         if (context.getPlayer() != null) context.getPlayer().displayClientMessage(net.minecraft.network.chat.Component.translatable("pocketsun.sun.once"), true);
+         return null;
+      }
       if (level.dimension() != Level.OVERWORLD) {
          return null;
       } else {

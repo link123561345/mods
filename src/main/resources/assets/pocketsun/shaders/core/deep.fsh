@@ -481,6 +481,18 @@ vec3 dwarf(vec3 n, vec3 sun, float kind) {
 }
 
 // разрушенная Земля: чёрная кора, огненные трещины и рваная рана
+// живая Земля после концовки: моря, материки, облака и огни городов на ночной стороне
+vec3 alive(vec3 n, vec3 sun) {
+    vec3 p = turn(n, Time * 0.03), q = p + 0.10 * vec3(fbm(p * 5.0, 3), fbm(p * 5.0 + 7.0, 3), 0.0);
+    float land = smoothstep(0.50, 0.535, fbm(q * 1.9 + 3.7, 6)), dry = fbm(p * 4.0 + 11.0, 4), day = dot(n, sun), lit = 0.02 + 1.35 * smoothstep(-0.10, 0.85, day), pole = smoothstep(0.80, 0.90, abs(p.y) + 0.10 * dry);
+    vec3 c = mix(mix(vec3(0.010, 0.055, 0.18), vec3(0.03, 0.20, 0.34), smoothstep(0.42, 0.51, fbm(q * 1.9 + 3.7, 4))), mix(vec3(0.07, 0.20, 0.05), vec3(0.42, 0.33, 0.17), smoothstep(0.46, 0.64, dry)), land);
+    c = mix(c, vec3(0.88, 0.93, 0.98), pole);
+    float cloud = smoothstep(0.52, 0.74, fbm(vec3(p.x * 2.4, p.y * 4.2, p.z * 2.4) + 0.35 * fbm(p * 6.0, 3) + Time * 0.004, 5));
+    c = mix(c, vec3(0.95), cloud * 0.85) * lit;
+    c += vec3(1.0, 0.70, 0.32) * land * (1.0 - cloud) * smoothstep(0.66, 0.80, fbm(p * 26.0, 3)) * smoothstep(0.06, -0.14, day) * 0.9;
+    return c;
+}
+
 vec3 ruined(vec3 n, vec3 sun) {
     vec3 p = turn(n, Time * 0.02), e = normalize(vec3(-0.35, 0.40, 0.85));
     float cell = abs(fbm(p * 2.6, 5) - 0.5), fine = abs(fbm(p * 6.0 + 4.0, 4) - 0.5), day = dot(n, sun), ang = acos(clamp(dot(n, e), -1.0, 1.0)) + 0.22 * (fbm(p * 5.0, 4) - 0.5);
@@ -508,11 +520,11 @@ void main() {
         }
         vec2 h = ball(rd, b.xyz, b.w);
         float miss = (sqrt(max(0.0, dot(b.xyz, b.xyz) - pow(dot(b.xyz, rd), 2.0))) - b.w) / b.w, front = step(0.0, dot(b.xyz, rd));
-        vec3 air = kind > 49.5 ? vec3(0.80, 0.36, 0.20) : kind < 0.5 ? vec3(0.80, 0.48, 0.30) : kind < 1.5 ? vec3(0.85, 0.65, 0.45) : kind < 3.5 ? vec3(1.0, 0.82, 0.52) : kind > 41.5 ? (kind < 42.5 ? vec3(0.30, 0.52, 1.0) : vec3(0.0)) : kind > 40.5 ? vec3(0.32, 0.58, 1.0) : kind > 39.5 ? vec3(0.55, 0.92, 1.0) : kind > 14.5 && kind < 15.5 ? vec3(0.95, 0.60, 0.25) : vec3(0.0);
+        vec3 air = kind > 49.5 ? vec3(0.80, 0.36, 0.20) : kind < 0.5 ? vec3(0.80, 0.48, 0.30) : kind < 1.5 ? vec3(0.85, 0.65, 0.45) : kind < 3.5 ? vec3(1.0, 0.82, 0.52) : kind > 41.5 ? (kind < 42.5 || kind > 46.5 ? vec3(0.30, 0.52, 1.0) : vec3(0.0)) : kind > 40.5 ? vec3(0.32, 0.58, 1.0) : kind > 39.5 ? vec3(0.55, 0.92, 1.0) : kind > 14.5 && kind < 15.5 ? vec3(0.95, 0.60, 0.25) : vec3(0.0);
         if (h.y > 0.5) {
             vec3 n = (rd * h.x - b.xyz) / b.w;
             float day = dot(n, sun);
-            color = kind > 49.5 ? ruined(n, sun) : kind < 0.5 ? mars(n, sun, Path.z, Time * 0.02 + 2.0) : kind < 1.5 ? jupiter(n, sun) : kind < 3.5 ? venus(n, sun) : kind < 4.5 ? mercury(n, sun) : kind > 41.5 ? dwarf(turn(n, Time * 0.02), turn(sun, Time * 0.02), kind - 42.0) : kind > 40.5 ? neptune(n, sun) : kind > 39.5 ? uranus(n, normalize(vec3(-0.93, 0.16, 0.34)), sun) : kind > 29.5 ? far_moon(turn(n, Time * 0.02), turn(sun, Time * 0.02), kind - 30.0) : moon(turn(n, Time * 0.02), turn(sun, Time * 0.02), kind - 10.0);
+            color = kind > 49.5 ? ruined(n, sun) : kind < 0.5 ? mars(n, sun, Path.z, Time * 0.02 + 2.0) : kind < 1.5 ? jupiter(n, sun) : kind < 3.5 ? venus(n, sun) : kind < 4.5 ? mercury(n, sun) : kind > 46.5 ? alive(n, sun) : kind > 41.5 ? dwarf(turn(n, Time * 0.02), turn(sun, Time * 0.02), kind - 42.0) : kind > 40.5 ? neptune(n, sun) : kind > 39.5 ? uranus(n, normalize(vec3(-0.93, 0.16, 0.34)), sun) : kind > 29.5 ? far_moon(turn(n, Time * 0.02), turn(sun, Time * 0.02), kind - 30.0) : moon(turn(n, Time * 0.02), turn(sun, Time * 0.02), kind - 10.0);
             color += air * pow(1.0 - max(0.0, -dot(n, rd)), 3.0) * 0.55 * smoothstep(-0.2, 0.6, day);
         } else color += air * exp(-max(0.0, miss) * 22.0) * 0.30 * front * smoothstep(-0.7, 0.5, dot(normalize(rd * dot(b.xyz, rd) - b.xyz), sun));
         if (kind > 39.5 && kind < 40.5) color = hoops(color, rd, b.xyz, b.w, normalize(vec3(-0.93, 0.16, 0.34)), 0.45);

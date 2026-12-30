@@ -388,6 +388,11 @@ public final class Mars {
     public static final DeferredBlock<Outpost.Console> STATION_CONSOLE = block("station_console", () -> new Outpost.Console(metal(5).noOcclusion().lightLevel(s -> 9)));
     public static final DeferredBlock<Block> STATION_SOLAR = plain("station_solar", () -> metal(3).lightLevel(s -> 2));
     public static final DeferredBlock<Story> EXPEDITION_LOG = block("expedition_log", () -> new Story(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.4f).sound(SoundType.COPPER).noCollission().lightLevel(s -> 7).noLootTable().pushReaction(PushReaction.BLOCK)));
+    /** Концовка: ложе в ране Земли, пять якорей и огурцы Тараса. */
+    public static final DeferredBlock<Ending.Cradle> EARTH_CRADLE = block("earth_cradle", () -> new Ending.Cradle(metal(9).strength(-1, 3600000).noLootTable().noOcclusion().lightLevel(s -> s.getValue(Ending.Cradle.FULL) ? 15 : 6)));
+    public static final DeferredBlock<Ending.Anchor> EARTH_ANCHOR = block("earth_anchor", () -> new Ending.Anchor(metal(9).strength(-1, 3600000).noLootTable().noOcclusion().lightLevel(s -> s.getValue(Ending.Anchor.LIT) ? 15 : 5)));
+    public static final DeferredBlock<Cucumber> CUCUMBER = BLOCKS.register("cucumbers", () -> new Cucumber(plant(0).randomTicks()));
+    public static final DeferredItem<Item> CUCUMBER_FRUIT = ITEMS.register("cucumber", () -> new net.minecraft.world.item.ItemNameBlockItem(CUCUMBER.get(), new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationModifier(0.6f).build())));
     public static final DeferredBlock<SystemCore> SYSTEM_CORE = block("system_core", () -> new SystemCore(metal(30).noOcclusion().lightLevel(s -> 15)));
     // промышленность Сатурна
     public static final DeferredBlock<Machine> CONDENSER = machine("helium_condenser", Machine.Kind.CONDENSER), PUMP = machine("methane_pump", Machine.Kind.PUMP), RING_DOCK = machine("ring_harvester", Machine.Kind.RINGS), SINTER = machine("ring_kiln", Machine.Kind.SINTER), CASCADE = machine("quantum_cascade", Machine.Kind.CASCADE);
@@ -560,6 +565,7 @@ public final class Mars {
     public static final DeferredHolder<EntityType<?>, EntityType<MarsMobs.Crawler>> CRAWLER = ENTITIES.register("dust_crawler", () -> EntityType.Builder.<MarsMobs.Crawler>of(MarsMobs.Crawler::new, MobCategory.MONSTER).sized(1.4f, 0.9f).eyeHeight(0.65f).clientTrackingRange(8).build("dust_crawler"));
     public static final DeferredHolder<EntityType<?>, EntityType<MarsMobs.Sentinel>> SENTINEL = ENTITIES.register("sentinel", () -> EntityType.Builder.<MarsMobs.Sentinel>of(MarsMobs.Sentinel::new, MobCategory.MONSTER).sized(0.6f, 1.95f).eyeHeight(1.74f).clientTrackingRange(8).build("sentinel"));
     public static final DeferredHolder<EntityType<?>, EntityType<Martian>> MARTIAN = ENTITIES.register("martian", () -> EntityType.Builder.<Martian>of(Martian::new, MobCategory.MISC).sized(0.6f, 2.05f).eyeHeight(1.75f).clientTrackingRange(10).build("martian"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Ending.Friend>> CREWMATE = ENTITIES.register("crewmate", () -> EntityType.Builder.<Ending.Friend>of(Ending.Friend::new, MobCategory.MISC).sized(0.6f, 1.3f).eyeHeight(1.1f).clientTrackingRange(10).fireImmune().build("crewmate"));
     public static final DeferredItem<Item> MARTIAN_EGG = ITEMS.register("martian_spawn_egg", () -> new DeferredSpawnEggItem(MARTIAN, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredItem<Item> FRIEND = ITEMS.register("friend_seal", () -> new MarsItems.Find(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     public static final EnumMap<Rover.Kind, DeferredHolder<EntityType<?>, EntityType<Rover>>> ROVERS = new EnumMap<>(Rover.Kind.class);

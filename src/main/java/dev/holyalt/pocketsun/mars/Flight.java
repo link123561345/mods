@@ -48,13 +48,15 @@ public final class Flight {
             URANUS = 17, MIRANDA = 18, TITANIA = 19, NEPTUNE = 20, TRITON = 21, PROTEUS = 22,
             PLUTO = 23, CHARON = 24, HAUMEA = 25, MAKEMAKE = 26, ERIS = 27,
             /** Орбитальная станция у разрушенной Земли. Номер последний, но это ближний космос. */
-            STATION = 28;
+            STATION = 28,
+            /** Место, где была Земля: осколки коры над раной, а после концовки обычный мир. */
+            EARTH = 29;
     /** Номер системы Урана и всего пояса Койпера. */
     public static final int ICE = 4, KUIPER = 6;
 
     /** К какой планете относится место: 0 - Марс и всё ближе, 1 - пояс, 2 - Юпитер, 3 - Сатурн, 4 - Уран, 5 - Нептун, 6 - карлики пояса Койпера. */
     public static int system(int place) {
-        return place == STATION ? 0 : place >= PLUTO ? KUIPER : place >= NEPTUNE ? 5 : place >= URANUS ? 4 : place >= SATURN ? 3 : asteroid(place) ? 1 : place >= JUPITER ? 2 : 0;
+        return place >= STATION ? 0 : place >= PLUTO ? KUIPER : place >= NEPTUNE ? 5 : place >= URANUS ? 4 : place >= SATURN ? 3 : asteroid(place) ? 1 : place >= JUPITER ? 2 : 0;
     }
 
     /** Газовые и ледяные гиганты: там садятся на платформу. */
@@ -64,13 +66,14 @@ public final class Flight {
 
     /** Какой уровень ракеты нужен, чтобы туда долететь. Рейсы везде прямые: важно только самое дальнее из двух мест. */
     public static int tier(int place) {
-        return place == STATION ? 4 : place == VENUS ? 2 : place == MERCURY ? 3 : system(place) == 0 ? 1 : Math.max(4, system(place) + 2);
+        return place == EARTH ? 9 : place == STATION ? 4 : place == VENUS ? 2 : place == MERCURY ? 3 : system(place) == 0 ? 1 : Math.max(4, system(place) + 2);
     }
     private static final int IGNITE = 46, HIGH = 130;
 
     /** Сколько тиков длится перелёт: чем дальше, тем дольше. */
     public static int way(int from, int to) {
-        if (from == STATION || to == STATION) return Math.max(system(from), system(to)) > 0 ? 780 : 460;
+        if (Math.min(from, to) >= STATION) return 230;
+        if (from >= STATION || to >= STATION) return Math.max(system(from), system(to)) > 0 ? 780 : 460;
         int a = system(from), b = system(to);
         if (a == b && a > 0) return apart(from, to) ? 620 : 360;
         if (Math.abs(a - b) > 1 && Math.max(a, b) > 2) return 940;
@@ -84,7 +87,7 @@ public final class Flight {
 
     /** Два разных карлика: между ними миллиарды километров. Плутон и Харон кружат рядом. */
     private static boolean apart(int from, int to) {
-        return from >= PLUTO && to >= PLUTO && Math.max(from, to) > CHARON;
+        return from >= PLUTO && to >= PLUTO && Math.max(from, to) < STATION && Math.max(from, to) > CHARON;
     }
 
     /** Спутники Юпитера: туда летают только с платформы и друг с друга. */
@@ -127,7 +130,7 @@ public final class Flight {
 
     /** Место на прямой от Солнца: Марс в нуле, Венера и Меркурий ближе к Солнцу. */
     private static int mark(int place) {
-        return place == VENUS ? -350 : place == MERCURY ? -650 : place == STATION ? -300 : ROAD[system(place)];
+        return place == VENUS ? -350 : place == MERCURY ? -650 : place >= STATION ? -300 : ROAD[system(place)];
     }
 
     /** Сколько уйдёт на перелёт. Чем выше уровень ракеты, тем меньше. */
@@ -165,7 +168,8 @@ public final class Flight {
     // ------------------------------------------------------------------ где ракета
 
     static ServerLevel level(MinecraftServer server, int place) {
-        return server.getLevel(Space.PLACES.get(place));
+        // после концовки на Землю садятся по-настоящему
+        return place == EARTH && MarsData.get(server).ending == Ending.HOME ? server.overworld() : server.getLevel(Space.PLACES.get(place));
     }
 
     /** Основание ракеты там, где она стоит, или null. */
@@ -182,7 +186,7 @@ public final class Flight {
     public static boolean aboard(Level level, BlockPos pos) {
         if (level.getServer() == null) return false;
         MarsData data = MarsData.get(level.getServer());
-        if (!data.touched || data.flight > 0 || level.dimension() != Space.PLACES.get(data.place)) return false;
+        if (!data.touched || data.flight > 0 || level != level(level.getServer(), data.place)) return false;
         BlockPos base = base(data);
         return base != null && room(pos.getX() - base.getX(), pos.getY() - base.getY(), pos.getZ() - base.getZ());
     }
@@ -255,7 +259,7 @@ public final class Flight {
             PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(9, player.blockPosition(), tier, ""));
             return;
         }
-        PacketDistributor.sendToPlayer(player, new MarsNetwork.ShipState(open, new int[]{data.stage, data.place, data.air, data.food, data.fuel, Math.round(data.terra * 10), Math.round(data.warmth * 10), data.shielded ? 1 : 0, data.outpost}));
+        PacketDistributor.sendToPlayer(player, new MarsNetwork.ShipState(open, new int[]{data.stage, data.place, data.air, data.food, data.fuel, Math.round(data.terra * 10), Math.round(data.warmth * 10), data.shielded ? 1 : 0, data.outpost, data.ending}));
     }
 
     /** Пополняет запасы из инвентаря: 0 - воздух, 1 - пища, 2 - топливо. */
@@ -317,6 +321,11 @@ public final class Flight {
             }
         }
         if (to == STATION && data.outpost == 0) return;
+        // к Земле летят только с Сердцем системы: без него там нечего делать
+        if (to == EARTH && data.ending == Ending.NONE && !pilot.isCreative() && !Ending.core(pilot)) {
+            pilot.displayClientMessage(Component.translatable("pocketsun.flight.nocore"), true);
+            return;
+        }
         if (system(to) >= 2 && !data.shielded) {
             pilot.displayClientMessage(Component.translatable("pocketsun.flight.noshield"), true);
             return;
@@ -332,7 +341,7 @@ public final class Flight {
         for (ServerPlayer player : from.players()) if (player.isAlive() && !player.isSpectator() && aboard(from, player.blockPosition().above())) crew.add(player);
         depart(server, data, crew, to, spend);
         // оставшимся объясняем, как вернуться
-        if (data.place > 0) for (ServerPlayer other : from.players()) if (!crew.contains(other)) stranded(other);
+        if (data.place > 0 && Space.away(from)) for (ServerPlayer other : from.players()) if (!crew.contains(other)) stranded(other);
     }
 
     private static int hits, hit;
@@ -401,7 +410,7 @@ public final class Flight {
         MarsData data = MarsData.get(player.server);
         ServerLevel mars = level(player.server, 0);
         if (!Space.away(player.level()) || mars == null || !data.built) return false;
-        if (data.flight > 0 && data.riders.contains(player.getUUID()) || data.flight == 0 && player.level().dimension() == Space.PLACES.get(data.place)) return false;
+        if (data.flight > 0 && data.riders.contains(player.getUUID()) || data.flight == 0 && player.level() == level(player.server, data.place)) return false;
         Landing.arrive(player, mars, data.crash);
         player.setData(Mars.AIR.get(), Oxygen.BASE);
         player.fallDistance = 0;
@@ -460,6 +469,23 @@ public final class Flight {
         player.setData(Mars.AIR.get(), Oxygen.capacity(player));
         data.setDirty();
         return tier;
+    }
+
+    /** Ракета и её груз переезжают вместе с экипажем на новую площадку. */
+    static void bring(MinecraftServer server, MarsData data, ServerLevel to, BlockPos pad) {
+        ServerLevel wound = server.getLevel(Space.EARTH);
+        BlockPos old = data.pads[EARTH];
+        boolean stands = data.place == EARTH && data.flight == 0 && old != null && wound != null;
+        if (stands) {
+            wound.getChunk(old);
+            data.cargo = lift(wound, old, data.stage);
+        }
+        data.pads[EARTH] = pad;
+        if (!stands) return;
+        Rocket.raise(to, pad, data.stage, true);
+        unload(to, pad, data.cargo);
+        data.cargo = new ListTag();
+        fit(to, pad, data.stage);
     }
 
     private static Ship spawn(ServerLevel level, BlockPos base, double up, int stage) {
@@ -646,7 +672,7 @@ public final class Flight {
     /** Ровное место недалеко от начала координат. */
     private static BlockPos site(ServerLevel level) {
         if (Belt.here(level)) return new BlockPos(0, Belt.TOP, 0);
-        if (Outpost.here(level)) return new BlockPos(0, 120, 0);
+        if (Outpost.here(level) || Ending.here(level)) return new BlockPos(0, 120, 0);
         if (Jupiter.here(level) || Saturn.here(level) || IceGiant.here(level)) return new BlockPos(0, Jupiter.DECK, 0);
         var generator = level.getChunkSource().getGenerator();
         BlockPos best = new BlockPos(0, 80, 0);
@@ -681,6 +707,10 @@ public final class Flight {
         data.setDirty();
         if (place == STATION) {
             Outpost.unfold(level, pad);
+            return;
+        }
+        if (place == EARTH) {
+            Ending.unfold(level, pad);
             return;
         }
         if (place == JUPITER) {

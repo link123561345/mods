@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:cucumber"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.watered"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.watered.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/home"
+}

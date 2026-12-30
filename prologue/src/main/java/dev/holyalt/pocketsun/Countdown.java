@@ -300,6 +300,16 @@ public final class Countdown {
     static void onServerStopped(ServerStoppedEvent event) {
     }
 
+    /** Земля снова целая: солнце больше не считается. Возвращает место, где оно взошло. */
+    public static BlockPos heal(MinecraftServer server) {
+        SunData data = SunData.get(server);
+        data.phase = SunData.Phase.IDLE;
+        data.setDirty();
+        if (server.overworld().getBlockState(data.pos).is((Block) PocketSun.SUN.get())) server.overworld().removeBlock(data.pos, false);
+        sync(server, data);
+        return data.pos;
+    }
+
     static boolean restore(MinecraftServer server) {
         SunData data = SunData.get(server);
         if (data.phase != SunData.Phase.DESTROYED && data.phase != SunData.Phase.ERUPTION) {

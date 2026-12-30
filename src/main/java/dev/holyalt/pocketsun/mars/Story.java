@@ -33,8 +33,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class Story extends Block {
     /** Какие записи лежат в каждом месте, по порядку Space.PLACES. */
     public static final List<int[]> LOGS = List.of(new int[]{1, 2}, new int[]{3}, new int[]{4}, new int[]{5, 6}, new int[]{7, 8}, new int[]{9}, new int[]{10, 11}, new int[]{12}, new int[]{13}, new int[]{14, 15}, new int[]{16}, new int[]{17},
-            new int[]{18, 19}, new int[]{20, 21}, new int[]{22}, new int[]{23}, new int[]{24}, new int[]{25}, new int[]{26}, new int[]{27}, new int[]{28}, new int[]{29}, new int[]{30}, new int[]{31, 32}, new int[]{33}, new int[]{34}, new int[]{35}, new int[]{36, 37}, new int[]{38, 39});
-    public static final int COUNT = 39;
+            new int[]{18, 19}, new int[]{20, 21}, new int[]{22}, new int[]{23}, new int[]{24}, new int[]{25}, new int[]{26}, new int[]{27}, new int[]{28}, new int[]{29}, new int[]{30}, new int[]{31, 32}, new int[]{33}, new int[]{34}, new int[]{35}, new int[]{36, 37}, new int[]{38, 39}, new int[]{40});
+    public static final int COUNT = 40;
     public static final IntegerProperty LOG = IntegerProperty.create("log", 1, COUNT);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     private static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 3, 13);

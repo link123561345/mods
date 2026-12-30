@@ -377,7 +377,7 @@ public final class MarsNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("21");
+        var registrar = event.registrar("22");
         registrar.playToClient(Status.TYPE, Status.CODEC, (payload, context) -> MarsClient.accept(payload));
         registrar.playToClient(RocketState.TYPE, RocketState.CODEC, (payload, context) -> MarsScreens.rocket(payload));
         registrar.playToClient(Scene.TYPE, Scene.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.LandingScene.expect(payload));
@@ -397,6 +397,8 @@ public final class MarsNetwork {
         registrar.playToClient(RulesState.TYPE, RulesState.CODEC, (payload, context) -> Rules.accept(payload.values));
         registrar.playToClient(LogState.TYPE, LogState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.LogScreen.accept(payload));
         registrar.playToClient(OutpostState.TYPE, OutpostState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.OutpostScreen.accept(payload));
+        registrar.playToClient(Ending.State.TYPE, Ending.State.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.EndingClient.accept(payload));
+        registrar.playToClient(Ending.Strike.TYPE, Ending.Strike.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.EndingClient.strike(payload));
         registrar.playToServer(OutpostAct.TYPE, OutpostAct.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) Outpost.act(player, payload.pos, payload.kind);
         });
@@ -420,6 +422,7 @@ public final class MarsNetwork {
             else if (payload.kind == 7) WeatherStation.refresh(player);
             else if (payload.kind == 8) Flight.scrape(player);
             else if (payload.kind == 9) Safe.hold(player, 40);
+            else if (payload.kind == 16) Ending.home(player);
             else if (payload.kind >= 13 && payload.kind < 16) Jetpack.key(player, payload.kind - 13);
             else if (payload.kind >= 10 && payload.kind < 13) Flight.refill(player, payload.kind - 10);
             else if (payload.kind >= 20) Flight.launch(player, payload.kind - 20);

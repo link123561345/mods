@@ -36,7 +36,7 @@ public final class Radiation {
     /** Какой скафандр рассчитан на этот мир дальше Марса. */
     static int wanted(Level level) {
         int place = Space.PLACES.indexOf(level.dimension());
-        return place == Flight.STATION ? 0 : place >= Flight.PLUTO ? 7 : place >= Flight.URANUS ? 6 : place >= Flight.SATURN ? 5 : place >= Flight.BELT ? 4 : 0;
+        return place >= Flight.STATION ? 0 : place >= Flight.PLUTO ? 7 : place >= Flight.URANUS ? 6 : place >= Flight.SATURN ? 5 : place >= Flight.BELT ? 4 : 0;
     }
 
     /** Надет весь комплект второго уровня или лучше. */

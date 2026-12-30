@@ -357,6 +357,18 @@ vec3 earth(vec3 n, vec3 sun) {
     return c + vec3(1.0, 0.44, 0.12) * exp(-abs(ang - 0.63) * 14.0) * 0.7;
 }
 
+// живая Земля после концовки: моря, материки, облака и огни городов на ночной стороне
+vec3 alive(vec3 n, vec3 sun) {
+    vec3 p = turn(n, Time * 0.03), q = p + 0.10 * vec3(fbm(p * 5.0, 3), fbm(p * 5.0 + 7.0, 3), 0.0);
+    float land = smoothstep(0.50, 0.535, fbm(q * 1.9 + 3.7, 6)), dry = fbm(p * 4.0 + 11.0, 4), day = dot(n, sun), lit = 0.02 + 1.35 * smoothstep(-0.10, 0.85, day), pole = smoothstep(0.80, 0.90, abs(p.y) + 0.10 * dry);
+    vec3 c = mix(mix(vec3(0.010, 0.055, 0.18), vec3(0.03, 0.20, 0.34), smoothstep(0.42, 0.51, fbm(q * 1.9 + 3.7, 4))), mix(vec3(0.07, 0.20, 0.05), vec3(0.42, 0.33, 0.17), smoothstep(0.46, 0.64, dry)), land);
+    c = mix(c, vec3(0.88, 0.93, 0.98), pole);
+    float cloud = smoothstep(0.52, 0.74, fbm(vec3(p.x * 2.4, p.y * 4.2, p.z * 2.4) + 0.35 * fbm(p * 6.0, 3) + Time * 0.004, 5));
+    c = mix(c, vec3(0.95), cloud * 0.85) * lit;
+    c += vec3(1.0, 0.70, 0.32) * land * (1.0 - cloud) * smoothstep(0.66, 0.80, fbm(p * 26.0, 3)) * smoothstep(0.06, -0.14, day) * 0.9;
+    return c;
+}
+
 vec3 giant(vec3 n, vec3 sun, float kind) {
     vec3 p = turn(normalize(n * vec3(1.0, 1.0, 1.0)), Time * 0.05);
     float lat = kind < 6.5 ? p.y : kind < 7.5 ? p.x * 0.9 + p.y * 0.4 : p.y;
@@ -380,6 +392,7 @@ float edge(vec2 o, vec4 b) {
 }
 
 vec3 breath(float kind) {
+    if (kind > 46.5 && kind < 47.5) return vec3(0.35, 0.62, 1.0);
     return kind < 2.5 && kind > 1.5 ? vec3(1.0, 0.80, 0.50) : kind > 3.5 && kind < 4.5 ? mix(vec3(0.85, 0.48, 0.28), vec3(0.35, 0.60, 1.0), smoothstep(0.25, 0.8, Star.w)) : kind > 6.5 && kind < 8.5 ? vec3(0.45, 0.68, 1.0) : kind > 4.5 && kind < 6.5 ? vec3(0.95, 0.78, 0.55) : vec3(0.0);
 }
 
@@ -395,6 +408,7 @@ vec3 surface(vec2 o, vec4 b, float shape) {
     else if (kind < 4.5) c = mars(n, s, Star.w, Time * 0.03 + 1.2);
     else if (kind < 5.5) c = jupiter(n, s);
     else if (kind < 8.5) c = giant(n, s, kind);
+    else if (kind > 46.5) c = alive(n, s);
     else if (kind > 41.5) c = dwarf(n, s, kind - 42.0);
     else if (kind > 29.5) c = far_moon(n, s, kind - 30.0);
     else if (kind > 10.5) c = moon(n, s, kind - 11.0);

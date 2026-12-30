@@ -13,5 +13,6 @@
  "death.attack.pocketsun.star.player": "%1$s згорів у кишеньковому сонці, рятуючись від %2$s",
  "block.pocketsun.scorched_rock": "Спопелений блок",
  "pocketsun.sun.ops": "На сервері кишенькове сонце ставить лише оператор. Це змінюється в налаштуванні sunForOps.",
+ "pocketsun.sun.once": "Одного разу вистачило.",
  "pocketsun.prologue.menu": "До головного меню"
 }

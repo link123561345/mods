@@ -1,0 +1,465 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "metal": "pocketsun:block/titanium_panel",
+  "dark": "pocketsun:block/hull_plating",
+  "gold": "pocketsun:block/kronian_gold",
+  "side": "pocketsun:block/jovian_side",
+  "top": "pocketsun:block/jovian_top",
+  "particle": "pocketsun:block/wound_side",
+  "plate": "pocketsun:block/wound_side",
+  "pool": "pocketsun:block/anchor_4_on"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    0,
+    2
+   ],
+   "to": [
+    14,
+    2,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#plate"
+    },
+    "south": {
+     "texture": "#plate"
+    },
+    "east": {
+     "texture": "#plate"
+    },
+    "west": {
+     "texture": "#plate"
+    },
+    "up": {
+     "texture": "#plate"
+    },
+    "down": {
+     "texture": "#plate"
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    2,
+    4
+   ],
+   "to": [
+    12,
+    4,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#metal"
+    },
+    "south": {
+     "texture": "#metal"
+    },
+    "east": {
+     "texture": "#metal"
+    },
+    "west": {
+     "texture": "#metal"
+    },
+    "up": {
+     "texture": "#metal"
+    },
+    "down": {
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    4,
+    6
+   ],
+   "to": [
+    10,
+    19,
+    10
+   ],
+   "faces": {
+    "north": {
+     "texture": "#pool",
+     "uv": [
+      4,
+      2,
+      12,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#pool",
+     "uv": [
+      4,
+      2,
+      12,
+      14
+     ]
+    },
+    "east": {
+     "texture": "#pool",
+     "uv": [
+      4,
+      2,
+      12,
+      14
+     ]
+    },
+    "west": {
+     "texture": "#pool",
+     "uv": [
+      4,
+      2,
+      12,
+      14
+     ]
+    },
+    "up": {
+     "texture": "#pool",
+     "uv": [
+      4,
+      2,
+      12,
+      14
+     ]
+    },
+    "down": {
+     "texture": "#pool",
+     "uv": [
+      4,
+      2,
+      12,
+      14
+     ]
+    }
+   },
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   }
+  },
+  {
+   "from": [
+    3.4,
+    2,
+    3.4
+   ],
+   "to": [
+    5.0,
+    19,
+    5.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#dark"
+    },
+    "south": {
+     "texture": "#dark"
+    },
+    "east": {
+     "texture": "#dark"
+    },
+    "west": {
+     "texture": "#dark"
+    },
+    "up": {
+     "texture": "#dark"
+    },
+    "down": {
+     "texture": "#dark"
+    }
+   }
+  },
+  {
+   "from": [
+    3.4,
+    2,
+    11
+   ],
+   "to": [
+    5.0,
+    19,
+    12.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#dark"
+    },
+    "south": {
+     "texture": "#dark"
+    },
+    "east": {
+     "texture": "#dark"
+    },
+    "west": {
+     "texture": "#dark"
+    },
+    "up": {
+     "texture": "#dark"
+    },
+    "down": {
+     "texture": "#dark"
+    }
+   }
+  },
+  {
+   "from": [
+    11,
+    2,
+    3.4
+   ],
+   "to": [
+    12.6,
+    19,
+    5.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#dark"
+    },
+    "south": {
+     "texture": "#dark"
+    },
+    "east": {
+     "texture": "#dark"
+    },
+    "west": {
+     "texture": "#dark"
+    },
+    "up": {
+     "texture": "#dark"
+    },
+    "down": {
+     "texture": "#dark"
+    }
+   }
+  },
+  {
+   "from": [
+    11,
+    2,
+    11
+   ],
+   "to": [
+    12.6,
+    19,
+    12.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#dark"
+    },
+    "south": {
+     "texture": "#dark"
+    },
+    "east": {
+     "texture": "#dark"
+    },
+    "west": {
+     "texture": "#dark"
+    },
+    "up": {
+     "texture": "#dark"
+    },
+    "down": {
+     "texture": "#dark"
+    }
+   }
+  },
+  {
+   "from": [
+    3.2,
+    18.4,
+    3.2
+   ],
+   "to": [
+    12.8,
+    20,
+    12.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#metal"
+    },
+    "south": {
+     "texture": "#metal"
+    },
+    "east": {
+     "texture": "#metal"
+    },
+    "west": {
+     "texture": "#metal"
+    },
+    "up": {
+     "texture": "#metal"
+    },
+    "down": {
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "from": [
+    -1.4,
+    5.6,
+    7
+   ],
+   "to": [
+    17.4,
+    7.2,
+    9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#gold"
+    },
+    "south": {
+     "texture": "#gold"
+    },
+    "east": {
+     "texture": "#gold"
+    },
+    "west": {
+     "texture": "#gold"
+    },
+    "up": {
+     "texture": "#gold"
+    },
+    "down": {
+     "texture": "#gold"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     6.4,
+     8
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    7,
+    5.6,
+    -1.4
+   ],
+   "to": [
+    9,
+    7.2,
+    17.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#gold"
+    },
+    "south": {
+     "texture": "#gold"
+    },
+    "east": {
+     "texture": "#gold"
+    },
+    "west": {
+     "texture": "#gold"
+    },
+    "up": {
+     "texture": "#gold"
+    },
+    "down": {
+     "texture": "#gold"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     6.4,
+     8
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    6.6,
+    20.4,
+    6.6
+   ],
+   "to": [
+    9.4,
+    26,
+    9.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#pool",
+     "uv": [
+      4,
+      2,
+      12,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#pool",
+     "uv": [
+      4,
+      2,
+      12,
+      14
+     ]
+    },
+    "east": {
+     "texture": "#pool",
+     "uv": [
+      4,
+      2,
+      12,
+      14
+     ]
+    },
+    "west": {
+     "texture": "#pool",
+     "uv": [
+      4,
+      2,
+      12,
+      14
+     ]
+    },
+    "up": {
+     "texture": "#pool",
+     "uv": [
+      4,
+      2,
+      12,
+      14
+     ]
+    },
+    "down": {
+     "texture": "#pool",
+     "uv": [
+      4,
+      2,
+      12,
+      14
+     ]
+    }
+   },
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   }
+  }
+ ]
+}
