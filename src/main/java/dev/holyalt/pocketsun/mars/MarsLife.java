@@ -73,7 +73,7 @@ public final class MarsLife {
         }
 
         @Override
-        protected void customServerAiStep() {
+        public void customServerAiStep() {
             super.customServerAiStep();
             if (tickCount % 40 != 0) return;
             // упёрся и не продвинулся за две секунды: этот путь бросаем, цель выберет другой
