@@ -46,13 +46,15 @@ public final class Flight {
     /** Длина взлёта, перелёта и посадки в тиках. */
     public static final int UP = 176, DOWN = 170, VENUS = 3, MERCURY = 4, BELT = 5, JUPITER = 6, CERES = 7, IO = 8, EUROPA = 9, GANYMEDE = 10, CALLISTO = 11, SATURN = 12, TITAN = 13, RHEA = 14, IAPETUS = 15, ENCELADUS = 16,
             URANUS = 17, MIRANDA = 18, TITANIA = 19, NEPTUNE = 20, TRITON = 21, PROTEUS = 22,
-            PLUTO = 23, CHARON = 24, HAUMEA = 25, MAKEMAKE = 26, ERIS = 27;
+            PLUTO = 23, CHARON = 24, HAUMEA = 25, MAKEMAKE = 26, ERIS = 27,
+            /** Орбитальная станция у разрушенной Земли. Номер последний, но это ближний космос. */
+            STATION = 28;
     /** Номер системы Урана и всего пояса Койпера. */
     public static final int ICE = 4, KUIPER = 6;
 
     /** К какой планете относится место: 0 - Марс и всё ближе, 1 - пояс, 2 - Юпитер, 3 - Сатурн, 4 - Уран, 5 - Нептун, 6 - карлики пояса Койпера. */
     public static int system(int place) {
-        return place >= PLUTO ? KUIPER : place >= NEPTUNE ? 5 : place >= URANUS ? 4 : place >= SATURN ? 3 : asteroid(place) ? 1 : place >= JUPITER ? 2 : 0;
+        return place == STATION ? 0 : place >= PLUTO ? KUIPER : place >= NEPTUNE ? 5 : place >= URANUS ? 4 : place >= SATURN ? 3 : asteroid(place) ? 1 : place >= JUPITER ? 2 : 0;
     }
 
     /** Газовые и ледяные гиганты: там садятся на платформу. */
@@ -68,6 +70,7 @@ public final class Flight {
 
     /** Сколько тиков длится перелёт: до Венеры дорога дольше. */
     public static int way(int from, int to) {
+        if (from == STATION || to == STATION) return Math.max(system(from), system(to)) > 0 ? 780 : 460;
         int a = system(from), b = system(to);
         if (a == b && a > 0) return apart(from, to) ? 620 : 360;
         // седьмая ракета летит напрямик через несколько систем
@@ -107,6 +110,11 @@ public final class Flight {
      */
     public static boolean route(int from, int to, int stage) {
         if (from == to) return false;
+        // на станцию ходят с Марса на четвёртой ракете, а на седьмой и из дальних миров
+        if (from == STATION || to == STATION) {
+            int other = from == STATION ? to : from;
+            return stage >= Rocket.FOURTH && other == 0 || stage >= Rocket.SEVENTH && other >= BELT && (other < PLUTO || stage >= Rocket.EIGHTH);
+        }
         if (from >= BELT || to >= BELT) {
             if (stage < Rocket.FOURTH) return false;
             // за Нептун пробивается только ракета на антиматерии
@@ -132,6 +140,7 @@ public final class Flight {
 
     /** Сколько уйдёт на перелёт. Ракета третьего уровня тратит на треть меньше. */
     public static int spend(int from, int to, int stage) {
+        if (from == STATION || to == STATION) return spare(300 + ROAD[Math.max(system(from), system(to))], stage);
         // от Юпитера сразу на Марс летит только пустая ракета по вызову: дорога из двух частей
         int a = system(from), b = system(to);
         if (from >= SATURN || to >= SATURN || a != b && Math.min(from, to) == 0 && Math.max(a, b) > 1 && to != 0) return a == b ? spare(apart(from, to) ? 1100 : NEAR, stage) : spare(Math.abs(ROAD[a] - ROAD[b]), stage) + (to == 0 && !giant(from) ? spare(NEAR, stage) : 0);
@@ -155,6 +164,7 @@ public final class Flight {
 
     /** С каким запасом пульт выпускает: туда и обратно на Марс. */
     public static int need(int from, int to, int stage) {
+        if (from == STATION || to == STATION) return Math.min(900, spend(from, to, stage) * (to == STATION ? 2 : 1));
         // к Юпитеру берут запас на обратную дорогу через пояс до самого Марса
         int a = system(from), b = system(to);
         if (from >= SATURN || to >= SATURN || Math.abs(a - b) > 1) return a == b ? apart(from, to) ? spend(from, to, stage) * 2 : ringed(to) ? spare(NEAR, stage) * 2 : spare(NEAR, stage) : Math.min(900, spend(from, to, stage) * (b > a ? 2 : 1));
@@ -169,6 +179,7 @@ public final class Flight {
     private static Ship ship;
 
     static void clear() {
+        Outpost.clear();
         ship = null;
         warned = -1000;
     }
@@ -266,7 +277,7 @@ public final class Flight {
             PacketDistributor.sendToPlayer(player, new MarsNetwork.Cut(9, player.blockPosition(), tier, ""));
             return;
         }
-        PacketDistributor.sendToPlayer(player, new MarsNetwork.ShipState(open, new int[]{data.stage, data.place, data.air, data.food, data.fuel, Math.round(data.terra * 10), Math.round(data.warmth * 10), data.shielded ? 1 : 0}));
+        PacketDistributor.sendToPlayer(player, new MarsNetwork.ShipState(open, new int[]{data.stage, data.place, data.air, data.food, data.fuel, Math.round(data.terra * 10), Math.round(data.warmth * 10), data.shielded ? 1 : 0, data.outpost}));
     }
 
     /** Пополняет запасы из инвентаря: 0 - воздух, 1 - пища, 2 - топливо. */
@@ -327,6 +338,7 @@ public final class Flight {
                 return;
             }
         }
+        if (to == STATION && data.outpost == 0) return;
         if (to == JUPITER && !data.shielded) {
             pilot.displayClientMessage(Component.translatable("pocketsun.flight.noshield"), true);
             return;
@@ -656,6 +668,7 @@ public final class Flight {
     /** Ровное место недалеко от начала координат. */
     private static BlockPos site(ServerLevel level) {
         if (Belt.here(level)) return new BlockPos(0, Belt.TOP, 0);
+        if (Outpost.here(level)) return new BlockPos(0, 120, 0);
         if (Jupiter.here(level) || Saturn.here(level) || IceGiant.here(level)) return new BlockPos(0, Jupiter.DECK, 0);
         var generator = level.getChunkSource().getGenerator();
         BlockPos best = new BlockPos(0, 80, 0);
@@ -688,6 +701,10 @@ public final class Flight {
         if (place == 0 || (data.paved & 1 << place) != 0) return;
         data.paved |= 1 << place;
         data.setDirty();
+        if (place == STATION) {
+            Outpost.unfold(level, pad);
+            return;
+        }
         if (place == JUPITER) {
             Jupiter.unfold(level, pad);
             return;

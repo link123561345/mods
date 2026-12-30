@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " W ",
+  "NGN",
+  " W "
+ ],
+ "key": {
+  "W": {
+   "item": "pocketsun:copper_wire"
+  },
+  "N": {
+   "item": "pocketsun:nickel_ingot"
+  },
+  "G": {
+   "item": "pocketsun:hull_glass"
+  }
+ },
+ "result": {
+  "id": "pocketsun:capacitor",
+  "count": 2
+ }
+}

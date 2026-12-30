@@ -28,7 +28,7 @@ public final class Power {
     /** Куда усилитель вставить нельзя: хранилища, свет, воздух, климат и солнечная кузница работают по-своему. */
     static boolean fits(Machine.Kind kind) {
         return switch (kind) {
-            case BATTERY, VAULT, LAMP, OXYGEN, COOLER, CLIMATE, FORGE, SCOPE -> false;
+            case NODE, BATTERY, VAULT, LAMP, OXYGEN, COOLER, CLIMATE, FORGE, SCOPE -> false;
             default -> true;
         };
     }

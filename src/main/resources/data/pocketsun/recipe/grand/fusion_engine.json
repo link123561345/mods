@@ -1,0 +1,47 @@
+{
+ "type": "pocketsun:grand",
+ "pattern": [
+  "  PPPPP  ",
+  " PWWHWWP ",
+  " PWCECWP ",
+  " PKCXCKP ",
+  " PMCECMP ",
+  "  PMCMP  ",
+  "  FPPPF  ",
+  " FF   FF ",
+  "FF     FF"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "F": {
+   "item": "pocketsun:galilean_plate"
+  },
+  "W": {
+   "item": "pocketsun:tungsten_wire"
+  },
+  "H": {
+   "item": "pocketsun:control_unit_5"
+  },
+  "E": {
+   "item": "pocketsun:jovium_ingot"
+  },
+  "C": {
+   "item": "pocketsun:copper_plate"
+  },
+  "M": {
+   "item": "pocketsun:osmium_ingot"
+  },
+  "K": {
+   "item": "pocketsun:magnet_coil"
+  },
+  "X": {
+   "item": "pocketsun:metallic_hydrogen"
+  }
+ },
+ "result": {
+  "id": "pocketsun:fusion_engine",
+  "count": 1
+ }
+}

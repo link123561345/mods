@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "TCT",
+  "BKB",
+  "TCT"
+ ],
+ "key": {
+  "T": {
+   "item": "pocketsun:tungsten_plate"
+  },
+  "C": {
+   "item": "pocketsun:copper_plate"
+  },
+  "B": {
+   "item": "pocketsun:bismuth_ingot"
+  },
+  "K": {
+   "item": "pocketsun:coolant_cell"
+  }
+ },
+ "result": {
+  "id": "pocketsun:heat_exchanger",
+  "count": 2
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "type": "pocketsun:grand",
+ "pattern": [
+  "   GGG   ",
+  "  GSSSG  ",
+  " GSBCBSG ",
+  "GSBWRWBSG",
+  "GSCRXRCSG",
+  "GSBWRWBSG",
+  " GSBCBSG ",
+  "  GSSSG  ",
+  "   GGG   "
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:hull_glass"
+  },
+  "S": {
+   "item": "pocketsun:graphite"
+  },
+  "B": {
+   "item": "pocketsun:chromium_ingot"
+  },
+  "C": {
+   "item": "pocketsun:stellar_alloy"
+  },
+  "W": {
+   "item": "pocketsun:tungsten_wire"
+  },
+  "R": {
+   "item": "pocketsun:magnesium_ingot"
+  },
+  "X": {
+   "item": "pocketsun:data_crystal"
+  }
+ },
+ "result": {
+  "id": "pocketsun:giant_navigation_core",
+  "count": 1
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:chip_1"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.electronics"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.electronics.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:chip_1"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/assembly"
+}

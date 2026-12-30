@@ -94,6 +94,13 @@ public class MarsData extends SavedData {
     /** Имя папки, куда клиенты складывают снимки для журнала. */
     public String expedition = "";
 
+    /** Станция: какие модули на орбите (ноль - ещё не запущена), этап на стапеле и что на него уже внесли. */
+    public int outpost, yard;
+    public int[] yardGiven = new int[3];
+    /** Записи первой экспедиции: где уже разложены и какие найдены. */
+    public int story;
+    public long logs;
+
     /** Проверка защиты: радиация во всех мирах без воздуха. */
     public boolean radiation;
 
@@ -199,6 +206,11 @@ public class MarsData extends SavedData {
         if (tag.contains("hub")) Hub.load(data, tag.getCompound("hub"));
         data.radiation = tag.getBoolean("radiation");
         data.expedition = tag.getString("expedition");
+        data.outpost = tag.getInt("outpost");
+        data.yard = tag.getInt("yard");
+        if (tag.getIntArray("yardGiven").length == 3) data.yardGiven = tag.getIntArray("yardGiven");
+        data.story = tag.getInt("story");
+        data.logs = tag.getLong("logs");
         if (tag.contains("freight")) Cargo.load(data, tag.getCompound("freight"), registries);
         return data;
     }
@@ -206,6 +218,11 @@ public class MarsData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putBoolean("built", built);
+        tag.putInt("outpost", outpost);
+        tag.putInt("yard", yard);
+        tag.putIntArray("yardGiven", yardGiven);
+        tag.putInt("story", story);
+        tag.putLong("logs", logs);
         tag.putBoolean("chosen", chosen);
         tag.putLong("crash", crash.asLong());
         tag.putBoolean("touched", touched);

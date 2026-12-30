@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PHP",
+  "WFW",
+  "PCP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:iron_plate"
+  },
+  "H": {
+   "item": "pocketsun:helium_crystal"
+  },
+  "W": {
+   "item": "pocketsun:copper_wire"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "C": {
+   "item": "pocketsun:copper_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:solder_station",
+  "count": 1
+ }
+}

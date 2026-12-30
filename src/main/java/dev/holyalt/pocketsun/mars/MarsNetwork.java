@@ -184,6 +184,47 @@ public final class MarsNetwork {
         }
     }
 
+    /** Планшет экспедиции: какую запись открыть и какие уже найдены. */
+    public record LogState(int log, long found) implements CustomPacketPayload {
+        public static final Type<LogState> TYPE = new Type<>(Mars.id("log_state"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, LogState> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeVarInt(p.log);
+            buf.writeLong(p.found);
+        }, buf -> new LogState(buf.readVarInt(), buf.readLong()));
+
+        @Override
+        public Type<LogState> type() {
+            return TYPE;
+        }
+    }
+
+    /** Стапель или пульт станции. */
+    public record OutpostState(boolean open, net.minecraft.nbt.CompoundTag tag) implements CustomPacketPayload {
+        public static final Type<OutpostState> TYPE = new Type<>(Mars.id("outpost_state"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OutpostState> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeBoolean(p.open);
+            buf.writeNbt(p.tag);
+        }, buf -> new OutpostState(buf.readBoolean(), buf.readNbt()));
+
+        @Override
+        public Type<OutpostState> type() {
+            return TYPE;
+        }
+    }
+
+    public record OutpostAct(net.minecraft.core.BlockPos pos, int kind) implements CustomPacketPayload {
+        public static final Type<OutpostAct> TYPE = new Type<>(Mars.id("outpost_act"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OutpostAct> CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeBlockPos(p.pos);
+            buf.writeVarInt(p.kind);
+        }, buf -> new OutpostAct(buf.readBlockPos(), buf.readVarInt()));
+
+        @Override
+        public Type<OutpostAct> type() {
+            return TYPE;
+        }
+    }
+
     /** Кнопка сети баз. */
     public record HubAct(int kind, int a, int b) implements CustomPacketPayload {
         public static final Type<HubAct> TYPE = new Type<>(Mars.id("hub_act"));
@@ -336,7 +377,7 @@ public final class MarsNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("18");
+        var registrar = event.registrar("20");
         registrar.playToClient(Status.TYPE, Status.CODEC, (payload, context) -> MarsClient.accept(payload));
         registrar.playToClient(RocketState.TYPE, RocketState.CODEC, (payload, context) -> MarsScreens.rocket(payload));
         registrar.playToClient(Scene.TYPE, Scene.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.LandingScene.expect(payload));
@@ -354,6 +395,11 @@ public final class MarsNetwork {
         registrar.playToClient(HubState.TYPE, HubState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.HubScreen.accept(payload));
         registrar.playToClient(Photos.TYPE, Photos.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.VoyagerScreen.accept(payload));
         registrar.playToClient(RulesState.TYPE, RulesState.CODEC, (payload, context) -> Rules.accept(payload.values));
+        registrar.playToClient(LogState.TYPE, LogState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.LogScreen.accept(payload));
+        registrar.playToClient(OutpostState.TYPE, OutpostState.CODEC, (payload, context) -> dev.holyalt.pocketsun.client.mars.OutpostScreen.accept(payload));
+        registrar.playToServer(OutpostAct.TYPE, OutpostAct.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) Outpost.act(player, payload.pos, payload.kind);
+        });
         registrar.playToServer(HubAct.TYPE, HubAct.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) Hub.act(player, payload.kind, payload.a, payload.b);
         });
@@ -383,6 +429,8 @@ public final class MarsNetwork {
     @SubscribeEvent
     public static void capabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, Mars.MACHINE_ENTITY.get(), (machine, side) -> machine.kind == Machine.Kind.FORGE ? null : machine.energy);
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, Mars.MINER_ENTITY.get(), (dock, side) -> dock.energy);
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, Mars.MINER_ENTITY.get(), (dock, side) -> dock.outside);
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, Mars.TITAN_ENTITY.get(), (titan, side) -> titan.energy);
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, Mars.TITAN_ENTITY.get(), (titan, side) -> titan.items);
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, Mars.CARGO_ENTITY.get(), (cargo, side) -> cargo.outside());

@@ -113,7 +113,7 @@ final class Voyage extends Screen {
 
     /** Каким шаром рисовать место: номера из deep.fsh. */
     private static int look(int place) {
-        return place >= Flight.PLUTO ? 42 + place - Flight.PLUTO : place == Flight.ENCELADUS ? 19 : place >= Flight.URANUS ? new int[]{40, 30, 33, 41, 35, 36}[place - Flight.URANUS] : place == 0 ? 0 : place == Flight.JUPITER ? 1 : place == Flight.SATURN ? 2 : place == Flight.CERES ? 10 : place > Flight.SATURN ? place - Flight.SATURN + 14 : place - Flight.IO + 11;
+        return place == Flight.STATION ? 50 : place >= Flight.PLUTO ? 42 + place - Flight.PLUTO : place == Flight.ENCELADUS ? 19 : place >= Flight.URANUS ? new int[]{40, 30, 33, 41, 35, 36}[place - Flight.URANUS] : place == 0 ? 0 : place == Flight.JUPITER ? 1 : place == Flight.SATURN ? 2 : place == Flight.CERES ? 10 : place > Flight.SATURN ? place - Flight.SATURN + 14 : place - Flight.IO + 11;
     }
 
     private static boolean giant(int place) {

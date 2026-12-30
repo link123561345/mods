@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PLP",
+  "CFC",
+  "PSP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:galilean_plate"
+  },
+  "L": {
+   "item": "pocketsun:hull_light"
+  },
+  "C": {
+   "item": "pocketsun:capacitor"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  }
+ },
+ "result": {
+  "id": "pocketsun:miner_dock",
+  "count": 1
+ }
+}

@@ -621,6 +621,7 @@ public final class MarsClient {
             for (int i = 0; i < dev.holyalt.pocketsun.mars.Galilean.NAMES.size(); i++) event.register(Mars.id(dev.holyalt.pocketsun.mars.Galilean.NAMES.get(i)), new FarClient.Sky(i < 5 ? 2 + i : i < 8 ? 3 + i : new int[]{12, 14, 15, 17, 18, 19, 20, 21, 22, 23}[i - 8]));
             event.register(Mars.id("uranus"), new FarClient.Sky(13));
             event.register(Mars.id("neptune"), new FarClient.Sky(16));
+            event.register(Mars.id("station"), new OutpostClient.Sky());
         }
 
         /** Если стоит Ad Astra, марсианские блоки берут текстуры прямо из него. */
@@ -658,6 +659,8 @@ public final class MarsClient {
         public static void screens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
             event.register(Mars.MACHINE_MENU.get(), MachineScreen::new);
             event.register(Mars.CARGO_MENU.get(), CargoScreen::new);
+            event.register(Mars.GRAND_MENU.get(), GrandScreen::new);
+            event.register(Mars.MINER_MENU.get(), MinerScreen::new);
         }
 
         @SubscribeEvent
@@ -688,6 +691,8 @@ public final class MarsClient {
             event.registerEntityRenderer(Mars.CARGO_CAR.get(), MaglevRenderer::new);
             LifeRenderer.register(event);
             event.registerBlockEntityRenderer(Mars.TABLE_ENTITY.get(), context -> new Hologram());
+            event.registerBlockEntityRenderer(Mars.MINER_ENTITY.get(), context -> new MinerScreen.Craft());
+            event.registerBlockEntityRenderer(Mars.YARD_ENTITY.get(), context -> new OutpostClient.Yard());
             event.registerBlockEntityRenderer(Mars.MACHINE_ENTITY.get(), context -> new BaseRenderers.Drill());
             event.registerBlockEntityRenderer(Mars.TITAN_ENTITY.get(), context -> new BaseRenderers.Blueprint());
             event.registerBlockEntityRenderer(Mars.SEISMOGRAPH_ENTITY.get(), context -> new BaseRenderers.Needle());
@@ -700,6 +705,8 @@ public final class MarsClient {
         @SubscribeEvent
         public static void models(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) {
             event.register(BaseRenderers.BIT);
+            event.register(BaseRenderers.MINER);
+            for (var part : OutpostClient.PARTS) event.register(part);
             event.register(BaseRenderers.ROTOR);
             event.register(BaseRenderers.CUPS);
             event.register(BaseRenderers.VANE);

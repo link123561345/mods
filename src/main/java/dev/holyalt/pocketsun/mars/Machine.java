@@ -99,7 +99,13 @@ public class Machine extends BaseEntityBlock {
         /** Криохранилище энергии: в сто раз больше обычного аккумулятора. */
         VAULT(40000000),
         /** Реликтовый бур: достаёт керны карликовых планет. У каждой свой нрав и свои условия. */
-        RELIC(1200000);
+        RELIC(1200000),
+        /** Волочильный станок, литограф и паяльная станция: провода, чипы и блоки управления. */
+        WIRE(20000), LITHO(60000), SOLDER(60000),
+        /** Орбитальная лаборатория: в невесомости кристаллы растут без изъянов. */
+        ZEROG(400000),
+        /** Силовой узел станции: ток с её крыльев. */
+        NODE(4000000);
 
         public final int capacity;
 
@@ -113,7 +119,7 @@ public class Machine extends BaseEntityBlock {
         }
 
         public boolean generator() {
-            return this == SOLAR || this == COMBUSTION || this == WIND || this == THERMO || this == FUSION || this == MAGNET || this == ANNIHILATOR;
+            return this == SOLAR || this == COMBUSTION || this == WIND || this == THERMO || this == FUSION || this == MAGNET || this == ANNIHILATOR || this == NODE;
         }
 
         /** Копит чужой ток, сам ничего не делает. */
@@ -318,6 +324,10 @@ public class Machine extends BaseEntityBlock {
                 level.addParticle(kind == Kind.ANNIHILATOR ? ParticleTypes.END_ROD : kind == Kind.COLLIDER ? ParticleTypes.REVERSE_PORTAL : ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5 + Math.cos(a) * r, pos.getY() + 0.6 + random.nextDouble() * 0.5, pos.getZ() + 0.5 + Math.sin(a) * r, -Math.sin(a) * 0.08, 0.01, Math.cos(a) * 0.08);
                 if (random.nextInt(8) == 0) level.playLocalSound(pos, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.8f, kind == Kind.MAGNET ? 0.6f : 1.8f, false);
             }
+            case WIRE, LITHO, SOLDER, ZEROG, NODE -> {
+                if (random.nextInt(3) == 0) level.addParticle(kind == Kind.LITHO || kind == Kind.ZEROG ? ParticleTypes.END_ROD : ParticleTypes.ELECTRIC_SPARK, x, pos.getY() + 0.55 + random.nextDouble() * 0.2, z, 0, 0.02, 0);
+                if (random.nextInt(14) == 0) level.playLocalSound(pos, kind == Kind.WIRE ? SoundEvents.GRINDSTONE_USE : SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.18f, 1.7f, false);
+            }
             case SINTER, CASCADE -> {
                 level.addParticle(kind == Kind.SINTER ? ParticleTypes.FLAME : ParticleTypes.REVERSE_PORTAL, x, pos.getY() + 0.45 + random.nextDouble() * 0.2, z, 0, 0.02, 0);
                 if (random.nextInt(8) == 0) level.playLocalSound(pos, kind == Kind.SINTER ? SoundEvents.FIRE_AMBIENT : SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.6f, 1.6f, false);
@@ -497,7 +507,7 @@ public class Machine extends BaseEntityBlock {
                 case CONDENSER, PUMP, GEYSER -> slot == 0 && stack.is(Mars.CYLINDER.get());
                 case RINGS -> slot == 0 && stack.is(Mars.HYDROGEN.get());
                 case HPRESS -> slot == 0 && stack.is(Mars.HYDROGEN.get()) || slot == 1 && stack.is(Items.DIAMOND);
-                case CRYOSTAT, PLASMA, SYNTH, SINTER, CASCADE, COLLIDER -> Jovian.uses(kind, slot, stack);
+                case CRYOSTAT, PLASMA, SYNTH, SINTER, CASCADE, COLLIDER, WIRE, LITHO, SOLDER, ZEROG -> Jovian.uses(kind, slot, stack);
                 case FUSION -> slot == 0 && stack.is(Mars.HELIUM3.get()) || slot == 1 && (stack.is(Mars.HYDROGEN.get()) || stack.is(Mars.DEUTERIUM.get()));
                 case LASER, SCOPE -> slot == 0 && stack.is(Mars.CRYOFLUID.get());
                 case ANNIHILATOR -> slot == 0 && stack.is(Mars.ANTIMATTER.get()) || slot == 1 && stack.is(Mars.HYDROGEN.get());
@@ -561,7 +571,9 @@ public class Machine extends BaseEntityBlock {
                 case SCOOP -> entity.scoop(level, pos);
                 case SEPARATOR -> entity.separate();
                 case HPRESS -> entity.squeeze();
-                case CRYOSTAT, PLASMA, SYNTH, SINTER, CASCADE, COLLIDER -> entity.process();
+                case CRYOSTAT, PLASMA, SYNTH, SINTER, CASCADE, COLLIDER, WIRE, LITHO, SOLDER -> entity.process();
+                case ZEROG -> entity.weightless(level);
+                case NODE -> entity.wings(level);
                 case GEYSER -> entity.tap(level, pos);
                 case CATCHER -> entity.gather(level, pos);
                 case MAGNET -> entity.induce(level, pos);
@@ -898,6 +910,21 @@ public class Machine extends BaseEntityBlock {
                 wear--;
                 items.setStackInSlot(2, new ItemStack(Mars.METALLIC_HYDROGEN.get(), items.getStackInSlot(2).getCount() + 1));
             });
+        }
+
+        /** Лаборатория работает только на станции: need 1 - невесомость, 2 - тяжесть всё портит. */
+        private boolean weightless(ServerLevel level) {
+            need = Outpost.here(level) ? 1 : 2;
+            if (need == 1) return process();
+            rate = 0;
+            progress = 0;
+            return false;
+        }
+
+        private boolean wings(ServerLevel level) {
+            rate = Outpost.here(level) ? Outpost.power(MarsData.get(level.getServer())) : 0;
+            energy.set(energy.getEnergyStored() + rate);
+            return rate > 0;
         }
 
         /** Станки с рецептами из общего списка. */

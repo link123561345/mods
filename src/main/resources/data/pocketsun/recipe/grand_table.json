@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "CHC",
+  "FTF",
+  "PPP"
+ ],
+ "key": {
+  "C": {
+   "item": "pocketsun:copper_plate"
+  },
+  "H": {
+   "item": "pocketsun:control_unit_1"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "T": {
+   "item": "minecraft:crafting_table"
+  },
+  "P": {
+   "item": "pocketsun:titanium_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:grand_table",
+  "count": 1
+ }
+}

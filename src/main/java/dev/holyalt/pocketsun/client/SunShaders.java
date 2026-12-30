@@ -15,7 +15,7 @@ public final class SunShaders {
     static ShaderInstance cinemaLight, cinemaApply, cinemaBright, cinemaBlur, cinemaFinal;
     static ShaderInstance corona, flare, pulse, fireball, finale, space, hudSun, bar, plasma;
     public static ShaderInstance marsSky, marsDust, moonSky, voyage, beyond, entry;
-    public static ShaderInstance venusSky, mercurySky, farSky, starMap, glass, telescope, deep, rock, voyager, iceSky, dwarfSky, kuiper;
+    public static ShaderInstance venusSky, mercurySky, farSky, starMap, glass, telescope, deep, rock, voyager, iceSky, dwarfSky, kuiper, orbit, stationSky;
 
     @SubscribeEvent
     public static void register(RegisterShadersEvent event) throws IOException {
@@ -49,6 +49,8 @@ public final class SunShaders {
         load(event, "ice_sky", s -> iceSky = s);
         load(event, "dwarf_sky", s -> dwarfSky = s);
         load(event, "kuiper", s -> kuiper = s);
+        load(event, "orbit", s -> orbit = s);
+        load(event, "station_sky", s -> stationSky = s);
         event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath("pocketsun", "rock"), DefaultVertexFormat.POSITION_COLOR_NORMAL), s -> rock = s);
         load(event, "mars_sky", s -> marsSky = s);
     }

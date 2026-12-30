@@ -1,0 +1,33 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GDG",
+  "WFW",
+  "PRP"
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:hull_glass"
+  },
+  "D": {
+   "item": "minecraft:diamond"
+  },
+  "W": {
+   "item": "pocketsun:copper_wire"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "P": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "R": {
+   "item": "minecraft:redstone_block"
+  }
+ },
+ "result": {
+  "id": "pocketsun:lithograph",
+  "count": 1
+ }
+}

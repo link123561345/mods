@@ -53,8 +53,8 @@ public class SystemCore extends BaseEntityBlock {
         if (!(player instanceof ServerPlayer server)) return InteractionResult.SUCCESS;
         MarsData data = MarsData.get(server.server);
         int known = 1;
-        for (int i = 1; i < data.pads.length; i++) if (data.pads[i] != null) known++;
-        int all = Space.PLACES.size();
+        for (int i = 1; i < Flight.STATION; i++) if (data.pads[i] != null) known++;
+        int all = Flight.STATION;
         player.displayClientMessage(Component.translatable("pocketsun.core.worlds", known, all), true);
         level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1, 0.6f + 0.8f * known / all);
         ((ServerLevel) level).sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.6, pos.getZ() + 0.5, 30 + known * 2, 0.9, 0.5, 0.9, 0.02);

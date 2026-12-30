@@ -1,0 +1,628 @@
+{
+ "variants": {
+  "facing=north,log=1": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=2": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=3": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=4": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=5": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=6": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=7": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=8": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=9": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=10": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=11": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=12": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=13": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=14": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=15": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=16": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=17": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=18": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=19": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=20": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=21": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=22": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=23": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=24": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=25": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=26": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=27": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=28": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=29": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=30": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=31": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=32": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=33": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=34": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=35": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=36": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=37": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=38": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=north,log=39": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 0
+  },
+  "facing=east,log=1": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=2": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=3": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=4": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=5": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=6": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=7": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=8": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=9": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=10": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=11": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=12": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=13": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=14": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=15": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=16": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=17": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=18": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=19": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=20": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=21": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=22": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=23": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=24": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=25": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=26": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=27": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=28": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=29": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=30": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=31": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=32": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=33": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=34": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=35": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=36": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=37": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=38": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=east,log=39": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 90
+  },
+  "facing=south,log=1": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=2": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=3": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=4": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=5": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=6": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=7": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=8": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=9": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=10": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=11": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=12": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=13": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=14": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=15": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=16": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=17": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=18": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=19": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=20": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=21": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=22": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=23": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=24": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=25": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=26": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=27": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=28": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=29": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=30": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=31": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=32": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=33": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=34": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=35": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=36": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=37": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=38": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=south,log=39": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 180
+  },
+  "facing=west,log=1": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=2": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=3": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=4": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=5": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=6": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=7": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=8": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=9": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=10": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=11": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=12": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=13": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=14": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=15": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=16": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=17": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=18": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=19": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=20": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=21": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=22": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=23": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=24": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=25": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=26": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=27": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=28": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=29": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=30": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=31": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=32": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=33": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=34": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=35": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=36": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=37": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=38": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  },
+  "facing=west,log=39": {
+   "model": "pocketsun:block/expedition_log",
+   "y": 270
+  }
+ }
+}

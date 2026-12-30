@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " T ",
+  "HGH",
+  " T "
+ ],
+ "key": {
+  "T": {
+   "item": "pocketsun:tantalum_ingot"
+  },
+  "H": {
+   "item": "pocketsun:hafnium_ingot"
+  },
+  "G": {
+   "item": "pocketsun:cryo_gel"
+  }
+ },
+ "result": {
+  "id": "pocketsun:medkit",
+  "count": 3
+ }
+}

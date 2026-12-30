@@ -1,0 +1,41 @@
+{
+ "type": "pocketsun:grand",
+ "pattern": [
+  "TTTTTTTTT",
+  "TWWWHWWWT",
+  "TWMMKMMWT",
+  "TWMCCCMWT",
+  "THKCXCKHT",
+  "TWMCCCMWT",
+  "TWMMKMMWT",
+  "TWWWHWWWT",
+  "TTTTTTTTT"
+ ],
+ "key": {
+  "T": {
+   "item": "pocketsun:tungsten_plate"
+  },
+  "W": {
+   "item": "pocketsun:optic_fiber"
+  },
+  "M": {
+   "item": "pocketsun:abyssal_plate"
+  },
+  "H": {
+   "item": "pocketsun:storm_diamond"
+  },
+  "K": {
+   "item": "pocketsun:magnet_coil"
+  },
+  "C": {
+   "item": "pocketsun:scandium_ingot"
+  },
+  "X": {
+   "item": "pocketsun:mining_drill"
+  }
+ },
+ "result": {
+  "id": "pocketsun:relic_drill",
+  "count": 1
+ }
+}

@@ -1,7 +1,7 @@
 {
  "display": {
   "icon": {
-   "id": "pocketsun:weather_station"
+   "id": "pocketsun:station_console"
   },
   "title": {
    "translate": "advancement.pocketsun.station"
@@ -9,19 +9,12 @@
   "description": {
    "translate": "advancement.pocketsun.station.desc"
   },
-  "frame": "task"
+  "frame": "challenge"
  },
  "criteria": {
   "done": {
-   "trigger": "minecraft:inventory_changed",
-   "conditions": {
-    "items": [
-     {
-      "items": "pocketsun:weather_station"
-     }
-    ]
-   }
+   "trigger": "minecraft:impossible"
   }
  },
- "parent": "pocketsun:mars/venus"
+ "parent": "pocketsun:mars/station_launch"
 }

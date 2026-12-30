@@ -29,7 +29,7 @@ public final class Jovian {
     }
 
     /** Рецепты с третьей частью стоят раньше: они точнее. */
-    public static final List<Process> PROCESSES = List.of(
+    private static final List<Process> GAS = List.of(
             new Process(Machine.Kind.CRYOSTAT, Mars.AMMONIA, 1, Mars.CRYO_SPROUT, 2, null, 0, Mars.CRYOFLUID, 2, 200, 80),
             new Process(Machine.Kind.CRYOSTAT, Mars.AMMONIA, 1, Mars.BRIGHT_SALT, 2, null, 0, Mars.CRYOFLUID, 1, 200, 80),
             new Process(Machine.Kind.PLASMA, Mars.OSMIUM, 1, Mars.RHODIUM, 1, Mars.HYDROGEN, 1, Mars.GALILEAN, 2, 240, 160),
@@ -61,6 +61,59 @@ public final class Jovian {
             new Process(Machine.Kind.COLLIDER, Mars.SAMPLES.get(3), 4, Mars.SELENIUM, 4, Mars.STORM_DIAMOND, 2, Mars.RELICS.get(3), 1, 800, 3000),
             new Process(Machine.Kind.COLLIDER, Mars.SAMPLES.get(4), 4, Mars.HOLMIUM, 4, Mars.NEPTUNIUM, 1, Mars.RELICS.get(4), 1, 800, 3000),
             new Process(Machine.Kind.SYNTH, Mars.METALLIC_HYDROGEN, 1, Mars.HELIUM3, 1, null, 0, Mars.PLASMA_ROD, 1, 400, 200));
+
+    private static Process make(Machine.Kind kind, Supplier<? extends ItemLike> a, int na, Supplier<? extends ItemLike> b, int nb, Supplier<? extends ItemLike> c, int nc, Supplier<? extends ItemLike> out, int count, int time, int cost) {
+        return new Process(kind, a, na, b, nb, c, nc, out, count, time, cost);
+    }
+
+    /** Электроника. Каждый следующий чип растёт на предыдущем и просит металлы своей планеты. */
+    private static final List<Process> WIRES = List.of(
+            make(Machine.Kind.WIRE, Mars.GERMANIUM, 1, () -> Items.GLASS, 1, null, 0, Mars.FIBER, 6, 120, 60),
+            make(Machine.Kind.WIRE, Mars.SILICON, 1, null, 0, null, 0, Mars.WAFER, 2, 80, 30),
+            make(Machine.Kind.WIRE, () -> Items.COPPER_INGOT, 1, null, 0, null, 0, Mars.COPPER_WIRE, 4, 60, 20),
+            make(Machine.Kind.WIRE, Mars.NICKEL, 1, null, 0, null, 0, Mars.NICKEL_WIRE, 4, 60, 20),
+            make(Machine.Kind.WIRE, Mars.TUNGSTEN, 1, null, 0, null, 0, Mars.TUNGSTEN_WIRE, 4, 80, 40),
+            make(Machine.Kind.WIRE, Mars.NIOBIUM, 1, null, 0, null, 0, Mars.NIOBIUM_WIRE, 4, 80, 60));
+    private static final List<Process> LITHO = List.of(
+            make(Machine.Kind.LITHO, Mars.WAFER, 1, Mars.COPPER_WIRE, 2, () -> Items.REDSTONE, 1, Mars.CHIPS.get(0), 1, 120, 40),
+            make(Machine.Kind.LITHO, Mars.CHIPS.get(0), 1, Mars.NICKEL_WIRE, 2, Mars.DEIMOS_CRYSTAL, 1, Mars.CHIPS.get(1), 1, 140, 60),
+            make(Machine.Kind.LITHO, Mars.CHIPS.get(1), 1, Mars.TUNGSTEN_WIRE, 2, Mars.BISMUTH, 1, Mars.CHIPS.get(2), 1, 160, 80),
+            make(Machine.Kind.LITHO, Mars.CHIPS.get(2), 1, Mars.CHROMIUM, 1, Mars.MAGNESIUM, 1, Mars.CHIPS.get(3), 1, 180, 100),
+            make(Machine.Kind.LITHO, Mars.CHIPS.get(3), 1, Mars.RHODIUM, 1, Mars.OSMIUM, 1, Mars.CHIPS.get(4), 1, 200, 140),
+            make(Machine.Kind.LITHO, Mars.CHIPS.get(4), 1, Mars.RUTHENIUM, 1, Mars.TANTALUM, 1, Mars.CHIPS.get(5), 1, 220, 180),
+            make(Machine.Kind.LITHO, Mars.CHIPS.get(5), 1, Mars.FIBER, 2, Mars.YTTRIUM, 1, Mars.CHIPS.get(6), 1, 240, 240),
+            make(Machine.Kind.LITHO, Mars.CHIPS.get(6), 1, Mars.SCANDIUM, 1, Mars.VANADIUM, 1, Mars.CHIPS.get(7), 1, 260, 320),
+            make(Machine.Kind.LITHO, Mars.CHIPS.get(7), 1, Mars.CESIUM, 1, Mars.SELENIUM, 1, Mars.CHIPS.get(8), 1, 300, 400));
+    private static final List<Process> SOLDER = List.of(
+            make(Machine.Kind.SOLDER, Mars.CHIPS.get(0), 2, Mars.COPPER_WIRE, 4, Mars.BOARD, 1, Mars.CONTROLS.get(0), 1, 160, 40),
+            make(Machine.Kind.SOLDER, Mars.CHIPS.get(1), 2, Mars.COPPER_WIRE, 4, Mars.BOARD, 1, Mars.CONTROLS.get(1), 1, 160, 60),
+            make(Machine.Kind.SOLDER, Mars.CHIPS.get(2), 2, Mars.NICKEL_WIRE, 4, Mars.BOARD, 1, Mars.CONTROLS.get(2), 1, 180, 80),
+            make(Machine.Kind.SOLDER, Mars.CHIPS.get(3), 2, Mars.TUNGSTEN_WIRE, 4, Mars.BOARD, 1, Mars.CONTROLS.get(3), 1, 180, 100),
+            make(Machine.Kind.SOLDER, Mars.CHIPS.get(4), 2, Mars.TUNGSTEN_WIRE, 4, Mars.BOARD, 1, Mars.CONTROLS.get(4), 1, 200, 140),
+            make(Machine.Kind.SOLDER, Mars.CHIPS.get(5), 2, Mars.CAPACITOR, 4, Mars.BOARD, 1, Mars.CONTROLS.get(5), 1, 220, 180),
+            make(Machine.Kind.SOLDER, Mars.CHIPS.get(6), 2, Mars.NIOBIUM_WIRE, 4, Mars.BOARD, 1, Mars.CONTROLS.get(6), 1, 240, 240),
+            make(Machine.Kind.SOLDER, Mars.CHIPS.get(7), 2, Mars.NIOBIUM_WIRE, 4, Mars.BOARD, 1, Mars.CONTROLS.get(7), 1, 260, 320),
+            make(Machine.Kind.SOLDER, Mars.CHIPS.get(8), 2, Mars.FIBER, 4, Mars.BOARD, 1, Mars.CONTROLS.get(8), 1, 300, 400),
+            make(Machine.Kind.SOLDER, Mars.NEODYMIUM, 2, Mars.PALLADIUM, 1, Mars.MAGNET_COIL, 1, Mars.DEFLECTOR, 2, 240, 140),
+            make(Machine.Kind.SOLDER, Mars.TANTALUM, 2, Mars.HAFNIUM, 1, Mars.CAPACITOR, 2, Mars.CAPACITOR_BANK, 2, 240, 180),
+            make(Machine.Kind.SOLDER, Mars.NIOBIUM_WIRE, 4, Mars.YTTRIUM, 1, Mars.CRYOFLUID, 1, Mars.SUPER_CIRCUIT, 2, 260, 240),
+            make(Machine.Kind.SOLDER, Mars.SUPER_CIRCUIT, 1, Mars.VANADIUM, 2, Mars.SCANDIUM, 2, Mars.INJECTOR, 1, 300, 320),
+            make(Machine.Kind.SOLDER, Mars.INJECTOR, 1, Mars.HOLMIUM, 2, Mars.LUTETIUM, 2, Mars.PHASE, 1, 400, 480));
+
+    public static final List<Process> PROCESSES = all();
+
+    /** В невесомости те же чипы выходят по два, а кристаллы без изъянов. */
+    private static List<Process> all() {
+        List<Process> made = new java.util.ArrayList<>(GAS);
+        made.addAll(WIRES);
+        made.addAll(LITHO);
+        made.addAll(SOLDER);
+        for (Process p : LITHO) made.add(new Process(Machine.Kind.ZEROG, p.a, p.na, p.b, p.nb, p.c, p.nc, p.out, p.count * 2, p.time * 3 / 2, p.cost * 2));
+        made.add(new Process(Machine.Kind.ZEROG, Mars.SILICON, 1, null, 0, null, 0, Mars.WAFER, 6, 160, 120));
+        made.add(new Process(Machine.Kind.ZEROG, Mars.GRAPHITE, 4, Mars.CRYOFLUID, 1, null, 0, () -> Items.DIAMOND, 3, 300, 240));
+        made.add(new Process(Machine.Kind.ZEROG, Mars.LIQUID_HELIUM, 1, Mars.YTTRIUM, 1, Mars.COPPER_WIRE, 4, Mars.SUPERCONDUCTOR, 4, 300, 240));
+        return List.copyOf(made);
+    }
 
     static Process find(Machine.Kind kind, ItemStack a, ItemStack b, ItemStack c) {
         for (Process process : PROCESSES) if (process.kind == kind && process.fits(a, b, c)) return process;

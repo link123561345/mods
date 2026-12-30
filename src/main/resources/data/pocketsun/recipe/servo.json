@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "IRI",
+  "WTW"
+ ],
+ "key": {
+  "I": {
+   "item": "pocketsun:iron_plate"
+  },
+  "R": {
+   "item": "minecraft:redstone"
+  },
+  "W": {
+   "item": "pocketsun:copper_wire"
+  },
+  "T": {
+   "item": "pocketsun:titanium_rod"
+  }
+ },
+ "result": {
+  "id": "pocketsun:servo",
+  "count": 2
+ }
+}

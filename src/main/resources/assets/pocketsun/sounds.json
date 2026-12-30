@@ -386,5 +386,14 @@
     "volume": 0.85
    }
   ]
+ },
+ "music_station": {
+  "sounds": [
+   {
+    "name": "pocketsun:station_new",
+    "stream": true,
+    "volume": 0.85
+   }
+  ]
  }
 }

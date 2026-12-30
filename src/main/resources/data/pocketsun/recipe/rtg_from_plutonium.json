@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PUP",
+  "UCU",
+  "PUP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:tungsten_plate"
+  },
+  "U": {
+   "item": "pocketsun:plutonium_ingot"
+  },
+  "C": {
+   "item": "pocketsun:capacitor_bank"
+  }
+ },
+ "result": {
+  "id": "pocketsun:voyager_rtg",
+  "count": 2
+ }
+}

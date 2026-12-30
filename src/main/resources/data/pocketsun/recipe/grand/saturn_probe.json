@@ -1,0 +1,45 @@
+{
+ "type": "pocketsun:grand",
+ "pattern": [
+  "    G    ",
+  "   GTG   ",
+  "S  PCP  S",
+  "SSSPHPSSS",
+  "S  PMP  S",
+  "   GWG   ",
+  "    K    "
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:platinum_ingot"
+  },
+  "T": {
+   "item": "pocketsun:signal_scanner"
+  },
+  "S": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "C": {
+   "item": "pocketsun:metallic_hydrogen"
+  },
+  "P": {
+   "item": "pocketsun:palladium_ingot"
+  },
+  "M": {
+   "item": "pocketsun:magnet_coil"
+  },
+  "H": {
+   "item": "pocketsun:control_unit_5"
+  },
+  "W": {
+   "item": "pocketsun:bismuth_solar_panel"
+  },
+  "K": {
+   "item": "pocketsun:crystal_engine"
+  }
+ },
+ "result": {
+  "id": "pocketsun:saturn_probe",
+  "count": 1
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "type": "pocketsun:grand",
+ "pattern": [
+  "TTTTTTTTT",
+  "TGEGTGEGT",
+  "TEEETEEET",
+  "TGEGWGEGT",
+  "TTT H TTT"
+ ],
+ "key": {
+  "T": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "G": {
+   "item": "pocketsun:hull_glass"
+  },
+  "E": {
+   "item": "pocketsun:germanium_ingot"
+  },
+  "W": {
+   "item": "pocketsun:optic_fiber"
+  },
+  "H": {
+   "item": "pocketsun:control_unit_6"
+  }
+ },
+ "result": {
+  "id": "pocketsun:night_visor",
+  "count": 1
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "type": "pocketsun:grand",
+ "pattern": [
+  " NNNNN ",
+  "NN   NN",
+  "N     N",
+  "WD   DW",
+  " WCHCW ",
+  "  WWW  "
+ ],
+ "key": {
+  "N": {
+   "item": "pocketsun:nickel_ingot"
+  },
+  "D": {
+   "item": "pocketsun:neodymium_ingot"
+  },
+  "W": {
+   "item": "pocketsun:copper_wire"
+  },
+  "C": {
+   "item": "pocketsun:magnet_coil"
+  },
+  "H": {
+   "item": "pocketsun:control_unit_5"
+  }
+ },
+ "result": {
+  "id": "pocketsun:magnet_bracelet",
+  "count": 1
+ }
+}

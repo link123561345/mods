@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "CNC",
+  "CNC",
+  "CNC"
+ ],
+ "key": {
+  "C": {
+   "item": "pocketsun:copper_wire"
+  },
+  "N": {
+   "item": "pocketsun:nickel_wire"
+  }
+ },
+ "result": {
+  "id": "pocketsun:wire_harness",
+  "count": 2
+ }
+}

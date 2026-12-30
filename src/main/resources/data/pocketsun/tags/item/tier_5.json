@@ -47,6 +47,17 @@
   "pocketsun:jovian_suit_leggings",
   "pocketsun:jovian_suit_boots",
   "pocketsun:amplifier_5",
-  "pocketsun:rover_nautilus"
+  "pocketsun:rover_nautilus",
+  "pocketsun:deflector",
+  "pocketsun:miner_craft",
+  "pocketsun:miner_dock",
+  "pocketsun:station_yard",
+  "pocketsun:station_console",
+  "pocketsun:station_solar",
+  "pocketsun:orbital_lab",
+  "pocketsun:power_node",
+  "pocketsun:magnet_bracelet",
+  "pocketsun:chip_5",
+  "pocketsun:control_unit_5"
  ]
 }

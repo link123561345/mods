@@ -254,7 +254,8 @@ public final class Journal {
 
         @Override
         public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-            if (player instanceof ServerPlayer server) open(server);
+            // крадучись - записи первой экспедиции
+            if (player instanceof ServerPlayer server) if (player.isSecondaryUseActive()) Story.open(server); else open(server);
             return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
         }
 

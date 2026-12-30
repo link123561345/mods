@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:grand_table"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.grand_table"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.grand_table.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/electronics"
+}

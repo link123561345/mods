@@ -58,6 +58,11 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             case ANNIHILATOR -> 0xFFFF9CF0;
             case VAULT -> 0xFF5CA8FF;
             case RELIC -> 0xFFFFC8A0;
+            case WIRE -> 0xFFFFA868;
+            case LITHO -> 0xFFB478FF;
+            case SOLDER -> 0xFF70E890;
+            case ZEROG -> 0xFF9CD8FF;
+            case NODE -> 0xFFFFE070;
             default -> 0xFF58D0F4;
         };
     }
@@ -114,7 +119,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 MarsUi.flow(g, x + 53, cy, x + 61, cy, tone, on, t);
                 for (int i = -1; i < 2; i++) MarsUi.flow(g, x + 97, cy + i * 6, x + 103, cy + i * 18, tone, on, t);
             }
-            case PLASMA, SYNTH, SINTER, CASCADE, COLLIDER -> {
+            case PLASMA, SYNTH, SINTER, CASCADE, COLLIDER, WIRE, LITHO, SOLDER, ZEROG -> {
                 cx = x + 76;
                 cy = y + 43;
                 for (int i = -1; i < 2; i++) MarsUi.flow(g, x + 43, y + 44 + i * 18, x + 54, cy + i * 7, tone, on, t);
@@ -150,6 +155,10 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 value = charge;
                 centre = Math.round(charge * 100) + "%";
             }
+            case NODE -> {
+                value = MenuMotion.smooth("node", Math.min(1, rate / 2400f), 0.9f);
+                centre = "+" + rate;
+            }
             case MAGNET -> {
                 value = MenuMotion.smooth("field", progress / 100f, 0.9f);
                 centre = "+" + rate;
@@ -180,7 +189,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             case ACID, LAMP, PACKER, COMPRESSOR, DRILL -> MarsUi.motes(g, cx, cy, r * 0.8f, 0, 1, tone, 6, t);
             case SCOOP, PUMP, RINGS, GEYSER -> MarsUi.motes(g, cx, cy, r, 0, -1, tone, 9, t);
             case CONDENSER, CATCHER -> MarsUi.motes(g, cx, cy, r, 0, 1, tone, 9, t);
-            case PLASMA, SYNTH, FUSION, SINTER, CASCADE, COLLIDER, ANNIHILATOR, MAGNET, RELIC -> MarsUi.motes(g, cx, cy, r * 1.2f, 0, -1, tone, 12, t * 1.6f);
+            case PLASMA, SYNTH, FUSION, SINTER, CASCADE, COLLIDER, ANNIHILATOR, MAGNET, RELIC, WIRE, LITHO, SOLDER, ZEROG, NODE -> MarsUi.motes(g, cx, cy, r * 1.2f, 0, -1, tone, 12, t * 1.6f);
             case LASER -> MarsUi.motes(g, cx, cy, r, 0, 1, tone, 14, t * 2.4f);
             case WIND -> MarsUi.motes(g, cx, cy, 44, 1, 0, tone, 11, t * (1 + rate / 30f));
             case COOLER -> MarsUi.motes(g, cx, cy, r * 1.6f, 0, 1, 0xFFE4FBFF, 10, t * 0.6f);
@@ -237,6 +246,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         if (kind == Machine.Kind.SCOPE) return Component.translatable("pocketsun.scope." + (menu.data.get(4) >= 4 ? 0 : Math.max(1, menu.data.get(5)))).getString();
         if (kind == Machine.Kind.GEYSER) return Component.translatable("pocketsun.geyser." + Math.max(1, menu.data.get(5)), rate).getString();
         if (kind == Machine.Kind.RELIC) return Component.translatable("pocketsun.relic." + Math.max(1, menu.data.get(5)), rate).getString();
+        if (kind == Machine.Kind.ZEROG && menu.data.get(5) != 1) return Component.translatable("pocketsun.zerog.2").getString();
         if (kind == Machine.Kind.CATCHER && menu.data.get(5) > 1) return Component.translatable("pocketsun.catcher." + menu.data.get(5)).getString();
         if (kind == Machine.Kind.MAGNET && menu.data.get(5) > 1) return Component.translatable("pocketsun.magnet.none").getString();
         if (kind.stores()) return (rate > 0 ? "+" : "") + rate + " FE/t";

@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "ITI",
+  "CFC",
+  "ISI"
+ ],
+ "key": {
+  "I": {
+   "item": "pocketsun:iron_plate"
+  },
+  "T": {
+   "item": "pocketsun:titanium_rod"
+  },
+  "C": {
+   "item": "pocketsun:copper_plate"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "S": {
+   "item": "minecraft:redstone"
+  }
+ },
+ "result": {
+  "id": "pocketsun:wire_mill",
+  "count": 1
+ }
+}

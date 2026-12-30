@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GSG",
+  "PPP"
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:hull_glass"
+  },
+  "S": {
+   "item": "pocketsun:silicon_wafer"
+  },
+  "P": {
+   "item": "pocketsun:iron_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:station_solar",
+  "count": 8
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:expedition_log"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.whole_story"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.whole_story.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "pocketsun:mars/first_log"
+}

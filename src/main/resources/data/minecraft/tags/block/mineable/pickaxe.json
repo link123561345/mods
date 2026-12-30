@@ -390,6 +390,17 @@
   "pocketsun:dawn_panel",
   "pocketsun:dawn_block",
   "pocketsun:relic_drill",
-  "pocketsun:storm_crystal"
+  "pocketsun:storm_crystal",
+  "pocketsun:wire_mill",
+  "pocketsun:lithograph",
+  "pocketsun:solder_station",
+  "pocketsun:orbital_lab",
+  "pocketsun:power_node",
+  "pocketsun:grand_table",
+  "pocketsun:miner_dock",
+  "pocketsun:station_yard",
+  "pocketsun:station_console",
+  "pocketsun:station_solar",
+  "pocketsun:expedition_log"
  ]
 }

@@ -11,6 +11,20 @@
   "pocketsun:rocket_engine",
   "pocketsun:fuel_tank",
   "pocketsun:navigation_core",
-  "pocketsun:amplifier_1"
+  "pocketsun:amplifier_1",
+  "pocketsun:silicon_wafer",
+  "pocketsun:copper_wire",
+  "pocketsun:nickel_wire",
+  "pocketsun:circuit_board",
+  "pocketsun:wire_harness",
+  "pocketsun:capacitor",
+  "pocketsun:servo",
+  "pocketsun:fuel_pump",
+  "pocketsun:wire_mill",
+  "pocketsun:lithograph",
+  "pocketsun:solder_station",
+  "pocketsun:grand_table",
+  "pocketsun:chip_1",
+  "pocketsun:control_unit_1"
  ]
 }

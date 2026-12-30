@@ -30,6 +30,10 @@
   "pocketsun:super_cable",
   "pocketsun:caelium_block",
   "pocketsun:skysteel_plating",
-  "pocketsun:skysteel_panel"
+  "pocketsun:skysteel_panel",
+  "pocketsun:niobium_wire",
+  "pocketsun:super_circuit",
+  "pocketsun:chip_7",
+  "pocketsun:control_unit_7"
  ]
 }

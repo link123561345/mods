@@ -1,0 +1,53 @@
+{
+ "type": "pocketsun:grand",
+ "pattern": [
+  "    G    ",
+  "   TGT   ",
+  "W  TCT  W",
+  "WTTTHTTTW",
+  "TPKTSTKPT",
+  "WTTTHTTTW",
+  "W  TMT  W",
+  "   EDE   ",
+  "    D    "
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:hull_glass"
+  },
+  "T": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "W": {
+   "item": "pocketsun:galilean_plate"
+  },
+  "C": {
+   "item": "pocketsun:control_unit_5"
+  },
+  "H": {
+   "item": "pocketsun:servo"
+  },
+  "P": {
+   "item": "pocketsun:palladium_ingot"
+  },
+  "K": {
+   "item": "pocketsun:crystal_engine"
+  },
+  "S": {
+   "item": "minecraft:chest"
+  },
+  "M": {
+   "item": "pocketsun:gyroscope"
+  },
+  "E": {
+   "item": "pocketsun:capacitor"
+  },
+  "D": {
+   "item": "pocketsun:drill_head"
+  }
+ },
+ "result": {
+  "id": "pocketsun:miner_craft",
+  "count": 1
+ }
+}

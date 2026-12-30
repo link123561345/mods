@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "DSD",
+  "CLC",
+  "DSD"
+ ],
+ "key": {
+  "D": {
+   "item": "pocketsun:diamond_glass"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  },
+  "C": {
+   "item": "pocketsun:control_unit_5"
+  },
+  "L": {
+   "item": "pocketsun:lithograph"
+  }
+ },
+ "result": {
+  "id": "pocketsun:orbital_lab",
+  "count": 1
+ }
+}

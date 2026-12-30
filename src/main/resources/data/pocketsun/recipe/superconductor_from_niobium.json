@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "WWW",
+  "WHW",
+  "WWW"
+ ],
+ "key": {
+  "W": {
+   "item": "pocketsun:niobium_wire"
+  },
+  "H": {
+   "item": "pocketsun:liquid_helium_cell"
+  }
+ },
+ "result": {
+  "id": "pocketsun:superconductor",
+  "count": 12
+ }
+}

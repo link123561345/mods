@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "WWW",
+  "PSP"
+ ],
+ "key": {
+  "W": {
+   "item": "pocketsun:copper_wire"
+  },
+  "P": {
+   "item": "pocketsun:copper_plate"
+  },
+  "S": {
+   "item": "pocketsun:silicon"
+  }
+ },
+ "result": {
+  "id": "pocketsun:circuit_board",
+  "count": 2
+ }
+}

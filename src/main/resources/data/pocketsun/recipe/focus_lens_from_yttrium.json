@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " G ",
+  "GYG",
+  " G "
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  },
+  "Y": {
+   "item": "pocketsun:yttrium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:focus_lens",
+  "count": 3
+ }
+}

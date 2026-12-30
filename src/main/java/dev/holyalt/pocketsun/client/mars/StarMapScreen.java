@@ -36,11 +36,14 @@ public class StarMapScreen extends Screen {
     private static final Body[] URANUS = {new Body("uranus", 7, 0, 0.30f, 0, 6, Flight.URANUS), new Body("miranda", 30, 0.56f, 0.050f, 1.2f, 6, Flight.MIRANDA), new Body("titania", 33, 0.92f, 0.072f, 0.45f, 6, Flight.TITANIA)};
     private static final Body[] NEPTUNE = {new Body("neptune", 8, 0, 0.30f, 0, 7, Flight.NEPTUNE), new Body("proteus", 36, 0.56f, 0.046f, 1.1f, 7, Flight.PROTEUS), new Body("triton", 35, 0.92f, 0.082f, -0.5f, 7, Flight.TRITON)};
     private static final Body[] PLUTO = {new Body("pluto", 42, 0, 0.30f, 0, 8, Flight.PLUTO), new Body("charon", 43, 0.62f, 0.150f, 0.6f, 8, Flight.CHARON)}, HAUMEA = {new Body("haumea", 44, 0, 0.32f, 0, 8, Flight.HAUMEA)}, MAKEMAKE = {new Body("makemake", 45, 0, 0.32f, 0, 8, Flight.MAKEMAKE)}, ERIS = {new Body("eris", 46, 0, 0.32f, 0, 8, Flight.ERIS)};
+    /** Разрушенная Земля вблизи и станция над ней. */
+    private static final Body[] EARTH = {new Body("earth", 3, 0, 0.40f, 0, 0, -1), new Body("station", 50, 0.62f, 0.100f, 0.7f, 4, Flight.STATION)};
     /** Обзорные карты по номеру системы. */
     private static final String[] HOSTS = {"mars", "belt", "jupiter", "saturn", "uranus", "neptune", "kuiper"};
     private static final Body[] SYSTEM = {new Body("sun", 0, 0, 0.068f, 0, 0, -1), new Body("mercury", 1, 0.150f, 0.018f, 2.0f, 3, Flight.MERCURY), new Body("venus", 2, 0.224f, 0.030f, 1.4f, 2, Flight.VENUS), new Body("earth", 3, 0.300f, 0.030f, 1.1f, 0, -1),
             new Body("mars", 4, 0.374f, 0.027f, 0.85f, 1, 0), new Body("belt", 9, RING, 0.014f, 0.62f, 4, Flight.BELT), new Body("ceres", 11, RING, 0.018f, 0.62f, 4, Flight.CERES), new Body("jupiter", 5, 0.530f, 0.062f, 0.45f, 4, Flight.JUPITER), new Body("saturn", 6, 0.648f, 0.046f, 0.32f, 5, Flight.SATURN), new Body("uranus", 7, 0.744f, 0.034f, 0.22f, 6, Flight.URANUS), new Body("neptune", 8, 0.836f, 0.034f, 0.17f, 7, Flight.NEPTUNE),
-            new Body("pluto", 42, OUTER, 0.026f, 0.10f, 8, Flight.PLUTO), new Body("haumea", 44, OUTER, 0.024f, 0.10f, 8, Flight.HAUMEA), new Body("makemake", 45, OUTER, 0.022f, 0.10f, 8, Flight.MAKEMAKE), new Body("eris", 46, OUTER + 0.055f, 0.024f, 0.07f, 8, Flight.ERIS)};
+            new Body("pluto", 42, OUTER, 0.026f, 0.10f, 8, Flight.PLUTO), new Body("haumea", 44, OUTER, 0.024f, 0.10f, 8, Flight.HAUMEA), new Body("makemake", 45, OUTER, 0.022f, 0.10f, 8, Flight.MAKEMAKE), new Body("eris", 46, OUTER + 0.055f, 0.024f, 0.07f, 8, Flight.ERIS), new Body("station", 50, 0.300f, 0.013f, 1.1f, 4, Flight.STATION)};
+    private static final Body[] EMPTY = Arrays.copyOf(SYSTEM, SYSTEM.length - 1);
     private static final int SIDE = 130, CARD = 64;
     private static final int[] TONES = {0xFF58C8FF, 0xFFFFC45C, 0xFFFF7A48};
     private static final String[] SUPPLY = {"air", "food", "fuel"};
@@ -76,7 +79,8 @@ public class StarMapScreen extends Screen {
     }
 
     private Body[] bodies() {
-        return wide ? SYSTEM : here() == Flight.VENUS ? VENUS : here() == Flight.MERCURY ? MERCURY : here() == Flight.HAUMEA ? HAUMEA : here() == Flight.MAKEMAKE ? MAKEMAKE : here() == Flight.ERIS ? ERIS : new Body[][]{MARS, BELT, JUPITER, SATURN, URANUS, NEPTUNE, PLUTO}[Flight.system(here())];
+        // станции нет на карте, пока её не запустили
+        return wide ? state.values().length > 8 && state.values()[8] != 0 ? SYSTEM : EMPTY : here() == Flight.STATION ? EARTH : here() == Flight.VENUS ? VENUS : here() == Flight.MERCURY ? MERCURY : here() == Flight.HAUMEA ? HAUMEA : here() == Flight.MAKEMAKE ? MAKEMAKE : here() == Flight.ERIS ? ERIS : new Body[][]{MARS, BELT, JUPITER, SATURN, URANUS, NEPTUNE, PLUTO}[Flight.system(here())];
     }
 
     // ------------------------------------------------------------------ раскладка
@@ -168,6 +172,15 @@ public class StarMapScreen extends Screen {
 
     /** Где тело сейчас на экране. */
     private float[] at(Body body) {
+        if (body.kind == 50 && wide) {
+            // станция кружит вокруг Земли, а не вокруг Солнца
+            for (Body earth : SYSTEM) if (earth.name.equals("earth")) {
+                float[] e = at(earth);
+                double b = time() * 0.02;
+                float far = radius(earth) + 9;
+                return new float[]{e[0] + (float) Math.cos(b) * far, e[1] + (float) Math.sin(b) * far * 0.55f};
+            }
+        }
         double a = time() * 0.006 * body.speed + body.orbit * 23 + (body.kind == 11 && wide ? 2.4 : 0) + (body.kind > 42 && wide ? (body.kind - 42) * 1.45 : 0) + (wide ? 0 : 1.2);
         return new float[]{midX() + (float) Math.cos(a) * reach() * body.orbit * open(), midY() + (float) Math.sin(a) * reach() * flat() * body.orbit * open()};
     }
@@ -190,7 +203,7 @@ public class StarMapScreen extends Screen {
     private boolean home(Body body) {
         if (body.place == here()) return true;
         int system = Flight.system(here());
-        return system == 0 ? body.name.equals("mars") && here() < 3 : system == 1 ? Flight.asteroid(body.place) : system == Flight.KUIPER ? here() == Flight.CHARON && body.place == Flight.PLUTO : body.name.equals(HOSTS[system]);
+        return here() == Flight.STATION ? false : system == 0 ? body.name.equals("mars") && here() < 3 : system == 1 ? Flight.asteroid(body.place) : system == Flight.KUIPER ? here() == Flight.CHARON && body.place == Flight.PLUTO : body.name.equals(HOSTS[system]);
     }
 
     private int under(double mouseX, double mouseY) {
@@ -271,7 +284,7 @@ public class StarMapScreen extends Screen {
         }
         side(g, t);
         card(g);
-        view.setMessage(Component.translatable(wide ? here() == Flight.VENUS ? "pocketsun.flight.near.venus" : here() == Flight.MERCURY ? "pocketsun.body.mercury" : here() >= Flight.BELT ? "pocketsun.flight.near." + HOSTS[Flight.system(here())] : "pocketsun.flight.near" : "pocketsun.flight.system"));
+        view.setMessage(Component.translatable(wide ? here() == Flight.VENUS ? "pocketsun.flight.near.venus" : here() == Flight.STATION ? "pocketsun.body.earth" : here() == Flight.MERCURY ? "pocketsun.body.mercury" : here() >= Flight.BELT ? "pocketsun.flight.near." + HOSTS[Flight.system(here())] : "pocketsun.flight.near" : "pocketsun.flight.system"));
     }
 
     private void map() {
@@ -292,7 +305,7 @@ public class StarMapScreen extends Screen {
         }
         float[] orbits = new float[8];
         int line = -1;
-        for (int i = 0, n = 0; i < all.length; i++) if (all[i].orbit > 0 && all[i].orbit != RING && !(wide && all[i].orbit >= OUTER)) {
+        for (int i = 0, n = 0; i < all.length; i++) if (all[i].orbit > 0 && !(wide && all[i].kind == 50) && all[i].orbit != RING && !(wide && all[i].orbit >= OUTER)) {
             if (i == chosen) line = n;
             orbits[n++] = all[i].orbit * reach() * open() * unit;
         }
@@ -300,7 +313,7 @@ public class StarMapScreen extends Screen {
         shader.safeGetUniform("OrbB").set(orbits[4], orbits[5], orbits[6], orbits[7]);
         boolean picked = chosen >= 0 && (all[chosen].name.equals("belt") || all[chosen].name.equals("ceres"));
         shader.safeGetUniform("Belt").set(wide ? (RING - 0.026f) * reach() * open() * unit : 0f, (RING + 0.026f) * reach() * open() * unit, picked ? 1f : 0f, 0f);
-        shader.safeGetUniform("Kuiper").set(wide ? (OUTER - 0.045f) * reach() * open() * unit : 0f, (OUTER + 0.070f) * reach() * open() * unit, wide && chosen >= 0 && all[chosen].place >= Flight.PLUTO ? 1f : 0f, 0f);
+        shader.safeGetUniform("Kuiper").set(wide ? (OUTER - 0.045f) * reach() * open() * unit : 0f, (OUTER + 0.070f) * reach() * open() * unit, wide && chosen >= 0 && all[chosen].place >= Flight.PLUTO && all[chosen].place != Flight.STATION ? 1f : 0f, 0f);
         shader.safeGetUniform("Core").set(sceneX(midX()), sceneY(midY()), flat(), (float) line);
         shader.safeGetUniform("Star").set(sceneX(midX()), sceneY(midY()), wide ? 1f : 0f, here() >= Flight.VENUS && !wide ? 0f : terra());
         if (chosen >= 0) {
@@ -362,7 +375,8 @@ public class StarMapScreen extends Screen {
         if (body.place == v[1]) {
             key = "pocketsun.flight.already";
             tone = Glass.GREEN;
-        } else if (body.name.equals("mercury") && !Flight.route(v[1], body.place, v[0])) key = v[1] == Flight.VENUS ? "pocketsun.flight.third" : "pocketsun.flight.viavenus";
+        } else if (body.kind == 50 && !Flight.route(v[1], body.place, v[0])) key = "pocketsun.flight.tostation";
+        else if (body.name.equals("mercury") && !Flight.route(v[1], body.place, v[0])) key = v[1] == Flight.VENUS ? "pocketsun.flight.third" : "pocketsun.flight.viavenus";
         else if (body.place >= Flight.SATURN && tier() < Flight.system(body.place) + 2) {
             key = "pocketsun.flight.locked";
             number = Flight.system(body.place) + 2;

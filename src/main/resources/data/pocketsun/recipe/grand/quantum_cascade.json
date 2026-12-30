@@ -1,0 +1,41 @@
+{
+ "type": "pocketsun:grand",
+ "pattern": [
+  "TTTTTTTTT",
+  "TWWWHWWWT",
+  "TWMMKMMWT",
+  "TWMCCCMWT",
+  "THKCXCKHT",
+  "TWMCCCMWT",
+  "TWMMKMMWT",
+  "TWWWHWWWT",
+  "TTTTTTTTT"
+ ],
+ "key": {
+  "T": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "W": {
+   "item": "pocketsun:tungsten_wire"
+  },
+  "M": {
+   "item": "pocketsun:ringsteel_plate"
+  },
+  "H": {
+   "item": "pocketsun:superconductor"
+  },
+  "K": {
+   "item": "pocketsun:magnet_coil"
+  },
+  "C": {
+   "item": "pocketsun:tantalum_ingot"
+  },
+  "X": {
+   "item": "pocketsun:cryostat"
+  }
+ },
+ "result": {
+  "id": "pocketsun:quantum_cascade",
+  "count": 1
+ }
+}

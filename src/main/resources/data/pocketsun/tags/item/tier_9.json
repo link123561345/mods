@@ -25,6 +25,9 @@
   "pocketsun:earth_navigation_core",
   "pocketsun:dawn_block",
   "pocketsun:dawn_plating",
-  "pocketsun:dawn_panel"
+  "pocketsun:dawn_panel",
+  "pocketsun:phase_circuit",
+  "pocketsun:chip_9",
+  "pocketsun:control_unit_9"
  ]
 }

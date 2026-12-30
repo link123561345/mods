@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PNP",
+  "CFC",
+  "PNP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:iron_plate"
+  },
+  "N": {
+   "item": "pocketsun:nickel_ingot"
+  },
+  "C": {
+   "item": "pocketsun:capacitor"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  }
+ },
+ "result": {
+  "id": "pocketsun:battery_bank",
+  "count": 2
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "type": "pocketsun:grand",
+ "pattern": [
+  "  PPPPP  ",
+  " PWWHWWP ",
+  " PWCECWP ",
+  " PKCXCKP ",
+  " PMCECMP ",
+  "  PMCMP  ",
+  "  FPPPF  ",
+  " FF   FF ",
+  "FF     FF"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:tungsten_plate"
+  },
+  "F": {
+   "item": "pocketsun:dawnsteel_plate"
+  },
+  "W": {
+   "item": "pocketsun:optic_fiber"
+  },
+  "H": {
+   "item": "pocketsun:control_unit_9"
+  },
+  "E": {
+   "item": "pocketsun:lutetium_ingot"
+  },
+  "C": {
+   "item": "pocketsun:scandium_ingot"
+  },
+  "M": {
+   "item": "pocketsun:holmium_ingot"
+  },
+  "K": {
+   "item": "pocketsun:plutonium_ingot"
+  },
+  "X": {
+   "item": "pocketsun:antimatter_cell"
+  }
+ },
+ "result": {
+  "id": "pocketsun:dawn_engine",
+  "count": 1
+ }
+}

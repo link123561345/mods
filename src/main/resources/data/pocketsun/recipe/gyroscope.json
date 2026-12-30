@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PRP",
+  "RSR",
+  "PRP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:phobosite_plate"
+  },
+  "R": {
+   "item": "pocketsun:titanium_rod"
+  },
+  "S": {
+   "item": "pocketsun:servo"
+  }
+ },
+ "result": {
+  "id": "pocketsun:gyroscope",
+  "count": 2
+ }
+}

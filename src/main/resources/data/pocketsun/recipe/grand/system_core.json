@@ -1,0 +1,56 @@
+{
+ "type": "pocketsun:grand",
+ "pattern": [
+  "   GGG   ",
+  "  GSOSG  ",
+  " GMVJVMG ",
+  "GSVWWWVSG",
+  "GEKWAWKEG",
+  "GSVWWWVSG",
+  " GMVCVMG ",
+  "  GNONG  ",
+  "   GGG   "
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  },
+  "S": {
+   "item": "pocketsun:star_shard"
+  },
+  "O": {
+   "item": "pocketsun:osmium_ingot"
+  },
+  "M": {
+   "item": "pocketsun:stellar_alloy"
+  },
+  "V": {
+   "item": "pocketsun:refractory_ingot"
+  },
+  "J": {
+   "item": "pocketsun:jovium_ingot"
+  },
+  "W": {
+   "item": "pocketsun:optic_fiber"
+  },
+  "E": {
+   "item": "pocketsun:earth_record"
+  },
+  "K": {
+   "item": "pocketsun:kronium_ingot"
+  },
+  "A": {
+   "item": "pocketsun:antimatter_cell"
+  },
+  "C": {
+   "item": "pocketsun:caelium_ingot"
+  },
+  "N": {
+   "item": "pocketsun:neptunium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:system_core",
+  "count": 1
+ }
+}

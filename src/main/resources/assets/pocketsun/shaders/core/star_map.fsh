@@ -348,10 +348,13 @@ vec3 rocky(vec3 n, vec3 sun, float kind) {
 
 // мёртвая Земля: чёрная кора в сетке раскалённых трещин
 vec3 earth(vec3 n, vec3 sun) {
-    vec3 p = turn(n, Time * 0.04);
-    float cell = abs(fbm(p * 2.6, 5) - 0.5), fine = abs(fbm(p * 6.0 + 4.0, 4) - 0.5), day = dot(n, sun);
-    vec3 c = mix(vec3(0.10, 0.08, 0.075), vec3(0.30, 0.22, 0.18), fbm(p * 5.0, 4)) * (0.05 + 1.2 * smoothstep(-0.1, 0.9, day));
-    return c + vec3(1.0, 0.36, 0.08) * (smoothstep(0.035, 0.0, cell) * 1.2 + smoothstep(0.025, 0.0, fine) * 0.5) * (0.7 + 0.3 * sin(Time * 1.3 + p.x * 4.0));
+    vec3 p = turn(n, Time * 0.04), e = normalize(vec3(-0.45, 0.42, 0.79));
+    float cell = abs(fbm(p * 2.6, 5) - 0.5), fine = abs(fbm(p * 6.0 + 4.0, 4) - 0.5), day = dot(n, sun), ang = acos(clamp(dot(n, e), -1.0, 1.0)) + 0.26 * (fbm(n * 5.0, 4) - 0.5);
+    vec3 c = mix(vec3(0.09, 0.07, 0.065), vec3(0.32, 0.25, 0.21), fbm(p * 5.0, 4)) * (0.05 + 1.3 * smoothstep(-0.1, 0.9, day));
+    c += vec3(1.0, 0.36, 0.08) * (smoothstep(0.035, 0.0, cell) * 1.2 + smoothstep(0.025, 0.0, fine) * 0.5) * (0.7 + 0.3 * sin(Time * 1.3 + p.x * 4.0));
+    float hole = smoothstep(0.66, 0.60, ang);
+    c = mix(c, mix(vec3(0.80, 0.14, 0.03), vec3(1.5, 1.0, 0.45), smoothstep(0.60, 0.05, ang)) * (0.55 + 0.8 * fbm(n * 9.0 + Time * 0.02, 4)), hole);
+    return c + vec3(1.0, 0.44, 0.12) * exp(-abs(ang - 0.63) * 14.0) * 0.7;
 }
 
 vec3 giant(vec3 n, vec3 sun, float kind) {
@@ -397,6 +400,19 @@ vec3 surface(vec2 o, vec4 b, float shape) {
     else if (kind > 10.5) c = moon(n, s, kind - 11.0);
     else c = rocky(n, s, kind);
     return c + breath(kind) * pow(1.0 - n.z, 2.6) * 0.65 * smoothstep(-0.2, 0.6, dot(n, s));
+}
+
+// станция на карте: коридор, крылья и огонёк
+vec4 outpost(vec2 o, float r, float px) {
+    float a = 0.5 + 0.12 * sin(Time * 0.3);
+    vec2 q = mat2(cos(a), -sin(a), sin(a), cos(a)) * o / r;
+    float soft = px / r * 1.3, body = max(abs(q.x) - 0.92, abs(q.y) - 0.16), pod = max(abs(q.x + 0.55) - 0.22, abs(q.y) - 0.52), mast = max(abs(q.x - 0.12) - 0.05, abs(q.y) - 1.10);
+    vec2 w = vec2(abs(q.x - 0.12) - 0.34, abs(abs(q.y) - 0.80) - 0.30);
+    float wing = max(max(w.x, w.y), 0.07 - abs(q.x - 0.12)), hull = min(min(body, pod), mast);
+    vec3 cell = mix(vec3(0.10, 0.26, 0.62), vec3(0.42, 0.68, 1.0), step(0.80, fract(q.x * 7.0)) + step(0.80, fract(q.y * 7.0)) * 0.6);
+    vec3 c = mix(cell, vec3(0.94, 0.95, 0.98) * (0.72 + 0.28 * smoothstep(-0.5, 0.5, q.y)), smoothstep(soft, -soft, hull));
+    c = mix(c, vec3(1.0, 0.55, 0.20), smoothstep(soft, -soft, max(abs(q.x + 0.05) - 0.06, abs(q.y) - 0.17)));
+    return vec4(c, smoothstep(soft, -soft, min(hull, wing)));
 }
 
 float line(float d, float w) {
@@ -476,7 +492,7 @@ void main() {
     for (int i = 0; i < 16; i++) {
         vec4 q = all[i];
         vec2 o = p - q.xy;
-        if (q.z <= 0.0 || length(o) > q.z * 1.1 + px) continue;
+        if (q.z <= 0.0 || q.w > 49.5 || length(o) > q.z * 1.1 + px) continue;
         float shape = edge(o, q);
         if (length(o) < shape + px) { hit = i; near = q; rim = shape; }
     }
@@ -486,6 +502,11 @@ void main() {
         if (q.z <= 0.0) continue;
         vec2 o = p - q.xy;
         float d = length(o) / q.z;
+        if (q.w > 49.5) {
+            vec4 s = outpost(o, q.z, px);
+            color = mix(color, s.rgb, s.a) + vec3(0.40, 0.75, 1.0) * exp(-d * d * 0.9) * 0.16 + vec3(1.0, 0.95, 0.8) * exp(-dot(o, o) / (px * px * 5.0)) * (0.5 + 0.5 * sin(Time * 3.0));
+            continue;
+        }
         if (q.w < 0.5) {
             float t = atan(o.y, o.x), ray = fbm(vec3(cos(t) * 2.2, sin(t) * 2.2, Time * 0.10), 4);
             color += vec3(1.0, 0.56, 0.20) * exp(-max(0.0, d - 1.0) * (1.5 - 0.7 * ray)) * 0.55 + vec3(1.0, 0.80, 0.50) * exp(-max(0.0, d - 1.0) * 5.0) * 0.7;

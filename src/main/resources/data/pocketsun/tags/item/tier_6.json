@@ -53,6 +53,12 @@
   "pocketsun:geyser_brine",
   "pocketsun:germanium_ingot",
   "pocketsun:biopolymer",
-  "pocketsun:geyser_station"
+  "pocketsun:geyser_station",
+  "pocketsun:capacitor_bank",
+  "pocketsun:medkit",
+  "pocketsun:night_visor",
+  "pocketsun:optic_fiber",
+  "pocketsun:chip_6",
+  "pocketsun:control_unit_6"
  ]
 }

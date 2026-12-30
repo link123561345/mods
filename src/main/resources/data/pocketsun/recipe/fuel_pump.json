@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "NSN",
+  "PTP",
+  "NSN"
+ ],
+ "key": {
+  "N": {
+   "item": "pocketsun:nickel_ingot"
+  },
+  "S": {
+   "item": "pocketsun:servo"
+  },
+  "P": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "T": {
+   "item": "pocketsun:fuel_tank"
+  }
+ },
+ "result": {
+  "id": "pocketsun:fuel_pump",
+  "count": 1
+ }
+}

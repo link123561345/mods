@@ -11,6 +11,9 @@
   "pocketsun:crystal_engine",
   "pocketsun:crystal_tank",
   "pocketsun:deep_navigation_core",
-  "pocketsun:amplifier_2"
+  "pocketsun:amplifier_2",
+  "pocketsun:gyroscope",
+  "pocketsun:chip_2",
+  "pocketsun:control_unit_2"
  ]
 }

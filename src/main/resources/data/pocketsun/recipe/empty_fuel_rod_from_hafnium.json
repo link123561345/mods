@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " H ",
+  "H H",
+  " H "
+ ],
+ "key": {
+  "H": {
+   "item": "pocketsun:hafnium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:empty_fuel_rod",
+  "count": 12
+ }
+}

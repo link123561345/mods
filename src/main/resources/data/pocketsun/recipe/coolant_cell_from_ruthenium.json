@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PIP",
+  "IRI",
+  "PIP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:iron_plate"
+  },
+  "I": {
+   "item": "pocketsun:mars_ice"
+  },
+  "R": {
+   "item": "pocketsun:ruthenium_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:coolant_cell",
+  "count": 8
+ }
+}

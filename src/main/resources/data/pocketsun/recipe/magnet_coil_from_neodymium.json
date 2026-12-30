@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "NCN",
+  "C C",
+  "NCN"
+ ],
+ "key": {
+  "N": {
+   "item": "pocketsun:neodymium_ingot"
+  },
+  "C": {
+   "item": "pocketsun:copper_wire"
+  }
+ },
+ "result": {
+  "id": "pocketsun:magnet_coil",
+  "count": 2
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "type": "pocketsun:grand",
+ "pattern": [
+  "  PPPPP  ",
+  " PWWHWWP ",
+  " PWCECWP ",
+  " PKCXCKP ",
+  " PMCECMP ",
+  "  PMCMP  ",
+  "  FPPPF  ",
+  " FF   FF ",
+  "FF     FF"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:tungsten_plate"
+  },
+  "F": {
+   "item": "pocketsun:abyssal_plate"
+  },
+  "W": {
+   "item": "pocketsun:niobium_wire"
+  },
+  "H": {
+   "item": "pocketsun:control_unit_8"
+  },
+  "E": {
+   "item": "pocketsun:neptunium_ingot"
+  },
+  "C": {
+   "item": "pocketsun:tantalum_ingot"
+  },
+  "M": {
+   "item": "pocketsun:vanadium_ingot"
+  },
+  "K": {
+   "item": "pocketsun:magnet_coil"
+  },
+  "X": {
+   "item": "pocketsun:antimatter_cell"
+  }
+ },
+ "result": {
+  "id": "pocketsun:antimatter_engine",
+  "count": 1
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "type": "pocketsun:grand",
+ "pattern": [
+  "SS   SS",
+  "SG   GS",
+  "SV   VS",
+  "SVVHVVS",
+  "SSSSSSS",
+  "N N N N"
+ ],
+ "key": {
+  "S": {
+   "item": "pocketsun:skysteel_plate"
+  },
+  "G": {
+   "item": "pocketsun:gyroscope"
+  },
+  "V": {
+   "item": "pocketsun:vanadium_ingot"
+  },
+  "H": {
+   "item": "pocketsun:control_unit_7"
+  },
+  "N": {
+   "item": "pocketsun:saturnite_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:fall_stabilizer",
+  "count": 1
+ }
+}

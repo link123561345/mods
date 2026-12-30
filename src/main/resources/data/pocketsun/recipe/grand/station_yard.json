@@ -1,0 +1,41 @@
+{
+ "type": "pocketsun:grand",
+ "pattern": [
+  "L       L",
+  "T       T",
+  "TS     ST",
+  "T       T",
+  "TS  C  ST",
+  "T  FFF  T",
+  "TTTTTTTTT",
+  "TWWWKWWWT",
+  "TTTTTTTTT"
+ ],
+ "key": {
+  "L": {
+   "item": "pocketsun:hull_light"
+  },
+  "T": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "S": {
+   "item": "pocketsun:servo"
+  },
+  "C": {
+   "item": "pocketsun:control_unit_4"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "W": {
+   "item": "pocketsun:tungsten_wire"
+  },
+  "K": {
+   "item": "pocketsun:superconductor"
+  }
+ },
+ "result": {
+  "id": "pocketsun:station_yard",
+  "count": 1
+ }
+}

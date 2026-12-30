@@ -87,6 +87,10 @@ public final class Director {
             VenusClient.erupt(cut.pos(), cut.a());
             return;
         }
+        if (cut.kind() == 12) {
+            OutpostClient.launch();
+            return;
+        }
         if (cut.kind() == 9) {
             Beyond.expect(cut.a());
             return;

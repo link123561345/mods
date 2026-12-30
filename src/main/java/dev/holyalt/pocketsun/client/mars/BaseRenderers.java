@@ -22,10 +22,10 @@ import net.minecraft.world.level.block.state.BlockState;
 final class BaseRenderers {
     static final ModelResourceLocation BIT = ModelResourceLocation.standalone(Mars.id("block/drill_bit")), ROTOR = ModelResourceLocation.standalone(Mars.id("block/wind_rotor")),
             CUPS = ModelResourceLocation.standalone(Mars.id("block/station_cups")), VANE = ModelResourceLocation.standalone(Mars.id("block/station_vane")),
-            DRONE = ModelResourceLocation.standalone(Mars.id("block/cargo_drone")), NOSE = ModelResourceLocation.standalone(Mars.id("block/cargo_nose")), PROBE = ModelResourceLocation.standalone(Mars.id("block/probe_flying")), VOYAGER = ModelResourceLocation.standalone(Mars.id("block/voyager_flying")), TUBE = ModelResourceLocation.standalone(Mars.id("block/telescope_tube"));
+            MINER = ModelResourceLocation.standalone(Mars.id("block/miner_craft")), DRONE = ModelResourceLocation.standalone(Mars.id("block/cargo_drone")), NOSE = ModelResourceLocation.standalone(Mars.id("block/cargo_nose")), PROBE = ModelResourceLocation.standalone(Mars.id("block/probe_flying")), VOYAGER = ModelResourceLocation.standalone(Mars.id("block/voyager_flying")), TUBE = ModelResourceLocation.standalone(Mars.id("block/telescope_tube"));
 
     /** Рисует отдельную модель, повёрнутую вокруг оси блока. */
-    private static void spin(ModelResourceLocation model, float angle, PoseStack pose, MultiBufferSource buffers, int light) {
+    static void spin(ModelResourceLocation model, float angle, PoseStack pose, MultiBufferSource buffers, int light) {
         Minecraft mc = Minecraft.getInstance();
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
