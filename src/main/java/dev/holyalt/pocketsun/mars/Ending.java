@@ -129,7 +129,7 @@ public final class Ending {
             // под якорями и у ворот ровно
             if (d > RING - 4 && d < RING + 4) h = Mth.lerp(0.7, h, isle.top + 0.4);
         }
-        if (isle.kind == PAD) h = isle.top - 0.5;
+        if (isle.kind == PAD) h = isle.top + 0.5;
         return Mth.floor(h);
     }
 
