@@ -1,0 +1,402 @@
+
+Welcome to Gradle 8.12!
+
+Here are the highlights of this release:
+ - Enhanced error and warning reporting with the Problems API
+ - File-system watching support on Alpine Linux
+ - Build and test Swift 6 libraries and apps
+
+For more details see https://docs.gradle.org/8.12/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.12/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+
+> Task :downloadAssets
+Failed to read downloaded asset index: task ':downloadAssets' property 'assetPropertiesFile'
+Loaded 110 artifacts from /home/runner/work/mods/mods/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+100/3890 downloads
+200/3890 downloads
+300/3890 downloads
+400/3890 downloads
+500/3890 downloads
+600/3890 downloads
+700/3890 downloads
+800/3890 downloads
+900/3890 downloads
+1000/3890 downloads
+1100/3890 downloads
+1200/3890 downloads
+1300/3890 downloads
+1400/3890 downloads
+1500/3890 downloads
+1600/3890 downloads
+1700/3890 downloads
+1800/3890 downloads
+1900/3890 downloads
+2000/3890 downloads
+2100/3890 downloads
+2200/3890 downloads
+2300/3890 downloads
+2400/3890 downloads
+2500/3890 downloads
+2600/3890 downloads
+2700/3890 downloads
+2800/3890 downloads
+2900/3890 downloads
+3000/3890 downloads
+3100/3890 downloads
+3200/3890 downloads
+3300/3890 downloads
+3400/3890 downloads
+3500/3890 downloads
+3600/3890 downloads
+3700/3890 downloads
+3800/3890 downloads
+Downloaded 3890 files with a total size of 790 MiB
+
+> Task :writeServerLegacyClasspath
+> Task :prepareServerRun
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[23:46:01] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserveruserdev, --gameDir, ., --fml.neoForgeVersion, 21.1.77, --fml.fmlVersion, 4.0.31, --fml.mcVersion, 1.21.1, --fml.neoFormVersion, 20240808.144430, --nogui]
+[23:46:01] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[23:46:01] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.4+main.d2e20e43 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[23:46:02] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Configuration file /home/runner/work/mods/mods/run/config/fml.toml is not correct. Correcting
+[23:46:02] [main/INFO] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [disableConfigWatcher] was corrected from null to false
+[23:46:02] [main/INFO] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[23:46:02] [main/INFO] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[23:46:02] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserveruserdev
+[23:46:02] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/2af2f021d8e02a0220dc27a7a72b4666d66d44ca/sponge-mixin-0.15.2+mixin.0.8.7.jar%2387!/ Service=ModLauncher Env=SERVER
+[23:46:02] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[23:46:02] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Collapse planet 11.0.0 (pocketsun)
+		Just Enough Items 19.21.0.247 (jei)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.77 (neoforge)
+[23:46:03] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[23:46:03] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserveruserdev' with arguments [--gameDir, ., --nogui]
+[23:46:04] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+[23:46:10] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[23:46:10] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[23:46:10] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[23:46:10] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[23:46:10] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[23:46:10] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.77, for MC 1.21.1
+[23:46:12] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[23:46:12] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/mods/mods/build/moddev/artifacts/neoforge-21.1.77.jar%23119!/assets/.mcassetsroot' uses unexpected schema
+[23:46:12] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/mods/mods/build/moddev/artifacts/neoforge-21.1.77.jar%23119!/data/.mcassetsroot' uses unexpected schema
+[23:46:13] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[23:46:13] [main/INFO] [minecraft/RecipeManager]: Loaded 2010 recipes
+[23:46:14] [main/INFO] [minecraft/AdvancementTree]: Loaded 1592 advancements
+[23:46:14] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[23:46:14] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[23:46:14] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[23:46:14] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[23:46:15] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[23:46:15] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[23:46:15] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[23:46:15] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[23:46:15] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[23:46:15] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[23:46:15] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[23:46:21] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[23:46:21] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[23:46:22] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[23:46:22] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[23:46:23] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[23:46:23] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[23:46:24] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 4%
+[23:46:24] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[23:46:25] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[23:46:25] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[23:46:26] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 20%
+[23:46:26] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[23:46:27] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[23:46:27] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[23:46:28] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[23:46:28] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 6761 ms
+[23:46:28] [Server thread/INFO] [minecraft/DedicatedServer]: Done (13.166s)! For help, type "help"
+[23:46:28] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[23:46:28] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[23:47:11] [Server thread/INFO] [minecraft/PlayerList]: Alice[/[::1]:54868] logged in with entity id 24 at (3.5, 89.0, 0.5)
+[23:47:11] [Server thread/INFO] [minecraft/MinecraftServer]: Alice joined the game
+[23:47:14] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 3566ms or 71 ticks behind
+[23:47:23] [Server thread/INFO] [minecraft/MinecraftServer]: Alice has made the advancement [Red Soil]
+PROBE 913 шаг 1 alice -336, 68, 13 самый долгий тик 0 мс
+PROBE 1590 шаг 2 alice -336, 68, 13 самый долгий тик 0 мс
+PROBE 1850 набор 4: 4
+PROBE 1850 шаг 3 alice -336, 68, 13 самый долгий тик 90 мс
+PROBE 1890 чертежей 28 рецептов 720 плохих 0
+PROBE 1890 шаг 4 alice -336, 68, 13 самый долгий тик 58 мс
+PROBE 1900 инструмент 1 pocketsun:phobosite_pickaxe
+PROBE 1900 инструмент 1 pocketsun:phobosite_sword
+PROBE 1900 инструмент 1 pocketsun:solar_pickaxe
+PROBE 1900 инструмент 1 pocketsun:solar_sword
+PROBE 1900 инструмент 1 pocketsun:abyssal_pickaxe
+PROBE 1900 инструмент 1 pocketsun:abyssal_sword
+PROBE 1900 шаг 5 alice -336, 68, 13 самый долгий тик 53 мс
+PROBE 1910 
+уровень 1:
+уровень 2: 0>3=350/700 3>0=350/350
+уровень 3: 0>3=230/460 0>4=430/860 3>0=230/230 3>4=200/630 4>0=430/430 4>3=200/200
+уровень 4: 0>3=170/340 0>4=320/640 0>5=200/400 0>6=400/800 0>8=400/800 0>28=150/300 3>0=170/170 3>4=150/470 3>5=370/570 3>6=570/900 3>8=570/900 3>28=20/20 4>0=320/320 4>3=150/150 4>5=520/520 4>6=720/900 4>8=720/900 4>28=170/170 6>0=400/400 6>3=570/570 6>4=720/720 6>5=200/200 6>8=60/120 6>28=550/550 8>0=400/400 8>3=570/570 8>4=720/720 8>5=200/200 8>6=60/60 8>28=550/550
+уровень 5: 0>3=110/220 0>4=210/420 0>5=130/260 0>6=260/520 0>8=260/520 0>12=560/900 0>28=100/200 3>0=110/110 3>4=100/310 3>5=250/380 3>6=380/640 3>8=380/640 3>12=680/900 3>28=10/10 4>0=210/210 4>3=100/100 4>5=350/350 4>6=480/740 4>8=480/740 4>12=780/900 4>28=110/110 6>0=260/260 6>3=380/380 6>4=480/480 6>5=130/130 6>8=40/80 6>12=300/860 6>28=360/360 8>0=260/260 8>3=380/380 8>4=480/480 8>5=130/130 8>6=40/40 8>12=300/860 8>28=360/360
+уровень 6: 0>3=80/160 0>4=160/320 0>5=100/200 0>6=200/400 0>8=200/400 0>12=420/840 0>17=700/900 0>28=70/140 3>0=80/80 3>4=70/230 3>5=180/280 3>6=280/480 3>8=280/480 3>12=510/900 3>17=780/900 3>28=10/10 4>0=160/160 4>3=70/70 4>5=260/260 4>6=360/560 4>8=360/560 4>12=580/900 4>17=860/900 4>28=80/80 6>0=200/200 6>3=280/280 6>4=360/360 6>5=100/100 6>8=30/60 6>12=220/640 6>17=500/900 6>28=270/270 8>0=200/200 8>3=280/280 8>4=360/360 8>5=100/100 8>6=30/30 8>12=220/640 8>17=500/900 8>28=270/270
+уровень 7: 0>3=50/100 0>4=100/200 0>5=60/120 0>6=130/260 0>8=130/260 0>12=280/560 0>17=460/900 0>20=680/900 0>28=50/100 3>0=50/50 3>4=50/150 3>5=120/180 3>6=190/320 3>8=190/320 3>12=340/620 3>17=520/900 3>20=740/900 3>28=0/0 4>0=100/100 4>3=50/50 4>5=170/170 4>6=240/370 4>8=240/370 4>12=390/670 4>17=570/900 4>20=790/900 4>28=50/50 6>0=130/130 6>3=190/190 6>4=240/240 6>5=60/60 6>8=20/40 6>12=150/430 6>17=330/790 6>20=550/900 6>28=180/180 8>0=130/130 8>3=190/190 8>4=240/240 8>5=60/60 8>6=20/20 8>12=150/430 8>17=330/790 8>20=550/900 8>28=180/180
+уровень 8: 0>3=30/60 0>4=70/140 0>5=40/80 0>6=80/160 0>8=80/160 0>12=180/360 0>17=310/620 0>20=450/900 0>23=640/900 0>28=30/60 3>0=30/30 3>4=30/100 3>5=80/120 3>6=120/200 3>8=120/200 3>12=220/400 3>17=350/660 3>20=490/900 3>23=680/900 3>28=0/0 4>0=70/70 4>3=30/30 4>5=110/110 4>6=160/240 4>8=160/240 4>12=260/440 4>17=380/690 4>20=520/900 4>23=710/900 4>28=30/30 6>0=80/80 6>3=120/120 6>4=160/160 6>5=40/40 6>8=10/20 6>12=100/280 6>17=220/530 6>20=360/810 6>23=550/900 6>28=120/120 8>0=80/80 8>3=120/120 8>4=160/160 8>5=40/40 8>6=10/10 8>12=100/280 8>17=220/530 8>20=360/810 8>23=550/900 8>28=120/120
+PROBE 1910 шаг 6 alice -336, 68, 13 самый долгий тик 52 мс
+PROBE 1920 шаг 7 alice -366, 73, 48 самый долгий тик 53 мс
+PROBE 1960 шаг 8 alice -366, 73, 48 самый долгий тик 145 мс
+PROBE 1970 панели в полдень: 24 44 72 140 260 520 1000 1900 3400
+PROBE 1970 шаг 9 alice -366, 73, 48 самый долгий тик 57 мс
+PROBE 2090 синтезаторы: [0 minecraft:air 0 minecraft:air 8 pocketsun:raw_titanium] [2 pocketsun:deimos_crystal 0 minecraft:air 2 pocketsun:raw_phobosite] [0 minecraft:air 0 minecraft:air 8 pocketsun:raw_tungsten] [0 minecraft:air 0 minecraft:air 8 pocketsun:raw_chromium] [0 minecraft:air 0 minecraft:air 8 pocketsun:raw_osmium] [0 minecraft:air 0 minecraft:air 4 pocketsun:raw_saturnite] [0 minecraft:air 0 minecraft:air 2 pocketsun:raw_niobium] [0 minecraft:air 0 minecraft:air 2 pocketsun:raw_scandium]
+PROBE 2090 кузня: 14=8 pocketsun:rhenium_ingot
+PROBE 2090 бур: 5=2 minecraft:raw_iron 6=1 pocketsun:mars_ice 7=2 pocketsun:mars_cobblestone
+PROBE 2090 шаг 10 alice -366, 73, 48 самый долгий тик 92 мс
+PROBE 2110 шаг 11 alice -366, 73, 48 самый долгий тик 58 мс
+PROBE 2130 шаг 12 alice -366, 73, 48 самый долгий тик 56 мс
+PROBE 2150 шаг 13 alice -366, 73, 48 самый долгий тик 54 мс
+PROBE 2154 шаг 14 alice -366, 73, 48 самый долгий тик 54 мс
+PROBE 2174 шаг 15 alice -366, 73, 48 самый долгий тик 61 мс
+PROBE 2294 шаг 16 alice -366, 73, 48 самый долгий тик 58 мс
+PROBE 2314 кузня 2: 0=32 pocketsun:tungsten_ingot 1=32 pocketsun:titanium_ingot 3=16 pocketsun:bismuth_ingot 14=8 pocketsun:rhenium_ingot
+PROBE 2314 шаг 17 alice -366, 73, 48 самый долгий тик 59 мс
+PROBE 2318 шаг 18 alice -366, 73, 48 самый долгий тик 53 мс
+PROBE 2338 шаг 19 alice -366, 73, 48 самый долгий тик 56 мс
+PROBE 2358 шаг 20 alice -366, 73, 48 самый долгий тик 57 мс
+PROBE 2362 станок из старого мира: ячеек 23 вещь 7 minecraft:diamond
+PROBE 2362 шаг 21 alice -366, 73, 48 самый долгий тик 54 мс
+PROBE 2372 шаг 22 alice -364, 75, 48 самый долгий тик 52 мс
+PROBE 2412 шаг 23 alice -364, 75, 48 самый долгий тик 61 мс
+PROBE 2512 шаг 24 alice -364, 75, 48 самый долгий тик 75 мс
+PROBE 2516 шаг 25 alice -364, 75, 48 самый долгий тик 56 мс
+PROBE 2616 зайцы, уступ на x=0: (-1.3, 0.0) (-3.3, 0.0) (1.0, 1.0) (2.4, 1.0)
+PROBE 2616 шаг 26 alice -364, 75, 48 самый долгий тик 62 мс
+PROBE 2626 шаг 27 alice -357, 68, 39 самый долгий тик 59 мс
+[23:48:43] [Server thread/INFO] [minecraft/MinecraftServer]: Alice has reached the goal [Dressed for the Weather]
+[23:48:43] [Server thread/INFO] [minecraft/MinecraftServer]: Alice has made the advancement [Heavy Metal]
+[23:48:43] [Server thread/INFO] [minecraft/MinecraftServer]: Alice has made the advancement [Tougher than Iron]
+[23:48:43] [Server thread/INFO] [minecraft/MinecraftServer]: Alice has made the advancement [Rainbow in Stone]
+PROBE 2646 червь 0: x -2.5 z 0.5 наверху false цель true
+PROBE 2646 шаг 28 alice -357, 68, 39 самый долгий тик 93 мс
+PROBE 2686 червь 1: x -0.1 z 1.1 наверху false цель true
+PROBE 2686 шаг 29 alice -357, 68, 39 самый долгий тик 61 мс
+PROBE 2726 червь 2: x -0.1 z 1.5 наверху false цель true
+PROBE 2726 шаг 30 alice -357, 68, 39 самый долгий тик 56 мс
+PROBE 2766 червь 3: x 8.7 z -2.4 наверху false цель true
+PROBE 2766 шаг 31 alice -357, 68, 39 самый долгий тик 59 мс
+PROBE 2806 червь 4: x 8.6 z -1.2 наверху true цель true
+PROBE 2806 шаг 32 alice -357, 68, 39 самый долгий тик 64 мс
+PROBE 2846 червь 5: x 8.6 z -1.2 наверху true цель true
+PROBE 2846 шаг 33 alice -357, 68, 40 самый долгий тик 57 мс
+PROBE 2886 шаг 34 alice -357, 68, 40 самый долгий тик 57 мс
+PROBE 2890 шаг 35 alice -325, 88, 39 самый долгий тик 53 мс
+PROBE 2900 шаг 36 alice -325, 86, 39 самый долгий тик 93 мс
+PROBE 3100 без добычи червь прошёл 1.0 наверху false
+PROBE 3100 шаг 37 alice -325, 67, 39 самый долгий тик 59 мс
+PROBE 3105 шаг 38 alice -364, 69, 44 самый долгий тик 54 мс
+PROBE 3135 шаг 39 alice -364, 69, 44 самый долгий тик 102 мс
+PROBE 3144 шаг 40 alice -364, 69, 44 самый долгий тик 54 мс
+PROBE 3151 шаг 41 alice -364, 69, 44 самый долгий тик 54 мс
+PROBE 3201 страж приём 1 закончил true x -3.6604964215911764
+PROBE 3201 шаг 42 alice -364, 69, 44 самый долгий тик 55 мс
+PROBE 3205 шаг 43 alice -364, 69, 44 самый долгий тик 55 мс
+PROBE 3227 шаг 44 alice -364, 69, 44 самый долгий тик 55 мс
+PROBE 3241 шаг 45 alice -364, 69, 44 самый долгий тик 53 мс
+PROBE 3291 страж приём 2 закончил true x -4.011236650165017
+PROBE 3291 шаг 46 alice -364, 69, 44 самый долгий тик 55 мс
+PROBE 3295 шаг 47 alice -364, 69, 44 самый долгий тик 51 мс
+PROBE 3304 шаг 48 alice -364, 69, 44 самый долгий тик 56 мс
+PROBE 3318 шаг 49 alice -364, 69, 44 самый долгий тик 56 мс
+PROBE 3368 страж приём 3 закончил true x 2.095802142891557
+PROBE 3368 шаг 50 alice -364, 69, 44 самый долгий тик 55 мс
+PROBE 3372 шаг 51 alice -361, 68, 39 самый долгий тик 54 мс
+PROBE 3392 шаг 52 alice -361, 68, 39 самый долгий тик 57 мс
+PROBE 3552 шаг 53 alice -358, 68, 37 самый долгий тик 77 мс
+PROBE 3556 бой со стражем: здоровье игрока 17.633331 приём 0
+PROBE 3556 шаг 54 alice -358, 68, 36 самый долгий тик 53 мс
+[23:49:30] [Server thread/INFO] [minecraft/MinecraftServer]: Alice has reached the goal [No Stairs Needed]
+PROBE 3566 ранец IV: CONSUME
+PROBE 3566 заправка SUCCESS
+PROBE 3566 ранец PLASMA 14400 уровень 4 бак 14400
+PROBE 3566 шаг 55 alice -358, 68, 36 самый долгий тик 55 мс
+[23:49:30] [Server thread/INFO] [minecraft/MinecraftServer]: Alice has reached the goal [Next Generation]
+PROBE 3596 шаг 56 alice -358, 114, 36 самый долгий тик 57 мс
+PROBE 3616 ранец IV поднял на 85.59670656732717
+PROBE 3616 шаг 57 alice -358, 153, 36 самый долгий тик 56 мс
+PROBE 3816 после падения здоровье 20.0 высота 0.0
+PROBE 3816 шаг 58 alice -358, 68, 36 самый долгий тик 58 мс
+PROBE 3826 шаг 59 alice -358, 68, 36 самый долгий тик 60 мс
+PROBE 3836 шаг 60 alice -358, 68, 36 самый долгий тик 55 мс
+PROBE 4036 воздух в костюме 4 уровня за 200 тиков: 210 из 46000
+PROBE 4036 шаг 61 alice -358, 68, 36 самый долгий тик 63 мс
+PROBE 4041 шаг 62 alice -328, 71, 13 самый долгий тик 54 мс
+PROBE 4046 шаг 63 alice -328, 71, 13 самый долгий тик 99 мс
+PROBE 4076 шаг 64 alice -328, 71, 13 самый долгий тик 50 мс
+PROBE 4086 шаг 65 alice -328, 71, 13 самый долгий тик 50 мс
+PROBE 4096 шаг 66 alice -328, 71, 13 самый долгий тик 50 мс
+PROBE 4116 шаг 67 alice -328, 71, 13 самый долгий тик 50 мс
+PROBE 4126 шаг 68 alice -328, 71, 13 самый долгий тик 51 мс
+PROBE 4130 шаг 69 alice -328, 71, 13 самый долгий тик 51 мс
+PROBE 4150 шаг 70 alice -328, 71, 13 самый долгий тик 62 мс
+PROBE 4200 шаг 71 alice -328, 71, 13 самый долгий тик 54 мс
+PROBE 4260 шаг 72 alice -328, 70, 13 самый долгий тик 93 мс
+PROBE 4320 шаг 73 alice -328, 109, 13 самый долгий тик 71 мс
+PROBE 4440 шаг 74 alice 0, 215, 0 самый долгий тик 99 мс
+PROBE 4840 шаг 75 alice 0, 215, 0 самый долгий тик 66 мс
+[23:50:51] [Server thread/INFO] [minecraft/MinecraftServer]: Alice has completed the challenge [World of Sulfur]
+PROBE 5340 с Марса сразу на Ио: место 8 топливо 600 pocketsun:io
+PROBE 5340 шаг 76 alice -1, 86, 0 самый долгий тик 103 мс
+PROBE 5345 шаг 77 alice 14, 83, 0 самый долгий тик 51 мс
+PROBE 5355 шаг 78 alice 14, 83, 0 самый долгий тик 98 мс
+PROBE 5555 Ио, костюм 4: воздух за 200 тиков 210
+PROBE 5555 шаг 79 alice 14, 83, 0 самый долгий тик 56 мс
+PROBE 5560 прыжок venus 1 площадка BlockPos{x=-152, y=69, z=6}
+PROBE 5560 шаг 80 alice -169, 78, 25 самый долгий тик 52 мс
+[23:51:12] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2296ms or 45 ticks behind
+PROBE 5660 Венера: ближайший вход [-508, 237]
+PROBE 5660 вход Shaft[x=-508, z=228, floor=30, top=70, dx=0, dz=1, length=9] до него 395
+PROBE 5660 шаг 81 alice -488, 84, 262 самый долгий тик 2342 мс
+PROBE 5740 шаг 82 alice -488, 84, 262 самый долгий тик 6806 мс
+PROBE 5800 шаг 83 alice -488, 84, 262 самый долгий тик 52 мс
+PROBE 5810 шаг 84 alice -503, 75, 233 самый долгий тик 58 мс
+PROBE 5850 шаг 85 alice -503, 75, 233 самый долгий тик 119 мс
+PROBE 5860 шаг 86 alice -508, 30, 228 самый долгий тик 83 мс
+PROBE 5870 шаг 87 alice -508, 31, 228 самый долгий тик 82 мс
+PROBE 6010 подъёмник Венеры: поднял с 30.0 до 72.12554160390299, площадка 70 здоровье 20.0
+PROBE 6010 шаг 88 alice -508, 72, 228 самый долгий тик 227 мс
+PROBE 6020 шаг 89 alice -508, 72, 229 самый долгий тик 52 мс
+PROBE 6080 вышел с подъёмника: -508, 71, 233 на земле true
+PROBE 6080 шаг 90 alice -508, 71, 233 самый долгий тик 55 мс
+PROBE 6085 шаг 91 alice -504, 33, 234 самый долгий тик 51 мс
+[23:51:38] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Alice moved too quickly! 3.5,-38.0,0.5881942052424449
+[23:51:39] [Server thread/INFO] [minecraft/MinecraftServer]: Alice has made the advancement [River Under Stone]
+PROBE 6145 шаг 92 alice -504, 33, 234 самый долгий тик 55 мс
+PROBE 6155 прыжок mercury 1 площадка BlockPos{x=-74, y=109, z=30}
+PROBE 6155 шаг 93 alice -91, 118, 49 самый долгий тик 52 мс
+[23:51:43] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2046ms or 40 ticks behind
+PROBE 6255 Меркурий: колодец Shaft[x=-121, z=128, floor=14, top=98, dx=-1, dz=0, length=11] до него 84
+PROBE 6255 шаг 94 alice -91, 112, 154 самый долгий тик 2106 мс
+PROBE 6335 шаг 95 alice -91, 112, 154 самый долгий тик 1961 мс
+PROBE 6395 шаг 96 alice -91, 112, 154 самый долгий тик 90 мс
+PROBE 6405 шаг 97 alice -116, 103, 132 самый долгий тик 110 мс
+PROBE 6445 шаг 98 alice -116, 103, 132 самый долгий тик 92 мс
+PROBE 6455 шаг 99 alice -112, 19, 137 самый долгий тик 53 мс
+[23:51:59] [Server thread/INFO] [minecraft/MinecraftServer]: Alice has reached the goal [Heart of Iron]
+PROBE 6495 шаг 100 alice -112, 19, 137 самый долгий тик 93 мс
+PROBE 6505 шаг 101 alice -121, 14, 128 самый долгий тик 51 мс
+PROBE 6515 шаг 102 alice -121, 16, 128 самый долгий тик 83 мс
+PROBE 6775 подъёмник Меркурия: поднял с 14.0 до 100.39732342739622, площадка 98
+PROBE 6775 шаг 103 alice -121, 100, 128 самый долгий тик 61 мс
+PROBE 6785 прыжок mars 1 площадка null
+PROBE 6785 шаг 104 alice -345, 77, 32 самый долгий тик 52 мс
+PROBE 6885 руина mine от ракеты 140 блоков, y ? поиск 1 мс
+PROBE 6885 шаг 105 alice -345, 77, 32 самый долгий тик 361 мс
+PROBE 6965 блоков Block{pocketsun:gravity_lift} 0 ближайший null
+PROBE 6965 шаг 106 alice -345, 77, 32 самый долгий тик 70 мс
+PROBE 7005 шаг 107 alice -345, 77, 32 самый долгий тик 130 мс
+PROBE 7015 шаг 108 alice -357, 68, 39 самый долгий тик 53 мс
+PROBE 7025 шаг 109 alice -357, 68, 39 самый долгий тик 52 мс
+[23:52:27] [Server thread/INFO] [minecraft/MinecraftServer]: Alice has made the advancement [Rain from Home]
+PROBE 7185 шаг 110 alice -357, 68, 39 самый долгий тик 61 мс
+PROBE 7191 подъёмник шахты: поднял с 68.0 до 68.0
+PROBE 7191 шаг 111 alice -357, 68, 39 самый долгий тик 51 мс
+PROBE 7201 руина ancient_base от ракеты 129 блоков, y ? поиск 0 мс
+PROBE 7201 шаг 112 alice -357, 68, 39 самый долгий тик 52 мс
+PROBE 7281 блоков Block{pocketsun:gravity_lift} 0 ближайший null
+PROBE 7281 шаг 113 alice -357, 68, 39 самый долгий тик 55 мс
+PROBE 7321 шаг 114 alice -357, 68, 39 самый долгий тик 139 мс
+PROBE 7521 шаг 115 alice -357, 68, 39 самый долгий тик 102 мс
+PROBE 7527 подъёмник базы: поднял с 68.0 до 68.0
+PROBE 7527 шаг 116 alice -357, 68, 39 самый долгий тик 53 мс
+PROBE 7537 шаг 117 alice -357, 68, 39 самый долгий тик 52 мс
+PROBE 7557 шаг 118 alice -357, 68, 39 самый долгий тик 52 мс
+PROBE 7567 шаг 119 alice -357, 68, 39 самый долгий тик 56 мс
+PROBE 7572 шаг 120 alice -357, 68, 39 самый долгий тик 52 мс
+PROBE 7592 шаг 121 alice -357, 68, 39 самый долгий тик 53 мс
+PROBE 7602 шаг 122 alice -357, 68, 39 самый долгий тик 56 мс
+PROBE-DONE
+PROBE 7607 шаг 99 alice -357, 68, 39 самый долгий тик 50 мс
+[23:52:56] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[23:52:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[23:52:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[23:52:58] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:europa
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:jupiter
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:mars
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:belt
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:eris
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:triton
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:uranus
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:ceres
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:pluto
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:iapetus
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:makemake
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:station
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:deimos
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:saturn
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:haumea
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:rhea
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:venus
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:miranda
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:titan
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:callisto
+[23:52:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:charon
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:neptune
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:ganymede
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:enceladus
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:titania
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:proteus
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:io
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:phobos
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:mercury
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (europa): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (jupiter): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (belt): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (eris): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (triton): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (uranus): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (ceres): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (pluto): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (iapetus): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (makemake): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (station): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (deimos): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (saturn): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (haumea): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (rhea): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (miranda): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (titan): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (callisto): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (charon): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (neptune): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (ganymede): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (enceladus): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (titania): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (proteus): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (io): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (phobos): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
+[23:53:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798674336427.json
+
+BUILD SUCCESSFUL in 7m 28s
+7 actionable tasks: 4 executed, 3 up-to-date
