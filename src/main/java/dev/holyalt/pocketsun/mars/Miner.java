@@ -428,14 +428,14 @@ public class Miner extends BaseEntityBlock {
             this.entity = entity;
             this.data = data;
             addSlot(new SlotItemHandler(entity.items, FUEL, 14, 92));
-            for (int i = 0; i < OUT; i++) addSlot(new SlotItemHandler(entity.items, 1 + i, 158 + i % 3 * 18, 56 + i / 3 * 18) {
+            for (int i = 0; i < OUT; i++) addSlot(new SlotItemHandler(entity.items, 1 + i, 162 + i % 3 * 18, 56 + i / 3 * 18) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;
                 }
             });
-            for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, 9 + row * 9 + col, 30 + col * 18, 128 + row * 18));
-            for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 30 + col * 18, 186));
+            for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, 9 + row * 9 + col, 36 + col * 18, 134 + row * 18));
+            for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 36 + col * 18, 192));
             addDataSlots(data);
         }
 

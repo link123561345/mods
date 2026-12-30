@@ -25,8 +25,8 @@ public class MinerScreen extends AbstractContainerScreen<Miner.Menu> {
 
     public MinerScreen(Miner.Menu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        imageWidth = 222;
-        imageHeight = 212;
+        imageWidth = 236;
+        imageHeight = 218;
     }
 
     private void press(int id) {
@@ -38,7 +38,7 @@ public class MinerScreen extends AbstractContainerScreen<Miner.Menu> {
         super.init();
         for (int i = 0; i < 3; i++) {
             int planet = i;
-            planets[i] = addRenderableWidget(new Glass.Button(leftPos + 12 + i * 47, topPos + 24, 45, 15, Component.translatable("pocketsun.body." + Space.NAMES.get(Miner.PLANETS[i])), TONES[i], () -> press(planet)));
+            planets[i] = addRenderableWidget(new Glass.Button(leftPos + 12 + i * 49, topPos + 23, 48, 15, Component.translatable("pocketsun.body." + Space.NAMES.get(Miner.PLANETS[i])), TONES[i], () -> press(planet)));
         }
         go = addRenderableWidget(new Glass.Button(leftPos + 36, topPos + 91, 62, 17, Component.translatable("pocketsun.miner.go"), 0xFFFF9A48, () -> press(Miner.Menu.LAUNCH)));
         again = addRenderableWidget(new Glass.Button(leftPos + 101, topPos + 91, 50, 17, Component.translatable("pocketsun.miner.again"), 0xFF58C8FF, () -> press(Miner.Menu.REPEAT)));
@@ -76,8 +76,8 @@ public class MinerScreen extends AbstractContainerScreen<Miner.Menu> {
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         Glass.write(g, Glass.text(title), 12, 8, 0xFFFFE9CC);
-        Glass.write(g, Glass.small(playerInventoryTitle), 31, 118, Glass.DIM);
-        Glass.write(g, Glass.small(Component.translatable("pocketsun.miner.hold")), 158, 45, Glass.DIM);
+        Glass.write(g, Glass.small(playerInventoryTitle), 37, 124, Glass.DIM);
+        Glass.write(g, Glass.small(Component.translatable("pocketsun.miner.hold")), 163, 45, Glass.DIM);
     }
 
     @Override
@@ -94,9 +94,9 @@ public class MinerScreen extends AbstractContainerScreen<Miner.Menu> {
             g.renderFakeItem(new ItemStack(ores.get(i).item().get()), sx, sy);
         }
         for (Slot slot : menu.slots) MarsUi.slot(g, x + slot.x, y + slot.y);
-        MarsUi.battery(g, x + 204, y + 24, 10, 84, MenuMotion.smooth("miner", menu.data.get(6) * 100f / Miner.CAPACITY, 0.8f));
+        MarsUi.battery(g, x + 221, y + 24, 9, 84, MenuMotion.smooth("miner", menu.data.get(6) * 100f / Miner.CAPACITY, 0.8f));
         // дорога: точка летит к планете и обратно
-        int lx = x + 160, lw = 40, ly = y + 32;
+        int lx = x + 165, lw = 44, ly = y + 30;
         Glass.bar(g, lx, ly, lw, 3, left > 0 ? 1 - left / (float) total : 0, 0xFFFF9A48);
         Glass.glow(g, lx + lw + 1, ly + 1, 4, TONES[planet()]);
         String line = left > 0 ? Component.translatable("pocketsun.miner.fly", String.format("%d:%02d", left / 60, left % 60)).getString() : why == 0 ? Component.translatable("pocketsun.miner.ready", menu.data.get(9), String.format("%d:%02d", total / 60, total % 60)).getString() : Component.translatable("pocketsun.miner.why." + why).getString();
@@ -111,7 +111,7 @@ public class MinerScreen extends AbstractContainerScreen<Miner.Menu> {
         if (i >= 0) {
             Miner.Ore ore = Miner.ORES.get(planet()).get(i);
             g.renderTooltip(font, java.util.List.of(new ItemStack(ore.item().get()).getHoverName(), Component.translatable("pocketsun.miner.load", ore.count()).withStyle(net.minecraft.ChatFormatting.GRAY)), java.util.Optional.empty(), mouseX, mouseY);
-        } else if (isHovering(204, 24, 10, 84, mouseX, mouseY)) g.renderTooltip(font, Component.literal(menu.data.get(6) * 100 + " / " + Miner.CAPACITY + " FE"), mouseX, mouseY);
+        } else if (isHovering(221, 24, 9, 84, mouseX, mouseY)) g.renderTooltip(font, Component.literal(menu.data.get(6) * 100 + " / " + Miner.CAPACITY + " FE"), mouseX, mouseY);
         else if (hoveredSlot != null && hoveredSlot.index == 0 && !hoveredSlot.hasItem()) g.renderTooltip(font, Component.translatable("pocketsun.miner.fuel"), mouseX, mouseY);
     }
 

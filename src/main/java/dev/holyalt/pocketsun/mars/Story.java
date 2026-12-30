@@ -108,7 +108,7 @@ public class Story extends Block {
         int place = Space.PLACES.indexOf(player.level().dimension());
         if (place < 0) return;
         MarsData data = MarsData.get(player.server);
-        BlockPos pad = place == 0 ? data.touched ? data.crash.offset(5, 0, 6) : null : data.pads[place];
+        BlockPos pad = place == 0 ? data.touched ? Rocket.base(data.crash) : null : data.pads[place];
         if ((data.story & 1 << place) != 0 || pad == null || data.flight > 0 || !player.blockPosition().closerThan(pad, 40)) return;
         data.story |= 1 << place;
         data.setDirty();

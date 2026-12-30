@@ -229,7 +229,7 @@ grand("fall_stabilizer", ["SS   SS", "SG   GS", "SV   VS", "SVVHVVS", "SSSSSSS",
 grand("system_core", ["   GGG   ", "  GSOSG  ", " GMVJVMG ", "GSVWWWVSG", "GEKWAWKEG", "GSVWWWVSG", " GMVCVMG ", "  GNONG  ", "   GGG   "], dict(zip("GSOMVJWEKACN", "diamond_glass star_shard osmium_ingot stellar_alloy refractory_ingot jovium_ingot optic_fiber earth_record kronium_ingot antimatter_cell caelium_ingot neptunium_ingot".split())))
 # ====================================================================== достижения
 adv("electronics", "assembly", "chip_1", has("chip_1"), "goal"); adv("grand_table", "electronics", "grand_table", code, "goal"); adv("miner", "jupiter", "miner_craft", code, "challenge"); adv("station_launch", "jupiter", "station_yard", code, "challenge"); adv("station", "station_launch", "station_console", code, "challenge"); adv("station_full", "station", "orbital_lab", code, "challenge")
-adv("first_log", "root", "expedition_log", code); adv("whole_story", "first_log", "expedition_log", code, "challenge")
+adv("first_log", "landing", "expedition_log", code); adv("whole_story", "first_log", "expedition_log", code, "challenge")
 # ====================================================================== мир станции: пустота у Земли
 dt = json.load(open(D+"dimension_type/belt.json")); dt.update({"effects": i("station"), "ambient_light": .10, "fixed_time": 6000}); dump(D+"dimension_type/station.json", dt)
 dump(BIO+"station_orbit.json", {"has_precipitation": False, "temperature": 0.8, "downfall": 0.0, "effects": {"fog_color": 0, "sky_color": 0, "water_color": int("3c8cc8", 16), "water_fog_color": int("08243c", 16), **mus("music_station")}, "spawners": {}, "spawn_costs": {}, "carvers": {}, "features": []})

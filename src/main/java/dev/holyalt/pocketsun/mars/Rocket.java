@@ -53,8 +53,8 @@ public final class Rocket {
             List.of(need(Mars.ENGINE_3, 2), need(Mars.TANK_3, 2), need(Mars.EMBER_ROD, 8)),
             List.of(need(Mars.CORE_3, 1), need(Mars.CONTROLS.get(2), 2), need(Mars.TUNGSTEN_WIRE, 16)),
             // четвёртый уровень: солнечная сталь и звёздный сплав с Меркурия
-            List.of(need(Mars.SOLAR_PLATE, 24), need(Mars.FIN_4, 4), need(Mars.NOSE_4, 1)),
-            List.of(need(Mars.CANISTER, 16), need(Mars.FILTER_4, 4), need(Mars.RADIATOR, 6)),
+            List.of(need(Mars.SOLAR_PLATE, 16), need(Mars.FIN_4, 4), need(Mars.NOSE_4, 1)),
+            List.of(need(Mars.CANISTER, 16), need(Mars.FILTER_4, 4), need(Mars.RADIATOR, 4)),
             List.of(need(Mars.ENGINE_4, 2), need(Mars.TANK_4, 2), need(Mars.MAGNESIUM_ROD, 8)),
             List.of(need(Mars.CORE_4, 1), need(Mars.STELLAR, 4), need(Mars.CONTROLS.get(3), 2)),
             // пятый уровень: металлы спутников и термоядерные стержни с кристаллами Сатурна

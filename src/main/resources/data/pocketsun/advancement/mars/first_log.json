@@ -16,5 +16,5 @@
    "trigger": "minecraft:impossible"
   }
  },
- "parent": "pocketsun:mars/root"
+ "parent": "pocketsun:mars/landing"
 }
