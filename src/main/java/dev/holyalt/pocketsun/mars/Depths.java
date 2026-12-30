@@ -37,6 +37,13 @@ final class Depths {
         for (int y = -1; y >= -deep; y--) if (y >= -2 || !p.at(x, y, z).isSolid()) p.put(x, y, z, block);
     }
 
+    /** Вместо столба посередине лестницы - подъёмник: он идёт до самого дна и на два блока выше входа. */
+    static void lift(Piece p, int cx, int cz, int top, int bottom) {
+        for (int y = bottom; y <= top; y++) p.put(cx, y, cz, Mars.LIFT.get().defaultBlockState());
+        for (int y = top + 1; y <= top + 5; y++) p.put(cx, y, cz, Mars.LIFT.get().defaultBlockState().setValue(Lift.BEAM, true));
+        p.put(cx, bottom - 1, cz, Mars.HULL_LIGHT.get());
+    }
+
     /** Винтовая лестница в колодце 5x5. */
     private static void well(Piece p, int cx, int cz, int top, int bottom, Block wall, String slab) {
         int[][] ring = {{-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}};
@@ -198,6 +205,7 @@ final class Depths {
         }
         p.put(0, floor + 10, 2, Blocks.AIR);
         p.put(0, floor + 10, 1, Blocks.AIR);
+        lift(p, 0, 0, 2, floor + 1);
         p.spawner(-6, floor + 1, 6, Mars.WISP.get());
         p.spawner(6, floor + 1, 6, Mars.SENTINEL.get());
         // боковые кельи
@@ -305,6 +313,7 @@ final class Depths {
                     else p.put(x, floor + y, z, Blocks.AIR);
                 }
         well(p, 0, 0, 0, floor, Mars.BRICKS.get(), "mars_brick_slab");
+        lift(p, 0, 0, 2, floor + 1);
         for (int[] c : new int[][]{{-5, -5}, {5, 5}, {-5, 5}, {5, -5}}) lantern(p, c[0], floor + 6, c[1]);
         p.put(5, floor + 1, 3, Blocks.SMITHING_TABLE);
         p.put(5, floor + 1, 4, Blocks.BLAST_FURNACE);

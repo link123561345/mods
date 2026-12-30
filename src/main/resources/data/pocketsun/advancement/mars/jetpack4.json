@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:jetpack_4"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.jetpack4"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.jetpack4.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:jetpack_4"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/jetpack"
+}

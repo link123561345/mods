@@ -49,6 +49,8 @@ public class StarMapScreen extends Screen {
     private static final String[] SUPPLY = {"air", "food", "fuel"};
     private MarsNetwork.ShipState state;
     private boolean wide;
+    /** Чьи окрестности на ближней карте: место рядом с ракетой или планета, которую приблизили. */
+    private int focus;
     private int chosen = -1, age;
     private float zoom = 0.12f, mark, lookX, lookY;
     private long last;
@@ -59,6 +61,7 @@ public class StarMapScreen extends Screen {
     private StarMapScreen(MarsNetwork.ShipState state) {
         super(Component.translatable("block.pocketsun.flight_console"));
         this.state = state;
+        focus = state.values()[1];
         wide = tier() > 1 && state.values()[1] == 0;
     }
 
@@ -80,7 +83,8 @@ public class StarMapScreen extends Screen {
 
     private Body[] bodies() {
         // станции нет на карте, пока её не запустили
-        return wide ? state.values().length > 8 && state.values()[8] != 0 ? SYSTEM : EMPTY : here() == Flight.STATION ? EARTH : here() == Flight.VENUS ? VENUS : here() == Flight.MERCURY ? MERCURY : here() == Flight.HAUMEA ? HAUMEA : here() == Flight.MAKEMAKE ? MAKEMAKE : here() == Flight.ERIS ? ERIS : new Body[][]{MARS, BELT, JUPITER, SATURN, URANUS, NEPTUNE, PLUTO}[Flight.system(here())];
+        if (wide) return state.values().length > 8 && state.values()[8] != 0 ? SYSTEM : EMPTY;
+        return focus == Flight.STATION ? EARTH : focus == Flight.VENUS ? VENUS : focus == Flight.MERCURY ? MERCURY : focus == Flight.HAUMEA ? HAUMEA : focus == Flight.MAKEMAKE ? MAKEMAKE : focus == Flight.ERIS ? ERIS : new Body[][]{MARS, BELT, JUPITER, SATURN, URANUS, NEPTUNE, PLUTO}[Flight.system(focus)];
     }
 
     // ------------------------------------------------------------------ раскладка
@@ -106,7 +110,10 @@ public class StarMapScreen extends Screen {
             onClose();
             PacketDistributor.sendToServer(new MarsNetwork.Action(20 + place));
         }));
-        view = addRenderableWidget(new Glass.Button(width - 142, 10, 132, 18, Component.empty(), 0xFF58C8FF, () -> turn(!wide)));
+        view = addRenderableWidget(new Glass.Button(width - 142, 10, 132, 18, Component.empty(), 0xFF58C8FF, () -> {
+            focus = here();
+            turn(!wide);
+        }));
     }
 
     private void turn(boolean to) {
@@ -191,7 +198,10 @@ public class StarMapScreen extends Screen {
         int best = under(mouseX, mouseY);
         if (best < 0) return false;
         // повторный щелчок по планете с ракетой приближает её
-        if (wide && best == chosen && home(bodies()[best])) turn(false);
+        if (wide && best == chosen && bodies()[best].place >= 0) {
+            focus = home(bodies()[best]) ? here() : bodies()[best].place;
+            turn(false);
+        }
         else {
             chosen = best;
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.5f));
@@ -224,6 +234,7 @@ public class StarMapScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double dx, double dy) {
+        if (dy > 0 && wide) focus = chosen >= 0 && bodies()[chosen].place >= 0 && !home(bodies()[chosen]) ? bodies()[chosen].place : here();
         turn(dy < 0);
         return true;
     }
@@ -315,7 +326,7 @@ public class StarMapScreen extends Screen {
         shader.safeGetUniform("Belt").set(wide ? (RING - 0.026f) * reach() * open() * unit : 0f, (RING + 0.026f) * reach() * open() * unit, picked ? 1f : 0f, 0f);
         shader.safeGetUniform("Kuiper").set(wide ? (OUTER - 0.045f) * reach() * open() * unit : 0f, (OUTER + 0.070f) * reach() * open() * unit, wide && chosen >= 0 && all[chosen].place >= Flight.PLUTO && all[chosen].place != Flight.STATION ? 1f : 0f, 0f);
         shader.safeGetUniform("Core").set(sceneX(midX()), sceneY(midY()), flat(), (float) line);
-        shader.safeGetUniform("Star").set(sceneX(midX()), sceneY(midY()), wide ? 1f : 0f, here() >= Flight.VENUS && !wide ? 0f : terra());
+        shader.safeGetUniform("Star").set(sceneX(midX()), sceneY(midY()), wide ? 1f : 0f, focus >= Flight.VENUS && !wide ? 0f : terra());
         if (chosen >= 0) {
             float[] p = at(all[chosen]);
             shader.safeGetUniform("Pick").set(sceneX(p[0]), sceneY(p[1]), (radius(all[chosen]) * 1.18f + 6) * unit, mark);
@@ -364,33 +375,22 @@ public class StarMapScreen extends Screen {
         fly.active = false;
         fly.visible = chosen >= 0;
         if (chosen < 0) {
-            Glass.block(g, Glass.text(Component.translatable(tier() >= 4 ? tier() >= 8 ? "pocketsun.flight.pick9" : tier() >= 7 ? "pocketsun.flight.pick8" : here() >= Flight.URANUS ? "pocketsun.flight.pick7" : here() >= Flight.SATURN ? "pocketsun.flight.pick6" : Flight.orbit(here()) || here() == Flight.JUPITER ? "pocketsun.flight.pick5" : "pocketsun.flight.pick4" : tier() == 3 ? "pocketsun.flight.pick3" : tier() == 2 ? "pocketsun.flight.pick2" : "pocketsun.flight.pick")), x + 14, y + 13, w - 28, 11, y + CARD - 14, Glass.DIM);
+            Glass.block(g, Glass.text(Component.translatable("pocketsun.flight.pick" + (tier() == 1 ? "" : String.valueOf(tier())))), x + 14, y + 13, w - 28, 11, y + CARD - 14, Glass.DIM);
             return;
         }
         Body body = bodies()[chosen];
         Glass.write(g, Glass.title(Component.translatable("pocketsun.body." + body.name)), x + 14, y + 11, Glass.AMBER);
         String key;
-        Object host = Component.translatable("pocketsun.body." + HOSTS[body.place < 0 ? 0 : Flight.system(body.place)]);
         int tone = Glass.RED, number = 0, low = Math.min(v[2], Math.min(v[3], v[4]));
         if (body.place == v[1]) {
             key = "pocketsun.flight.already";
             tone = Glass.GREEN;
-        } else if (body.kind == 50 && !Flight.route(v[1], body.place, v[0])) key = "pocketsun.flight.tostation";
-        else if (body.name.equals("mercury") && !Flight.route(v[1], body.place, v[0])) key = v[1] == Flight.VENUS ? "pocketsun.flight.third" : "pocketsun.flight.viavenus";
-        else if (body.place >= Flight.SATURN && tier() < Flight.system(body.place) + 2) {
+        } else if (body.tier == 0) key = "pocketsun.flight.never." + body.name;
+        else if (body.place < 0) key = "pocketsun.flight.later";
+        else if (!Flight.route(v[1], body.place, v[0])) {
             key = "pocketsun.flight.locked";
-            number = Flight.system(body.place) + 2;
-        } else if (body.place >= Flight.SATURN && !Flight.route(v[1], body.place, v[0])) key = Flight.ringed(body.place) ? "pocketsun.flight.viahost" : body.place == Flight.SATURN && v[1] < Flight.SATURN ? "pocketsun.flight.fromjovian" : "pocketsun.flight.fromgiant";
-        else if (Flight.orbit(body.place) && !Flight.route(v[1], body.place, v[0])) key = "pocketsun.flight.viajupiter";
-        else if (body.place == Flight.JUPITER && !Flight.route(v[1], body.place, v[0])) {
-            key = tier() < 4 ? "pocketsun.flight.locked" : "pocketsun.flight.viabelt";
-            number = 4;
-        } else if (body.place == Flight.JUPITER && v.length > 7 && v[7] == 0) key = "pocketsun.flight.noshield";
-        else if (body.tier == 0) key = "pocketsun.flight.never." + body.name;
-        else if (body.place < 0 || body.tier > tier()) {
-            key = body.place < 0 ? "pocketsun.flight.later" : "pocketsun.flight.locked";
-            number = body.tier;
-        } else if (!Flight.route(v[1], body.place, v[0])) key = v[1] >= Flight.URANUS ? "pocketsun.flight.frombeyond" : v[1] >= Flight.SATURN ? "pocketsun.flight.fromsaturn" : v[1] == Flight.MERCURY ? "pocketsun.flight.frommercury" : Flight.orbit(v[1]) ? "pocketsun.flight.frommoon" : v[1] == Flight.JUPITER ? "pocketsun.flight.fromjupiter" : Flight.asteroid(v[1]) ? "pocketsun.flight.frombelt" : "pocketsun.flight.viamars";
+            number = Math.max(Flight.tier(body.place), Flight.tier(v[1]));
+        } else if (Flight.system(body.place) >= 2 && v.length > 7 && v[7] == 0) key = "pocketsun.flight.noshield";
         else {
             int need = Flight.need(v[1], body.place, v[0]);
             key = low < need ? "pocketsun.flight.need" : "pocketsun.flight.cost";
@@ -399,7 +399,7 @@ public class StarMapScreen extends Screen {
             fly.active = low >= need;
         }
         Glass.block(g, Glass.small(Component.translatable("pocketsun.body." + body.name + ".about")), x + 14, y + 29, w - 28, 9, y + 38, 0xFFB4C4D2);
-        Component line = key.equals("pocketsun.flight.viahost") ? Component.translatable(key, host) : Component.translatable(key, number), big = Glass.text(line);
+        Component line = Component.translatable(key, number), big = Glass.text(line);
         Glass.write(g, font.width(big) > w - 24 ? Glass.small(line) : big, x + 14, y + 48, tone);
     }
 }

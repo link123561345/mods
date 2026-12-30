@@ -105,7 +105,11 @@ public class Machine extends BaseEntityBlock {
         /** Орбитальная лаборатория: в невесомости кристаллы растут без изъянов. */
         ZEROG(400000),
         /** Силовой узел станции: ток с её крыльев. */
-        NODE(4000000);
+        NODE(4000000),
+        /** Механическая кузня: рений и жаростойкий сплав другим путём. */
+        MECH(60000),
+        /** Синтезатор руд: из одной энергии делает руду предыдущего уровня. */
+        ORES(400000);
 
         public final int capacity;
 
@@ -122,6 +126,30 @@ public class Machine extends BaseEntityBlock {
             return this == SOLAR || this == COMBUSTION || this == WIND || this == THERMO || this == FUSION || this == MAGNET || this == ANNIHILATOR || this == NODE;
         }
 
+        /** Сколько ячеек запаса на входе. Если выхода нет, под вход уходит и вторая половина. */
+        public int in() {
+            return switch (this) {
+                case COMBUSTION, OXYGEN, SCOPE -> 9;
+                case FUSION, ANNIHILATOR -> 18;
+                default -> plain() || out() == 9 && lone() ? 0 : 9;
+            };
+        }
+
+        /** Сколько ячеек под готовое. */
+        public int out() {
+            return plain() || this == COMBUSTION || this == OXYGEN || this == SCOPE || this == FUSION || this == ANNIHILATOR ? 0 : 9;
+        }
+
+        /** Станки, которые ничего не берут, а только добывают. */
+        private boolean lone() {
+            return this == DRILL || this == CATCHER || this == RELIC || this == ORES;
+        }
+
+        /** Станки совсем без предметов. */
+        private boolean plain() {
+            return this == SOLAR || this == WIND || this == THERMO || this == MAGNET || this == NODE || this == LAMP || this == COOLER || this == CLIMATE || stores();
+        }
+
         /** Копит чужой ток, сам ничего не делает. */
         public boolean stores() {
             return this == BATTERY || this == VAULT;
@@ -129,10 +157,17 @@ public class Machine extends BaseEntityBlock {
     }
 
     public final Kind kind;
+    /** Уровень солнечной панели или синтезатора руд, у остальных единица. */
+    public final int grade;
 
     public Machine(Kind kind, Properties properties) {
+        this(kind, 1, properties);
+    }
+
+    public Machine(Kind kind, int grade, Properties properties) {
         super(properties);
         this.kind = kind;
+        this.grade = grade;
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(LIT, false));
     }
 
@@ -324,7 +359,12 @@ public class Machine extends BaseEntityBlock {
                 level.addParticle(kind == Kind.ANNIHILATOR ? ParticleTypes.END_ROD : kind == Kind.COLLIDER ? ParticleTypes.REVERSE_PORTAL : ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5 + Math.cos(a) * r, pos.getY() + 0.6 + random.nextDouble() * 0.5, pos.getZ() + 0.5 + Math.sin(a) * r, -Math.sin(a) * 0.08, 0.01, Math.cos(a) * 0.08);
                 if (random.nextInt(8) == 0) level.playLocalSound(pos, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.8f, kind == Kind.MAGNET ? 0.6f : 1.8f, false);
             }
-            case WIRE, LITHO, SOLDER, ZEROG, NODE -> {
+            case MECH -> {
+                level.addParticle(ParticleTypes.LAVA, x, pos.getY() + 0.6, z, 0, 0, 0);
+                level.addParticle(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 0, 0.04, 0);
+                if (random.nextInt(5) == 0) level.playLocalSound(pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.16f, 0.7f, false);
+            }
+            case WIRE, LITHO, SOLDER, ZEROG, NODE, ORES -> {
                 if (random.nextInt(3) == 0) level.addParticle(kind == Kind.LITHO || kind == Kind.ZEROG ? ParticleTypes.END_ROD : ParticleTypes.ELECTRIC_SPARK, x, pos.getY() + 0.55 + random.nextDouble() * 0.2, z, 0, 0.02, 0);
                 if (random.nextInt(14) == 0) level.playLocalSound(pos, kind == Kind.WIRE ? SoundEvents.GRINDSTONE_USE : SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.18f, 1.7f, false);
             }
@@ -386,8 +426,18 @@ public class Machine extends BaseEntityBlock {
         public static final int DATA = 7;
         public final Kind kind;
         public final Cell energy;
+        /** С пятой ячейки начинается запас: сначала вход, за ним готовое. */
+        public static final int STORE = 5, SLOTS = STORE + 18;
         /** 0 и 1 - вход, 2 - выход. 3 и 4: третий вход или ещё два выхода у газовых станков. */
-        public final ItemStackHandler items = new ItemStackHandler(5) {
+        public final ItemStackHandler items = new ItemStackHandler(SLOTS) {
+            /** В старых мирах у станка было пять ячеек: размер берём свой, а вещи остаются на местах. */
+            @Override
+            public void deserializeNBT(HolderLookup.Provider registries, CompoundTag tag) {
+                CompoundTag wide = tag.copy();
+                wide.putInt("Size", SLOTS);
+                super.deserializeNBT(registries, wide);
+            }
+
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
@@ -417,7 +467,7 @@ public class Machine extends BaseEntityBlock {
 
             @Override
             public ItemStack extractItem(int slot, int amount, boolean simulate) {
-                return slot < items.getSlots() && (slot == 2 || !accepts(slot, items.getStackInSlot(slot))) ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
+                return slot < items.getSlots() && (slot >= STORE ? slot >= STORE + kind.in() : slot == 2 || !accepts(slot, items.getStackInSlot(slot))) ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
             }
 
             @Override
@@ -493,6 +543,8 @@ public class Machine extends BaseEntityBlock {
         }
 
         public boolean accepts(int slot, ItemStack stack) {
+            // в запас кладут всё, что станок возьмёт хотя бы в одну рабочую ячейку
+            if (slot >= STORE) return slot < STORE + kind.in() && (accepts(0, stack) || accepts(1, stack) || accepts(3, stack));
             return switch (kind) {
                 case COMBUSTION -> slot == 0 && stack.getBurnTime(null) > 0;
                 case COMPRESSOR -> slot == 0 && !pressed(stack).isEmpty();
@@ -507,11 +559,11 @@ public class Machine extends BaseEntityBlock {
                 case CONDENSER, PUMP, GEYSER -> slot == 0 && stack.is(Mars.CYLINDER.get());
                 case RINGS -> slot == 0 && stack.is(Mars.HYDROGEN.get());
                 case HPRESS -> slot == 0 && stack.is(Mars.HYDROGEN.get()) || slot == 1 && stack.is(Items.DIAMOND);
-                case CRYOSTAT, PLASMA, SYNTH, SINTER, CASCADE, COLLIDER, WIRE, LITHO, SOLDER, ZEROG -> Jovian.uses(kind, slot, stack);
+                case CRYOSTAT, PLASMA, SYNTH, SINTER, CASCADE, COLLIDER, WIRE, LITHO, SOLDER, ZEROG, MECH -> Jovian.uses(kind, slot, stack);
                 case FUSION -> slot == 0 && stack.is(Mars.HELIUM3.get()) || slot == 1 && (stack.is(Mars.HYDROGEN.get()) || stack.is(Mars.DEUTERIUM.get()));
                 case LASER, SCOPE -> slot == 0 && stack.is(Mars.CRYOFLUID.get());
                 case ANNIHILATOR -> slot == 0 && stack.is(Mars.ANTIMATTER.get()) || slot == 1 && stack.is(Mars.HYDROGEN.get());
-                case SOLAR, BATTERY, LAMP, DRILL, WIND, THERMO, COOLER, CLIMATE, CATCHER, MAGNET, VAULT, RELIC, NODE -> false;
+                case SOLAR, BATTERY, LAMP, DRILL, WIND, THERMO, COOLER, CLIMATE, CATCHER, MAGNET, VAULT, RELIC, NODE, ORES -> false;
             };
         }
 
@@ -522,7 +574,56 @@ public class Machine extends BaseEntityBlock {
             jam = Math.max(jam, ticks);
         }
 
+        /** Подаёт из запаса в рабочие ячейки, а готовое убирает в запас, чтобы станок не вставал. */
+        private void stock(ServerLevel level, BlockPos pos) {
+            int in = STORE + kind.in(), end = in + kind.out();
+            for (int i = STORE; i < in; i++) {
+                ItemStack spare = items.getStackInSlot(i);
+                if (spare.isEmpty()) continue;
+                for (int slot : INPUTS) {
+                    if (!accepts(slot, spare)) continue;
+                    ItemStack left = items.insertItem(slot, spare.copy(), false);
+                    if (left.getCount() == spare.getCount()) continue;
+                    items.setStackInSlot(i, left);
+                    break;
+                }
+            }
+            if (end == in) return;
+            for (int slot = 2; slot < STORE; slot++) {
+                ItemStack made = items.getStackInSlot(slot);
+                if (made.isEmpty() || slot > 2 && kind != Kind.SEPARATOR) continue;
+                for (int i = in; i < end && !made.isEmpty(); i++) made = pour(i, made);
+                if (made.getCount() != items.getStackInSlot(slot).getCount()) items.setStackInSlot(slot, made);
+            }
+            // добывающие станки сами кладут добычу в соседний сундук
+            if (level.getGameTime() % 10 != 0 || !kind.lone() && kind != Kind.LASER) return;
+            for (Direction side : Direction.values()) {
+                if (level.getBlockEntity(pos.relative(side)) instanceof Entity) continue;
+                var chest = level.getCapability(Capabilities.ItemHandler.BLOCK, pos.relative(side), side.getOpposite());
+                if (chest == null) continue;
+                for (int i = in; i < end; i++) {
+                    ItemStack made = items.getStackInSlot(i);
+                    if (made.isEmpty()) continue;
+                    ItemStack left = net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(chest, made.copy(), false);
+                    if (left.getCount() != made.getCount()) items.setStackInSlot(i, left);
+                }
+            }
+        }
+
+        private static final int[] INPUTS = {0, 1, 3};
+
+        /** Доливает стопку в ячейку в обход проверки входа. Возвращает остаток. */
+        private ItemStack pour(int slot, ItemStack stack) {
+            ItemStack there = items.getStackInSlot(slot);
+            if (!there.isEmpty() && !ItemStack.isSameItemSameComponents(there, stack)) return stack;
+            int move = Math.min(stack.getCount(), stack.getMaxStackSize() - there.getCount());
+            if (move <= 0) return stack;
+            items.setStackInSlot(slot, stack.copyWithCount(there.getCount() + move));
+            return stack.copyWithCount(stack.getCount() - move);
+        }
+
         static void tick(Level level, BlockPos pos, BlockState state, Entity entity) {
+            if (level.getGameTime() % 2 == 0 && entity.kind.in() + entity.kind.out() > 0) entity.stock((ServerLevel) level, pos);
             if (!entity.kind.stores() && (level.getGameTime() + pos.asLong()) % 40 == 0 && Static.strikes((ServerLevel) level, pos)) {
                 entity.jam(500);
                 entity.energy.set(entity.energy.getEnergyStored() * 3 / 5);
@@ -571,7 +672,8 @@ public class Machine extends BaseEntityBlock {
                 case SCOOP -> entity.scoop(level, pos);
                 case SEPARATOR -> entity.separate();
                 case HPRESS -> entity.squeeze();
-                case CRYOSTAT, PLASMA, SYNTH, SINTER, CASCADE, COLLIDER, WIRE, LITHO, SOLDER -> entity.process();
+                case CRYOSTAT, PLASMA, SYNTH, SINTER, CASCADE, COLLIDER, WIRE, LITHO, SOLDER, MECH -> entity.process();
+                case ORES -> entity.synthesize();
                 case ZEROG -> entity.weightless(level);
                 case NODE -> entity.wings(level);
                 case GEYSER -> entity.tap(level, pos);
@@ -773,24 +875,43 @@ public class Machine extends BaseEntityBlock {
             return new ItemStack(roll < 995 ? Items.DIAMOND : Mars.DEPTH_CRYSTAL.get());
         }
 
+        /** Ток панели в полдень по уровням. */
+        private static final int[] SUN = {0, 24, 44, 72, 140, 260, 520, 1000, 1900, 3400};
+
+        /** Помеха свету: чем выше уровень панели, тем лучше она собирает рассеянный и далёкий свет. */
+        private static double shade(double times, int grade, int fits) {
+            return 1 / Math.pow(times, grade >= fits + 2 ? 0.25 : grade >= fits ? 0.5 : 1);
+        }
+
         private boolean solar(ServerLevel level, BlockPos pos) {
             rate = 0;
-            if (Mercury.here(level)) rate = level.canSeeSky(pos.above()) ? (int) Math.round((getBlockState().is(Mars.SOLAR_3.get()) ? 72 : 24) * Mercury.light(level, pos)) : 0;
-            else if (level.canSeeSky(pos.above())) {
-                boolean third = getBlockState().is(Mars.SOLAR_3.get());
-                double height = Math.cos(level.getTimeOfDay(1) * Math.PI * 2);
-                rate = (int) Math.max(0, Math.round((third ? 72 : 24) * Math.min(1, height * 1.6)));
-                if (level.dimension() == Mars.LEVEL && MarsData.get(level.getServer()).storm > 0) rate /= third ? 3 : 8;
-                // сквозь облака Венеры света почти нет
-                if (Venus.here(level)) rate /= third ? 2 : 4;
-                // дальше от Солнца света меньше
-                if (Belt.here(level)) rate /= 2;
-                int far = Flight.system(Space.PLACES.indexOf(level.dimension()));
-                if (far >= Flight.ICE) rate /= far == Flight.ICE ? 16 : 24;
-                else if (Jupiter.here(level) || Saturn.here(level) || Galilean.here(level)) rate /= Galilean.world(level) == 0 ? 2 : Galilean.world(level) == MoonShape.TITAN ? 24 : Saturn.here(level) || Galilean.world(level) > MoonShape.TITAN ? 9 : 5;
+            int grade = getBlockState().getBlock() instanceof Machine panel ? panel.grade : 1;
+            if (level.canSeeSky(pos.above())) {
+                double light = SUN[grade];
+                if (Mercury.here(level)) light *= Mercury.light(level, pos);
+                else {
+                    light *= Math.max(0, Math.min(1, Math.cos(level.getTimeOfDay(1) * Math.PI * 2) * 1.6));
+                    if (level.dimension() == Mars.LEVEL && MarsData.get(level.getServer()).storm > 0) light *= shade(8, grade, 3);
+                    // сквозь облака Венеры света почти нет
+                    if (Venus.here(level)) light *= shade(4, grade, 3);
+                    // дальше от Солнца света меньше
+                    int far = Flight.system(Space.PLACES.indexOf(level.dimension())), moon = Galilean.world(level);
+                    if (far > 0) light *= shade(moon == MoonShape.TITAN ? 24 : new int[]{1, 2, 4, 8, 16, 24, 32}[far], grade, far + 3);
+                }
+                rate = (int) Math.round(light);
             }
             energy.set(energy.getEnergyStored() + rate);
             return rate > 0;
+        }
+
+        /** Синтезатор руд: ничего, кроме тока. Что делать, выбирают кнопкой, цена растёт с уровнем. */
+        private boolean synthesize() {
+            int grade = getBlockState().getBlock() instanceof Machine synth ? synth.grade : 2;
+            var ores = Jovian.ores(grade);
+            ring = Math.min(ring, ores.size() - 1);
+            cells = ring;
+            need = grade;
+            return work(new ItemStack(ores.get(ring).get(), 2), 200, Jovian.ORE_COST[grade], () -> { });
         }
 
         private boolean combustion() {
@@ -814,7 +935,7 @@ public class Machine extends BaseEntityBlock {
 
         private boolean work(ItemStack result, int time, int cost, Runnable consume) {
             total = time;
-            boolean room = !result.isEmpty() && items.getStackInSlot(2).getCount() < 64 && (items.getStackInSlot(2).isEmpty() || ItemStack.isSameItemSameComponents(items.getStackInSlot(2), result));
+            boolean room = !result.isEmpty() && items.getStackInSlot(2).getCount() + result.getCount() <= result.getMaxStackSize() && (items.getStackInSlot(2).isEmpty() || ItemStack.isSameItemSameComponents(items.getStackInSlot(2), result));
             rate = room ? cost : 0;
             if (!room) {
                 progress = 0;
@@ -824,7 +945,7 @@ public class Machine extends BaseEntityBlock {
             energy.set(energy.getEnergyStored() - cost);
             if (++progress >= time) {
                 progress = 0;
-                ItemStack out = items.getStackInSlot(2).isEmpty() ? result.copy() : items.getStackInSlot(2).copyWithCount(items.getStackInSlot(2).getCount() + 1);
+                ItemStack out = items.getStackInSlot(2).isEmpty() ? result.copy() : items.getStackInSlot(2).copyWithCount(items.getStackInSlot(2).getCount() + result.getCount());
                 items.setStackInSlot(2, out);
                 consume.run();
             }
@@ -875,7 +996,7 @@ public class Machine extends BaseEntityBlock {
                 if (need == 3) for (Direction side : Direction.values()) if (level.getBlockState(pos.relative(side)).isAir() && !Oxygen.sealed(level, pos.relative(side))) need = 1;
             }
             boolean saturn = Saturn.here(level), storm = IceGiant.here(level) ? IceGiant.rough(level) : saturn ? MarsData.get(level.getServer()).saturnLeft > 0 : MarsData.get(level.getServer()).jupiterLeft > 0, lit = false;
-            for (int i = 0; i < (storm ? 3 : 1); i++) lit = work(need == 1 && !items.getStackInSlot(0).isEmpty() ? new ItemStack((IceGiant.uranus(level) ? Mars.URANUS_GAS : IceGiant.neptune(level) ? Mars.NEPTUNE_GAS : saturn ? Mars.SATURN_GAS : Mars.JOVIAN_GAS).get()) : ItemStack.EMPTY, 160, 40, () -> items.extractItem(0, 1, false));
+            for (int i = 0; i < (storm ? 3 : 1); i++) lit = work(need == 1 && !items.getStackInSlot(0).isEmpty() ? new ItemStack((IceGiant.uranus(level) ? Mars.URANUS_GAS : IceGiant.neptune(level) ? Mars.NEPTUNE_GAS : saturn ? Mars.SATURN_GAS : Mars.JOVIAN_GAS).get()) : ItemStack.EMPTY, 80, 40, () -> items.extractItem(0, 1, false));
             return lit;
         }
 
@@ -890,7 +1011,7 @@ public class Machine extends BaseEntityBlock {
                 ItemStack there = items.getStackInSlot(2 + i);
                 ready &= there.isEmpty() || there.is(made[i].getItem()) && there.getCount() + made[i].getCount() <= there.getMaxStackSize();
             }
-            return spend(ready, 160, 80, () -> {
+            return spend(ready, 80, 80, () -> {
                 items.extractItem(0, 1, false);
                 for (int i = 0; i < 3; i++) if (!made[i].isEmpty()) items.setStackInSlot(2 + i, made[i].copyWithCount(made[i].getCount() + items.getStackInSlot(2 + i).getCount()));
                 wear = (wear + 1) % 6;
@@ -901,7 +1022,7 @@ public class Machine extends BaseEntityBlock {
         private boolean squeeze() {
             ItemStack there = items.getStackInSlot(2);
             boolean ready = items.getStackInSlot(0).getCount() >= 4 && (wear > 0 || !items.getStackInSlot(1).isEmpty()) && there.getCount() < 64;
-            return spend(ready, 320, 120, () -> {
+            return spend(ready, 160, 120, () -> {
                 items.extractItem(0, 4, false);
                 if (wear <= 0) {
                     items.extractItem(1, 1, false);
@@ -990,10 +1111,10 @@ public class Machine extends BaseEntityBlock {
             boolean cold = wear > 0 || !items.getStackInSlot(0).isEmpty();
             if (need == 1 && !cold) need = 5;
             else if (need == 5 && cold) need = 1;
-            boolean lit = spend(need == 1 && items.getStackInSlot(2).isEmpty(), 760 - 80 * cells, 100 + 50 * cells, () -> {
+            boolean lit = spend(need == 1 && items.getStackInSlot(2).isEmpty(), 380 - 40 * cells, 100 + 50 * cells, () -> {
                 if (wear <= 0) {
                     items.extractItem(0, 1, false);
-                    wear = 6;
+                    wear = 12;
                 }
                 wear--;
                 items.setStackInSlot(2, Jovian.loot(level.random, cells, level));
@@ -1011,7 +1132,7 @@ public class Machine extends BaseEntityBlock {
             boolean brine = below.is(Mars.CRYO_GEYSER.get()), nitrogen = below.is(Mars.NITROGEN_GEYSER.get());
             need = !brine && !nitrogen ? 2 : Geyser.power(level, pos.below()) > 0 ? 1 : 3;
             boolean ready = need != 2 && !items.getStackInSlot(0).isEmpty(), lit = false;
-            for (int i = 0; i < (need == 1 ? 4 : 1); i++) lit = work(ready && !items.getStackInSlot(0).isEmpty() ? new ItemStack((nitrogen ? Mars.LIQUID_NITROGEN : Mars.GEYSER_BRINE).get()) : ItemStack.EMPTY, 400, 40, () -> items.extractItem(0, 1, false));
+            for (int i = 0; i < (need == 1 ? 4 : 1); i++) lit = work(ready && !items.getStackInSlot(0).isEmpty() ? new ItemStack((nitrogen ? Mars.LIQUID_NITROGEN : Mars.GEYSER_BRINE).get(), 2) : ItemStack.EMPTY, 240, 40, () -> items.extractItem(0, 1, false));
             return lit;
         }
 
@@ -1024,7 +1145,7 @@ public class Machine extends BaseEntityBlock {
                 for (BlockPos p : BlockPos.betweenClosed(pos.offset(-2, -1, -2), pos.offset(2, 1, 2))) if (!p.equals(pos) && level.getBlockState(p).is(Mars.CATCHER.get())) cells++;
             }
             boolean lit = false;
-            for (int i = 0; i < (need == 1 && IceGiant.rough(level) ? 6 : 1); i++) lit = work(need == 1 ? new ItemStack(Mars.STORM_DIAMOND.get()) : ItemStack.EMPTY, 900 + 300 * cells, 60, () -> { });
+            for (int i = 0; i < (need == 1 && IceGiant.rough(level) ? 6 : 1); i++) lit = work(need == 1 ? new ItemStack(Mars.STORM_DIAMOND.get()) : ItemStack.EMPTY, 360 + 120 * cells, 60, () -> { });
             return lit;
         }
 
@@ -1048,7 +1169,7 @@ public class Machine extends BaseEntityBlock {
         private boolean core(ServerLevel level, BlockPos pos) {
             if (level.getGameTime() % 20 == 0 || need == 0) need = Dwarfs.relic(level, pos);
             if (need == 7 && level.getGameTime() % 5 != 0) return progress > 0;
-            return work(need == 1 || need == 7 ? Dwarfs.sample(level) : ItemStack.EMPTY, 1200, 1600, () -> { });
+            return work(need == 1 || need == 7 ? Dwarfs.sample(level) : ItemStack.EMPTY, 600, 1600, () -> { });
         }
 
         /** Реактор на антиматерии: одна ячейка и баллон водорода горят две минуты. */
@@ -1075,7 +1196,7 @@ public class Machine extends BaseEntityBlock {
                 need = !Saturn.here(level) ? 2 : pos.getY() > Saturn.RAIN && !rain ? 3 : 4;
                 if (need == 4) for (Direction side : Direction.values()) if (level.getBlockState(pos.relative(side)).isAir() && !Oxygen.sealed(level, pos.relative(side))) need = 1;
             }
-            for (int i = 0; i < (rain ? 3 : 1); i++) lit = work(need == 1 && !items.getStackInSlot(0).isEmpty() ? new ItemStack(Mars.LIQUID_HELIUM.get()) : ItemStack.EMPTY, 240, 60, () -> items.extractItem(0, 1, false));
+            for (int i = 0; i < (rain ? 3 : 1); i++) lit = work(need == 1 && !items.getStackInSlot(0).isEmpty() ? new ItemStack(Mars.LIQUID_HELIUM.get()) : ItemStack.EMPTY, 100, 60, () -> items.extractItem(0, 1, false));
             return lit;
         }
 
@@ -1086,14 +1207,14 @@ public class Machine extends BaseEntityBlock {
                 for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, -1, 1))) if (level.getFluidState(p).is(Mars.METHANE.get())) cells++;
                 need = cells >= 9 ? 1 : 2;
             }
-            return work(need == 1 && !items.getStackInSlot(0).isEmpty() ? new ItemStack(Mars.LIQUID_METHANE.get()) : ItemStack.EMPTY, 120, 30, () -> items.extractItem(0, 1, false));
+            return work(need == 1 && !items.getStackInSlot(0).isEmpty() ? new ItemStack(Mars.LIQUID_METHANE.get()) : ItemStack.EMPTY, 60, 30, () -> items.extractItem(0, 1, false));
         }
 
         /** Какое кольцо выбрано: 0 - A, 1 - B, 2 - C. */
         private int ring;
 
         void aim(int to) {
-            if (kind != Kind.RINGS || ring == to || to < 0 || to > 2) return;
+            if (kind != Kind.RINGS && kind != Kind.ORES || ring == to || to < 0 || kind == Kind.RINGS && to > 2 || kind == Kind.ORES && to >= Jovian.ores(getBlockState().getBlock() instanceof Machine synth ? synth.grade : 2).size()) return;
             ring = to;
             progress = 0;
             setChanged();
@@ -1104,7 +1225,7 @@ public class Machine extends BaseEntityBlock {
             cells = ring;
             Item dust = List.of(Mars.DUST_A, Mars.DUST_B, Mars.DUST_C).get(ring).get();
             ItemStack there = items.getStackInSlot(2);
-            int bring = ring == 1 ? 6 : ring == 0 ? 5 : 3;
+            int bring = ring == 1 ? 12 : ring == 0 ? 10 : 6;
             if (level.getGameTime() % 20 == 0 || need == 0) {
                 need = !Saturn.here(level) ? 2 : !level.canSeeSky(pos.above()) ? 3 : 1;
                 if (need == 1 && items.getStackInSlot(0).isEmpty()) need = 4;
@@ -1115,7 +1236,7 @@ public class Machine extends BaseEntityBlock {
                 level.playSound(null, pos, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.BLOCKS, 1.4f, 0.7f);
                 for (int i = 0; i < 24; i++) level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1 + i * 0.7, pos.getZ() + 0.5, 2, 0.05, 0.1, 0.05, 0.01);
             }
-            return spend(ready, 1800, 30, () -> {
+            return spend(ready, 1000, 30, () -> {
                 items.extractItem(0, 1, false);
                 items.setStackInSlot(2, new ItemStack(dust, items.getStackInSlot(2).getCount() + bring));
                 level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.4f, 0.8f);

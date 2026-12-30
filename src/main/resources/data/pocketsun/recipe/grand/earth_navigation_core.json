@@ -1,40 +1,27 @@
 {
  "type": "pocketsun:grand",
  "pattern": [
-  "   GGG   ",
-  "  GSSSG  ",
-  " GSBYBSG ",
-  "GSBWRWBSG",
-  "GSDRXRDSG",
-  "GSBWRWBSG",
-  " GSBYBSG ",
-  "  GSSSG  ",
-  "   GGG   "
+  "  E  ",
+  " FSF ",
+  "ECXCE",
+  " FSF ",
+  "  E  "
  ],
  "key": {
-  "G": {
-   "item": "pocketsun:diamond_glass"
-  },
-  "S": {
-   "item": "pocketsun:optic_fiber"
-  },
-  "B": {
-   "item": "pocketsun:cesium_ingot"
-  },
-  "Y": {
+  "E": {
    "item": "pocketsun:earth_record"
   },
-  "D": {
-   "item": "pocketsun:dawnsteel_ingot"
+  "F": {
+   "item": "pocketsun:optic_fiber"
   },
-  "W": {
+  "S": {
    "item": "pocketsun:selenium_ingot"
   },
-  "R": {
-   "item": "pocketsun:chip_9"
+  "C": {
+   "item": "pocketsun:cesium_ingot"
   },
   "X": {
-   "item": "pocketsun:pluto_navigation_core"
+   "item": "pocketsun:chip_9"
   }
  },
  "result": {

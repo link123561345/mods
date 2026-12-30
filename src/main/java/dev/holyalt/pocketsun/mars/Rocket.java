@@ -36,51 +36,52 @@ public final class Rocket {
         return new Need(null, () -> new ItemStack(item.get()), stack -> stack.is(item.get().asItem()), count);
     }
 
-    /** Корпус, жизнеобеспечение, топливо, навигация. */
+    /** По четыре этапа на уровень. У каждого уровня свой порядок и свой главный узел, одинаковых этапов нет. */
     public static final List<List<Need>> STAGES = List.of(
-            List.of(need(Mars.TITANIUM_PLATE, 32), need(Mars.FIN, 4), need(Mars.NOSE, 1)),
-            List.of(need(Mars.CANISTER, 12), new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 32), need(Mars.HULL_GLASS, 16)),
-            List.of(need(Mars.ENGINE, 2), need(Mars.FUEL_PUMP, 2), new Need("pocketsun.rocket.fuel", () -> new ItemStack(Mars.METHANE_CELL.get()), stack -> stack.is(Mars.METHANE_CELL.get()) || stack.is(Mars.FUEL_CELL.get()), 16)),
+            // первый уровень: чиним то, что упало
+            List.of(need(Mars.TITANIUM_PLATE, 20), need(Mars.FIN, 4), need(Mars.NOSE, 1)),
+            List.of(need(Mars.CANISTER, 8), new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 24), need(Mars.HULL_GLASS, 8)),
+            List.of(need(Mars.ENGINE, 2), need(Mars.FUEL_PUMP, 1), new Need("pocketsun.rocket.fuel", () -> new ItemStack(Mars.METHANE_CELL.get()), stack -> stack.is(Mars.METHANE_CELL.get()) || stack.is(Mars.FUEL_CELL.get()), 10)),
             List.of(need(Mars.NAVIGATION_CORE, 1), need(Mars.STAR_SHARD, 4), need(Mars.CONTROLS.get(0), 1)),
-            // второй уровень: те же четыре этапа с деталями из фобосита и кристаллов
-            List.of(need(Mars.PHOBOSITE_PLATE, 24), need(Mars.FIN_2, 4), need(Mars.NOSE_2, 1)),
-            List.of(new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 32), need(Mars.FILTER_2, 4), need(Mars.GYRO, 4)),
-            List.of(need(Mars.ENGINE_2, 2), need(Mars.TANK_2, 2), need(Mars.CRYSTAL_ROD, 8)),
-            List.of(need(Mars.CORE_2, 1), need(Mars.CONTROLS.get(1), 2), need(Mars.HARNESS, 8)),
-            // третий уровень: детали из металлов Венеры
-            List.of(need(Mars.REFRACTORY_PLATE, 24), need(Mars.FIN_3, 4), need(Mars.NOSE_3, 1)),
-            List.of(new Need("pocketsun.rocket.rations", () -> new ItemStack(Items.BAKED_POTATO), stack -> stack.is(Mars.RATIONS), 32), need(Mars.FILTER_3, 4), need(Mars.HEAT_EXCHANGER, 4)),
-            List.of(need(Mars.ENGINE_3, 2), need(Mars.TANK_3, 2), need(Mars.EMBER_ROD, 8)),
-            List.of(need(Mars.CORE_3, 1), need(Mars.CONTROLS.get(2), 2), need(Mars.TUNGSTEN_WIRE, 16)),
-            // четвёртый уровень: солнечная сталь и звёздный сплав с Меркурия
-            List.of(need(Mars.SOLAR_PLATE, 16), need(Mars.FIN_4, 4), need(Mars.NOSE_4, 1)),
-            List.of(need(Mars.CANISTER, 16), need(Mars.FILTER_4, 4), need(Mars.RADIATOR, 4)),
-            List.of(need(Mars.ENGINE_4, 2), need(Mars.TANK_4, 2), need(Mars.MAGNESIUM_ROD, 8)),
-            List.of(need(Mars.CORE_4, 1), need(Mars.STELLAR, 4), need(Mars.CONTROLS.get(3), 2)),
-            // пятый уровень: металлы спутников и термоядерные стержни с кристаллами Сатурна
-            List.of(need(Mars.GALILEAN_PLATE, 24), need(Mars.FIN_5, 4), need(Mars.NOSE_5, 1)),
-            List.of(need(Mars.CANISTER, 16), need(Mars.FILTER_5, 4), need(Mars.DEFLECTOR, 6)),
-            List.of(need(Mars.ENGINE_5, 2), need(Mars.TANK_5, 2), need(Mars.FUSION_ROD, 8)),
-            List.of(need(Mars.CORE_5, 1), need(Mars.JOVIUM, 4), need(Mars.CONTROLS.get(4), 2)),
-            // шестой уровень: кольцевая сталь, кроний и гелионовые стержни
-            List.of(need(Mars.RINGSTEEL_PLATE, 24), need(Mars.FIN_6, 4), need(Mars.NOSE_6, 1)),
-            List.of(need(Mars.CANISTER, 16), need(Mars.FILTER_6, 4), need(Mars.CAPACITOR_BANK, 6)),
-            List.of(need(Mars.ENGINE_6, 2), need(Mars.TANK_6, 2), need(Mars.HELION_ROD, 8)),
-            List.of(need(Mars.CORE_6, 1), need(Mars.KRONIUM, 4), need(Mars.CONTROLS.get(5), 2)),
-            // седьмой уровень: небесная сталь, каэлий и сверхионные стержни
-            List.of(need(Mars.SKYSTEEL_PLATE, 24), need(Mars.FIN_7, 4), need(Mars.NOSE_7, 1)),
-            List.of(need(Mars.CANISTER, 16), need(Mars.FILTER_7, 4), need(Mars.SUPER_CIRCUIT, 6)),
-            List.of(need(Mars.ENGINE_7, 2), need(Mars.TANK_7, 2), need(Mars.SUPERIONIC_ROD, 8)),
-            List.of(need(Mars.CORE_7, 1), need(Mars.CAELIUM, 4), need(Mars.CONTROLS.get(6), 2)),
-            // восьмой уровень: глубинный сплав, нептуний и стержни на антиматерии
-            List.of(need(Mars.ABYSSAL_PLATE, 24), need(Mars.FIN_8, 4), need(Mars.NOSE_8, 1)),
-            List.of(need(Mars.CANISTER, 16), need(Mars.FILTER_8, 4), need(Mars.INJECTOR, 3)),
-            List.of(need(Mars.ENGINE_8, 2), need(Mars.TANK_8, 2), need(Mars.ANTIMATTER_ROD, 6)),
-            List.of(need(Mars.CORE_8, 1), need(Mars.NEPTUNIUM, 4), need(Mars.CONTROLS.get(7), 2)),
+            // второй: устойчивость и кристальная тяга
+            List.of(need(Mars.PHOBOSITE_PLATE, 16), need(Mars.FIN_2, 4)),
+            List.of(need(Mars.GYRO, 2), need(Mars.FILTER_2, 2)),
+            List.of(need(Mars.ENGINE_2, 2), need(Mars.TANK_2, 1), need(Mars.CRYSTAL_ROD, 4)),
+            List.of(need(Mars.CORE_2, 1), need(Mars.NOSE_2, 1), need(Mars.CONTROLS.get(1), 1)),
+            // третий: всё ради жара Венеры и Меркурия
+            List.of(need(Mars.REFRACTORY_PLATE, 16), need(Mars.HEAT_EXCHANGER, 4)),
+            List.of(need(Mars.FILTER_3, 2), need(Mars.CONTROLS.get(2), 1)),
+            List.of(need(Mars.ENGINE_3, 2), need(Mars.TANK_3, 2), need(Mars.EMBER_ROD, 4)),
+            List.of(need(Mars.CORE_3, 1), need(Mars.NOSE_3, 1), need(Mars.FIN_3, 4)),
+            // четвёртый: солнечная сталь и радиаторы
+            List.of(need(Mars.SOLAR_PLATE, 12), need(Mars.NOSE_4, 1)),
+            List.of(need(Mars.RADIATOR, 4), need(Mars.FILTER_4, 2), need(Mars.CONTROLS.get(3), 1)),
+            List.of(need(Mars.ENGINE_4, 2), need(Mars.TANK_4, 1)),
+            List.of(need(Mars.CORE_4, 1), need(Mars.FIN_4, 4), need(Mars.MAGNESIUM_ROD, 4)),
+            // пятый: магнитная броня и термоядерный пуск
+            List.of(need(Mars.GALILEAN_PLATE, 16), need(Mars.DEFLECTOR, 4), need(Mars.FIN_5, 4)),
+            List.of(need(Mars.FILTER_5, 2), need(Mars.TANK_5, 1)),
+            List.of(need(Mars.ENGINE_5, 2), need(Mars.FUSION_ROD, 4)),
+            List.of(need(Mars.CORE_5, 1), need(Mars.NOSE_5, 1), need(Mars.CONTROLS.get(4), 1)),
+            // шестой: накопители и гелион
+            List.of(need(Mars.RINGSTEEL_PLATE, 16), need(Mars.NOSE_6, 1)),
+            List.of(need(Mars.CAPACITOR_BANK, 4), need(Mars.CONTROLS.get(5), 1)),
+            List.of(need(Mars.ENGINE_6, 2), need(Mars.TANK_6, 1), need(Mars.HELION_ROD, 4)),
+            List.of(need(Mars.CORE_6, 1), need(Mars.FILTER_6, 2), need(Mars.FIN_6, 4)),
+            // седьмой: сверхпроводящие кольца
+            List.of(need(Mars.SKYSTEEL_PLATE, 16), need(Mars.FIN_7, 4), need(Mars.FILTER_7, 2)),
+            List.of(need(Mars.SUPER_CIRCUIT, 4)),
+            List.of(need(Mars.ENGINE_7, 2), need(Mars.TANK_7, 1), need(Mars.SUPERIONIC_ROD, 4)),
+            List.of(need(Mars.CORE_7, 1), need(Mars.NOSE_7, 1), need(Mars.CONTROLS.get(6), 1)),
+            // восьмой: ловушки для антиматерии
+            List.of(need(Mars.ABYSSAL_PLATE, 16), need(Mars.NOSE_8, 1), need(Mars.FIN_8, 4)),
+            List.of(need(Mars.INJECTOR, 2), need(Mars.FILTER_8, 2)),
+            List.of(need(Mars.ENGINE_8, 2), need(Mars.TANK_8, 1), need(Mars.ANTIMATTER_ROD, 3)),
+            List.of(need(Mars.CORE_8, 1), need(Mars.CONTROLS.get(7), 1)),
             // девятый, последний: рассветная сталь и по реликвии с каждого карлика
-            List.of(need(Mars.DAWN_PLATE, 24), need(Mars.FIN_9, 4), need(Mars.NOSE_9, 1)),
-            List.of(need(Mars.PHASE, 3), need(Mars.FILTER_9, 4), need(Mars.RELICS.get(0), 1)),
-            List.of(need(Mars.ENGINE_9, 2), need(Mars.RELICS.get(2), 1), need(Mars.ANTIMATTER_ROD, 8)),
+            List.of(need(Mars.DAWN_PLATE, 16), need(Mars.FIN_9, 4), need(Mars.NOSE_9, 1)),
+            List.of(need(Mars.PHASE, 2), need(Mars.FILTER_9, 2), need(Mars.RELICS.get(0), 1)),
+            List.of(need(Mars.ENGINE_9, 2), need(Mars.RELICS.get(2), 1), need(Mars.ANTIMATTER_ROD, 4)),
             List.of(need(Mars.CORE_9, 1), need(Mars.RELICS.get(1), 1), need(Mars.RELICS.get(4), 1)));
     /** Сколько этапов занимает ракета первого уровня. */
     public static final int FIRST = 4;

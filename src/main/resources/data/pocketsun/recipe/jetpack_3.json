@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PSP",
+  "MJM",
+  "C C"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:ringsteel_plate"
+  },
+  "S": {
+   "item": "pocketsun:superconductor"
+  },
+  "M": {
+   "item": "pocketsun:magnet_coil"
+  },
+  "J": {
+   "item": "pocketsun:jetpack_2"
+  },
+  "C": {
+   "item": "pocketsun:capacitor_bank"
+  }
+ },
+ "result": {
+  "id": "pocketsun:jetpack_3",
+  "count": 1
+ }
+}

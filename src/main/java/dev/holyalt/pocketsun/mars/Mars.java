@@ -97,7 +97,11 @@ public final class Mars {
     }
 
     private static DeferredBlock<Machine> machine(String name, Machine.Kind kind) {
-        return block(name, () -> new Machine(kind, (kind == Machine.Kind.DRILL || kind == Machine.Kind.WIND || kind.ordinal() >= Machine.Kind.SCOOP.ordinal() ? metal(3).noOcclusion() : metal(3)).lightLevel(s -> kind == Machine.Kind.SOLAR || kind == Machine.Kind.DRILL || kind == Machine.Kind.WIND || !s.getValue(Machine.LIT) ? 0 : kind == Machine.Kind.LAMP ? 15 : 9)));
+        return machine(name, kind, 1);
+    }
+
+    private static DeferredBlock<Machine> machine(String name, Machine.Kind kind, int grade) {
+        return block(name, () -> new Machine(kind, grade, (kind == Machine.Kind.DRILL || kind == Machine.Kind.WIND || kind.ordinal() >= Machine.Kind.SCOOP.ordinal() ? metal(3).noOcclusion() : metal(3)).lightLevel(s -> kind == Machine.Kind.SOLAR || kind == Machine.Kind.DRILL || kind == Machine.Kind.WIND || !s.getValue(Machine.LIT) ? 0 : kind == Machine.Kind.LAMP ? 15 : 9)));
     }
 
     private static DeferredBlock<Block> ore(String name, SoundType sound, int light, int minXp, int maxXp) {
@@ -410,7 +414,13 @@ public final class Mars {
     public static final DeferredBlock<Block> BISMUTH_PANEL = plain("bismuth_panel", () -> metal(5).lightLevel(s -> 6));
     public static final DeferredBlock<Block> EMBER_BLOCK = plain("ember_crystal_block", () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(4, 12).sound(SoundType.AMETHYST).lightLevel(s -> 15));
     /** Ловит и тот свет, что проходит сквозь облака и бурю. */
-    public static final DeferredBlock<Machine> SOLAR_3 = machine("bismuth_solar_panel", Machine.Kind.SOLAR);
+    public static final DeferredBlock<Machine> SOLAR_3 = machine("bismuth_solar_panel", Machine.Kind.SOLAR, 3);
+    /** Панели остальных уровней: второй, а дальше с четвёртого по девятый. */
+    public static final List<DeferredBlock<Machine>> SOLARS = java.util.stream.IntStream.of(2, 4, 5, 6, 7, 8, 9).mapToObj(n -> machine("solar_panel_" + n, Machine.Kind.SOLAR, n)).toList();
+    /** Синтезаторы руд: станок уровня n делает руду уровня n - 1. */
+    public static final List<DeferredBlock<Machine>> SYNTHS = java.util.stream.IntStream.rangeClosed(2, 9).mapToObj(n -> machine("ore_synthesizer_" + n, Machine.Kind.ORES, n)).toList();
+    public static final DeferredBlock<Machine> MECH_FORGE = machine("mechanical_forge", Machine.Kind.MECH);
+    public static final DeferredBlock<Lift> LIFT = BLOCKS.register("gravity_lift", () -> new Lift(BlockBehaviour.Properties.of().mapColor(MapColor.NONE).noCollission().noOcclusion().replaceable().strength(-1, 3600000).noLootTable().sound(SoundType.AMETHYST).lightLevel(s -> s.getValue(Lift.BEAM) ? 9 : 12).pushReaction(PushReaction.DESTROY)));
     public static final DeferredBlock<Block> BISMUTH_BLOCK = plain("bismuth_block", () -> metal(4).sound(SoundType.AMETHYST));
     public static final DeferredBlock<Flight.Cockpit> COCKPIT = block("flight_console", () -> new Flight.Cockpit(metal(4).noOcclusion().lightLevel(s -> 9).noLootTable()));
     public static final DeferredBlock<Base.Monitor> MONITOR = block("base_monitor", () -> new Base.Monitor(metal(3).lightLevel(s -> 7)));
@@ -463,7 +473,7 @@ public final class Mars {
     public static final DeferredBlock<RocketConsole> CONSOLE = block("rocket_console", () -> new RocketConsole(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1, 3600000).sound(SoundType.COPPER).lightLevel(s -> 8).noLootTable()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Machine.Entity>> MACHINE_ENTITY =
-            BLOCK_ENTITIES.register("machine", () -> BlockEntityType.Builder.of(Machine.Entity::new, WIRE_MILL.get(), LITHOGRAPH.get(), SOLDER_STATION.get(), ORBITAL_LAB.get(), POWER_NODE.get(), GENERATOR.get(), SOLAR.get(), SOLAR_3.get(), COMBUSTION.get(), COMPRESSOR.get(), REFINERY.get(), BATTERY.get(), GROW_LAMP.get(), DRILL.get(), SABATIER.get(), PACKER.get(), WIND_TURBINE.get(), THERMO.get(), COOLER.get(), ACID_COLLECTOR.get(), SOLAR_FORGE.get(), CLIMATE.get(), SCOOP.get(), SEPARATOR.get(), HPRESS.get(), CRYOSTAT.get(), PLASMA_FURNACE.get(), SYNTHESIZER.get(), FUSION.get(), LASER.get(), TELESCOPE.get(), CONDENSER.get(), PUMP.get(), RING_DOCK.get(), SINTER.get(), CASCADE.get(), GEYSER_STATION.get(), CATCHER.get(), FIELD_GENERATOR.get(), COLLIDER.get(), ANNIHILATOR.get(), VAULT.get(), RELIC_DRILL.get()).build(null));
+            BLOCK_ENTITIES.register("machine", () -> BlockEntityType.Builder.of(Machine.Entity::new, java.util.stream.Stream.of(SOLARS.stream(), SYNTHS.stream(), java.util.stream.Stream.of(MECH_FORGE, WIRE_MILL, LITHOGRAPH, SOLDER_STATION, ORBITAL_LAB, POWER_NODE, GENERATOR, SOLAR, SOLAR_3, COMBUSTION, COMPRESSOR, REFINERY, BATTERY, GROW_LAMP, DRILL, SABATIER, PACKER, WIND_TURBINE, THERMO, COOLER, ACID_COLLECTOR, SOLAR_FORGE, CLIMATE, SCOOP, SEPARATOR, HPRESS, CRYOSTAT, PLASMA_FURNACE, SYNTHESIZER, FUSION, LASER, TELESCOPE, CONDENSER, PUMP, RING_DOCK, SINTER, CASCADE, GEYSER_STATION, CATCHER, FIELD_GENERATOR, COLLIDER, ANNIHILATOR, VAULT, RELIC_DRILL)).flatMap(x -> x).map(DeferredBlock::get).toArray(Block[]::new)).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Grand.Entity>> GRAND_ENTITY = BLOCK_ENTITIES.register("grand_table", () -> BlockEntityType.Builder.of(Grand.Entity::new, GRAND_TABLE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Miner.Entity>> MINER_ENTITY = BLOCK_ENTITIES.register("miner_dock", () -> BlockEntityType.Builder.of(Miner.Entity::new, MINER_DOCK.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Outpost.YardEntity>> YARD_ENTITY = BLOCK_ENTITIES.register("station_yard", () -> BlockEntityType.Builder.of(Outpost.YardEntity::new, STATION_YARD.get()).build(null));
@@ -714,13 +724,17 @@ public final class Mars {
 
     /** Топливо ранца: сорт в младшей цифре, дальше оставшиеся тики. Лежит и на самом ранце, и на нагруднике, к которому он пристёгнут. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> JET = COMPONENTS.register("jet", () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
-    public static final DeferredItem<Item> JETPACK = ITEMS.register("jetpack", () -> new Jetpack.Pack(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredItem<Item> JETPACK = ITEMS.register("jetpack", () -> new Jetpack.Pack(1, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+    /** Ранцы посильнее: второй, третий и четвёртый. */
+    public static final List<DeferredItem<Jetpack.Pack>> JETPACKS = java.util.stream.IntStream.rangeClosed(2, 4).mapToObj(n -> ITEMS.register("jetpack_" + n, () -> new Jetpack.Pack(n, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()))).toList();
     public static final DeferredItem<Item> EMPTY_ROD = ITEMS.registerSimpleItem("empty_fuel_rod");
     public static final DeferredItem<Item> CRYSTAL_ROD = ITEMS.register("deimos_fuel_rod", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> TITANIUM_PLATE = ITEMS.registerSimpleItem("titanium_plate");
     public static final DeferredItem<Item> IRON_PLATE = ITEMS.registerSimpleItem("iron_plate");
     public static final DeferredItem<Item> COPPER_PLATE = ITEMS.registerSimpleItem("copper_plate");
     public static final DeferredItem<Item> TITANIUM_ROD = ITEMS.registerSimpleItem("titanium_rod");
+    /** Рукояти инструментов: у каждого металла своя. */
+    public static final List<DeferredItem<Item>> HANDLES = java.util.stream.Stream.of("phobosite", "tungsten", "refractory", "solar", "jovian", "kronian", "caelian", "abyssal").map(n -> ITEMS.register(n + "_rod", () -> new Item(new Item.Properties().fireResistant()))).toList();
     public static final DeferredItem<Item> NOSE = ITEMS.register("rocket_nose_cone", () -> new Item(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<Item> FIN = ITEMS.register("rocket_fin", () -> new Item(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<Item> ENGINE = ITEMS.register("rocket_engine", () -> new Item(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));

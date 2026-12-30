@@ -1,0 +1,39 @@
+{
+ "type": "pocketsun:grand",
+ "pattern": [
+  " GGG ",
+  "GP PG",
+  "SBFOS",
+  "TTDTT"
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:hull_glass"
+  },
+  "P": {
+   "item": "pocketsun:solar_panel"
+  },
+  "S": {
+   "item": "pocketsun:hull_section"
+  },
+  "B": {
+   "item": "pocketsun:battery_bank"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "O": {
+   "item": "pocketsun:oxygen_generator"
+  },
+  "T": {
+   "item": "pocketsun:titanium_plate"
+  },
+  "D": {
+   "item": "pocketsun:pressure_door"
+  }
+ },
+ "result": {
+  "id": "pocketsun:dome_kit",
+  "count": 1
+ }
+}

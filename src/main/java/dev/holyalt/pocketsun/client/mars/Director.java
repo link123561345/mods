@@ -128,7 +128,9 @@ public final class Director {
         hidden = mc.options.hideGui;
         mc.options.hideGui = true;
         mc.setScreen(new Frame());
-        aim(mc, true);
+        stage = mc.level;
+        safely(() -> aim(mc, true));
+        if (camera == null) return;
         mc.setCameraEntity(camera);
     }
 
@@ -153,7 +155,9 @@ public final class Director {
         Voyage.end();
         mc.options.hideGui = true;
         mc.setScreen(new Frame());
-        aim(mc, true);
+        stage = mc.level;
+        safely(() -> aim(mc, true));
+        if (camera == null) return;
         mc.setCameraEntity(camera);
         if (cut.kind() == 8) dev.holyalt.pocketsun.client.Sounds.play("rocket_land", SoundSource.MASTER, 0.9f);
         else dev.holyalt.pocketsun.client.Sounds.play("hatch", SoundSource.MASTER, 0.9f);
@@ -174,6 +178,7 @@ public final class Director {
         MarsNetwork.Cut was = scene;
         scene = null;
         camera = null;
+        stage = null;
         Shots.clear();
         mc.options.hideGui = hidden;
         if (mc.screen instanceof Frame) mc.setScreen(null);
@@ -182,7 +187,11 @@ public final class Director {
         if (was != null && was.kind() == 7 && mc.level != null && mc.player != null) {
             // откуда и на какой ракете: пассажир мог и не открывать пульт
             String[] told = was.text().split(" ");
-            if (told.length == 3) Voyage.remember(Integer.parseInt(told[0]), Integer.parseInt(told[1]), (float) Double.parseDouble(told[2]) / 100);
+            try {
+                if (told.length == 3) Voyage.remember(Integer.parseInt(told[0]), Integer.parseInt(told[1]), (float) Double.parseDouble(told[2]) / 100);
+            } catch (NumberFormatException e) {
+                PocketSun.LOG.warn("Не разобрать данные перелёта: {}", was.text());
+            }
             Voyage.begin(was.a() % 100);
         }
     }
@@ -218,16 +227,17 @@ public final class Director {
         if (parts.isEmpty() && flying == 0) return;
         flying++;
         RandomSource random = mc.level.random;
-        int clicks = 0;
+        int clicks = 0, dust = 0, sparks = 0;
         for (Part p : parts) {
             int t = flying - p.start;
             if (t == 0) mc.level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Mars.SAND.get().defaultBlockState()), p.from.x + 0.5, p.from.y + 1, p.from.z + 0.5, 0, 0.3, 0);
-            if (t > 0 && t < FLY && (t + p.start) % 4 == 0) {
+            // деталей бывает несколько сотен: пыль оставляем только у части, иначе частицы забивают кадр
+            if (t > 0 && t < FLY && (t + p.start) % 4 == 0 && dust++ < 24) {
                 Vec3 at = fly(p, t / (float) FLY);
                 mc.level.addAlwaysVisibleParticle(Mars.DUST.get(), true, at.x + 0.5, at.y + 0.3, at.z + 0.5, 0, -0.01, 0);
             }
             if (t != FLY) continue;
-            for (int i = 0; i < 4; i++) mc.level.addAlwaysVisibleParticle(ParticleTypes.ELECTRIC_SPARK, true, p.to.getX() + random.nextDouble(), p.to.getY() + random.nextDouble(), p.to.getZ() + random.nextDouble(), random.nextGaussian() * 0.12, random.nextDouble() * 0.12, random.nextGaussian() * 0.12);
+            for (int i = 0; i < 4 && sparks < 60; i++, sparks++) mc.level.addAlwaysVisibleParticle(ParticleTypes.ELECTRIC_SPARK, true, p.to.getX() + random.nextDouble(), p.to.getY() + random.nextDouble(), p.to.getZ() + random.nextDouble(), random.nextGaussian() * 0.12, random.nextDouble() * 0.12, random.nextGaussian() * 0.12);
             if (clicks++ < 2) mc.level.playLocalSound(p.to, clicks == 1 ? SoundEvents.NETHERITE_BLOCK_PLACE : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.7f, 0.75f + p.to.getY() % 24 * 0.03f, false);
         }
         // последний этап почти не меняет корпус, зато впервые пробует двигатель
@@ -275,8 +285,21 @@ public final class Director {
         }
         seals.values().removeIf(age -> age > 16);
         if (!running()) return;
-        if (!(mc.screen instanceof Frame) || !mc.player.isAlive() || ++time >= length) stop();
-        else aim(mc, false);
+        if (!(mc.screen instanceof Frame) || !mc.player.isAlive() || ++time >= length || mc.level != stage) stop();
+        else safely(() -> aim(mc, false));
+    }
+
+    /** Мир, в котором идёт сцена: после смены измерения камера и сущности чужие. */
+    private static net.minecraft.client.multiplayer.ClientLevel stage;
+
+    /** Ошибка в постановке не должна ронять игру: сцена обрывается, причина остаётся в логе. */
+    private static void safely(Runnable step) {
+        try {
+            step.run();
+        } catch (RuntimeException e) {
+            PocketSun.LOG.error("Сцена {} прервана", scene == null ? -1 : scene.kind(), e);
+            stop();
+        }
     }
 
     /** Не даёт камере уйти за стену: придвигает её к тому, на что она смотрит. */
@@ -470,7 +493,8 @@ public final class Director {
             // перед облётом темнота держится дольше: дальние холмы успевают прорисоваться
             float dark = Math.max(scene.kind() == 3 ? 1.8f - t / 11 : 1 - t / 6, 1 - left / 5);
             if (dark > 0.02f) g.fill(0, 0, width, height, (int) (255 * Math.min(1, dark)) << 24);
-            if (scene.text().isEmpty()) return;
+            // у взлёта в тексте служебные числа для карты перелёта, на экран они не идут
+            if (scene.text().isEmpty() || scene.kind() == 7) return;
             String name = Component.translatable(scene.text()).getString(), under = scene.kind() != 2 ? Component.translatable(scene.text() + ".sub").getString() : "";
             float from = scene.kind() == 2 ? 1.9f : scene.kind() == 5 ? 3.2f : scene.kind() == 6 ? 2.2f : scene.kind() == 10 ? 7.4f : 1;
             Shots.name(g, font, width, height * 7 / 10, name, under, t / 20 - from, left / 20);

@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GGG",
+  "WSW",
+  " P "
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:diamond_glass"
+  },
+  "W": {
+   "item": "pocketsun:optic_fiber"
+  },
+  "S": {
+   "item": "pocketsun:solar_panel_8"
+  },
+  "P": {
+   "item": "pocketsun:dawnsteel_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:solar_panel_9",
+  "count": 1
+ }
+}

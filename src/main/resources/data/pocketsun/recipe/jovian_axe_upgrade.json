@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:smithing_transform",
+ "template": {
+  "item": "pocketsun:jovian_upgrade"
+ },
+ "base": {
+  "item": "pocketsun:solar_axe"
+ },
+ "addition": {
+  "item": "pocketsun:galilean_ingot"
+ },
+ "result": {
+  "id": "pocketsun:jovian_axe",
+  "count": 1
+ }
+}

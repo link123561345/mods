@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PGP",
+  "MJM",
+  "R R"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:solar_steel_plate"
+  },
+  "G": {
+   "item": "pocketsun:gyroscope"
+  },
+  "M": {
+   "item": "pocketsun:magnesium_ingot"
+  },
+  "J": {
+   "item": "pocketsun:jetpack"
+  },
+  "R": {
+   "item": "pocketsun:radiator"
+  }
+ },
+ "result": {
+  "id": "pocketsun:jetpack_2",
+  "count": 1
+ }
+}

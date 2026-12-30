@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PAP",
+  "SFS",
+  "PTP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:tungsten_plate"
+  },
+  "A": {
+   "item": "minecraft:anvil"
+  },
+  "S": {
+   "item": "pocketsun:servo"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "T": {
+   "item": "minecraft:lava_bucket"
+  }
+ },
+ "result": {
+  "id": "pocketsun:mechanical_forge",
+  "count": 1
+ }
+}

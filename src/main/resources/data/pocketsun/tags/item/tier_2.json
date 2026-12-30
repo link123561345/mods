@@ -14,6 +14,9 @@
   "pocketsun:amplifier_2",
   "pocketsun:gyroscope",
   "pocketsun:chip_2",
-  "pocketsun:control_unit_2"
+  "pocketsun:control_unit_2",
+  "pocketsun:ore_synthesizer_2",
+  "pocketsun:solar_panel_2",
+  "pocketsun:phobosite_rod"
  ]
 }

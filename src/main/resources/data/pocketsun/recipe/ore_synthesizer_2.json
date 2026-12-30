@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PCP",
+  "WFW",
+  "PHP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:phobosite_plate"
+  },
+  "C": {
+   "item": "pocketsun:capacitor"
+  },
+  "W": {
+   "item": "pocketsun:nickel_wire"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "H": {
+   "item": "pocketsun:control_unit_2"
+  }
+ },
+ "result": {
+  "id": "pocketsun:ore_synthesizer_2",
+  "count": 1
+ }
+}

@@ -34,6 +34,9 @@
   "pocketsun:niobium_wire",
   "pocketsun:super_circuit",
   "pocketsun:chip_7",
-  "pocketsun:control_unit_7"
+  "pocketsun:control_unit_7",
+  "pocketsun:ore_synthesizer_7",
+  "pocketsun:solar_panel_7",
+  "pocketsun:caelian_rod"
  ]
 }

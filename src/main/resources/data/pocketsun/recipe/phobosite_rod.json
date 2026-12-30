@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "#",
+  "#"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:phobosite_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:phobosite_rod",
+  "count": 4
+ }
+}

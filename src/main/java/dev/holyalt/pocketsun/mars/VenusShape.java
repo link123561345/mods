@@ -143,22 +143,75 @@ final class VenusShape {
         double n = line(f, x, z), a = (line(f, x + 3, z) - line(f, x - 3, z)) / 6, b = (line(f, x, z + 3) - line(f, x, z - 3)) / 6, s = n / Math.max(0.0005, Math.hypot(a, b));
         if (Math.abs(s) > 60) return new double[]{Math.copySign(60, s), 0, 0};
         double w = Math.max(5, Math.min(11, 7.6 + 13 * f.at(x * 0.9 - 500, 53, z * 0.9))) * (1 - plateau(f, x, z)) * (1 - peaks(f, x, z));
-        return new double[]{s, w < 3.2 ? 0 : w, smooth((f.at(x * 0.7 + 700, 55, z * 0.7) - 0.25) / 0.09)};
+        return new double[]{s, w < 3.2 ? 0 : w, smooth((f.at(x * 0.7 + 700, 55, z * 0.7) - 0.19) / 0.09)};
     }
 
     /** Ближайший провал, через который можно спуститься в трубку, или null. */
     static int[] skylight(Field f, int x, int z, int reach) {
         int[] best = null;
         double far = reach;
-        for (int i = -reach; i <= reach; i += 14) for (int k = -reach; k <= reach; k += 14) {
-            double d = Math.hypot(i, k);
-            if (d >= far) continue;
-            double[] c = tube(f, x + i, z + k);
-            if (c[1] == 0 || c[2] < 0.7 || Math.abs(c[0]) > c[1] + 5) continue;
-            far = d;
-            best = new int[]{x + i, z + k};
+        int cx = Math.floorDiv(x, GRID), cz = Math.floorDiv(z, GRID), n = reach / GRID + 1;
+        for (int i = -n; i <= n; i++) for (int k = -n; k <= n; k++) {
+            Lift.Shaft s = shaft(f, cx + i, cz + k);
+            if (s == null || Math.hypot(s.x() - x, s.z() - z) >= far) continue;
+            far = Math.hypot(s.x() - x, s.z() - z);
+            best = new int[]{s.x() + s.dx() * s.length(), s.z() + s.dz() * s.length()};
         }
         return best;
+    }
+
+    /** Входы, которые могут задеть этот чанк. */
+    static java.util.List<Lift.Shaft> shafts(Field f, int x0, int z0) {
+        java.util.List<Lift.Shaft> found = new java.util.ArrayList<>();
+        for (int cx = Math.floorDiv(x0 - 48, GRID); cx <= Math.floorDiv(x0 + 64, GRID); cx++) for (int cz = Math.floorDiv(z0 - 48, GRID); cz <= Math.floorDiv(z0 + 64, GRID); cz++) {
+            Lift.Shaft s = shaft(f, cx, cz);
+            if (s != null && s.near(x0, z0)) found.add(s);
+        }
+        return found;
+    }
+
+    private static final int GRID = 128;
+    private static final java.util.Map<Long, java.util.Optional<Lift.Shaft>> SHAFTS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    static void clear() {
+        SHAFTS.clear();
+    }
+
+    /** Вход с подъёмником: в клетке сетки берём самое широкое место самого глубокого провала. */
+    static Lift.Shaft shaft(Field f, int cx, int cz) {
+        return SHAFTS.computeIfAbsent((long) cx << 32 | cz & 0xFFFFFFFFL, key -> java.util.Optional.ofNullable(find(f, cx, cz))).orElse(null);
+    }
+
+    private static Lift.Shaft find(Field f, int cx, int cz) {
+        double best = 5;
+        int bx = 0, bz = 0;
+        for (int i = 4; i < GRID; i += 6) for (int k = 4; k < GRID; k += 6) {
+            int x = cx * GRID + i, z = cz * GRID + k;
+            double[] c = tube(f, x, z);
+            if (c[1] < 5 || c[2] < 0.95) continue;
+            double good = c[1] - Math.abs(c[0]);
+            if (good <= best) continue;
+            best = good;
+            bx = x;
+            bz = z;
+        }
+        if (best <= 5) return null;
+        double[] c = tube(f, bx, bz);
+        int floor = (int) Math.ceil(FLOOR - 0.5 + 7 * c[2] * Math.max(0, 1 - Math.abs(c[0]) / c[1])) + 1;
+        // мостик идёт туда, где край провала ближе
+        int[][] ways = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        int length = 99, dx = 1, dz = 0;
+        for (int[] way : ways) for (int d = 4; d < Math.min(length, 40); d++) {
+            double x = bx + way[0] * d, z = bz + way[1] * d, y = height(f, x, z);
+            double[] q = tube(f, x, z);
+            if (q[1] >= 3 && tunnel(y - 1, Math.abs(q[0]), q[1], q[2]) < 0.2) continue;
+            length = d;
+            dx = way[0];
+            dz = way[1];
+            break;
+        }
+        if (length > 40) return null;
+        return new Lift.Shaft(bx, bz, floor, (int) Math.round(height(f, bx + dx * (length + 1), bz + dz * (length + 1))), dx, dz, length + 2);
     }
 
     /** Форма трубки: меньше нуля - пустота. Свод, ровный пол, русло посередине; под провалом воронка до поверхности и куча обломков. */

@@ -1,21 +1,14 @@
 {
  "type": "pocketsun:grand",
  "pattern": [
-  "  PPPPP  ",
-  " PWWHWWP ",
-  " PWCECWP ",
-  " PKCXCKP ",
-  " PMCECMP ",
-  "  PMCMP  ",
-  "  FPPPF  ",
-  " FF   FF ",
-  "FF     FF"
+  "PPPPP",
+  "PWHWP",
+  "CXKXC",
+  " PCP ",
+  "F   F"
  ],
  "key": {
   "P": {
-   "item": "pocketsun:iron_plate"
-  },
-  "F": {
    "item": "pocketsun:solar_steel_plate"
   },
   "W": {
@@ -24,20 +17,17 @@
   "H": {
    "item": "pocketsun:control_unit_4"
   },
-  "E": {
-   "item": "pocketsun:stellar_alloy"
-  },
   "C": {
-   "item": "pocketsun:copper_plate"
-  },
-  "M": {
    "item": "pocketsun:chromium_ingot"
   },
-  "K": {
-   "item": "pocketsun:magnesium_ingot"
-  },
   "X": {
-   "item": "pocketsun:tungsten_block"
+   "item": "pocketsun:stellar_alloy"
+  },
+  "K": {
+   "item": "pocketsun:copper_plate"
+  },
+  "F": {
+   "item": "pocketsun:tungsten_ingot"
   }
  },
  "result": {

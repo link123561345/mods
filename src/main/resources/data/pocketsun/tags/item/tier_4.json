@@ -23,6 +23,10 @@
   "pocketsun:amplifier_4",
   "pocketsun:radiator",
   "pocketsun:chip_4",
-  "pocketsun:control_unit_4"
+  "pocketsun:control_unit_4",
+  "pocketsun:ore_synthesizer_4",
+  "pocketsun:solar_panel_4",
+  "pocketsun:solar_rod",
+  "pocketsun:jetpack_2"
  ]
 }

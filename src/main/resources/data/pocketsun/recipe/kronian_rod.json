@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "#",
+  "#"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:ringsteel_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:kronian_rod",
+  "count": 4
+ }
+}

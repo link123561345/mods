@@ -1,13 +1,18 @@
 {
- "type": "minecraft:smithing_transform",
- "template": {
-  "item": "pocketsun:caelian_upgrade"
- },
- "base": {
-  "item": "pocketsun:kronian_axe"
- },
- "addition": {
-  "item": "pocketsun:skysteel_ingot"
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "##",
+  "#s",
+  " s"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:skysteel_ingot"
+  },
+  "s": {
+   "item": "pocketsun:caelian_rod"
+  }
  },
  "result": {
   "id": "pocketsun:caelian_axe",

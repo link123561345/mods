@@ -1,37 +1,24 @@
 {
  "type": "pocketsun:grand",
  "pattern": [
-  "   GGG   ",
-  "  GSSSG  ",
-  " GSBCBSG ",
-  "GSBWRWBSG",
-  "GSCRXRCSG",
-  "GSBWRWBSG",
-  " GSBCBSG ",
-  "  GSSSG  ",
-  "   GGG   "
+  " SVS ",
+  "S F S",
+  "VFXFV",
+  "S F S",
+  " SVS "
  ],
  "key": {
-  "G": {
-   "item": "pocketsun:hull_glass"
-  },
   "S": {
-   "item": "pocketsun:niobium_wire"
-  },
-  "B": {
    "item": "pocketsun:scandium_ingot"
   },
-  "C": {
+  "V": {
    "item": "pocketsun:vanadium_ingot"
   },
-  "W": {
+  "F": {
    "item": "pocketsun:optic_fiber"
   },
-  "R": {
-   "item": "pocketsun:storm_diamond"
-  },
   "X": {
-   "item": "pocketsun:neptune_navigation_core"
+   "item": "pocketsun:neptunium_ingot"
   }
  },
  "result": {

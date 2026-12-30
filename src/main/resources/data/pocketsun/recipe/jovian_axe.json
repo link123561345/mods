@@ -1,13 +1,18 @@
 {
- "type": "minecraft:smithing_transform",
- "template": {
-  "item": "pocketsun:jovian_upgrade"
- },
- "base": {
-  "item": "pocketsun:solar_axe"
- },
- "addition": {
-  "item": "pocketsun:galilean_ingot"
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "##",
+  "#s",
+  " s"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:galilean_ingot"
+  },
+  "s": {
+   "item": "pocketsun:jovian_rod"
+  }
  },
  "result": {
   "id": "pocketsun:jovian_axe",

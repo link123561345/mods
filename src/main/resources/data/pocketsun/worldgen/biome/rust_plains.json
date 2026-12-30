@@ -34,7 +34,7 @@
    },
    {
     "type": "pocketsun:sand_worm",
-    "weight": 9,
+    "weight": 3,
     "minCount": 1,
     "maxCount": 1
    }

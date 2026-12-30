@@ -1,13 +1,18 @@
 {
- "type": "minecraft:smithing_transform",
- "template": {
-  "item": "pocketsun:abyssal_upgrade"
- },
- "base": {
-  "item": "pocketsun:caelian_axe"
- },
- "addition": {
-  "item": "pocketsun:abyssal_ingot"
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "##",
+  "#s",
+  " s"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:abyssal_ingot"
+  },
+  "s": {
+   "item": "pocketsun:abyssal_rod"
+  }
  },
  "result": {
   "id": "pocketsun:abyssal_axe",

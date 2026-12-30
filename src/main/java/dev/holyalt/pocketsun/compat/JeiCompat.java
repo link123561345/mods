@@ -60,6 +60,7 @@ public class JeiCompat implements IModPlugin {
             case WIRE -> Mars.WIRE_MILL.get();
             case LITHO -> Mars.LITHOGRAPH.get();
             case SOLDER -> Mars.SOLDER_STATION.get();
+            case MECH -> Mars.MECH_FORGE.get();
             default -> Mars.ORBITAL_LAB.get();
         };
     }
@@ -98,15 +99,17 @@ public class JeiCompat implements IModPlugin {
             return new Work(in, of(p.out().get(), p.count()), p.time(), p.cost());
         }).toList());
         ItemStack empty = of(Mars.CYLINDER.get(), 1);
-        registration.addRecipes(SEPARATING, List.of(new Work(List.of(of(Mars.JOVIAN_GAS.get(), 6)), List.of(of(Mars.HYDROGEN.get(), 6), of(Mars.AMMONIA.get(), 3), of(Mars.HELIUM3.get(), 2)), 960, 80), new Work(List.of(of(Mars.SATURN_GAS.get(), 6)), List.of(of(Mars.HYDROGEN.get(), 6), of(Mars.DEUTERIUM.get(), 3), of(Mars.HELIUM3.get(), 3)), 960, 80),
+        registration.addRecipes(SEPARATING, List.of(new Work(List.of(of(Mars.JOVIAN_GAS.get(), 6)), List.of(of(Mars.HYDROGEN.get(), 6), of(Mars.AMMONIA.get(), 3), of(Mars.HELIUM3.get(), 2)), 480, 80), new Work(List.of(of(Mars.SATURN_GAS.get(), 6)), List.of(of(Mars.HYDROGEN.get(), 6), of(Mars.DEUTERIUM.get(), 3), of(Mars.HELIUM3.get(), 3)), 960, 80),
                 new Work(List.of(of(Mars.URANUS_GAS.get(), 1)), List.of(of(Mars.HYDROGEN.get(), 2), of(Mars.DEUTERIUM.get(), 1), of(Mars.HELIUM3.get(), 1)), 160, 80), new Work(List.of(of(Mars.NEPTUNE_GAS.get(), 2)), List.of(of(Mars.HYDROGEN.get(), 6), of(Mars.DEUTERIUM.get(), 3), of(Mars.HELIUM3.get(), 3)), 320, 80)));
-        registration.addRecipes(SQUEEZING, List.of(new Work(List.of(of(Mars.HYDROGEN.get(), 32), of(Items.DIAMOND, 1)), of(Mars.METALLIC_HYDROGEN.get(), 8), 2560, 120)));
-        registration.addRecipes(GATHERING, List.of(gather(Mars.SCOOP.get(), empty, of(Mars.JOVIAN_GAS.get(), 1), 160, 40), gather(Mars.SCOOP.get(), empty, of(Mars.SATURN_GAS.get(), 1), 160, 40), gather(Mars.SCOOP.get(), empty, of(Mars.URANUS_GAS.get(), 1), 160, 40), gather(Mars.SCOOP.get(), empty, of(Mars.NEPTUNE_GAS.get(), 1), 160, 40),
-                gather(Mars.CONDENSER.get(), empty, of(Mars.LIQUID_HELIUM.get(), 1), 240, 60), gather(Mars.PUMP.get(), empty, of(Mars.LIQUID_METHANE.get(), 1), 120, 30), gather(Mars.GEYSER_STATION.get(), empty, of(Mars.GEYSER_BRINE.get(), 1), 100, 40), gather(Mars.GEYSER_STATION.get(), empty, of(Mars.LIQUID_NITROGEN.get(), 1), 100, 40),
-                gather(Mars.RING_DOCK.get(), of(Mars.HYDROGEN.get(), 1), of(Mars.DUST_A.get(), 5), 1800, 30), gather(Mars.RING_DOCK.get(), of(Mars.HYDROGEN.get(), 1), of(Mars.DUST_B.get(), 6), 1800, 30), gather(Mars.RING_DOCK.get(), of(Mars.HYDROGEN.get(), 1), of(Mars.DUST_C.get(), 3), 1800, 30),
-                gather(Mars.CATCHER.get(), ItemStack.EMPTY, of(Mars.STORM_DIAMOND.get(), 1), 900, 60),
-                gather(Mars.LASER.get(), of(Mars.CRYOFLUID.get(), 1), of(Mars.CORE_FRAGMENT.get(), 1), 440, 350), gather(Mars.LASER.get(), of(Mars.CRYOFLUID.get(), 1), of(Mars.KRONIUM_FRAGMENT.get(), 1), 440, 350), gather(Mars.LASER.get(), of(Mars.CRYOFLUID.get(), 1), of(Mars.CAELIUM_FRAGMENT.get(), 1), 440, 350), gather(Mars.LASER.get(), of(Mars.CRYOFLUID.get(), 1), of(Mars.NEPTUNIUM_FRAGMENT.get(), 1), 440, 350), gather(Mars.LASER.get(), of(Mars.CRYOFLUID.get(), 1), of(Mars.SUPERIONIC_ICE.get(), 3), 440, 350)));
-        registration.addRecipes(GATHERING, Mars.SAMPLES.stream().map(sample -> gather(Mars.RELIC_DRILL.get(), ItemStack.EMPTY, of(sample.get(), 1), 1200, 1600)).toList());
+        registration.addRecipes(SQUEEZING, List.of(new Work(List.of(of(Mars.HYDROGEN.get(), 32), of(Items.DIAMOND, 1)), of(Mars.METALLIC_HYDROGEN.get(), 8), 1280, 120)));
+        registration.addRecipes(GATHERING, List.of(gather(Mars.SCOOP.get(), empty, of(Mars.JOVIAN_GAS.get(), 1), 80, 40), gather(Mars.SCOOP.get(), empty, of(Mars.SATURN_GAS.get(), 1), 80, 40), gather(Mars.SCOOP.get(), empty, of(Mars.URANUS_GAS.get(), 1), 80, 40), gather(Mars.SCOOP.get(), empty, of(Mars.NEPTUNE_GAS.get(), 1), 80, 40),
+                gather(Mars.CONDENSER.get(), empty, of(Mars.LIQUID_HELIUM.get(), 1), 100, 60), gather(Mars.PUMP.get(), empty, of(Mars.LIQUID_METHANE.get(), 1), 60, 30), gather(Mars.GEYSER_STATION.get(), empty, of(Mars.GEYSER_BRINE.get(), 2), 60, 40), gather(Mars.GEYSER_STATION.get(), empty, of(Mars.LIQUID_NITROGEN.get(), 2), 60, 40),
+                gather(Mars.RING_DOCK.get(), of(Mars.HYDROGEN.get(), 1), of(Mars.DUST_A.get(), 10), 1000, 30), gather(Mars.RING_DOCK.get(), of(Mars.HYDROGEN.get(), 1), of(Mars.DUST_B.get(), 12), 1000, 30), gather(Mars.RING_DOCK.get(), of(Mars.HYDROGEN.get(), 1), of(Mars.DUST_C.get(), 6), 1000, 30),
+                gather(Mars.CATCHER.get(), ItemStack.EMPTY, of(Mars.STORM_DIAMOND.get(), 1), 360, 60),
+                gather(Mars.LASER.get(), of(Mars.CRYOFLUID.get(), 1), of(Mars.CORE_FRAGMENT.get(), 2), 220, 350), gather(Mars.LASER.get(), of(Mars.CRYOFLUID.get(), 1), of(Mars.KRONIUM_FRAGMENT.get(), 2), 220, 350), gather(Mars.LASER.get(), of(Mars.CRYOFLUID.get(), 1), of(Mars.CAELIUM_FRAGMENT.get(), 2), 220, 350), gather(Mars.LASER.get(), of(Mars.CRYOFLUID.get(), 1), of(Mars.NEPTUNIUM_FRAGMENT.get(), 2), 220, 350), gather(Mars.LASER.get(), of(Mars.CRYOFLUID.get(), 1), of(Mars.SUPERIONIC_ICE.get(), 3), 220, 350)));
+        registration.addRecipes(GATHERING, Mars.SAMPLES.stream().map(sample -> gather(Mars.RELIC_DRILL.get(), ItemStack.EMPTY, of(sample.get(), 1), 600, 1600)).toList());
+        // синтезаторы руд: на входе только ток
+        for (var synth : Mars.SYNTHS) registration.addRecipes(GATHERING, dev.holyalt.pocketsun.mars.Jovian.ores(synth.get().grade).stream().map(ore -> gather(synth.get(), ItemStack.EMPTY, of(ore.get(), 2), 200, dev.holyalt.pocketsun.mars.Jovian.ORE_COST[synth.get().grade])).toList());
         for (int planet = 0; planet < dev.holyalt.pocketsun.mars.Miner.PLANETS.length; planet++) {
             int ticks = dev.holyalt.pocketsun.mars.Miner.way(0, planet);
             registration.addRecipes(MINING, dev.holyalt.pocketsun.mars.Miner.ORES.get(planet).stream().map(ore -> new Work(List.of(of(Mars.MINER_CRAFT.get(), 1), of(Mars.HYDROGEN.get(), 1)), of(ore.item().get(), ore.count()), ticks, 0)).toList());
@@ -154,6 +157,7 @@ public class JeiCompat implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(Mars.MINER_DOCK.get()), MINING);
         registration.addRecipeCatalyst(new ItemStack(Mars.GRAND_TABLE.get()), GRAND);
         for (Block machine : List.<Block>of(Mars.SCOOP.get(), Mars.CONDENSER.get(), Mars.PUMP.get(), Mars.GEYSER_STATION.get(), Mars.RING_DOCK.get(), Mars.CATCHER.get(), Mars.LASER.get(), Mars.RELIC_DRILL.get())) registration.addRecipeCatalyst(new ItemStack(machine), GATHERING);
+        for (var synth : Mars.SYNTHS) registration.addRecipeCatalyst(new ItemStack(synth.get()), GATHERING);
         registration.addRecipeCatalyst(new ItemStack(Mars.COMPRESSOR.get()), PRESSING);
         registration.addRecipeCatalyst(new ItemStack(Mars.REFINERY.get()), REFINING);
         registration.addRecipeCatalyst(new ItemStack(Mars.SABATIER.get()), SABATIER);

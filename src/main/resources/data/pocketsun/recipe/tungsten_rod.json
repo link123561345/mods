@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "#",
+  "#"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:tungsten_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:tungsten_rod",
+  "count": 4
+ }
+}

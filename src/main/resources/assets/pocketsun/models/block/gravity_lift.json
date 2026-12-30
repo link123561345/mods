@@ -1,0 +1,66 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:translucent",
+ "textures": {
+  "t": "pocketsun:block/gravity_lift",
+  "particle": "pocketsun:block/gravity_lift"
+ },
+ "elements": [
+  {
+   "from": [
+    4.5,
+    0,
+    4.5
+   ],
+   "to": [
+    11.5,
+    16,
+    11.5
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "texture": "#t",
+     "uv": [
+      4.5,
+      0,
+      11.5,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#t",
+     "uv": [
+      4.5,
+      0,
+      11.5,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#t",
+     "uv": [
+      4.5,
+      0,
+      11.5,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#t",
+     "uv": [
+      4.5,
+      0,
+      11.5,
+      16
+     ]
+    }
+   },
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   }
+  }
+ ]
+}

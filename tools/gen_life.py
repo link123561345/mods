@@ -210,7 +210,7 @@ for f_ in _g.glob(D+"worldgen/biome/*.json"):
     if cave: sp["monster"] += spawn(("shard_wisp", 40, 1, 3)); o["effects"]["music"]["sound"]["sound_id"] = i("music_caves"); o["effects"]["music"]["min_delay"] = 2000
     else:
         sp["creature"] = spawn(("rust_hopper", 12, 2, 4), ("dust_ray", 7, 1, 3)); sp["monster"] += spawn(("rock_crab", 28, 1, 2)); o["creature_spawn_probability"] = .09
-        if n in ("dune_sea", "rust_plains", "salt_flats"): sp["monster"] += spawn(("sand_worm", 26 if n == "dune_sea" else 9, 1, 1))
+        if n in ("dune_sea", "rust_plains", "salt_flats"): sp["monster"] += spawn(("sand_worm", 7 if n == "dune_sea" else 3, 1, 1))
     dump(f_, o)
 kill = lambda n: {"done": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": [{"condition": "minecraft:entity_properties", "entity": "this", "predicate": {"type": i(n)}}]}}}
 adv("worm", "not_first", "sand_worm_spawn_egg", kill("sand_worm"), "challenge")

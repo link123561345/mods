@@ -86,11 +86,15 @@ public final class Tubes {
         VenusShape.Field field = Venus.field(level.getLevel());
         int x0 = pos.getX() >> 4 << 4, z0 = pos.getZ() >> 4 << 4;
         boolean any = false;
+        var shafts = VenusShape.shafts(field, x0, z0);
         for (int i = 0; i < 4; i++) for (int k = 0; k < 4; k++) {
             double[] c = VenusShape.tube(field, x0 + 2 + i * 4, z0 + 2 + k * 4);
             if (c[1] > 0 && Math.abs(c[0]) < c[1] + 3) any = true;
         }
-        if (!any) return false;
+        if (!any) {
+            for (Lift.Shaft shaft : shafts) Lift.build(level, x0, z0, shaft);
+            return !shafts.isEmpty();
+        }
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         // стены, по которым текла лава, оплавлены
         for (int x = x0; x < x0 + 16; x++) for (int z = z0; z < z0 + 16; z++) for (int y = 16; y < 46; y++) {
@@ -127,6 +131,7 @@ public final class Tubes {
             p.move(down ? Direction.DOWN : Direction.UP);
             if (level.getBlockState(p).isAir()) level.setBlock(p, Mars.BASALT_FANG.get().defaultBlockState().setValue(Fang.HANGING, down), 2);
         }
+        for (Lift.Shaft shaft : shafts) Lift.build(level, x0, z0, shaft);
         return true;
     }
 
@@ -199,6 +204,7 @@ public final class Tubes {
     private static final Map<BlockPos, Integer> LOOSE = new HashMap<>();
 
     static void clear() {
+        VenusShape.clear();
         UNREST.clear();
         LOOSE.clear();
     }
@@ -285,6 +291,6 @@ public final class Tubes {
 
     /** Куда идти к ближайшему провалу: для сканера и метеостанции. */
     static int[] entrance(ServerLevel level, BlockPos from) {
-        return VenusShape.skylight(Venus.field(level), from.getX(), from.getZ(), 560);
+        return VenusShape.skylight(Venus.field(level), from.getX(), from.getZ(), 700);
     }
 }

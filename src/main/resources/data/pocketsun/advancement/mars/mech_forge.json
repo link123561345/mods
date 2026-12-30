@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:mechanical_forge"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.mech_forge"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.mech_forge.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:mechanical_forge"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/refractory"
+}

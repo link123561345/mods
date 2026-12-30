@@ -47,10 +47,128 @@ public final class MarsMobs {
         public float rise = 1, riseOld = 1;
         private int waking;
 
+        /** Что страж делает прямо сейчас: приёмы видны по позе раньше, чем бьют. */
+        public static final int NONE = 0, SLAM = 1, BEAM = 2, DASH = 3;
+        private static final int[] LAST = {0, 26, 62, 30}, HIT = {0, 15, 26, 12};
+        private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> ACT = net.minecraft.network.syncher.SynchedEntityData.defineId(Sentinel.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+        private int acting, rest = 60;
+        private net.minecraft.world.phys.Vec3 aim = net.minecraft.world.phys.Vec3.ZERO;
+
+        public int act() {
+            return entityData.get(ACT);
+        }
+
+        /** Доля приёма от 0 до 1; для рисунка. */
+        public float phase(float partial) {
+            int act = act();
+            return act == NONE ? 0 : Math.min(1, (acting + partial) / LAST[act]);
+        }
+
+        @Override
+        public void onSyncedDataUpdated(net.minecraft.network.syncher.EntityDataAccessor<?> key) {
+            super.onSyncedDataUpdated(key);
+            if (ACT.equals(key) && level().isClientSide) acting = 0;
+        }
+
+        private void begin(int act, net.minecraft.world.entity.LivingEntity target) {
+            entityData.set(ACT, act);
+            acting = 0;
+            aim = target.position().subtract(position()).multiply(1, 0, 1).normalize();
+            getNavigation().stop();
+            playSound(act == BEAM ? SoundEvents.WARDEN_SONIC_CHARGE : act == DASH ? SoundEvents.RAVAGER_STUNNED : SoundEvents.WARDEN_ANGRY, 1.4f, act == BEAM ? 1.3f : 0.8f);
+        }
+
+        /** Выбирает приём по расстоянию: вплотную бьёт о землю, издали жжёт лучом, между ними бросается вперёд. */
+        private void choose() {
+            net.minecraft.world.entity.LivingEntity target = getTarget();
+            if (rest > 0) rest--;
+            if (target == null || rest > 0 || !target.isAlive() || !hasLineOfSight(target)) return;
+            double far = distanceTo(target);
+            if (!crowned()) {
+                // простой страж умеет только бросок
+                if (far > 4 && far < 9 && onGround()) begin(DASH, target);
+                return;
+            }
+            if (far < 5) begin(SLAM, target);
+            else if (far < 20 && (far > 9 || random.nextBoolean())) begin(BEAM, target);
+            else if (far < 11 && onGround()) begin(DASH, target);
+        }
+
+        private void perform(net.minecraft.server.level.ServerLevel server) {
+            int act = act(), t = ++acting;
+            net.minecraft.world.entity.LivingEntity target = getTarget();
+            getNavigation().stop();
+            // луч доворачивает медленно: от него можно уйти вбок
+            if (target != null && (act == BEAM || t < HIT[act])) {
+                net.minecraft.world.phys.Vec3 want = target.position().subtract(position()).multiply(1, 0, 1).normalize();
+                aim = aim.lerp(want, act == BEAM && t > HIT[act] ? 0.07 : 0.3).normalize();
+            }
+            float turn = (float) Math.toDegrees(Math.atan2(aim.z, aim.x)) - 90;
+            setYRot(turn);
+            yBodyRot = yHeadRot = turn;
+            if (act == SLAM && t == HIT[SLAM]) slam(server);
+            else if (act == BEAM && t >= HIT[BEAM] && t < LAST[BEAM] - 8) beam(server, target, t);
+            else if (act == DASH && t >= HIT[DASH] && t < HIT[DASH] + 9) {
+                if (t == HIT[DASH]) playSound(SoundEvents.IRON_GOLEM_ATTACK, 1.4f, 0.6f);
+                setDeltaMovement(aim.x * 0.85, Math.min(0, getDeltaMovement().y), aim.z * 0.85);
+                hasImpulse = true;
+                server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, getX(), getY() + 0.1, getZ(), 4, 0.3, 0.05, 0.3, 0.02);
+                for (net.minecraft.world.entity.player.Player player : server.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class, getBoundingBox().inflate(0.5))) if (player.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE))) {
+                    player.knockback(1.1, -aim.x, -aim.z);
+                    player.hurtMarked = true;
+                }
+            }
+            if (t < LAST[act]) return;
+            entityData.set(ACT, NONE);
+            acting = 0;
+            // чем меньше здоровья, тем чаще приёмы
+            rest = crowned() ? 26 + (int) (54 * getHealth() / getMaxHealth()) : 130;
+        }
+
+        /** Удар о землю: волна расходится по полу, кто в прыжке - того не заденет. */
+        private void slam(net.minecraft.server.level.ServerLevel server) {
+            playSound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.4f, 0.7f);
+            for (int ring = 1; ring <= 3; ring++) for (int k = 0; k < 14 * ring; k++) {
+                double a = k * Math.PI * 2 / (14 * ring);
+                server.sendParticles(ring == 3 ? net.minecraft.core.particles.ParticleTypes.CLOUD : net.minecraft.core.particles.ParticleTypes.CRIT, getX() + Math.cos(a) * ring * 1.7, getY() + 0.15, getZ() + Math.sin(a) * ring * 1.7, 1, 0, 0.05, 0, 0.05);
+            }
+            for (net.minecraft.world.entity.player.Player player : server.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class, getBoundingBox().inflate(5, 1, 5))) {
+                if (!player.onGround() || !player.hurt(damageSources().mobAttack(this), 7)) continue;
+                player.knockback(1.3, getX() - player.getX(), getZ() - player.getZ());
+                player.setDeltaMovement(player.getDeltaMovement().add(0, 0.25, 0));
+                player.hurtMarked = true;
+            }
+        }
+
+        /** Луч из груди: упирается в стены, жжёт всех на своём пути. */
+        private void beam(net.minecraft.server.level.ServerLevel server, net.minecraft.world.entity.LivingEntity target, int t) {
+            net.minecraft.world.phys.Vec3 from = position().add(aim.x * 0.6, getBbHeight() * 0.62, aim.z * 0.6);
+            double lean = target == null ? 0 : net.minecraft.util.Mth.clamp((target.getY() + target.getBbHeight() * 0.5 - from.y) / Math.max(2, distanceTo(target)), -0.5, 0.5);
+            net.minecraft.world.phys.Vec3 way = new net.minecraft.world.phys.Vec3(aim.x, lean, aim.z).normalize(), to = from.add(way.scale(20));
+            var wall = server.clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, this));
+            to = wall.getLocation();
+            double far = to.distanceTo(from);
+            if (t % 8 == 2) playSound(SoundEvents.BEACON_ACTIVATE, 1.1f, 1.9f);
+            for (double d = 0.4; d < far; d += 0.45) server.sendParticles(d % 0.9 < 0.45 ? net.minecraft.core.particles.ParticleTypes.END_ROD : net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, from.x + way.x * d, from.y + way.y * d, from.z + way.z * d, 1, 0.03, 0.03, 0.03, 0);
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.LAVA, to.x, to.y, to.z, 1, 0.1, 0.1, 0.1, 0);
+            if (t % 5 != 0) return;
+            for (net.minecraft.world.entity.player.Player player : server.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class, new net.minecraft.world.phys.AABB(from, to).inflate(0.6))) {
+                if (player.getBoundingBox().inflate(0.35).clip(from, to).isEmpty()) continue;
+                if (player.hurt(damageSources().mobAttack(this), 4)) player.setRemainingFireTicks(30);
+            }
+        }
+
+        /** Пока идёт приём, обычных ударов нет. */
+        @Override
+        public boolean doHurtTarget(net.minecraft.world.entity.Entity victim) {
+            return act() == NONE && super.doHurtTarget(victim);
+        }
+
         @Override
         protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
             super.defineSynchedData(builder);
             builder.define(DORMANT, false);
+            builder.define(ACT, NONE);
         }
 
         public boolean dormant() {
@@ -85,6 +203,7 @@ public final class MarsMobs {
             if (level().isClientSide) {
                 if (tickCount < 3 && dormant()) rise = riseOld = 0;
                 rise = dormant() ? Math.max(0, rise - 0.1f) : Math.min(1, rise + 1f / WAKE);
+                if (act() != NONE) acting++;
                 return;
             }
             if (waking > 0 && --waking == 0) setNoAi(false);
@@ -145,17 +264,11 @@ public final class MarsMobs {
         @Override
         protected void customServerAiStep() {
             super.customServerAiStep();
-            if (!crowned()) return;
-            bar.setProgress(getHealth() / getMaxHealth());
-            // удар о землю отбрасывает тех, кто стоит вплотную
-            if (getTarget() != null && tickCount % 110 == 0 && distanceTo(getTarget()) < 5 && level() instanceof net.minecraft.server.level.ServerLevel server) {
-                playSound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, 0.7f);
-                server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, getX(), getY() + 0.2, getZ(), 50, 2, 0.1, 2, 0.05);
-                for (net.minecraft.world.entity.player.Player player : server.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class, getBoundingBox().inflate(4, 1, 4))) {
-                    player.knockback(1.3, getX() - player.getX(), getZ() - player.getZ());
-                    player.hurtMarked = true;
-                }
+            if (level() instanceof net.minecraft.server.level.ServerLevel server) {
+                if (act() != NONE) perform(server);
+                else choose();
             }
+            if (crowned()) bar.setProgress(getHealth() / getMaxHealth());
         }
 
         /** Полоса появляется у того, кто сам подошёл к проснувшемуся стражу и видит его, и пропадает, если он ушёл далеко. */

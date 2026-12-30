@@ -17,6 +17,8 @@ public class MachineMenu extends AbstractContainerMenu {
     public final Machine.Entity machine;
     public final ContainerData data;
     private final int own;
+    /** Где начинается панель запаса. */
+    public static final int SIDE = 178;
 
     public MachineMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
         this(id, inventory, find(inventory.player, buf.readBlockPos()), new SimpleContainerData(Machine.Entity.DATA));
@@ -52,7 +54,7 @@ public class MachineMenu extends AbstractContainerMenu {
                 addSlot(new SlotItemHandler(machine.items, 0, 36, 40));
                 for (int i = 0; i < 3; i++) addSlot(new SlotItemHandler(machine.items, 2 + i, 104, 22 + i * 18));
             }
-            case PLASMA, SYNTH, SINTER, CASCADE, COLLIDER, WIRE, LITHO, SOLDER, ZEROG -> {
+            case PLASMA, SYNTH, SINTER, CASCADE, COLLIDER, WIRE, LITHO, SOLDER, ZEROG, MECH -> {
                 addSlot(new SlotItemHandler(machine.items, 0, 26, 18));
                 addSlot(new SlotItemHandler(machine.items, 1, 26, 36));
                 addSlot(new SlotItemHandler(machine.items, 3, 26, 54));
@@ -67,10 +69,13 @@ public class MachineMenu extends AbstractContainerMenu {
                 addSlot(new SlotItemHandler(machine.items, 2, 108, 40));
             }
             case SCOPE -> addSlot(new SlotItemHandler(machine.items, 0, 30, 40));
+            case ORES -> addSlot(new SlotItemHandler(machine.items, 2, 104, 50));
             case DRILL, CATCHER, RELIC -> addSlot(new SlotItemHandler(machine.items, 2, 104, 40));
             default -> {
             }
         }
+        // запас сбоку: девять ячеек, а у станков со входом и выходом два раза по девять
+        for (int i = 0; i < machine.kind.in() + machine.kind.out(); i++) addSlot(new SlotItemHandler(machine.items, Machine.Entity.STORE + i, SIDE + 8 + i % 3 * 18, 24 + i / 3 * 18 + i / 9 * 14));
         own = slots.size();
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, 9 + row * 9 + col, 8 + col * 18, 96 + row * 18));
         for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, 154));
@@ -93,7 +98,7 @@ public class MachineMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player player, int id) {
         machine.aim(id);
-        return machine.kind == Machine.Kind.RINGS;
+        return machine.kind == Machine.Kind.RINGS || machine.kind == Machine.Kind.ORES;
     }
 
     @Override

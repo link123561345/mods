@@ -229,6 +229,7 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
             body.yRot += sin(step5 * 1.257f) * 0.18f * hold(scan);
         }
         kneel(m, body, Mth.lerp(time - mob.tickCount, mob.riseOld, mob.rise), time);
+        strike(m, body, mob.act(), mob.phase(time - mob.tickCount), time);
         // рассыпается: колени, потом руки и голова
         float dead = dying(mob, time);
         if (dead > 0) {
@@ -251,6 +252,50 @@ class LifeRenderer<T extends Mob> extends MobRenderer<T, LifeRenderer.Model<T>> 
             m.get("head").zRot += 0.7f * late;
         }
     };
+
+    /** Приёмы стража: удар о землю, луч из груди и бросок. */
+    private static void strike(Model<?> m, ModelPart body, int act, float k, float time) {
+        if (act == MarsMobs.Sentinel.NONE) return;
+        ModelPart l = m.get("arm_l"), r = m.get("arm_r"), head = m.get("head");
+        float out = Shots.ease(Mth.clamp((1 - k) / 0.18f, 0, 1));
+        if (act == MarsMobs.Sentinel.SLAM) {
+            // обе руки за голову, корпус назад, потом всем весом вниз
+            float up = Shots.ease(Mth.clamp(k / 0.42f, 0, 1)), down = Mth.clamp((k - 0.48f) / 0.10f, 0, 1);
+            down *= down;
+            float raise = (up * (1 - down)) * out, low = down * out;
+            for (ModelPart arm : new ModelPart[]{l, r}) arm.xRot += -2.9f * raise - 0.75f * low;
+            l.zRot += 0.35f * raise + 0.25f * low;
+            r.zRot -= 0.35f * raise + 0.25f * low;
+            body.xRot += -0.32f * raise + 0.62f * low;
+            body.y += -1.2f * raise + 4.5f * low;
+            head.xRot += 0.25f * raise - 0.35f * low;
+            head.y += 3.5f * low;
+            for (String leg : new String[]{"leg_l", "leg_r"}) m.get(leg).xRot += (leg.endsWith("l") ? -0.45f : 0.35f) * low;
+        } else if (act == MarsMobs.Sentinel.BEAM) {
+            // разводит руки, грудь вперёд; пока луч бьёт, его трясёт от отдачи
+            float open = Shots.ease(Mth.clamp(k / 0.38f, 0, 1)) * out, fire = k > 0.42f ? out : 0, shake = fire * sin(time * 2.9f) * 0.03f;
+            l.zRot -= 1.25f * open;
+            r.zRot += 1.25f * open;
+            l.xRot += 0.55f * open + shake;
+            r.xRot += 0.55f * open - shake;
+            body.xRot += -0.24f * open + 0.16f * fire + shake;
+            body.y += 1.5f * fire;
+            head.xRot += -0.30f * open + 0.20f * fire;
+        } else {
+            // пригибается и отводит плечо, потом летит им вперёд
+            float wind = Shots.ease(Mth.clamp(k / 0.36f, 0, 1)), go = Shots.ease(Mth.clamp((k - 0.38f) / 0.10f, 0, 1)) * out;
+            wind *= (1 - go) * out;
+            body.xRot += 0.30f * wind + 0.70f * go;
+            body.yRot += 0.45f * wind - 0.55f * go;
+            body.y += 3.2f * wind + 1.5f * go;
+            r.xRot += 0.9f * wind - 1.3f * go;
+            l.xRot += -0.4f * wind + 0.8f * go;
+            m.get("leg_l").xRot += -0.5f * wind + 0.7f * go;
+            m.get("leg_r").xRot += 0.4f * wind - 0.8f * go;
+            head.y += 2.4f * wind + 1.2f * go;
+            head.xRot -= 0.25f * go;
+        }
+    }
 
     /** Спящий страж стоит на колене; up от 0 до 1 - подъём, в конце он расправляет плечи. */
     private static void kneel(Model<?> m, ModelPart body, float up, float time) {

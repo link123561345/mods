@@ -1,0 +1,27 @@
+{
+ "display": {
+  "icon": {
+   "id": "pocketsun:ore_synthesizer_2"
+  },
+  "title": {
+   "translate": "advancement.pocketsun.synth"
+  },
+  "description": {
+   "translate": "advancement.pocketsun.synth.desc"
+  },
+  "frame": "goal"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "pocketsun:ore_synthesizer_2"
+     }
+    ]
+   }
+  }
+ },
+ "parent": "pocketsun:mars/electronics"
+}

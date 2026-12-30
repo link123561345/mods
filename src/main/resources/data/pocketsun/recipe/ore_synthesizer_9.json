@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PCP",
+  "WFW",
+  "PHP"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:dawnsteel_plate"
+  },
+  "C": {
+   "item": "pocketsun:capacitor_bank"
+  },
+  "W": {
+   "item": "pocketsun:optic_fiber"
+  },
+  "F": {
+   "item": "pocketsun:machine_frame"
+  },
+  "H": {
+   "item": "pocketsun:control_unit_9"
+  }
+ },
+ "result": {
+  "id": "pocketsun:ore_synthesizer_9",
+  "count": 1
+ }
+}

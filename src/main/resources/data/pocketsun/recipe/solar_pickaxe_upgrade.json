@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:smithing_transform",
+ "template": {
+  "item": "pocketsun:solar_upgrade"
+ },
+ "base": {
+  "item": "pocketsun:refractory_pickaxe"
+ },
+ "addition": {
+  "item": "pocketsun:solar_steel_ingot"
+ },
+ "result": {
+  "id": "pocketsun:solar_pickaxe",
+  "count": 1
+ }
+}

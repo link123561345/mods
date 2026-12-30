@@ -3,7 +3,7 @@
  "category": "misc",
  "pattern": [
   "CRC",
-  "TBT",
+  "TFT",
   "CCC"
  ],
  "key": {
@@ -16,8 +16,8 @@
   "T": {
    "item": "pocketsun:refractory_plate"
   },
-  "B": {
-   "item": "minecraft:blast_furnace"
+  "F": {
+   "item": "pocketsun:machine_frame"
   }
  },
  "result": {

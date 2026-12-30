@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GGG",
+  "WSW",
+  " P "
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:tungsten_glass"
+  },
+  "W": {
+   "item": "pocketsun:tungsten_wire"
+  },
+  "S": {
+   "item": "pocketsun:bismuth_solar_panel"
+  },
+  "P": {
+   "item": "pocketsun:solar_steel_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:solar_panel_4",
+  "count": 1
+ }
+}

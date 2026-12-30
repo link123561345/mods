@@ -1,13 +1,18 @@
 {
- "type": "minecraft:smithing_transform",
- "template": {
-  "item": "pocketsun:kronian_upgrade"
- },
- "base": {
-  "item": "pocketsun:jovian_axe"
- },
- "addition": {
-  "item": "pocketsun:ringsteel_ingot"
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "##",
+  "#s",
+  " s"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:ringsteel_ingot"
+  },
+  "s": {
+   "item": "pocketsun:kronian_rod"
+  }
  },
  "result": {
   "id": "pocketsun:kronian_axe",

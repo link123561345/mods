@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "#",
+  "#"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:skysteel_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:caelian_rod",
+  "count": 4
+ }
+}

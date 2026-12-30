@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:smithing_transform",
+ "template": {
+  "item": "pocketsun:phobosite_upgrade"
+ },
+ "base": {
+  "item": "pocketsun:titanium_axe"
+ },
+ "addition": {
+  "item": "pocketsun:phobosite_ingot"
+ },
+ "result": {
+  "id": "pocketsun:phobosite_axe",
+  "count": 1
+ }
+}

@@ -490,6 +490,7 @@ public final class Mercury {
                 if (n > 0.30 && random.nextInt(3) == 0) for (int k = 0; k < 1 + random.nextInt(4); k++) level.setBlock(p.set(x, y + k, z), Mars.ANCIENT_ICE.get().defaultBlockState(), 2);
             }
         }
+        if (well != null) Lift.build(level, x0, z0, MercuryShape.shaft(field, well));
         return true;
     }
 

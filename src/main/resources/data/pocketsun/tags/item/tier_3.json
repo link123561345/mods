@@ -23,6 +23,10 @@
   "pocketsun:tungsten_wire",
   "pocketsun:heat_exchanger",
   "pocketsun:chip_3",
-  "pocketsun:control_unit_3"
+  "pocketsun:control_unit_3",
+  "pocketsun:ore_synthesizer_3",
+  "pocketsun:tungsten_rod",
+  "pocketsun:refractory_rod",
+  "pocketsun:mechanical_forge"
  ]
 }

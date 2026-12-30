@@ -62,21 +62,24 @@ public final class Flight {
         return place == JUPITER || place == SATURN || place == URANUS || place == NEPTUNE;
     }
 
-    /** Какая ракета нужна, чтобы попасть в эту систему. */
-    private static int fit(int system) {
-        return system >= KUIPER ? Rocket.EIGHTH : system >= 5 ? Rocket.SEVENTH : system == ICE ? Rocket.SIXTH : system == 3 ? Rocket.FIFTH : Rocket.FOURTH;
+    /** Какой уровень ракеты нужен, чтобы туда долететь. Рейсы везде прямые: важно только самое дальнее из двух мест. */
+    public static int tier(int place) {
+        return place == STATION ? 4 : place == VENUS ? 2 : place == MERCURY ? 3 : system(place) == 0 ? 1 : Math.max(4, system(place) + 2);
     }
     private static final int IGNITE = 46, HIGH = 130;
 
-    /** Сколько тиков длится перелёт: до Венеры дорога дольше. */
+    /** Сколько тиков длится перелёт: чем дальше, тем дольше. */
     public static int way(int from, int to) {
         if (from == STATION || to == STATION) return Math.max(system(from), system(to)) > 0 ? 780 : 460;
         int a = system(from), b = system(to);
         if (a == b && a > 0) return apart(from, to) ? 620 : 360;
-        // седьмая ракета летит напрямик через несколько систем
         if (Math.abs(a - b) > 1 && Math.max(a, b) > 2) return 940;
         if (Math.max(a, b) > 2) return 580 + 60 * Math.max(a, b);
-        return from == JUPITER || to == JUPITER ? 640 : asteroid(from) || asteroid(to) ? 560 : from >= VENUS || to >= VENUS ? 430 : 230;
+        return Math.max(a, b) == 2 ? 640 : Math.max(a, b) == 1 ? 560 : inner(from) || inner(to) ? 430 : 230;
+    }
+
+    private static boolean inner(int place) {
+        return place == VENUS || place == MERCURY;
     }
 
     /** Два разных карлика: между ними миллиарды километров. Плутон и Харон кружат рядом. */
@@ -105,32 +108,11 @@ public final class Flight {
     }
 
     /**
-     * Есть ли такой маршрут: на Венеру летают с Марса на ракете второго уровня, на Меркурий только с Венеры и на ракете третьего.
-     * Четвёртая ходит с Марса в пояс астероидов, а из пояса к Юпитеру.
+     * Есть ли такой маршрут. Пересадок нет: ракета летит сразу туда, куда достаёт по уровню.
+     * Вторая достаёт до Венеры, третья до Меркурия, четвёртая до пояса и Юпитера, дальше по планете на уровень.
      */
     public static boolean route(int from, int to, int stage) {
-        if (from == to) return false;
-        // на станцию ходят с Марса на четвёртой ракете, а на седьмой и из дальних миров
-        if (from == STATION || to == STATION) {
-            int other = from == STATION ? to : from;
-            return stage >= Rocket.FOURTH && other == 0 || stage >= Rocket.SEVENTH && other >= BELT && (other < PLUTO || stage >= Rocket.EIGHTH);
-        }
-        if (from >= BELT || to >= BELT) {
-            if (stage < Rocket.FOURTH) return false;
-            // за Нептун пробивается только ракета на антиматерии
-            if ((from >= PLUTO || to >= PLUTO) && stage < Rocket.EIGHTH) return false;
-            // седьмой ракете пересадки не нужны: с Марса и из-за него она летит сразу куда угодно
-            if (stage >= Rocket.SEVENTH && (from == 0 || from >= BELT) && (to == 0 || to >= BELT)) return true;
-            // от планеты к соседней планете, внутри одной системы - куда угодно
-            if (from >= SATURN || to >= SATURN) return stage >= fit(Math.max(system(from), system(to))) && (system(from) == system(to) || giant(from) && giant(to) && Math.abs(system(from) - system(to)) == 1);
-            // спутники и платформа - одна система, из неё домой ведёт только пояс
-            if (from >= JUPITER && from != CERES && to >= JUPITER && to != CERES) return true;
-            if (orbit(from) || orbit(to)) return false;
-            if (from == JUPITER || to == JUPITER) return asteroid(from) || asteroid(to);
-            return (from == 0 || asteroid(from)) && (to == 0 || asteroid(to));
-        }
-        if (from == MERCURY || to == MERCURY) return from == VENUS && stage >= Rocket.THIRD || to == VENUS;
-        return from != to && (to == VENUS ? from == 0 && stage >= Rocket.SECOND : from != VENUS || to == 0);
+        return from != to && Rocket.tier(stage) >= Math.max(tier(from), tier(to));
     }
 
     /** Дорога в одну сторону в десятых процента. */
@@ -138,42 +120,38 @@ public final class Flight {
         return place == 1 ? 100 : place == 2 ? 150 : place == VENUS ? 350 : 0;
     }
 
-    /** Сколько уйдёт на перелёт. Ракета третьего уровня тратит на треть меньше. */
-    public static int spend(int from, int to, int stage) {
-        if (from == STATION || to == STATION) return spare(300 + ROAD[Math.max(system(from), system(to))], stage);
-        // от Юпитера сразу на Марс летит только пустая ракета по вызову: дорога из двух частей
-        int a = system(from), b = system(to);
-        if (from >= SATURN || to >= SATURN || a != b && Math.min(from, to) == 0 && Math.max(a, b) > 1 && to != 0) return a == b ? spare(apart(from, to) ? 1100 : NEAR, stage) : spare(Math.abs(ROAD[a] - ROAD[b]), stage) + (to == 0 && !giant(from) ? spare(NEAR, stage) : 0);
-        if (orbit(from) || orbit(to)) return spare(NEAR, stage) + (to == 0 ? spare(HOP, stage) * 2 : 0);
-        if (asteroid(from) && asteroid(to)) return spare(NEAR, stage);
-        if (from >= BELT || to >= BELT) return spare(HOP, stage) * (from == JUPITER && to == 0 ? 2 : 1);
-        if (from == MERCURY || to == MERCURY) return spare(300, stage) + (from == 0 || to == 0 ? spare(cost(VENUS), stage) : 0);
-        return spare(to == 0 ? cost(from) : cost(to), stage);
-    }
-
-    /** Дорога от Марса до пояса и от пояса до Юпитера. */
-    private static final int HOP = 400;
-    /** Между камнями пояса и между спутниками Юпитера рукой подать. */
-    private static final int NEAR = 120;
     /** Дорога от Марса до каждой системы: от Юпитера до Сатурна дальше, чем от Солнца до Юпитера, а потом ещё дальше. */
     private static final int[] ROAD = {0, 400, 800, 1700, 2800, 4100, 5800};
+    /** Между камнями пояса и между спутниками одной планеты рукой подать. */
+    private static final int NEAR = 120;
+
+    /** Место на прямой от Солнца: Марс в нуле, Венера и Меркурий ближе к Солнцу. */
+    private static int mark(int place) {
+        return place == VENUS ? -350 : place == MERCURY ? -650 : place == STATION ? -300 : ROAD[system(place)];
+    }
+
+    /** Сколько уйдёт на перелёт. Чем выше уровень ракеты, тем меньше. */
+    public static int spend(int from, int to, int stage) {
+        int road = Math.abs(mark(from) - mark(to));
+        if (road == 0) return spare(system(from) > 0 ? apart(from, to) ? 1100 : NEAR : Math.max(cost(from), cost(to)), stage);
+        return spare(road + (system(from) == 0 ? cost2(from) : 0) + (system(to) == 0 ? cost2(to) : 0), stage);
+    }
+
+    /** Спутники Марса чуть в стороне от прямой дороги. */
+    private static int cost2(int place) {
+        return place == 1 || place == 2 ? cost(place) : 0;
+    }
 
     private static int spare(int cost, int stage) {
         return stage >= Rocket.NINTH ? cost / 16 / 10 * 10 : stage >= Rocket.EIGHTH ? cost / 9 / 10 * 10 : stage >= Rocket.SEVENTH ? cost / 6 / 10 * 10 : stage >= Rocket.SIXTH ? cost / 4 / 10 * 10 : stage >= Rocket.FIFTH ? cost / 3 / 10 * 10 : stage >= Rocket.FOURTH ? cost / 2 / 10 * 10 : stage >= Rocket.THIRD ? cost * 2 / 3 / 10 * 10 : cost;
     }
 
-    /** С каким запасом пульт выпускает: туда и обратно на Марс. */
+    /** С каким запасом пульт выпускает: на сам рейс и, если летим прочь от Марса, ещё на дорогу домой. */
     public static int need(int from, int to, int stage) {
-        if (from == STATION || to == STATION) return Math.min(900, spend(from, to, stage) * (to == STATION ? 2 : 1));
-        // к Юпитеру берут запас на обратную дорогу через пояс до самого Марса
-        int a = system(from), b = system(to);
-        if (from >= SATURN || to >= SATURN || Math.abs(a - b) > 1) return a == b ? apart(from, to) ? spend(from, to, stage) * 2 : ringed(to) ? spare(NEAR, stage) * 2 : spare(NEAR, stage) : Math.min(900, spend(from, to, stage) * (b > a ? 2 : 1));
-        if (orbit(from) || orbit(to)) return orbit(to) ? spare(NEAR, stage) * 2 : spare(NEAR, stage);
-        if (asteroid(from) && asteroid(to)) return spare(NEAR, stage) + spare(HOP, stage);
-        if (to == JUPITER) return spare(HOP, stage) * 3;
-        if (from >= BELT) return spare(HOP, stage);
-        if (asteroid(to)) return spare(HOP, stage) * 2;
-        return spend(from, to, stage) + (from == MERCURY ? 0 : to == MERCURY ? spend(MERCURY, 0, stage) : spare(cost(to), stage));
+        int spend = spend(from, to, stage);
+        if (system(from) == system(to) && system(to) > 0) return spend * (giant(to) || to == BELT ? 1 : 2);
+        if (to == 0 || Math.abs(mark(to)) < Math.abs(mark(from))) return spend;
+        return Math.max(spend, Math.min(900, spend + spend(to, 0, stage)));
     }
 
     private static Ship ship;
@@ -339,7 +317,7 @@ public final class Flight {
             }
         }
         if (to == STATION && data.outpost == 0) return;
-        if (to == JUPITER && !data.shielded) {
+        if (system(to) >= 2 && !data.shielded) {
             pilot.displayClientMessage(Component.translatable("pocketsun.flight.noshield"), true);
             return;
         }

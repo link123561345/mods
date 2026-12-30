@@ -38,7 +38,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Jetpack {
     /** Сколько тиков даёт одна штука, прибавка скорости за тик, предел подъёма, рывок вперёд, цвет пламени. */
     public enum Fuel {
-        COAL(120, 0.035f, 0.24f, 0.004f, 0xFF8A3C), METHANE(280, 0.05f, 0.38f, 0.012f, 0x5CA8FF), HELIUM(440, 0.065f, 0.50f, 0.020f, 0x9CF4FF), CRYSTAL(1200, 0.08f, 0.66f, 0.032f, 0xFF7CDC), EMBER(1800, 0.10f, 0.88f, 0.046f, 0xFFC850);
+        COAL(120, 0.035f, 0.24f, 0.004f, 0xFF8A3C), METHANE(280, 0.05f, 0.38f, 0.012f, 0x5CA8FF), HELIUM(440, 0.065f, 0.50f, 0.020f, 0x9CF4FF), CRYSTAL(1200, 0.08f, 0.66f, 0.032f, 0xFF7CDC), EMBER(1800, 0.10f, 0.88f, 0.046f, 0xFFC850), PLASMA(3000, 0.12f, 1.05f, 0.060f, 0xC79CFF);
 
         public final int ticks, tone;
         public final float push, rise, side;
@@ -56,12 +56,45 @@ public final class Jetpack {
         }
 
         static Fuel of(ItemStack stack) {
-            return stack.is(Items.COAL) || stack.is(Items.CHARCOAL) ? COAL : stack.is(Mars.METHANE_CELL.get()) ? METHANE : stack.is(Mars.FUEL_CELL.get()) ? HELIUM : stack.is(Mars.CRYSTAL_ROD.get()) ? CRYSTAL : stack.is(Mars.EMBER_ROD.get()) ? EMBER : null;
+            return stack.is(Items.COAL) || stack.is(Items.CHARCOAL) ? COAL : stack.is(Mars.METHANE_CELL.get()) ? METHANE : stack.is(Mars.FUEL_CELL.get()) ? HELIUM : stack.is(Mars.CRYSTAL_ROD.get()) ? CRYSTAL : stack.is(Mars.EMBER_ROD.get()) ? EMBER : stack.is(Mars.PLASMA_ROD.get()) ? PLASMA : null;
         }
     }
 
-    /** Бак: три минуты полёта. */
-    public static final int TANK = 3600;
+    /** Бак по уровням в тиках: от трёх минут полёта до двенадцати. */
+    private static final int[] TANKS = {3600, 6000, 9600, 14400};
+    /** Во сколько раз сильнее тяга, быстрее подъём и рывок и во сколько раз медленнее тратится топливо. */
+    private static final float[] PUSH = {1, 1.25f, 1.5f, 1.9f}, RISE = {1, 1.25f, 1.55f, 2.0f}, SIDE = {1, 1.4f, 1.9f, 2.6f}, SAVE = {1, 1.25f, 1.6f, 2.4f};
+    /** В одном числе лежит всё: уровень ранца, остаток и вид топлива. */
+    private static final int GRADE = 1000000;
+
+    public static int grade(ItemStack stack) {
+        return stack.getItem() instanceof Pack pack ? pack.grade : Math.min(4, stack.getOrDefault(Mars.JET.get(), 0) / GRADE + 1);
+    }
+
+    public static int tank(ItemStack stack) {
+        return TANKS[grade(stack) - 1];
+    }
+
+    public static float push(ItemStack stack) {
+        return fuel(stack).push * PUSH[grade(stack) - 1];
+    }
+
+    public static float rise(ItemStack stack) {
+        return fuel(stack).rise * RISE[grade(stack) - 1];
+    }
+
+    public static float side(ItemStack stack) {
+        return fuel(stack).side * SIDE[grade(stack) - 1];
+    }
+
+    static ItemStack pack(int grade) {
+        return new ItemStack(grade < 2 ? Mars.JETPACK.get() : Mars.JETPACKS.get(Math.min(4, grade) - 2).get());
+    }
+
+    /** Картинка ранца этого уровня для прибора на экране. */
+    public static ItemStack icon(ItemStack worn) {
+        return pack(grade(worn));
+    }
     /** 1 - подъём, 2 - зависание. Клиент напоминает о себе каждые десять тиков. */
     private static final Map<UUID, int[]> BURN = new HashMap<>();
 
@@ -71,15 +104,15 @@ public final class Jetpack {
     }
 
     public static int left(ItemStack stack) {
-        return stack.getOrDefault(Mars.JET.get(), 0) / 10;
+        return stack.getOrDefault(Mars.JET.get(), 0) % GRADE / 10;
     }
 
     public static Fuel fuel(ItemStack stack) {
-        return Fuel.values()[Math.min(4, stack.getOrDefault(Mars.JET.get(), 0) % 10)];
+        return Fuel.values()[Math.min(Fuel.values().length - 1, stack.getOrDefault(Mars.JET.get(), 0) % 10)];
     }
 
     private static void fill(ItemStack stack, Fuel fuel, int ticks) {
-        stack.set(Mars.JET.get(), Math.max(0, Math.min(TANK, ticks)) * 10 + fuel.ordinal());
+        stack.set(Mars.JET.get(), (grade(stack) - 1) * GRADE + Math.max(0, Math.min(tank(stack), ticks)) * 10 + fuel.ordinal());
     }
 
     /** Строка о топливе для подсказок. */
@@ -91,9 +124,12 @@ public final class Jetpack {
 
     // ------------------------------------------------------------------ предмет
 
-    static class Pack extends Item {
-        Pack(Properties properties) {
+    public static class Pack extends Item {
+        final int grade;
+
+        Pack(int grade, Properties properties) {
             super(properties);
+            this.grade = grade;
         }
 
         /** Пристёгивает ранец к надетому нагруднику. */
@@ -105,7 +141,7 @@ public final class Jetpack {
                 return InteractionResultHolder.fail(pack);
             }
             if (player instanceof ServerPlayer server) {
-                chest.set(Mars.JET.get(), pack.getOrDefault(Mars.JET.get(), 0));
+                chest.set(Mars.JET.get(), (grade - 1) * GRADE + pack.getOrDefault(Mars.JET.get(), 0) % GRADE);
                 pack.shrink(1);
                 level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1, 0.8f);
                 player.displayClientMessage(Component.translatable("pocketsun.jet.on"), true);
@@ -121,7 +157,7 @@ public final class Jetpack {
 
         @Override
         public int getBarWidth(ItemStack stack) {
-            return Math.max(1, 13 * left(stack) / TANK);
+            return Math.max(1, 13 * left(stack) / tank(stack));
         }
 
         @Override
@@ -133,6 +169,8 @@ public final class Jetpack {
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
             lines.add(state(stack));
             lines.add(Component.translatable("item.pocketsun.jetpack.tip").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("pocketsun.jet.grade", grade, tank(stack) / 1200, Math.round(RISE[grade - 1] * 100), Math.round(SIDE[grade - 1] * 100)).withStyle(ChatFormatting.GOLD));
+            if (grade > 2) lines.add(Component.translatable("pocketsun.jet.soft").withStyle(ChatFormatting.DARK_AQUA));
         }
     }
 
@@ -145,7 +183,7 @@ public final class Jetpack {
         ItemStack held = event.getItemStack();
         if (held.has(Mars.JET.get()) && held.getItem() instanceof ArmorItem && player.isSecondaryUseActive()) {
             if (!event.getLevel().isClientSide) {
-                ItemStack pack = new ItemStack(Mars.JETPACK.get());
+                ItemStack pack = pack(grade(held));
                 pack.set(Mars.JET.get(), held.getOrDefault(Mars.JET.get(), 0));
                 held.remove(Mars.JET.get());
                 if (!player.getInventory().add(pack)) player.drop(pack, false);
@@ -170,7 +208,7 @@ public final class Jetpack {
             }
             left = 0;
         }
-        if (left + fuel.ticks / 3 > TANK) {
+        if (left + fuel.ticks / 3 > tank(worn)) {
             player.displayClientMessage(Component.translatable("pocketsun.jet.full"), true);
             return;
         }
@@ -178,7 +216,7 @@ public final class Jetpack {
         do {
             left += fuel.ticks;
             held.consume(1, player);
-        } while (player.isSecondaryUseActive() && !held.isEmpty() && left + fuel.ticks / 3 <= TANK);
+        } while (player.isSecondaryUseActive() && !held.isEmpty() && left + fuel.ticks / 3 <= tank(worn));
         fill(worn, fuel, left);
         player.level().playSound(null, player.blockPosition(), SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 0.8f, 0.7f);
         player.displayClientMessage(state(worn), true);
@@ -216,6 +254,11 @@ public final class Jetpack {
     @SubscribeEvent
     public static void tick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        // третий ранец и выше сам гасит падение, пока в баке что-то есть
+        if (player.fallDistance > 3) {
+            ItemStack back = worn(player);
+            if (!back.isEmpty() && grade(back) > 2 && left(back) > 0) player.resetFallDistance();
+        }
         int[] now = BURN.get(player.getUUID());
         if (now == null) return;
         if (++now[1] > 30 || !able(player)) {
@@ -228,9 +271,10 @@ public final class Jetpack {
         // зависание вдвое экономнее; бак в предмете меняем раз в десять тиков, чтобы не слать его каждый тик
         now[2] += now[0] == 2 ? 1 : 2;
         if (player.isCreative()) now[2] = 0;
-        if (now[2] < 20) return;
-        now[2] -= 20;
         ItemStack worn = worn(player);
+        int step = Math.round(20 * SAVE[grade(worn) - 1]);
+        if (now[2] < step) return;
+        now[2] -= step;
         Fuel fuel = fuel(worn);
         int left = left(worn) - 10;
         if (left <= 0) {

@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GGG",
+  "WSW",
+  " P "
+ ],
+ "key": {
+  "G": {
+   "item": "pocketsun:hull_glass"
+  },
+  "W": {
+   "item": "pocketsun:nickel_wire"
+  },
+  "S": {
+   "item": "pocketsun:solar_panel"
+  },
+  "P": {
+   "item": "pocketsun:phobosite_plate"
+  }
+ },
+ "result": {
+  "id": "pocketsun:solar_panel_2",
+  "count": 1
+ }
+}

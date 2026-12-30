@@ -1,31 +1,18 @@
 {
  "type": "pocketsun:grand",
  "pattern": [
-  "   GGG   ",
-  "  GSSSG  ",
-  " GSBCBSG ",
-  "GSBWRWBSG",
-  "GSCRXRCSG",
-  "GSBWRWBSG",
-  " GSBCBSG ",
-  "  GSSSG  ",
-  "   GGG   "
+  "  G  ",
+  " NRN ",
+  "GRXRG",
+  " NRN ",
+  "  G  "
  ],
  "key": {
   "G": {
-   "item": "pocketsun:hull_glass"
+   "item": "pocketsun:diamond_glass"
   },
-  "S": {
-   "item": "pocketsun:nickel_ingot"
-  },
-  "B": {
+  "N": {
    "item": "pocketsun:neodymium_ingot"
-  },
-  "C": {
-   "item": "pocketsun:palladium_ingot"
-  },
-  "W": {
-   "item": "pocketsun:tungsten_wire"
   },
   "R": {
    "item": "pocketsun:rhodium_ingot"

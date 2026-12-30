@@ -53,6 +53,7 @@ public final class JetpackClient {
     private static final Map<Integer, Roar> SOUNDS = new HashMap<>();
     private static int held, mode, sent;
     private static float show;
+    private static net.minecraft.client.multiplayer.ClientLevel world;
 
     public static void accept(MarsNetwork.Jet jet) {
         if (jet.mode() == 0) BURN.remove(jet.id());
@@ -62,12 +63,15 @@ public final class JetpackClient {
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || mc.player == null) {
+        // в новом мире номера игроков другие: старые записи и звуки больше не нужны
+        if (mc.level != world) {
             BURN.clear();
             SOUNDS.clear();
             mode = held = 0;
-            return;
+            world = mc.level;
         }
+        if (mc.level == null || mc.player == null) return;
+        if (mc.level.getGameTime() % 100 == 0) SOUNDS.values().removeIf(AbstractTickableSoundInstance::isStopped);
         if (mc.isPaused()) return;
         fly(mc.player);
         for (AbstractClientPlayer player : mc.level.players()) {
@@ -100,13 +104,13 @@ public final class JetpackClient {
         }
         mode = next;
         if (mode == 0) return;
-        Jetpack.Fuel fuel = Jetpack.fuel(worn);
         Vec3 v = player.getDeltaMovement();
-        double pull = player.getGravity() + fuel.push, aim = mode == 1 ? fuel.rise : 0, y = v.y < aim ? Math.min(aim, v.y + pull) : mode == 2 ? Math.max(aim, v.y - 0.05) : v.y;
+        double pull = player.getGravity() + Jetpack.push(worn), aim = mode == 1 ? Jetpack.rise(worn) : 0, y = v.y < aim ? Math.min(aim, v.y + pull) : mode == 2 ? Math.max(aim, v.y - 0.05) : v.y;
         // рывок туда, куда жмёт игрок
         float side = player.input.leftImpulse, ahead = player.input.forwardImpulse, turn = player.getYRot() * Mth.DEG_TO_RAD, sin = Mth.sin(turn), cos = Mth.cos(turn);
         double x = side * cos - ahead * sin, z = ahead * cos + side * sin;
-        player.setDeltaMovement(v.x + x * fuel.side, y, v.z + z * fuel.side);
+        float push = Jetpack.side(worn);
+        player.setDeltaMovement(v.x + x * push, y, v.z + z * push);
         player.resetFallDistance();
     }
 
@@ -184,11 +188,11 @@ public final class JetpackClient {
         GuiGraphics g = event.getGuiGraphics();
         Jetpack.Fuel fuel = Jetpack.fuel(worn);
         int left = Jetpack.left(worn), x = Math.min(g.guiWidth() - 52, g.guiWidth() / 2 + 122), y = g.guiHeight() - 25 + Math.round((1 - show) * 30);
-        float k = MenuMotion.smooth("jetfuel", left / (float) Jetpack.TANK, 0.9f);
+        float k = MenuMotion.smooth("jetfuel", left / (float) Jetpack.tank(worn), 0.9f);
         boolean low = left < 200, blink = low && mc.level.getGameTime() / 6 % 2 == 0;
         int tone = 0xFF000000 | fuel.tone;
         Glass.panel(g, x, y, 48, 22, 6, mode > 0 ? 0.8f : 0.1f, 0xB00B121C, mode > 0 ? tone : 0xFF3E7896);
-        g.renderItem(new ItemStack(Mars.JETPACK.get()), x + 2, y + 3);
+        g.renderItem(Jetpack.icon(worn), x + 2, y + 3);
         Glass.write(g, Glass.small(Component.literal(String.format("%d:%02d", left / 1200, left / 20 % 60))), x + 20, y + 4, left == 0 || blink ? Glass.RED : Glass.WHITE);
         Glass.bar(g, x + 20, y + 13, 24, 4, k, low ? 0xFFFF6048 : tone);
     }
@@ -211,7 +215,7 @@ public final class JetpackClient {
     }
 
     private static final class Pack extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-        private static final ResourceLocation TEXTURE = Mars.id("textures/models/armor/jetpack.png");
+        private static final ResourceLocation[] TEXTURE = {Mars.id("textures/models/armor/jetpack.png"), Mars.id("textures/models/armor/jetpack_2.png"), Mars.id("textures/models/armor/jetpack_3.png"), Mars.id("textures/models/armor/jetpack_4.png")};
         private final ModelPart shape;
 
         Pack(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, ModelPart shape) {
@@ -227,9 +231,9 @@ public final class JetpackClient {
             getParentModel().body.translateAndRotate(pose);
             shape.setPos(0, 0, 0);
             shape.setRotation(0, 0, 0);
-            shape.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), light, OverlayTexture.NO_OVERLAY);
+            shape.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE[Jetpack.grade(worn) - 1])), light, OverlayTexture.NO_OVERLAY);
             Jetpack.Fuel fuel = Jetpack.fuel(worn);
-            float left = Jetpack.left(worn) / (float) Jetpack.TANK;
+            float left = Jetpack.left(worn) / (float) Jetpack.tank(worn);
             VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
             int now = burning(player);
             for (int side = -1; side <= 1; side += 2) {

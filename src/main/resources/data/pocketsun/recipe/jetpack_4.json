@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PIP",
+  "NJN",
+  "S S"
+ ],
+ "key": {
+  "P": {
+   "item": "pocketsun:abyssal_plate"
+  },
+  "I": {
+   "item": "pocketsun:antimatter_injector"
+  },
+  "N": {
+   "item": "pocketsun:neptunium_ingot"
+  },
+  "J": {
+   "item": "pocketsun:jetpack_3"
+  },
+  "S": {
+   "item": "pocketsun:super_circuit"
+  }
+ },
+ "result": {
+  "id": "pocketsun:jetpack_4",
+  "count": 1
+ }
+}

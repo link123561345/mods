@@ -58,6 +58,9 @@
   "pocketsun:power_node",
   "pocketsun:magnet_bracelet",
   "pocketsun:chip_5",
-  "pocketsun:control_unit_5"
+  "pocketsun:control_unit_5",
+  "pocketsun:ore_synthesizer_5",
+  "pocketsun:solar_panel_5",
+  "pocketsun:jovian_rod"
  ]
 }

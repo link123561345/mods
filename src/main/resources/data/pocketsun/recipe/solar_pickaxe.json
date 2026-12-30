@@ -1,13 +1,18 @@
 {
- "type": "minecraft:smithing_transform",
- "template": {
-  "item": "pocketsun:solar_upgrade"
- },
- "base": {
-  "item": "pocketsun:refractory_pickaxe"
- },
- "addition": {
-  "item": "pocketsun:solar_steel_ingot"
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###",
+  " s ",
+  " s "
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:solar_steel_ingot"
+  },
+  "s": {
+   "item": "pocketsun:solar_rod"
+  }
  },
  "result": {
   "id": "pocketsun:solar_pickaxe",

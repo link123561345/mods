@@ -28,6 +28,8 @@
   "pocketsun:dawn_panel",
   "pocketsun:phase_circuit",
   "pocketsun:chip_9",
-  "pocketsun:control_unit_9"
+  "pocketsun:control_unit_9",
+  "pocketsun:ore_synthesizer_9",
+  "pocketsun:solar_panel_9"
  ]
 }

@@ -33,8 +33,8 @@ final class ShipRenderer extends EntityRenderer<Flight.Ship> {
     private record Piece(int x, int h, int z, BlockState state) {
     }
 
-    private static final List<Piece> pieces = new ArrayList<>();
-    private static int built = -1;
+    /** Готовые списки блоков по этапам: стоящая и летящая ракета бывают разными, пересобирать их каждый кадр дорого. */
+    private static final java.util.Map<Integer, List<Piece>> BUILT = new java.util.HashMap<>();
 
     ShipRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -43,14 +43,14 @@ final class ShipRenderer extends EntityRenderer<Flight.Ship> {
 
     /** Наружные блоки: внутренние никто не увидит. */
     static void draw(PoseStack pose, MultiBufferSource buffers, int stage, int light) {
-        if (built != stage) {
-            pieces.clear();
-            built = stage;
+        List<Piece> pieces = BUILT.computeIfAbsent(stage, key -> {
+            List<Piece> made = new ArrayList<>();
             for (int h = 0; h < Rocket.HEIGHT; h++) for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) {
                 BlockState state = Rocket.part(stage, x, h, z, false);
-                if (state != null && !state.isAir() && !state.is(Mars.HULL_LIGHT.get()) && !(state.is(Mars.HULL.get()) && Math.hypot(x, z) < 2.4)) pieces.add(new Piece(x, h, z, state));
+                if (state != null && !state.isAir() && !state.is(Mars.HULL_LIGHT.get()) && !(state.is(Mars.HULL.get()) && Math.hypot(x, z) < 2.4)) made.add(new Piece(x, h, z, state));
             }
-        }
+            return made;
+        });
         var renderer = Minecraft.getInstance().getBlockRenderer();
         for (Piece p : pieces) {
             pose.pushPose();

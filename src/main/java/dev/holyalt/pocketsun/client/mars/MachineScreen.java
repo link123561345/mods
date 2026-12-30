@@ -11,11 +11,14 @@ import net.minecraft.world.inventory.Slot;
 
 /** Окно станка: кольцо показывает работу, огоньки - куда что течёт, справа батарея. */
 public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
+    /** Сколько ячеек запаса сбоку. */
+    private final int stock;
     private static final int BAT_X = 149, BAT_Y = 25, BAT_W = 14, BAT_H = 56;
 
     public MachineScreen(MachineMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        imageWidth = 176;
+        stock = menu.machine.kind.in() + menu.machine.kind.out();
+        imageWidth = stock > 0 ? MachineMenu.SIDE + 68 : 176;
         imageHeight = 180;
         inventoryLabelY = 85;
     }
@@ -24,6 +27,11 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         Glass.write(g, Glass.text(title), 12, 7, 0xFFFFE9CC);
         Glass.write(g, Glass.small(playerInventoryTitle), 9, inventoryLabelY + 1, Glass.DIM);
+        // что умеет синтезатор: выбранная руда горит, остальные приглушены
+        for (int i = 0; i < ores.size(); i++) {
+            g.renderItem(ores.get(i), 12 + i * 18, 22);
+            if (menu.data.get(4) == i) Glass.bar(g, 12 + i * 18, 40, 16, 2, 1, 0xFF8CF0D0);
+        }
     }
 
     private static int tone(Machine.Kind kind) {
@@ -63,6 +71,8 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             case SOLDER -> 0xFF70E890;
             case ZEROG -> 0xFF9CD8FF;
             case NODE -> 0xFFFFE070;
+            case MECH -> 0xFFFF9048;
+            case ORES -> 0xFF8CF0D0;
             default -> 0xFF58D0F4;
         };
     }
@@ -71,7 +81,11 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
         Machine.Kind kind = menu.machine.kind;
-        MarsUi.panel(g, x, y, imageWidth, imageHeight);
+        MarsUi.panel(g, x, y, 176, imageHeight);
+        if (stock > 0) {
+            MarsUi.panel(g, x + MachineMenu.SIDE, y + 8, 68, stock > 9 ? 150 : 82);
+            for (int k = 0; k * 9 < stock; k++) Glass.write(g, Glass.small(Component.translatable(k * 9 < kind.in() ? "pocketsun.machine.store.in" : "pocketsun.machine.store.out")), x + MachineMenu.SIDE + 8, y + 14 + k * 68, Glass.DIM);
+        }
         MarsUi.inset(g, x + 8, y + 19, 133, 63);
         int energy = menu.data.get(0), progress = menu.data.get(1), times = dev.holyalt.pocketsun.mars.Power.times(menu.data.get(6)), rate = menu.data.get(3) * times, tone = tone(kind);
         float real = Math.min(1, progress / (float) Math.max(1, menu.data.get(2))), t = minecraft.level.getGameTime() % 72000 + partial;
@@ -119,7 +133,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 MarsUi.flow(g, x + 53, cy, x + 61, cy, tone, on, t);
                 for (int i = -1; i < 2; i++) MarsUi.flow(g, x + 97, cy + i * 6, x + 103, cy + i * 18, tone, on, t);
             }
-            case PLASMA, SYNTH, SINTER, CASCADE, COLLIDER, WIRE, LITHO, SOLDER, ZEROG -> {
+            case PLASMA, SYNTH, SINTER, CASCADE, COLLIDER, WIRE, LITHO, SOLDER, ZEROG, MECH -> {
                 cx = x + 76;
                 cy = y + 43;
                 for (int i = -1; i < 2; i++) MarsUi.flow(g, x + 43, y + 44 + i * 18, x + 54, cy + i * 7, tone, on, t);
@@ -146,6 +160,12 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 value = MenuMotion.smooth("saturn", menu.data.get(4) / 4f, 0.85f);
                 centre = menu.data.get(4) + "/4";
             }
+            case ORES -> {
+                cx = x + 62;
+                cy = y + 57;
+                r = 15;
+                MarsUi.flow(g, x + 80, y + 58, x + 103, y + 58, tone, on, t);
+            }
             case DRILL, CATCHER, RELIC -> {
                 cx = x + 62;
                 cy = y + 46;
@@ -164,7 +184,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 centre = "+" + rate;
             }
             case SOLAR, WIND, THERMO -> {
-                value = MenuMotion.smooth("rate", Math.min(1, rate / (kind == Machine.Kind.SOLAR && menu.machine.getBlockState().is(dev.holyalt.pocketsun.mars.Mars.SOLAR.get()) ? 24f : 80f)), 0.85f);
+                value = MenuMotion.smooth("rate", Math.min(1, rate / (kind == Machine.Kind.SOLAR && menu.machine.getBlockState().getBlock() instanceof Machine panel ? new float[]{24, 24, 44, 72, 140, 260, 520, 1000, 1900, 3400}[panel.grade] : 80f)), 0.85f);
                 centre = "+" + rate;
             }
             case LAMP, COOLER, CLIMATE -> {
@@ -189,7 +209,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             case ACID, LAMP, PACKER, COMPRESSOR, DRILL -> MarsUi.motes(g, cx, cy, r * 0.8f, 0, 1, tone, 6, t);
             case SCOOP, PUMP, RINGS, GEYSER -> MarsUi.motes(g, cx, cy, r, 0, -1, tone, 9, t);
             case CONDENSER, CATCHER -> MarsUi.motes(g, cx, cy, r, 0, 1, tone, 9, t);
-            case PLASMA, SYNTH, FUSION, SINTER, CASCADE, COLLIDER, ANNIHILATOR, MAGNET, RELIC, WIRE, LITHO, SOLDER, ZEROG, NODE -> MarsUi.motes(g, cx, cy, r * 1.2f, 0, -1, tone, 12, t * 1.6f);
+            case PLASMA, SYNTH, FUSION, SINTER, CASCADE, COLLIDER, ANNIHILATOR, MAGNET, RELIC, WIRE, LITHO, SOLDER, ZEROG, NODE, MECH, ORES -> MarsUi.motes(g, cx, cy, r * 1.2f, 0, -1, tone, 12, t * 1.6f);
             case LASER -> MarsUi.motes(g, cx, cy, r, 0, 1, tone, 14, t * 2.4f);
             case WIND -> MarsUi.motes(g, cx, cy, 44, 1, 0, tone, 11, t * (1 + rate / 30f));
             case COOLER -> MarsUi.motes(g, cx, cy, r * 1.6f, 0, 1, 0xFFE4FBFF, 10, t * 0.6f);
@@ -204,11 +224,21 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     }
 
     private dev.holyalt.pocketsun.client.Glass.Button look;
+    private java.util.List<net.minecraft.world.item.ItemStack> ores = java.util.List.of();
+    private final java.util.List<Glass.Button> picks = new java.util.ArrayList<>();
     private final dev.holyalt.pocketsun.client.Glass.Button[] rings = new dev.holyalt.pocketsun.client.Glass.Button[3];
 
     @Override
     protected void init() {
         super.init();
+        if (menu.machine.kind == Machine.Kind.ORES && menu.machine.getBlockState().getBlock() instanceof Machine synth) {
+            ores = dev.holyalt.pocketsun.mars.Jovian.ores(synth.grade).stream().map(ore -> new net.minecraft.world.item.ItemStack(ore.get())).toList();
+            picks.clear();
+            for (int i = 0; i < ores.size(); i++) {
+                int pick = i;
+                picks.add(addRenderableWidget(new Glass.Button(leftPos + 11 + i * 18, topPos + 21, 18, 18, Component.empty(), 0xFF8CF0D0, () -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, pick))));
+            }
+        }
         if (menu.machine.kind == Machine.Kind.RINGS) for (int i = 0; i < 3; i++) {
             int ring = i;
             rings[i] = addRenderableWidget(new dev.holyalt.pocketsun.client.Glass.Button(leftPos + 44 + i * 26, topPos + 21, 24, 12, Component.literal("ABC".substring(i, i + 1)), new int[]{0xFFE8DCC0, 0xFFFFE0A0, 0xFFB0A898}[i], () -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, ring)));
@@ -219,6 +249,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     @Override
     protected void containerTick() {
         super.containerTick();
+        for (int i = 0; i < picks.size(); i++) picks.get(i).active = menu.data.get(4) != i;
         if (rings[0] != null) for (int i = 0; i < 3; i++) rings[i].active = menu.data.get(4) != i;
         if (look != null) look.active = menu.data.get(5) == 1 && menu.data.get(4) < 4;
     }
@@ -257,6 +288,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         super.render(g, mouseX, mouseY, partial);
         renderTooltip(g, mouseX, mouseY);
+        for (int i = 0; i < ores.size(); i++) if (isHovering(11 + i * 18, 21, 17, 17, mouseX, mouseY)) g.renderTooltip(font, ores.get(i), mouseX, mouseY);
         if (menu.machine.kind == Machine.Kind.SABATIER && isHovering(99, 59, 28, 10, mouseX, mouseY)) g.renderTooltip(font, Component.translatable("pocketsun.sabatier.water", menu.data.get(4)), mouseX, mouseY);
         if (isHovering(BAT_X, BAT_Y, BAT_W, BAT_H, mouseX, mouseY)) {
             g.renderTooltip(font, Component.literal(menu.data.get(0) * menu.machine.kind.unit() + " / " + menu.machine.kind.capacity + " FE"), mouseX, mouseY);

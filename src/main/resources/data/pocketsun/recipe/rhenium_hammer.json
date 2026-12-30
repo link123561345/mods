@@ -2,19 +2,16 @@
  "type": "minecraft:crafting_shaped",
  "category": "misc",
  "pattern": [
-  "HHH",
-  "HTH",
-  " S "
+  "###",
+  "#s#",
+  " s "
  ],
  "key": {
-  "H": {
+  "#": {
    "item": "pocketsun:rhenium_ingot"
   },
-  "T": {
-   "item": "pocketsun:tungsten_block"
-  },
-  "S": {
-   "item": "pocketsun:titanium_rod"
+  "s": {
+   "item": "pocketsun:refractory_rod"
   }
  },
  "result": {

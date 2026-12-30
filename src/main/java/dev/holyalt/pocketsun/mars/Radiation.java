@@ -17,7 +17,7 @@ public final class Radiation {
     }
 
     /** Скафандры по уровням: второй и третий для Марса и Венеры, четвёртый для пояса и Юпитера, пятый для Сатурна, шестой ещё дальше. */
-    private static int worn(net.minecraft.world.item.ItemStack stack) {
+    static int worn(net.minecraft.world.item.ItemStack stack) {
         if (stack.is(Mars.HELMET_7.get()) || stack.is(Mars.CHESTPLATE_7.get()) || stack.is(Mars.LEGGINGS_7.get()) || stack.is(Mars.BOOTS_7.get())) return 7;
         if (stack.is(Mars.HELMET_6.get()) || stack.is(Mars.CHESTPLATE_6.get()) || stack.is(Mars.LEGGINGS_6.get()) || stack.is(Mars.BOOTS_6.get())) return 6;
         if (stack.is(Mars.HELMET_5.get()) || stack.is(Mars.CHESTPLATE_5.get()) || stack.is(Mars.LEGGINGS_5.get()) || stack.is(Mars.BOOTS_5.get())) return 5;

@@ -240,6 +240,8 @@ public class AncientBase extends Structure {
                         if (x != 0 || z != 0) put(x, y, z, slab);
                     }
             }
+            // посередине подъёмник: пешком по спирали долго, особенно с добычей
+            for (int y = bottom; y <= 3; y++) put(0, y, 0, Mars.LIFT.get().defaultBlockState());
             // выход в зал: площадка вокруг шахты
             for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) {
                 double d = Math.sqrt(x * x + z * z);

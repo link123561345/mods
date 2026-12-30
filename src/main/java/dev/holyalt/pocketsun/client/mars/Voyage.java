@@ -113,7 +113,7 @@ final class Voyage extends Screen {
 
     /** Каким шаром рисовать место: номера из deep.fsh. */
     private static int look(int place) {
-        return place == Flight.STATION ? 50 : place >= Flight.PLUTO ? 42 + place - Flight.PLUTO : place == Flight.ENCELADUS ? 19 : place >= Flight.URANUS ? new int[]{40, 30, 33, 41, 35, 36}[place - Flight.URANUS] : place == 0 ? 0 : place == Flight.JUPITER ? 1 : place == Flight.SATURN ? 2 : place == Flight.CERES ? 10 : place > Flight.SATURN ? place - Flight.SATURN + 14 : place - Flight.IO + 11;
+        return place == Flight.STATION ? 50 : place >= Flight.PLUTO ? 42 + place - Flight.PLUTO : place == Flight.ENCELADUS ? 19 : place >= Flight.URANUS ? new int[]{40, 30, 33, 41, 35, 36}[place - Flight.URANUS] : place < Flight.VENUS ? 0 : place == Flight.VENUS ? 3 : place == Flight.MERCURY ? 4 : place == Flight.JUPITER ? 1 : place == Flight.SATURN ? 2 : place == Flight.CERES ? 10 : place > Flight.SATURN ? place - Flight.SATURN + 14 : place - Flight.IO + 11;
     }
 
     private static boolean giant(int place) {
@@ -181,7 +181,7 @@ final class Voyage extends Screen {
         eye.add(lookX * 2.5f, lookY * 1.8f, 0);
         // откуда летим - за кормой и уменьшается, куда - впереди и растёт
         java.util.List<Deep.Body> bodies = new java.util.ArrayList<>();
-        float leave = (float) Math.pow(k, 1.5), reach = (float) Math.pow(1 - k, 2.2), size = giant(from) ? 420 : 170, big = giant(to) ? 420 : to == Flight.CERES ? 130 : 180;
+        float leave = (float) Math.pow(k, 1.5), reach = (float) Math.pow(1 - k, 2.2), size = giant(from) ? 420 : 170, big = giant(to) ? 420 : to == Flight.CERES || to == Flight.MERCURY ? 130 : 180;
         if (near && from >= Flight.JUPITER && from < Flight.PLUTO && !giant(from) && !giant(to)) bodies.add(new Deep.Body(new int[]{0, 0, 1, 2, 40, 41}[rank(from)], -900, 260, -1500, 420));
         else if (near && giant(from)) bodies.add(new Deep.Body(look(from), -700, 210, -900 + 900 * (1 - k), 420));
         else if (near && giant(to)) bodies.add(new Deep.Body(look(to), -120 + 300 * k, 60, -420 - 1500 * reach, 420));

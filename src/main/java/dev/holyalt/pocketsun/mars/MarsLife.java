@@ -59,6 +59,28 @@ public final class MarsLife {
             super(type, level);
         }
 
+        private Vec3 seen = Vec3.ZERO;
+
+        /**
+         * Кролик на прогулке прыгает слабее, чем нужно для уступа в блок, а при слабом притяжении ещё и перелетает через
+         * точку пути. Поэтому сила прыжка считается от высоты, которую надо взять, и от здешнего притяжения.
+         */
+        @Override
+        protected float getJumpPower() {
+            var path = getNavigation().getPath();
+            boolean step = horizontalCollision || moveControl.hasWanted() && moveControl.getWantedY() > getY() + 0.5 || path != null && !path.isDone() && path.getNextEntityPos(this).y > getY() + 0.5;
+            return (float) Math.sqrt(2 * getGravity() * (step ? 1.5 : 0.35)) * getBlockJumpFactor();
+        }
+
+        @Override
+        protected void customServerAiStep() {
+            super.customServerAiStep();
+            if (tickCount % 40 != 0) return;
+            // упёрся и не продвинулся за две секунды: этот путь бросаем, цель выберет другой
+            if (!getNavigation().isDone() && position().distanceToSqr(seen) < 0.6) getNavigation().stop();
+            seen = position();
+        }
+
         @Override
         public Rabbit getBreedOffspring(ServerLevel level, AgeableMob other) {
             return Mars.HOPPER.get().create(level);
@@ -221,7 +243,7 @@ public final class MarsLife {
     public static class Worm extends Monster {
         private static final EntityDataAccessor<Boolean> UP = SynchedEntityData.defineId(Worm.class, EntityDataSerializers.BOOLEAN);
         public float rise, riseOld;
-        private int timer = 40;
+        private int timer = 40, stuck, side = 1, idle;
 
         public Worm(EntityType<? extends Worm> type, Level level) {
             super(type, level);
@@ -260,14 +282,38 @@ public final class MarsLife {
             LivingEntity target = getTarget();
             BlockState under = level().getBlockState(BlockPos.containing(getX(), getY() - 0.3, getZ()));
             if (!up()) {
-                if (target == null) return;
+                if (target == null) {
+                    // без добычи червь не стоит столбом, а медленно бродит под песком
+                    if (timer > 0) timer--;
+                    if (--idle <= 0) {
+                        idle = 60 + random.nextInt(80);
+                        course = random.nextDouble() * Math.PI * 2;
+                    }
+                    if (idle < 60 && !crawl(course, 0.08)) idle = 0;
+                    return;
+                }
                 // бугорок песка бежит к добыче
                 Vec3 to = target.position().subtract(position());
                 double far = to.horizontalDistance();
                 if (far > 1.1) {
-                    double x = getX() + to.x / far * 0.3, z = getZ() + to.z / far * 0.3;
-                    int y = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
-                    if (Math.abs(y - getY()) <= 2.1 && soft(level().getBlockState(BlockPos.containing(x, y - 0.5, z)))) setPos(x, y, z);
+                    double straight = Math.atan2(to.z, to.x);
+                    boolean moved = crawl(straight, 0.3);
+                    // камень или уступ на пути: огибаем его, пока держим ту же сторону
+                    for (int k = 1; k <= 4 && !moved; k++) moved = crawl(straight + side * k * 0.45, 0.3) || crawl(straight - side * k * 0.45, 0.2);
+                    stuck = moved ? 0 : stuck + 1;
+                    // топчется вокруг одного места - тоже застрял
+                    if (tickCount % 60 == 0) {
+                        if (position().distanceToSqr(trail) < 2) stuck = 41;
+                        trail = position();
+                    }
+                    if (stuck > 40) {
+                        stuck = 0;
+                        side = -side;
+                        if (!dive(target)) {
+                            setTarget(null);
+                            return;
+                        }
+                    }
                 }
                 if (tickCount % 2 == 0) server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, under.isAir() ? Mars.SAND.get().defaultBlockState() : under), getX(), getY() + 0.1, getZ(), 7, 0.4, 0.05, 0.4, 0.1);
                 if (tickCount % 9 == 0) playSound(SoundEvents.SAND_BREAK, 0.7f, 0.5f);
@@ -284,11 +330,47 @@ public final class MarsLife {
                 yBodyRot = Mth.approachDegrees(yBodyRot, (float) (Mth.atan2(target.getZ() - getZ(), target.getX() - getX()) * Mth.RAD_TO_DEG) - 90, 12);
                 if (timer % 25 == 0) bite(2.9, 0.25);
             }
+            // добыча ушла или пропала: сразу под песок и в погоню
+            if (timer < 65 && (target == null || distanceTo(target) > 5)) timer = Math.min(timer, 1);
             if (--timer <= 0) {
                 entityData.set(UP, false);
                 timer = 50;
+                stuck = 0;
                 playSound(SoundEvents.SAND_BREAK, 1.2f, 0.4f);
             }
+        }
+
+        private double course;
+        private Vec3 trail = Vec3.ZERO;
+
+        /** Шаг под песком. Ложь - дальше камень или обрыв. */
+        private boolean crawl(double angle, double step) {
+            double x = getX() + Math.cos(angle) * step, z = getZ() + Math.sin(angle) * step;
+            int y = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
+            if (Math.abs(y - getY()) > 2.1 || !soft(level().getBlockState(BlockPos.containing(x, y - 0.5, z)))) return false;
+            setPos(x, y, z);
+            return true;
+        }
+
+        /** Уходит глубже и всплывает по другую сторону камня, ближе к добыче. */
+        private boolean dive(LivingEntity target) {
+            for (int i = 0; i < 24; i++) {
+                double a = random.nextDouble() * Math.PI * 2, r = 3 + random.nextDouble() * 6;
+                double x = target.getX() + Math.cos(a) * r, z = target.getZ() + Math.sin(a) * r;
+                int y = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
+                if (Math.abs(y - target.getY()) > 6 || !soft(level().getBlockState(BlockPos.containing(x, y - 0.5, z)))) continue;
+                playSound(SoundEvents.SAND_BREAK, 1.2f, 0.4f);
+                setPos(x, y, z);
+                timer = Math.max(timer, 20);
+                return true;
+            }
+            return false;
+        }
+
+        /** Два червя рядом не живут. */
+        @Override
+        public boolean checkSpawnRules(LevelAccessor level, MobSpawnType reason) {
+            return super.checkSpawnRules(level, reason) && (reason != MobSpawnType.NATURAL || level.getEntitiesOfClass(Worm.class, getBoundingBox().inflate(64, 40, 64)).isEmpty());
         }
 
         private void bite(double reach, double lift) {

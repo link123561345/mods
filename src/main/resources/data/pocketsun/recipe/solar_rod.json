@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "#",
+  "#"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:solar_steel_ingot"
+  }
+ },
+ "result": {
+  "id": "pocketsun:solar_rod",
+  "count": 4
+ }
+}

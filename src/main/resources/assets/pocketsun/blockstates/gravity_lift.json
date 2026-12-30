@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "beam=false": {
+   "model": "pocketsun:block/gravity_lift"
+  },
+  "beam=true": {
+   "model": "pocketsun:block/gravity_beam"
+  }
+ }
+}

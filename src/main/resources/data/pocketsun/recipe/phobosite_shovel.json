@@ -1,13 +1,18 @@
 {
- "type": "minecraft:smithing_transform",
- "template": {
-  "item": "pocketsun:phobosite_upgrade"
- },
- "base": {
-  "item": "pocketsun:titanium_shovel"
- },
- "addition": {
-  "item": "pocketsun:phobosite_ingot"
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "#",
+  "s",
+  "s"
+ ],
+ "key": {
+  "#": {
+   "item": "pocketsun:phobosite_ingot"
+  },
+  "s": {
+   "item": "pocketsun:phobosite_rod"
+  }
  },
  "result": {
   "id": "pocketsun:phobosite_shovel",

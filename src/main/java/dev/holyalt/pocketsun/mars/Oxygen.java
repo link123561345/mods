@@ -112,7 +112,8 @@ public final class Oxygen {
     }
 
     public static boolean hasHelmet(Player player) {
-        return player.getItemBySlot(EquipmentSlot.HEAD).is(Mars.HELMET.get()) || player.getItemBySlot(EquipmentSlot.HEAD).is(Mars.HELMET_2.get()) || player.getItemBySlot(EquipmentSlot.HEAD).is(Mars.HELMET_3.get());
+        var head = player.getItemBySlot(EquipmentSlot.HEAD);
+        return head.is(Mars.HELMET.get()) || Radiation.worn(head) > 0;
     }
 
     /** Баллоны в нагруднике: первый скафандр держит десять минут, второй двадцать, третий тридцать. */

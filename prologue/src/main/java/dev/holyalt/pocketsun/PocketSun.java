@@ -26,6 +26,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 @Mod(PocketSun.ID)
 public class PocketSun {
+    public static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
     public static final String ID = "pocketsun";
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);

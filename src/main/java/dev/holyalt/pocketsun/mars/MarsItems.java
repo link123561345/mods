@@ -214,6 +214,17 @@ public final class MarsItems {
                     level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 1, hole == null ? 0.6f : 1.6f);
                     return InteractionResultHolder.sidedSuccess(stack, false);
                 }
+                if (Mercury.here(level)) {
+                    // на Меркурии сканер ведёт к ближайшему спуску в ядро
+                    double[] hole = MercuryShape.nearest(Mercury.field(server), player.getX(), player.getZ(), 900);
+                    if (hole == null) player.displayClientMessage(Component.translatable("pocketsun.scanner.none"), true);
+                    else {
+                        BlockPos at = BlockPos.containing(hole[0], player.getY(), hole[1]);
+                        player.displayClientMessage(Component.translatable("pocketsun.scanner.core", (int) Math.sqrt(at.distSqr(player.blockPosition())), side(player, at)), true);
+                    }
+                    level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 1, hole == null ? 0.6f : 1.6f);
+                    return InteractionResultHolder.sidedSuccess(stack, false);
+                }
                 if (Galilean.world(level) == MoonShape.TITAN) {
                     // на Титане сканер ведёт к колодцу в коре
                     int[] hole = TitanLife.entrance(Galilean.field(server), player.getX(), player.getZ());

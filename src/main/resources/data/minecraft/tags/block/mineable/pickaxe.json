@@ -401,6 +401,22 @@
   "pocketsun:station_yard",
   "pocketsun:station_console",
   "pocketsun:station_solar",
-  "pocketsun:expedition_log"
+  "pocketsun:expedition_log",
+  "pocketsun:solar_panel_2",
+  "pocketsun:solar_panel_4",
+  "pocketsun:solar_panel_5",
+  "pocketsun:solar_panel_6",
+  "pocketsun:solar_panel_7",
+  "pocketsun:solar_panel_8",
+  "pocketsun:solar_panel_9",
+  "pocketsun:ore_synthesizer_2",
+  "pocketsun:ore_synthesizer_3",
+  "pocketsun:ore_synthesizer_4",
+  "pocketsun:ore_synthesizer_5",
+  "pocketsun:ore_synthesizer_6",
+  "pocketsun:ore_synthesizer_7",
+  "pocketsun:ore_synthesizer_8",
+  "pocketsun:ore_synthesizer_9",
+  "pocketsun:mechanical_forge"
  ]
 }

@@ -33,6 +33,8 @@ public final class ScaledScene {
     }
 
     public void draw(ShaderInstance shader, int width, int height, float time, float lookX, float lookY) {
+        // шейдер мог не загрузиться из-за чужого ресурспака: кадр просто остаётся чёрным
+        if (shader == null) return;
         RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
         int w = Math.max(64, (int) (main.width * SCALES[level])), h = Math.max(36, (int) (main.height * SCALES[level]));
         if (target == null) {

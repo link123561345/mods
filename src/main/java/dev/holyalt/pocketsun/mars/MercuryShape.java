@@ -13,7 +13,7 @@ final class MercuryShape {
     static final int CORE = 38;
     /** С какого расстояния от экватора начинаются полярные кратеры. */
     static final int POLE = 1350;
-    private static final int BASIN = 3200, WELL = 380;
+    private static final int BASIN = 3200, WELL = 260;
 
     /** Расстояние до линии обрыва со знаком: плюс - верхняя сторона. */
     private static double fault(Field f, double x, double z) {
@@ -107,18 +107,35 @@ final class MercuryShape {
 
     /** Колодец к ядру в клетке сетки: середина и радиус; null - клетка пуста. */
     static double[] well(Field f, int cx, int cz) {
-        if (hash(f, cx, cz, 130) > 0.60) return null;
+        if (hash(f, cx, cz, 130) > 0.85) return null;
         double x = (cx + 0.3 + 0.4 * hash(f, cx, cz, 131)) * WELL, z = (cz + 0.3 + 0.4 * hash(f, cx, cz, 132)) * WELL;
         // не под площадкой ракеты и не в полярном кратере
         if (x * x + z * z < 150 * 150 || polar(f, x, z) < 1.2) return null;
         return new double[]{x, z, 6.5 + 2 * hash(f, cx, cz, 133)};
     }
 
+    /** Подъёмник в середине колодца и мостик к его краю. */
+    static Lift.Shaft shaft(Field f, double[] well) {
+        int x = (int) Math.floor(well[0]), z = (int) Math.floor(well[1]), length = (int) Math.ceil(well[2]) + 3;
+        int[] gap = hollow(f, x, z, well);
+        int[] best = {1, 0};
+        double low = 999;
+        // туда, где край ниже: меньше шансов уткнуться мостиком в скалу
+        for (int[] way : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            double h = height(f, x + way[0] * length, z + way[1] * length);
+            if (h >= low) continue;
+            low = h;
+            best = way;
+        }
+        return new Lift.Shaft(x, z, gap == null ? 14 : gap[0], (int) Math.round(low), best[0], best[1], length);
+    }
+
     static double[] nearest(Field f, double x, double z, double reach) {
         double[] best = null;
         double far = reach;
         int cx = (int) Math.floor(x / WELL), cz = (int) Math.floor(z / WELL);
-        for (int i = -2; i <= 2; i++) for (int k = -2; k <= 2; k++) {
+        int n = Math.max(1, (int) Math.ceil(reach / WELL));
+        for (int i = -n; i <= n; i++) for (int k = -n; k <= n; k++) {
             double[] c = well(f, cx + i, cz + k);
             if (c == null || Math.hypot(x - c[0], z - c[1]) >= far) continue;
             far = Math.hypot(x - c[0], z - c[1]);

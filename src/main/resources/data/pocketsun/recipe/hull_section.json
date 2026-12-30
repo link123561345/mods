@@ -3,7 +3,7 @@
  "category": "misc",
  "pattern": [
   "GTG",
-  "IRI",
+  "TRT",
   "GTG"
  ],
  "key": {
@@ -11,10 +11,7 @@
    "item": "pocketsun:hull_glass"
   },
   "T": {
-   "item": "pocketsun:titanium_block"
-  },
-  "I": {
-   "item": "minecraft:iron_block"
+   "item": "pocketsun:titanium_plate"
   },
   "R": {
    "item": "pocketsun:titanium_rod"
