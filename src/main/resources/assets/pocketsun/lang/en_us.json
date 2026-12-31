@@ -3262,5 +3262,7 @@
  "pocketsun.log.40.who": "Pilot Yun Seo",
  "pocketsun.log.40.text": "I made it. There is nowhere to land: only shards, and fire below them. But Taras was right, the five anchors fit as if they had grown there. We are missing a sixth, and something that will remind her what she used to be. I am dropping this tablet and going up to orbit. I will leave the lamp on.",
  "pocketsun.guide.103.title": "The Way Home",
- "pocketsun.guide.103.text": "Build the ninth rocket and the Heart of the System. With it in your inventory, Earth opens on the map.\nYou land on a shard of crust. Follow the broken road to the big shard: the wound and the cradle are in its middle.\nPut the Heart into the cradle and brace yourself: the last shard of the sun will rise. Jump over the waves, step out of the fiery circles.\nStand beside each of the five anchors until it lights. With friends it goes faster.\nWhen the shard goes quiet, lay your hand on the cradle."
+ "pocketsun.guide.103.text": "Build the ninth rocket and the Heart of the System. With it in your inventory, Earth opens on the map.\nYou land on a shard of crust. Follow the broken road to the big shard: the wound and the cradle are in its middle.\nPut the Heart into the cradle and brace yourself: the last shard of the sun will rise. Jump over the waves, step out of the fiery circles.\nStand beside each of the five anchors until it lights. With friends it goes faster.\nWhen the shard goes quiet, lay your hand on the cradle.",
+ "death.attack.pocketsun.shard": "%1$s could not hold the last shard",
+ "death.attack.pocketsun.shard.player": "%1$s could not hold the last shard"
 }

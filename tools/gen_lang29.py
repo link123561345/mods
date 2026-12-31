@@ -83,6 +83,8 @@ advancement.pocketsun.whole_story.desc|Найдите все сорок запи
 pocketsun.log.40.title|Садиться некуда|Nowhere to land|Сідати нікуди
 pocketsun.log.40.who|пилот Юн Со|Pilot Yun Seo|пілот Юн Со
 pocketsun.log.40.text|Долетела. Садиться некуда: одни осколки, а под ними огонь. Зато Тарас был прав, пять якорей встали как родные. Не хватает шестого и чего-то, что напомнит ей, какой она была. Сбрасываю планшет и ухожу на орбиту. Фонарь оставляю включённым.|I made it. There is nowhere to land: only shards, and fire below them. But Taras was right, the five anchors fit as if they had grown there. We are missing a sixth, and something that will remind her what she used to be. I am dropping this tablet and going up to orbit. I will leave the lamp on.|Долетіла. Сідати нікуди: самі уламки, а під ними вогонь. Зате Тарас мав рацію, п'ять якорів стали як рідні. Бракує шостого й чогось, що нагадає їй, якою вона була. Скидаю планшет і йду на орбіту. Ліхтар лишаю ввімкненим.
+death.attack.pocketsun.shard|%1$s не удержал последний осколок|%1$s could not hold the last shard|%1$s не втримав останній уламок
+death.attack.pocketsun.shard.player|%1$s не удержал последний осколок|%1$s could not hold the last shard|%1$s не втримав останній уламок
 pocketsun.guide.103.title|Путь домой|The Way Home|Шлях додому""".split("\n"):
     k, *v = l.split("|"); assert len(v) == 3, l; T[k] = v
 G = [("Соберите девятую ракету и Сердце системы. С ним в инвентаре на карте открывается Земля.", "Build the ninth rocket and the Heart of the System. With it in your inventory, Earth opens on the map.", "Зберіть дев'яту ракету й Серце системи. З ним в інвентарі на карті відкривається Земля."),

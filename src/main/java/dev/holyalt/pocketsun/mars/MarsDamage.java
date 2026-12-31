@@ -11,6 +11,8 @@ import net.minecraft.world.level.Level;
 public final class MarsDamage {
     public static final ResourceKey<DamageType> NO_AIR = key("no_air");
     public static final ResourceKey<DamageType> STAR = key("star");
+    /** Осколок над раной Земли: от него не спасает и лучший скафандр. */
+    public static final ResourceKey<DamageType> SHARD = key("shard");
     public static final ResourceKey<DamageType> METEOR = key("meteor");
     public static final ResourceKey<DamageType> STATIC = key("static");
     public static final ResourceKey<DamageType> RADIATION = key("radiation");

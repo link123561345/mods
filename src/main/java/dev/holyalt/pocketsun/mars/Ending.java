@@ -446,7 +446,7 @@ public final class Ending {
             for (ServerPlayer player : near) {
                 double d = Math.hypot(player.getX() - heart.getX() - 0.5, player.getZ() - heart.getZ() - 0.5);
                 if (Math.abs(d - r) > 1.3 || !player.onGround() || !hit.add(player.getUUID())) continue;
-                if (player.hurt(MarsDamage.of(level, MarsDamage.STAR, null), 5)) {
+                if (player.hurt(MarsDamage.of(level, MarsDamage.SHARD, null), 5)) {
                     player.push((player.getX() - heart.getX() - 0.5) / Math.max(1, d) * 0.9, 0.35, (player.getZ() - heart.getZ() - 0.5) / Math.max(1, d) * 0.9);
                     player.hurtMarked = true;
                 }
@@ -468,7 +468,7 @@ public final class Ending {
             level.playSound(null, x, y, z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.2f, 1.3f);
             level.sendParticles(ParticleTypes.LAVA, x, y, z, 24, 0.9, 0.2, 0.9, 0);
             level.sendParticles(ParticleTypes.EXPLOSION, x, y + 0.6, z, 2, 0.5, 0.2, 0.5, 0);
-            for (ServerPlayer player : near) if (player.position().distanceToSqr(x, y, z) < 2.6 * 2.6 && player.hurt(MarsDamage.of(level, MarsDamage.STAR, null), 6)) player.igniteForSeconds(2);
+            for (ServerPlayer player : near) if (player.position().distanceToSqr(x, y, z) < 2.6 * 2.6 && player.hurt(MarsDamage.of(level, MarsDamage.SHARD, null), 7)) player.igniteForSeconds(2);
         }
         if (rest > 0) {
             rest--;
@@ -569,6 +569,8 @@ public final class Ending {
     public static void late(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         MarsData data = MarsData.get(server);
+        // полоса осколка видна только тем, кто у раны
+        if (server.getTickCount() % 10 == 0) for (ServerPlayer player : List.copyOf(BAR.getPlayers())) if (data.ending != FIGHT || !here(player.level())) BAR.removePlayer(player);
         if (data.ending != HOME) return;
         // огни садятся, и через полминуты за столом уже сидят
         if (!data.friends && data.home != null && server.overworld().players().stream().anyMatch(p -> p.blockPosition().closerThan(data.home, 40)) && ++waited >= LANDED) {
