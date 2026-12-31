@@ -30,7 +30,7 @@ public final class HubScreen extends Screen {
     private MarsNetwork.HubState state;
     private int age, w, h, x, y;
     private float scroll, aim;
-    private long at = System.nanoTime();
+    private long at = net.minecraft.Util.getNanos();
     private final float[] in = new float[4];
     /** Кнопки строк рисуются вместе со списком: место, цвет, подпись и действие. */
     private record Spot(float x, float y, float w, float h, Runnable act) {
@@ -47,7 +47,7 @@ public final class HubScreen extends Screen {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen instanceof HubScreen screen) {
             screen.state = state;
-            screen.at = System.nanoTime();
+            screen.at = net.minecraft.Util.getNanos();
         } else if (state.open()) mc.setScreen(new HubScreen(state));
     }
 
@@ -212,7 +212,7 @@ public final class HubScreen extends Screen {
 
     private void routes(GuiGraphics g, ListTag docks, int mouseX, int mouseY) {
         if (docks.isEmpty()) empty(g, "pocketsun.hub.nodocks");
-        int since = (int) ((System.nanoTime() - at) / 1000000000L);
+        int since = (int) ((net.minecraft.Util.getNanos() - at) / 1000000000L);
         for (int i = 0; i < docks.size(); i++) {
             CompoundTag dock = docks.getCompound(i), to = null;
             for (Tag each : docks) if (((CompoundTag) each).getInt("id") == dock.getInt("target")) to = (CompoundTag) each;

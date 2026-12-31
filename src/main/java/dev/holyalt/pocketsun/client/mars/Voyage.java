@@ -240,7 +240,7 @@ final class Voyage extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        long time = System.nanoTime();
+        long time = net.minecraft.Util.getNanos();
         float dt = last == 0 ? 0 : Math.min(0.1f, (time - last) / 1.0e9f), follow = 1 - (float) Math.exp(-dt * 3);
         last = time;
         view.measure(dt);

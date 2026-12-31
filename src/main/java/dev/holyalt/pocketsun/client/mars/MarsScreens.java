@@ -54,7 +54,7 @@ public final class MarsScreens {
     /** Запись предшественников: знаки на глазах превращаются в текст. */
     static class TabletScreen extends Screen implements Held {
         private final int number;
-        private final long opened = System.currentTimeMillis();
+        private final long opened = net.minecraft.Util.getMillis();
 
         TabletScreen(int number) {
             super(Component.translatable("pocketsun.tablet." + number + ".title"));
@@ -78,7 +78,7 @@ public final class MarsScreens {
             int w = Math.min(290, width - 20), x = (width - w) / 2, y = height / 2 - 92;
             frame(g, x, y, w, 172, 0xFF13201F, 0xFF6FE0C4);
             // светящиеся прожилки
-            float t = (System.currentTimeMillis() - opened) / 1000f;
+            float t = (net.minecraft.Util.getMillis() - opened) / 1000f;
             for (int i = 0; i < 3; i++) {
                 int a = (int) (40 + 30 * Math.sin(t * 1.4 + i * 2));
                 g.fill(x + 6, y + 24 + i * 60, x + w - 6, y + 25 + i * 60, a << 24 | 0x6FE0C4);
@@ -98,7 +98,7 @@ public final class MarsScreens {
     /** Запись с Земли: экран старого терминала с помехами. */
     static class RecordScreen extends Screen implements Held {
         private final int number;
-        private final long opened = System.currentTimeMillis();
+        private final long opened = net.minecraft.Util.getMillis();
 
         RecordScreen(int number) {
             super(Component.translatable("pocketsun.record." + number + ".title"));
@@ -123,7 +123,7 @@ public final class MarsScreens {
             MarsUi.panel(g, x, y, w, 210);
             g.fill(x + 8, y + 8, x + w - 8, y + 178, 0xFF05080C);
             g.fillGradient(x + 10, y + 10, x + w - 10, y + 176, 0xFF0A2234, 0xFF061420);
-            float t = (System.currentTimeMillis() - opened) / 1000f;
+            float t = (net.minecraft.Util.getMillis() - opened) / 1000f;
             // Земля, какой её запомнила машина
             int ex = x + w - 42, ey = y + 34;
             for (int j = -16; j <= 16; j++) {
@@ -237,7 +237,7 @@ public final class MarsScreens {
                 name = Component.translatable("entity.pocketsun." + kind.id);
                 var rover = models.computeIfAbsent(kind, k -> Mars.ROVERS.get(k).get().create(minecraft.level));
                 if (rover != null) {
-                    float turn = (System.currentTimeMillis() % 12000) / 12000f * (float) Math.PI * 2;
+                    float turn = (net.minecraft.Util.getMillis() % 12000) / 12000f * (float) Math.PI * 2;
                     rover.yBodyRot = rover.yBodyRotO = rover.yHeadRot = rover.yHeadRotO = 0;
                     var pose = new org.joml.Quaternionf().rotationXYZ(0.42f, 0, (float) Math.PI).rotateY(turn);
                     g.enableScissor(bx + 1, by + 1, bx + bw - 1, by + bh - 1);
@@ -351,7 +351,7 @@ public final class MarsScreens {
                 if (!built) g.fill(net.minecraft.client.renderer.RenderType.guiOverlay(), px, py, px + 16, py + 16, 0xB0211E29);
                 else g.fill(px, py + 15, px + 16, py + 16, 0xFF58FF8C);
             }
-            if (state.stage() > 2 && System.currentTimeMillis() / 150 % 2 == 0) g.fill(cx - 4, y + 164, cx + 4, y + 172, 0xFF3CC4E8);
+            if (state.stage() > 2 && net.minecraft.Util.getMillis() / 150 % 2 == 0) g.fill(cx - 4, y + 164, cx + 4, y + 172, 0xFF3CC4E8);
             int tx = x + 76, ty = y + 27;
             for (int s = first; s < first + Rocket.FIRST; s++) {
                 boolean done = s < state.stage(), now = s == state.stage();

@@ -16,7 +16,7 @@ import net.minecraft.util.Mth;
 /** Планшет первой экспедиции: запись печатается на глазах, стрелками листаются все найденные. */
 public final class LogScreen extends Screen implements MarsScreens.Held {
     private int log;
-    private long found, opened = System.currentTimeMillis();
+    private long found, opened = net.minecraft.Util.getMillis();
     private Glass.Button back, next;
 
     private LogScreen(int log, long found) {
@@ -39,7 +39,7 @@ public final class LogScreen extends Screen implements MarsScreens.Held {
         int to = near(step);
         if (to == 0) return;
         log = to;
-        opened = System.currentTimeMillis();
+        opened = net.minecraft.Util.getMillis();
         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BIT.value(), step > 0 ? 1.2f : 0.9f));
         buttons();
     }
@@ -81,7 +81,7 @@ public final class LogScreen extends Screen implements MarsScreens.Held {
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
         super.renderBackground(g, mouseX, mouseY, partial);
         int w = Math.min(320, width - 12), x = (width - w) / 2, y = height / 2 - 96;
-        float t = (System.currentTimeMillis() - opened) / 1000f;
+        float t = (net.minecraft.Util.getMillis() - opened) / 1000f;
         Glass.panel(g, x, y, w, 194, 10, 0.35f, 0xF0141018, 0xFFFFC890);
         g.fillGradient(x + 8, y + 40, x + w - 8, y + 162, 0xFF1C1410, 0xFF120C0C);
         Glass.write(g, Glass.title(Component.translatable("pocketsun.log." + log + ".title")), x + 14, y + 10, 0xFFFFD8A8);

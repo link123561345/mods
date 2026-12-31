@@ -31,7 +31,7 @@ final class Handbook extends Screen implements MarsScreens.Held {
             new ItemStack(Mars.CHIPS.get(0).get()), new ItemStack(Mars.GYRO.get()), new ItemStack(Mars.GRAND_TABLE.get()), new ItemStack(Mars.MINER_CRAFT.get()), new ItemStack(Mars.STATION_YARD.get()), new ItemStack(Mars.EXPEDITION_LOG.get()), new ItemStack(Mars.MAGNET_BRACELET.get()), new ItemStack(Mars.GLOW_PILLAR.get()), new ItemStack(Mars.MECH_FORGE.get()), new ItemStack(Mars.EARTH_CRADLE.get())};
     private int x, y, w, h;
     private float list = listAim, text, textAim;
-    private long turned = System.nanoTime();
+    private long turned = net.minecraft.Util.getNanos();
 
     Handbook() {
         super(Component.translatable("item.pocketsun.colonist_guide"));
@@ -74,7 +74,7 @@ final class Handbook extends Screen implements MarsScreens.Held {
         if (page == to) return;
         page = to;
         text = textAim = 0;
-        turned = System.nanoTime();
+        turned = net.minecraft.Util.getNanos();
         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
         int at = place(to);
         if (at < listAim) listAim = at;
@@ -185,7 +185,7 @@ final class Handbook extends Screen implements MarsScreens.Held {
     /** Раздел: картинка, название и пункты. Начало пункта до двоеточия выделено. */
     private void article(GuiGraphics g) {
         int left = x + LIST + 14, wide = w - LIST - 28, top = y + 14, bottom = y + h - 12;
-        float in = Mth.clamp((System.nanoTime() - turned) / 0.28e9f, 0, 1), rest = (1 - in) * (1 - in);
+        float in = Mth.clamp((net.minecraft.Util.getNanos() - turned) / 0.28e9f, 0, 1), rest = (1 - in) * (1 - in);
         int alpha = Math.max(16, (int) (255 * (1 - rest))) << 24;
         Glass.panel(g, left - 4, top, 30, 30, 7, 0.4f, 0xE0122030, 0xFF3E7896);
         g.pose().pushPose();

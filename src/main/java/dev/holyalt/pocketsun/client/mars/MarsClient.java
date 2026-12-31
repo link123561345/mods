@@ -258,13 +258,13 @@ public final class MarsClient {
     /** Пока на экране полоса Верховного стража, играет его тема. */
     @SubscribeEvent
     public static void bossBar(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress event) {
-        if (event.getBossEvent().getName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents name && name.getKey().equals("entity.pocketsun.high_sentinel")) guardian = System.currentTimeMillis();
+        if (event.getBossEvent().getName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents name && name.getKey().equals("entity.pocketsun.high_sentinel")) guardian = net.minecraft.Util.getMillis();
     }
 
     @SubscribeEvent
     public static void music(net.neoforged.neoforge.client.event.SelectMusicEvent event) {
-        if (System.currentTimeMillis() - guardian < 3000) event.setMusic(BATTLE);
-        else if (System.currentTimeMillis() - folk < 4000) event.setMusic(SHORE);
+        if (net.minecraft.Util.getMillis() - guardian < 3000) event.setMusic(BATTLE);
+        else if (net.minecraft.Util.getMillis() - folk < 4000) event.setMusic(SHORE);
     }
 
     private static long folk;
@@ -273,7 +273,7 @@ public final class MarsClient {
     /** В посёлке у реки играет своя мелодия. */
     private static void shore(Minecraft mc) {
         if (mc.level.getGameTime() % 20 != 0) return;
-        for (var martian : mc.level.getEntitiesOfClass(dev.holyalt.pocketsun.mars.Martian.class, mc.player.getBoundingBox().inflate(34, 16, 34))) if (martian.act() != dev.holyalt.pocketsun.mars.Martian.FROZEN && !Director.running()) folk = System.currentTimeMillis();
+        for (var martian : mc.level.getEntitiesOfClass(dev.holyalt.pocketsun.mars.Martian.class, mc.player.getBoundingBox().inflate(34, 16, 34))) if (martian.act() != dev.holyalt.pocketsun.mars.Martian.FROZEN && !Director.running()) folk = net.minecraft.Util.getMillis();
     }
 
     // пылевой смерч: положение, направление, остаток жизни

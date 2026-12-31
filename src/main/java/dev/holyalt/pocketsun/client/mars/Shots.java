@@ -126,7 +126,7 @@ final class Shots {
     @SubscribeEvent
     public static void sway(ViewportEvent.ComputeCameraAngles event) {
         if (!on) return;
-        double n = System.nanoTime() / 1.0e9;
+        double n = net.minecraft.Util.getNanos() / 1.0e9;
         // дальнобойный объектив усиливает дрожь, поэтому на узком угле её меньше
         float k = fov / 70, soft = hand * k, hard = rumble * k;
         event.setYaw(event.getYaw() + soft * (float) (Math.sin(n * 0.83) + 0.6 * Math.sin(n * 1.71 + 1)) + hard * (float) (Math.sin(n * 47) + 0.5 * Math.sin(n * 31 + 2)));

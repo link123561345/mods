@@ -91,7 +91,7 @@ final class TelescopeScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        long time = System.nanoTime();
+        long time = net.minecraft.Util.getNanos();
         view.measure(last == 0 ? 0 : Math.min(0.1f, (time - last) / 1e9f));
         last = time;
         float part = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), t = age + part, blur = done > 0 ? 0 : Math.abs(focus - sharp(t));

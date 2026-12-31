@@ -399,7 +399,7 @@ public final class LandingScene {
 
         @Override
         public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
-            long now = System.nanoTime();
+            long now = net.minecraft.Util.getNanos();
             float dt = last == 0 ? 0 : Math.min(0.1f, (now - last) / 1.0e9f), follow = 1 - (float) Math.exp(-dt * 3);
             last = now;
             view.measure(dt);

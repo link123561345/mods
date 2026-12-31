@@ -94,7 +94,7 @@ public class FinaleScreen extends Screen {
 
     /** Камера плавно тянется за мышью и чуть «дышит», даже если мышь стоит. */
     private void look(int mouseX, int mouseY, float time) {
-        long now = System.nanoTime();
+        long now = net.minecraft.Util.getNanos();
         float dt = lastFrame == 0 ? 0 : Math.min(0.1f, (now - lastFrame) / 1.0e9f);
         lastFrame = now;
         scene.measure(dt);

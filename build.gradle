@@ -15,6 +15,7 @@ neoForge {
             client()
             if (project.hasProperty('world')) programArguments.addAll('--quickPlaySingleplayer', project.property('world').toString())
         }
+        film { client(); jvmArguments.addAll('-Xmx8G', '-Dfilm.group=' + (System.getenv('FILM_GROUP') ?: '0'), '-Dfilm.draft=' + (System.getenv('FILM_DRAFT') ?: 'false'), '-Dfilm.only=' + (System.getenv('FILM_ONLY') ?: '')); programArguments.addAll('--quickPlaySingleplayer', 'world', '--username', 'Alice', '--width', '1920', '--height', '1080') }
         server {
             server()
             programArgument('--nogui')

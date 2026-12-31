@@ -11,7 +11,7 @@ public class SpaceButton extends AbstractButton {
     private final Runnable action;
     private final boolean planet;
     private float glow;
-    private final long born = System.currentTimeMillis();
+    private final long born = net.minecraft.Util.getMillis();
 
     public SpaceButton(int x, int y, int width, int height, Component text, Runnable action) {
         this(x, y, width, height, text, false, action);
@@ -44,7 +44,7 @@ public class SpaceButton extends AbstractButton {
     protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partial) {
         boolean hot = active && isHoveredOrFocused();
         glow += ((hot ? 1 : 0) - glow) * 0.25f;
-        float t = (System.currentTimeMillis() - born) / 1000f, in = planet ? Math.min(1, t / 0.7f) : 1;
+        float t = (net.minecraft.Util.getMillis() - born) / 1000f, in = planet ? Math.min(1, t / 0.7f) : 1;
         in = 1 - (1 - in) * (1 - in);
         // окно раскрывается от середины
         int w = Math.max(8, (int) (getWidth() * in)), h = getHeight(), x = getX() + (getWidth() - w) / 2, y = getY();

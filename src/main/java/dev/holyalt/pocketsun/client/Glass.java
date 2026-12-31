@@ -111,7 +111,7 @@ public final class Glass {
         shader.safeGetUniform("Kind").set(kind, a, b, 0f);
         shader.safeGetUniform("Fill").set((fill >> 16 & 255) / 255f, (fill >> 8 & 255) / 255f, (fill & 255) / 255f, (fill >>> 24) / 255f);
         shader.safeGetUniform("Edge").set((edge >> 16 & 255) / 255f, (edge >> 8 & 255) / 255f, (edge & 255) / 255f, (edge >>> 24) / 255f);
-        Quads.draw(shader, x, y, x + w, y + h, 0, 0, 1, 1, (int) (255 * alpha), System.currentTimeMillis() % 1000000 / 1000f, w / h, 0, 0);
+        Quads.draw(shader, x, y, x + w, y + h, 0, 0, 1, 1, (int) (255 * alpha), net.minecraft.Util.getMillis() % 1000000 / 1000f, w / h, 0, 0);
         RenderSystem.enableBlend();
     }
 

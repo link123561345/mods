@@ -1,0 +1,27 @@
+name: film
+on:
+  push:
+    branches: [pocketsun-film]
+permissions:
+  contents: write
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 175
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.12' }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q xvfb ffmpeg libgl1-mesa-dri libglx-mesa0
+      - run: bash .github/film.sh
+        env: { FILM_GROUP: '${{ matrix.group }}', FILM_DRAFT: 'false', FILM_FAR: '10', FILM_ONLY: 'b2' }
+      - name: Put shots into a branch
+        run: |
+          rm -rf /tmp/put; mkdir -p /tmp/put/shots; cp shots/* /tmp/put/shots/ 2>/dev/null; cd /tmp/put; git init -q -b x; git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add -A; git commit -qm "film ${{ matrix.group }}"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:pocketsun-shots2-film-${{ matrix.group }}

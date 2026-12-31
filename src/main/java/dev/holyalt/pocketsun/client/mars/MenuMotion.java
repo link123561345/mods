@@ -30,10 +30,10 @@ final class MenuMotion {
         if (!ours(screen)) return;
         if (screen != current) {
             current = screen;
-            opened = System.nanoTime();
+            opened = net.minecraft.Util.getNanos();
             values.clear();
         }
-        float t = Math.min(1, (System.nanoTime() - opened) / 1.0e6f / OPEN);
+        float t = Math.min(1, (net.minecraft.Util.getNanos() - opened) / 1.0e6f / OPEN);
         if (t >= 1) return;
         // окно садится на место из чуть большего размера: так фон всегда закрывает края экрана
         float u = 1 - t, scale = 1 + 0.14f * u * u * u;
@@ -58,7 +58,7 @@ final class MenuMotion {
 
     /** Значение, которое плавно догоняет цель. speed - доля пути за десятую секунды. */
     static float smooth(String key, float target, float speed) {
-        long now = System.nanoTime();
+        long now = net.minecraft.Util.getNanos();
         float[] v = values.computeIfAbsent(key, k -> new float[]{target, 0});
         float seconds = v[1] == 0 ? 0 : Math.min(0.2f, (now / 1000 % 1000000000L - v[1]) / 1.0e6f);
         if (seconds < 0) seconds = 0;

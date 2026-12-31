@@ -95,14 +95,14 @@ public final class VoyagerScreen extends Screen {
         if (SunShaders.voyager == null) return;
         g.flush();
         SunShaders.voyager.safeGetUniform("Path").set((float) shot, lines, small ? 1f : 0f, 0f);
-        Quads.draw(SunShaders.voyager, x, y, x + w, y + h, 0, 1, 1, 0, 255, (System.currentTimeMillis() % 1000000) / 1000f, w / h, 0, 0);
+        Quads.draw(SunShaders.voyager, x, y, x + w, y + h, 0, 1, 1, 0, 255, (net.minecraft.Util.getMillis() % 1000000) / 1000f, w / h, 0, 0);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
     }
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        long time = System.nanoTime();
+        long time = net.minecraft.Util.getNanos();
         float dt = last == 0 ? 0 : Math.min(0.1f, (time - last) / 1e9f);
         last = time;
         reveal = Math.min(1, reveal + dt / 4);

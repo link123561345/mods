@@ -94,7 +94,7 @@ public final class Tremor {
     public static void camera(ViewportEvent.ComputeCameraAngles event) {
         float k = force((float) event.getPartialTick()) * PocketSun.SHAKE.get().floatValue();
         if (k < 0.004f || Minecraft.getInstance().isPaused()) return;
-        double t = System.nanoTime() / 1.0e9;
+        double t = net.minecraft.Util.getNanos() / 1.0e9;
         event.setYaw(event.getYaw() + k * (float) (1.5 * Math.sin(t * 31) + 0.9 * Math.sin(t * 53 + 1)));
         event.setPitch(event.getPitch() + k * (float) (1.7 * Math.sin(t * 37 + 2) + 0.9 * Math.sin(t * 61)));
         event.setRoll(event.getRoll() + k * (float) (2.2 * Math.sin(t * 9.1) + 0.8 * Math.sin(t * 43)));

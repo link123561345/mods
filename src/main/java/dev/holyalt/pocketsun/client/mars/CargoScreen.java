@@ -21,7 +21,7 @@ public final class CargoScreen extends AbstractContainerScreen<Cargo.Menu> {
     private static final int LIST = 188, ROW = 28, ROWS = 5;
     private CompoundTag state = new CompoundTag();
     private int first;
-    private long at = System.nanoTime();
+    private long at = net.minecraft.Util.getNanos();
     private Glass.Button go, shuttle;
 
     public CargoScreen(Cargo.Menu menu, Inventory inventory, Component title) {
@@ -33,7 +33,7 @@ public final class CargoScreen extends AbstractContainerScreen<Cargo.Menu> {
     public static void accept(CompoundTag tag) {
         if (!(Minecraft.getInstance().screen instanceof CargoScreen screen) || tag == null) return;
         screen.state = tag;
-        screen.at = System.nanoTime();
+        screen.at = net.minecraft.Util.getNanos();
         screen.menu.open = tag.getBoolean("ship") && tag.getInt("phase") == 0;
         screen.refresh();
     }
@@ -118,7 +118,7 @@ public final class CargoScreen extends AbstractContainerScreen<Cargo.Menu> {
             g.fill(sx - 1, sy - 1, sx + 17, sy + 17, hold && !menu.open ? 0x40203040 : 0xFF2A4458);
             g.fill(sx, sy, sx + 16, sy + 16, hold && !menu.open ? 0x80080E16 : slot.index == Cargo.SLOTS ? 0xFF1A1610 : 0xFF0C141E);
         }
-        float since = (System.nanoTime() - at) / 1.0e9f;
+        float since = (net.minecraft.Util.getNanos() - at) / 1.0e9f;
         if (menu.open) {
             Glass.write(g, Glass.small(Component.translatable("pocketsun.cargo.fuel_slot")), x + 32, y + 87, Glass.DIM);
             CompoundTag to = target();

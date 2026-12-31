@@ -32,7 +32,7 @@ public final class JournalScreen extends Screen {
     private String chosen;
     private float scroll, aim;
     private int x, y, w, h, over = -1;
-    private long shown = System.nanoTime();
+    private long shown = net.minecraft.Util.getNanos();
 
     private JournalScreen(CompoundTag tag) {
         super(Component.translatable("pocketsun.journal"));
@@ -76,7 +76,7 @@ public final class JournalScreen extends Screen {
         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.1f, 0.6f));
         tab = to;
         chosen = place;
-        shown = System.nanoTime();
+        shown = net.minecraft.Util.getNanos();
         rebuildWidgets();
     }
 
@@ -205,7 +205,7 @@ public final class JournalScreen extends Screen {
     private void page(GuiGraphics g, int gx, int gy, int gw, int gh) {
         CompoundTag entry = places().getCompound(chosen);
         int ph = Math.min(gh - 82, gw * 9 / 16), pw = ph * 16 / 9;
-        float in = Mth.clamp((System.nanoTime() - shown) / 0.35e9f, 0, 1);
+        float in = Mth.clamp((net.minecraft.Util.getNanos() - shown) / 0.35e9f, 0, 1);
         picture(g, Snapshots.photo(tag.getString("id"), chosen), gx + (gw - pw) / 2f, gy - 3, pw, ph, true, 0.5f * (1 - in));
         int ty = gy + ph + 3;
         Glass.write(g, Glass.title(Component.translatable("pocketsun.journal." + chosen)), gx, ty + 3, 0xFFFFE9CC);

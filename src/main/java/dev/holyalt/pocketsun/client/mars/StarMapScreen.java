@@ -267,7 +267,7 @@ public class StarMapScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        long clock = System.nanoTime();
+        long clock = net.minecraft.Util.getNanos();
         float dt = last == 0 ? 0 : Math.min(0.1f, (clock - last) / 1e9f), follow = 1 - (float) Math.exp(-dt * 3);
         last = clock;
         zoom = Math.min(1, zoom + dt / 0.8f);
@@ -356,7 +356,7 @@ public class StarMapScreen extends Screen {
             shader.safeGetUniform("Pick").set(0f, 0f, 0f, 0f);
             shader.safeGetUniform("Path").set(-99f, 0f, 0f, 0f);
         }
-        scene.draw(shader, width, height, (System.currentTimeMillis() % 1000000) / 1000f, lookX, lookY);
+        scene.draw(shader, width, height, (net.minecraft.Util.getMillis() % 1000000) / 1000f, lookX, lookY);
     }
 
     private float terra() {

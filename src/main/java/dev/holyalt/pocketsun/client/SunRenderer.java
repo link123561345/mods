@@ -476,7 +476,7 @@ public final class SunRenderer {
             }
         }
         if (power <= 0) return;
-        double t = System.nanoTime() / 1.0e9;
+        double t = net.minecraft.Util.getNanos() / 1.0e9;
         event.setYaw(event.getYaw() + power * (float) Math.sin(t * 47));
         event.setPitch(event.getPitch() + power * (float) Math.sin(t * 59));
         event.setRoll(event.getRoll() + power * (float) Math.sin(t * 31));
