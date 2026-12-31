@@ -53,7 +53,8 @@ final class HeatFront {
             }
         }
         // вода затекает обратно в кратер, поэтому пройденное место всё время просматривается заново
-        int passed = cursors[0];
+        // радиус могли уменьшить в настройках прямо во время события
+        int passed = Math.min(cursors[0], offsets.length);
         for (int i = 0; i < 12000 && passed > 0; i++) {
             if (++sweep >= passed) sweep = 0;
             Countdown.locate(at, center, offsets[sweep]);
