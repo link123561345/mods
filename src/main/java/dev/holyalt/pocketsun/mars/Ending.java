@@ -625,6 +625,8 @@ public final class Ending {
         BlockPos at = data.home;
         if (player.isPassenger()) player.stopRiding();
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        // сцена шла минуту, а закат должен дождаться
+        if (!data.friends && waited == 0) earth.setDayTime(earth.getDayTime() / 24000 * 24000 + 11700);
         player.teleportTo(earth, at.getX() + 7.5, at.getY(), at.getZ() + 16.5, 150, 2);
         player.setRespawnPosition(Level.OVERWORLD, at.offset(4, 0, 8), 180, true, false);
         player.setDeltaMovement(Vec3.ZERO);
