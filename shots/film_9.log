@@ -1,0 +1,322 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.12/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :downloadAssets UP-TO-DATE
+> Task :writeFilmLegacyClasspath
+> Task :prepareFilmRun
+
+> Task :runFilm
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[01:27:36] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeclientuserdev, --version, 21.1.77, --assetIndex, 17, --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --gameDir, ., --fml.neoForgeVersion, 21.1.77, --fml.fmlVersion, 4.0.31, --fml.mcVersion, 1.21.1, --fml.neoFormVersion, 20240808.144430, --quickPlaySingleplayer, world, --username, Alice, --width, 1920, --height, 1080]
+[01:27:36] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[01:27:36] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.4+main.d2e20e43 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1021-aws
+[01:27:36] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[01:27:36] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.6
+[01:27:42] [main/INFO] [EARLYDISPLAY/]: Requested GL version 4.6 got version 4.6
+[01:27:42] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/2af2f021d8e02a0220dc27a7a72b4666d66d44ca/sponge-mixin-0.15.2+mixin.0.8.7.jar%23119!/ Service=ModLauncher Env=CLIENT
+[01:27:42] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: llvmpipe (LLVM 22.1.2, 256 bits) GL version 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1, Mesa
+[01:27:43] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[01:27:43] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Collapse planet 11.0.0 (pocketsun)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.77 (neoforge)
+[01:27:43] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[01:27:43] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclientuserdev' with arguments [--version, 21.1.77, --gameDir, ., --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --assetIndex, 17, --quickPlaySingleplayer, world, --username, Alice, --width, 1920, --height, 1080]
+[01:27:45] [Datafixer Bootstrap/INFO] [mojang/DataFixerBuilder]: 229 Datafixer optimizations took 246 milliseconds
+[01:27:45] [pool-7-thread-1/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+[01:27:49] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[01:27:49] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[01:27:49] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[01:27:49] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[01:27:49] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[01:27:49] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/mods/mods/build/moddev/artifacts/neoforge-21.1.77.jar%23171!/assets/.mcassetsroot' uses unexpected schema
+[01:27:49] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/mods/mods/build/moddev/artifacts/neoforge-21.1.77.jar%23171!/data/.mcassetsroot' uses unexpected schema
+[01:27:49] [Render thread/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[01:27:49] [Render thread/INFO] [minecraft/Minecraft]: Setting user: Alice
+[01:27:49] [Render thread/INFO] [minecraft/Minecraft]: Backend library: LWJGL version 3.3.3+5
+[01:27:49] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.77, for MC 1.21.1
+[01:27:51] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[01:27:51] [Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla, mod_resources, mod/neoforge, mod/pocketsun
+[01:27:52] [Worker-Main-3/INFO] [minecraft/UnihexProvider]: Found unifont_all_no_pua-15.1.05.hex, loading
+[01:27:52] [Worker-Main-3/INFO] [minecraft/UnihexProvider]: Found unifont_jp_patch-15.1.05.hex, loading
+[01:27:54] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:item.goat_horn.play
+[01:27:54] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[ALSOFT] (EE) Could not query RTKit: No such file or directory (2)
+[ALSOFT] (EE) Could not query RTKit: No such file or directory (2)
+[01:27:54] [Render thread/INFO] [mojang/Library]: OpenAL initialized on device No Output
+[01:27:54] [Render thread/INFO] [minecraft/SoundEngine]: Sound engine started
+[01:27:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x1024x4 minecraft:textures/atlas/blocks.png-atlas
+[01:27:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[01:27:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[01:27:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[01:27:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[01:27:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[01:27:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[01:27:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[01:27:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[01:27:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[01:27:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[01:27:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[01:27:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[01:27:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[01:27:55] [Render thread/WARN] [minecraft/ShaderInstance]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[01:27:56] [Render thread/WARN] [minecraft/ShaderInstance]: Shader pocketsun:hud_sun could not find uniform named Aspect in the specified shader program.
+[01:27:56] [Render thread/WARN] [minecraft/ShaderInstance]: Shader pocketsun:bar could not find uniform named Aspect in the specified shader program.
+[01:27:59] [Render thread/WARN] [minecraft/ShaderInstance]: Shader pocketsun:glass could not find uniform named Aspect in the specified shader program.
+[01:27:59] [Render thread/WARN] [minecraft/ShaderInstance]: Shader pocketsun:glass could not find uniform named Look in the specified shader program.
+[01:28:01] [Render thread/WARN] [minecraft/ShaderInstance]: Shader pocketsun:deep could not find uniform named Look in the specified shader program.
+[01:28:02] [Render thread/WARN] [minecraft/ShaderInstance]: Shader pocketsun:voyager could not find uniform named Look in the specified shader program.
+[01:28:03] [Render thread/WARN] [minecraft/ShaderInstance]: Shader pocketsun:dwarf_sky could not find uniform named Fire in the specified shader program.
+[01:28:04] [Render thread/INFO] [ne.ne.ne.cl.en.an.js.AnimationLoader/]: Loaded 0 entity animations
+[01:28:06] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 2010 recipes
+[01:28:06] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 1597 advancements
+FILM подтверждаю Я знаю, что делаю!
+[01:28:07] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.21.1
+[01:28:07] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[01:28:10] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[01:28:10] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Подготовка области возрождения: 0%
+[01:28:10] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[01:28:11] [Server thread/INFO] [minecraft/IntegratedServer]: Changing simulation distance to 8, from 0
+[01:28:11] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 150 ms
+[01:28:12] [Server thread/INFO] [minecraft/PlayerList]: Alice[local:E:75840012] logged in with entity id 17 at (7.5, 76.0, -9.5)
+[01:28:12] [Server thread/INFO] [minecraft/MinecraftServer]: Alice присоединился к игре
+[01:28:13] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 2 advancements
+FILM группа 9: 2 кадров, окно 1920x1080
+[01:28:24] [Server thread/INFO] [minecraft/MinecraftServer]: Alice получил достижение «[Красная земля]»
+[01:28:25] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Alice получил достижение «[Красная земля]»
+[01:28:28] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2150ms or 43 ticks behind
+[01:28:29] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 25 advancements
+FILM посадка: true 5
+FILM кадр y5_land
+FILM прыжок earth 1
+FILM запись 40 рядом: false
+FILM мир загружен за 11 с, целиком true
+FILM поворот 0 готово true
+FILM съёмка, разворот 0
+FILM кадр y6_fight
+FILM защита сцены была true
+FILM ложе: глава 1 осталось сердец 0
+[01:29:45] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Юн: Вижу вас! Это осколок того самого солнца. Вокруг пять якорей, стойте у каждого, пока не загорится. От волны прыгайте!
+[01:29:45] [Server thread/INFO] [minecraft/MinecraftServer]: Alice завершил испытание «[Водолаз]»
+[01:29:46] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Alice завершил испытание «[Водолаз]»
+[01:29:46] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 61 advancements
+FILM бой 10 запись true якоря 0 здоровье 20.0 глава 1
+FILM бой 20 запись true якоря 0 здоровье 20.0 глава 1
+FILM мир загружен за 10 с, целиком true
+FILM бой 30 запись true якоря 0 здоровье 20.0 глава 1
+FILM бой 40 запись true якоря 0 здоровье 20.0 глава 1
+FILM поворот 0 готово true
+FILM съёмка, разворот 0
+FILM бой 50 запись true якоря 0 здоровье 20.0 глава 1
+FILM бой 60 запись true якоря 0 здоровье 20.0 глава 1
+FILM бой 70 запись true якоря 0 здоровье 20.0 глава 1
+FILM бой 80 запись true якоря 0 здоровье 20.0 глава 1
+FILM бой 90 запись true якоря 0 здоровье 20.0 глава 1
+FILM бой 100 запись true якоря 0 здоровье 20.0 глава 1
+FILM бой 110 запись true якоря 0 здоровье 20.0 глава 1
+FILM бой 120 запись true якоря 0 здоровье 20.0 глава 1
+FILM бой 130 запись true якоря 0 здоровье 20.0 глава 1
+FILM бой 140 запись true якоря 0 здоровье 20.0 глава 1
+FILM бой 150 запись true якоря 0 здоровье 20.0 глава 1
+FILM бой 160 запись true якоря 0 здоровье 13.0 глава 1
+FILM бой 170 запись true якоря 0 здоровье 13.833333 глава 1
+FILM бой 180 запись true якоря 0 здоровье 9.5 глава 1
+FILM бой 190 запись true якоря 0 здоровье 10.0 глава 1
+FILM бой 200 запись true якоря 1 здоровье 18.333332 глава 1
+[01:30:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Тарас: Держу! Я эти якоря из рельсов сварил, на Марсе. Говорил же, пригодятся.
+FILM бой 210 запись true якоря 1 здоровье 18.666666 глава 1
+FILM бой 220 запись true якоря 1 здоровье 18.833332 глава 1
+FILM бой 230 запись true якоря 1 здоровье 18.999998 глава 1
+FILM бой 240 запись true якоря 1 здоровье 19.166664 глава 1
+FILM бой 250 запись true якоря 1 здоровье 19.33333 глава 1
+FILM бой 260 запись true якоря 1 здоровье 19.33333 глава 1
+FILM бой 270 запись true якоря 1 здоровье 19.33333 глава 1
+FILM бой 280 запись true якоря 1 здоровье 19.33333 глава 1
+FILM бой 290 запись true якоря 1 здоровье 19.33333 глава 1
+FILM бой 300 запись true якоря 1 здоровье 14.33333 глава 1
+FILM бой 310 запись true якоря 1 здоровье 14.33333 глава 1
+FILM бой 320 запись true якоря 1 здоровье 14.33333 глава 1
+FILM бой 330 запись true якоря 3 здоровье 20.0 глава 1
+[01:31:02] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Ингрид: Кора подо мной живая. Двадцать восемь миров осмотрела, а красивее камня не нашла.
+FILM бой 340 запись true якоря 3 здоровье 20.0 глава 1
+FILM бой 350 запись true якоря 3 здоровье 20.0 глава 1
+FILM бой 360 запись true якоря 3 здоровье 20.0 глава 1
+FILM бой 370 запись true якоря 3 здоровье 20.0 глава 1
+FILM бой 380 запись true якоря 3 здоровье 20.0 глава 1
+FILM бой 390 запись true якоря 3 здоровье 20.0 глава 1
+FILM бой 400 запись true якоря 3 здоровье 20.0 глава 1
+FILM бой 410 запись true якоря 3 здоровье 20.0 глава 1
+FILM бой 420 запись true якоря 3 здоровье 20.0 глава 1
+FILM бой 430 запись true якоря 3 здоровье 20.0 глава 1
+FILM бой 440 запись true якоря 3 здоровье 20.0 глава 1
+FILM бой 450 запись true якоря 3 здоровье 13.0 глава 1
+FILM бой 460 запись true якоря 7 здоровье 20.0 глава 1
+[01:31:28] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Самир: Слышу ваш пульс. И её тоже. Все поём, это предписание врача!
+FILM бой 470 запись true якоря 7 здоровье 20.0 глава 1
+FILM бой 480 запись true якоря 7 здоровье 20.0 глава 1
+FILM бой 490 запись true якоря 7 здоровье 20.0 глава 1
+FILM бой 500 запись true якоря 7 здоровье 20.0 глава 1
+FILM бой 510 запись true якоря 7 здоровье 20.0 глава 1
+FILM бой 520 запись true якоря 7 здоровье 20.0 глава 1
+FILM бой 530 запись true якоря 7 здоровье 20.0 глава 1
+FILM бой 540 запись true якоря 7 здоровье 20.0 глава 1
+FILM бой 550 запись true якоря 7 здоровье 20.0 глава 1
+FILM бой 560 запись true якоря 7 здоровье 19.4 глава 1
+FILM бой 570 запись true якоря 7 здоровье 14.4 глава 1
+FILM бой 580 запись true якоря 7 здоровье 7.3999996 глава 1
+FILM бой 590 запись true якоря 15 здоровье 15.4 глава 1
+[01:31:55] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Юн: Я здесь, прямо над вами. Видите огонёк? Фонарь всё ещё горит.
+FILM бой 600 запись true якоря 15 здоровье 15.4 глава 1
+FILM бой 610 запись true якоря 15 здоровье 15.4 глава 1
+FILM бой 620 запись true якоря 15 здоровье 15.4 глава 1
+FILM бой 630 запись true якоря 15 здоровье 15.4 глава 1
+FILM бой 640 запись true якоря 15 здоровье 16.4 глава 1
+FILM бой 650 запись true якоря 15 здоровье 16.4 глава 1
+FILM бой 660 запись true якоря 15 здоровье 16.4 глава 1
+FILM бой 670 запись true якоря 15 здоровье 16.4 глава 1
+FILM бой 680 запись true якоря 15 здоровье 16.4 глава 1
+FILM бой 690 запись true якоря 15 здоровье 16.4 глава 1
+FILM бой 700 запись true якоря 15 здоровье 16.4 глава 1
+FILM бой 710 запись true якоря 15 здоровье 9.4 глава 1
+[01:32:23] [Server thread/INFO] [minecraft/MinecraftServer]: Alice завершил испытание «[Пять якорей]»
+FILM бой 720 запись true якоря 31 здоровье 17.4 глава 2
+[01:32:23] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Анна: Пять якорей держат. Нужен шестой. Мы всегда знали, что это будете вы.
+[01:32:23] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Alice завершил испытание «[Пять якорей]»
+[01:32:23] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 68 advancements
+FILM бой 730 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 740 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 750 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 760 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 770 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 780 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 790 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 800 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 810 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 820 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 830 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 840 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 850 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 860 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 870 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 880 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 890 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 900 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 910 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 920 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 930 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 940 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 950 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 960 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 970 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 980 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 990 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1000 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1010 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1020 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1030 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1040 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1050 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1060 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1070 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1080 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1090 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1100 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1110 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1120 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1130 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1140 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1150 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1160 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1170 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1180 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1190 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1200 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1210 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1220 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1230 запись true якоря 31 здоровье 17.4 глава 2
+FILM бой 1240 запись true якоря 31 здоровье 17.4 глава 2
+FILM СНЯТО
+[01:34:10] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+[01:34:10] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Alice lost connection: Отключение
+[01:34:10] [Server thread/INFO] [minecraft/MinecraftServer]: Alice покинул игру
+[01:34:10] [Server thread/INFO] [minecraft/ServerCommonPacketListenerImpl]: Stopping singleplayer server as player logged out
+[01:34:10] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[01:34:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[01:34:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:rhea
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:ceres
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:pluto
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:phobos
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:callisto
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:enceladus
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:venus
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:makemake
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:deimos
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:station
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:belt
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:iapetus
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:europa
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:earth
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:neptune
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:saturn
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:uranus
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:io
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:titania
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:proteus
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:haumea
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:mercury
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:triton
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:mars
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:eris
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:jupiter
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:miranda
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:titan
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:charon
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:ganymede
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (rhea): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (ceres): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (pluto): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (phobos): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (callisto): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (enceladus): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (makemake): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (deimos): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (station): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (belt): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (iapetus): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (europa): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (neptune): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (saturn): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (uranus): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (io): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (titania): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (proteus): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (haumea): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (triton): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (eris): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (jupiter): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (miranda): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (titan): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (charon): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (ganymede): All chunks are saved
+[01:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798680452367.json
+
+BUILD SUCCESSFUL in 6m 42s
+7 actionable tasks: 3 executed, 4 up-to-date
