@@ -1,0 +1,219 @@
+
+Welcome to Gradle 8.12!
+
+Here are the highlights of this release:
+ - Enhanced error and warning reporting with the Problems API
+ - File-system watching support on Alpine Linux
+ - Build and test Swift 6 libraries and apps
+
+For more details see https://docs.gradle.org/8.12/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.12/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+
+> Task :downloadAssets
+Failed to read downloaded asset index: task ':downloadAssets' property 'assetPropertiesFile'
+Loaded 110 artifacts from /home/runner/work/mods/mods/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+100/3890 downloads
+200/3890 downloads
+300/3890 downloads
+400/3890 downloads
+500/3890 downloads
+600/3890 downloads
+700/3890 downloads
+800/3890 downloads
+900/3890 downloads
+1000/3890 downloads
+1100/3890 downloads
+1200/3890 downloads
+1300/3890 downloads
+1400/3890 downloads
+1500/3890 downloads
+1600/3890 downloads
+1700/3890 downloads
+1800/3890 downloads
+1900/3890 downloads
+2000/3890 downloads
+2100/3890 downloads
+2200/3890 downloads
+2300/3890 downloads
+2400/3890 downloads
+2500/3890 downloads
+2600/3890 downloads
+2700/3890 downloads
+2800/3890 downloads
+2900/3890 downloads
+3000/3890 downloads
+3100/3890 downloads
+3200/3890 downloads
+3300/3890 downloads
+3400/3890 downloads
+3500/3890 downloads
+3600/3890 downloads
+3700/3890 downloads
+3800/3890 downloads
+Downloaded 3890 files with a total size of 790 MiB
+
+> Task :writeServerLegacyClasspath
+> Task :prepareServerRun
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[00:36:25] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserveruserdev, --gameDir, ., --fml.neoForgeVersion, 21.1.77, --fml.fmlVersion, 4.0.31, --fml.mcVersion, 1.21.1, --fml.neoFormVersion, 20240808.144430, --nogui]
+[00:36:25] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[00:36:25] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.4+main.d2e20e43 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[00:36:25] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Configuration file /home/runner/work/mods/mods/run/config/fml.toml is not correct. Correcting
+[00:36:25] [main/INFO] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [disableConfigWatcher] was corrected from null to false
+[00:36:25] [main/INFO] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[00:36:25] [main/INFO] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[00:36:25] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserveruserdev
+[00:36:25] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/2af2f021d8e02a0220dc27a7a72b4666d66d44ca/sponge-mixin-0.15.2+mixin.0.8.7.jar%2387!/ Service=ModLauncher Env=SERVER
+[00:36:25] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[00:36:25] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Collapse planet 11.0.0 (pocketsun)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.77 (neoforge)
+[00:36:26] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[00:36:26] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserveruserdev' with arguments [--gameDir, ., --nogui]
+[00:36:27] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+[00:36:33] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[00:36:33] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[00:36:33] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[00:36:33] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[00:36:33] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[00:36:33] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.77, for MC 1.21.1
+[00:36:35] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[00:36:35] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/mods/mods/build/moddev/artifacts/neoforge-21.1.77.jar%23119!/assets/.mcassetsroot' uses unexpected schema
+[00:36:35] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/mods/mods/build/moddev/artifacts/neoforge-21.1.77.jar%23119!/data/.mcassetsroot' uses unexpected schema
+[00:36:35] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[00:36:36] [main/INFO] [minecraft/RecipeManager]: Loaded 2010 recipes
+[00:36:36] [main/INFO] [minecraft/AdvancementTree]: Loaded 1597 advancements
+[00:36:37] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[00:36:37] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[00:36:37] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[00:36:37] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[00:36:37] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[00:36:37] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[00:36:37] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[00:36:37] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[00:36:37] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[00:36:37] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[00:36:38] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[00:36:44] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[00:36:44] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[00:36:45] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[00:36:45] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[00:36:46] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[00:36:46] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[00:36:47] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[00:36:47] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[00:36:48] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[00:36:48] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[00:36:49] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[00:36:49] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[00:36:50] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[00:36:50] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[00:36:51] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[00:36:51] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[00:36:52] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 7369 ms
+[00:36:52] [Server thread/INFO] [minecraft/DedicatedServer]: Done (14.101s)! For help, type "help"
+[00:36:52] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[00:36:52] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[00:36:55] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[00:36:55] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[00:36:55] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:ceres
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:phobos
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:callisto
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:charon
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:jupiter
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:europa
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:rhea
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:station
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:ganymede
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:belt
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:uranus
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:earth
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:enceladus
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:eris
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:mars
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:titania
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:iapetus
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:haumea
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:makemake
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:mercury
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:proteus
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:titan
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:triton
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:deimos
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:pluto
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:neptune
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:venus
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:saturn
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:miranda
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/pocketsun:io
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (ceres): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (phobos): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (callisto): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (charon): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (jupiter): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (europa): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (rhea): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (station): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (ganymede): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (belt): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (uranus): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (enceladus): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (eris): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (titania): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (iapetus): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (haumea): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (makemake): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (proteus): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (titan): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (triton): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (deimos): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (pluto): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (neptune): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (saturn): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (miranda): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (io): All chunks are saved
+[00:36:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+
+> Task :runServer FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798677369987.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':runServer'.
+> Process 'command '/usr/lib/jvm/temurin-21-jdk-amd64/bin/java'' finished with non-zero exit value 143
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 50s
+7 actionable tasks: 4 executed, 3 up-to-date
