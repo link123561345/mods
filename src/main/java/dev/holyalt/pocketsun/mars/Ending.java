@@ -234,7 +234,7 @@ public final class Ending {
 
     /** Дом с огородом и столом на шестерых. На осколке он сгоревший, на живой Земле целый. at - угол пола. */
     static void house(ServerLevel level, BlockPos at, boolean alive) {
-        BlockState air = Blocks.AIR.defaultBlockState(), log = (alive ? Blocks.SPRUCE_LOG : Blocks.STRIPPED_DARK_OAK_LOG).defaultBlockState(), plank = (alive ? Blocks.WHITE_TERRACOTTA : Blocks.BLACKSTONE).defaultBlockState();
+        BlockState air = Blocks.AIR.defaultBlockState(), log = (alive ? Blocks.SPRUCE_LOG : Blocks.STRIPPED_DARK_OAK_LOG).defaultBlockState(), plank = (alive ? Blocks.CALCITE : Blocks.BLACKSTONE).defaultBlockState();
         // ровная площадка под дом, стол и грядку
         for (int x = -4; x <= 14; x++) for (int z = -4; z <= 17; z++) {
             for (int y = 0; y < 10; y++) level.setBlock(at.offset(x, y, z), air, 2 | 16);
